@@ -49,7 +49,7 @@ builder.Services.AddUI(options => { ... });
 - `IServerRenderingService` - o motor de renderização do SSR
 - `IAppTheme` - o tema write-once selecionado (`UseTheme(...)`; PhotonTheme por padrão, veja [DesignSystem](DesignSystem-pt-BR))
 - `IComponentAssetProvider<T>` - varrido automaticamente dos assemblies (veja [Assets](Assets-pt-BR))
-- `IThemeController` - a mão do claro/escuro durante o SSR (`UseInitialThemeMode(...)`); a do browser assume na hidratação
+- `IThemeController` - o seletor de claro/escuro, inerte enquanto o servidor renderiza; o do browser assume na hidratação (veja [UseInitialThemeMode](#useinitialthememode))
 - `IServerEvents` - uma capacidade que nunca conecta enquanto o servidor renderiza; o `UseServerEvents(...)` acrescenta os endpoints que a conexão de uma página usa (veja [Eventos do servidor](ServerEvents-pt-BR))
 
 ## UIOptions
@@ -84,12 +84,29 @@ options.WithSsr(false);      // Desliga
 
 ### UseInitialThemeMode
 
-O modo claro/escuro em que o **servidor** renderiza, que é o que o browser pinta antes de qualquer
-JavaScript rodar. `Light` se não for definido.
+O modo claro/escuro em que uma página é servida, que é o que o browser pinta antes de qualquer
+JavaScript rodar. Sem defini-lo, a página segue o sistema da pessoa.
 
 ```csharp
 options.UseInitialThemeMode(ThemeMode.Dark);
 ```
+
+Um app que guarda o modo num lugar próprio, o perfil da pessoa que entrou ou um cabeçalho, responde-o
+a cada requisição, e null segue o sistema:
+
+```csharp
+options.UseInitialThemeMode(http => http.User.FindFirst("theme")?.Value switch
+{
+    "dark" => ThemeMode.Dark,
+    "light" => ThemeMode.Light,
+    _ => null,
+});
+```
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+
+As cores da página e os seus componentes leem esta única resposta: um componente que
+[mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo) a lê como `context.AppMode`.
 
 Ele é um PADRÃO, não um valor fixo: um visitante que alternou o tema carrega um cookie (`eq-theme`),
 e ele vence. O controller do próprio browser o escreve a partir do `document.cookie`, o que não custa
@@ -98,8 +115,9 @@ cookie e não `localStorage`: o requisito não é "lembrar" e sim **contar ao se
 `localStorage` funciona perfeitamente e o servidor não enxerga uma palavra disso, então a página
 chegaria no modo padrão e seria corrigida na hidratação, que é justamente o piscar que isto remove.
 
-Um valor de cookie não reconhecido é ignorado em vez de confiado: ele é texto fornecido pelo usuário,
-e essa pergunta tem exatamente duas respostas.
+Um visitante que devolve o modo ao seu sistema (`Apply(null)`) também é lembrado, como `system`, e isso
+também vence o padrão. Um valor de cookie não reconhecido é ignorado em vez de confiado: ele é texto
+fornecido pelo usuário.
 
 *Desde **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
 
@@ -128,24 +146,12 @@ Note a cerca: este é um interruptor de **tempo de build**. Um app que quer come
 momento em que um visitante aceita um banner precisa da mão dele na escrita: o framework ainda não
 expõe um gancho de consentimento em tempo de execução.
 
-Isto existe para que nada tenha que adivinhar. Um componente que oferece alternância de tema resolve
-`IThemeController`; no browser esse é o controller que carimba `data-theme`, mas durante o SSR não há
-browser, e um componente que não resolvesse nada teria que assumir um modo, uma suposição que decide o
-markup que o leitor vê primeiro, então adivinhar errado significa que o primeiro paint está no tema
-errado e a hidratação corrige na frente dele.
-
-> **O que a alternância lê importa tanto quanto o que ela escreve.** Uma alternância pergunta ao
-> controller o modo atual e aplica o outro, então um controller que reporta o modo errado aplica o
-> modo em que a página já está: o primeiro clique não faz nada e o visitante clica duas vezes. Por
-> isso o controller do browser lê, nesta ordem: o estilo inline dele (uma escolha viva), depois o
-> `color-scheme` **computado** (que é como um modo declarado pelo servidor chega, como regra de folha
-> de estilo que nunca aparece em `element.style`), depois o SO. *Desde **0.2.0-preview.12***
-
-Aplicar um modo no servidor é deliberadamente inerte, e o modo é lido **por requisição** em vez de
-capturado: o controller é um **singleton**, então um valor capturado entregaria a escolha de um
-visitante ao primeiro paint do visitante seguinte.
-Um app que quer memória por requisição (um cookie, um cabeçalho) registra o próprio
-`IThemeController`, e este é registrado com `TryAdd`, então o seu vence.
+**Aplicar um modo no servidor não faz nada.** Um componente que oferece um seletor toma o
+`IThemeController` pelo construtor e recebe um no servidor também, onde `Apply` é inerte: não há página
+na tela para mudar, e o controller é um **singleton**, então um modo guardado nele iria para o visitante
+seguinte. O modo de uma requisição tem uma fonte só, o cookie do visitante e depois o
+`UseInitialThemeMode`, e um componente o lê do seu contexto. No browser o controller define o
+`color-scheme` da página, escreve o cookie, e o seletor é construído de novo onde quer que esteja.
 
 Páginas individuais podem sair fora:
 

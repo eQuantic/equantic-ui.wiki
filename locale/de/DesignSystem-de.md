@@ -57,9 +57,32 @@ public override VisualNode Build(ComponentContext context)
 }
 ```
 
-Es ist `false` auf dem Server, der die Einstellung der Person nicht kennen kann, die Antwort des Browsers im Web, sobald die Seite hydriert ist, und die des Systems auf Photon. Eine Seite hydriert mit der Bewegung, wie der Server sie geschrieben hat, und stellt sich dann in einem einzigen Render auf die Antwort des Browsers ein, wie bei der Dichte. Ändert sich die Antwort, wird jede Komponente, die sie gelesen hat, neu gebaut (eine stateful hört zuerst `OnDependenciesChanged`), und eine Komponente, die nichts gelesen hat, nicht. Eine Änderung des Modus oder des Kontrasts baut keine Komponente, da kein Build eines von beiden liest: Eine Farbe ist ein Token, aufgelöst, wenn der Frame gemalt wird.
+Es ist `false` auf dem Server, der die Einstellung der Person nicht kennen kann, die Antwort des Browsers im Web, sobald die Seite hydriert ist, und die des Systems auf Photon. Eine Seite hydriert mit der Bewegung, wie der Server sie geschrieben hat, und stellt sich dann in einem einzigen Render auf die Antwort des Browsers ein, wie bei der Dichte. Ändert sich die Antwort, wird jede Komponente, die sie gelesen hat, neu gebaut (eine stateful hört zuerst `OnDependenciesChanged`), und eine Komponente, die nichts gelesen hat, nicht. Eine Änderung des Kontrasts baut keine Komponente, und eine Änderung des Modus baut nur, was [den Modus zeigt](#eine-komponente-zeigt-den-modus): Eine Farbe ist ein Token, aufgelöst, wenn der Frame gemalt wird.
 
 Das Web fragt den Browser nur einmal: Die Runtime hält eine einzige Abfrage und folgt ihrem Änderungsereignis, sodass jemand, der die Einstellung bei geöffneter Seite einschaltet, sie sofort ruhen sieht.
+
+### Eine Komponente zeigt den Modus
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ThemeMode AppMode" src="src/eQuantic.UI.Primitives" -->
+
+Ein Umschalter für hell und dunkel zeigt, in welchem der beiden die App ist. Er liest `context.AppMode` und bittet `IThemeController` um einen anderen:
+
+```csharp
+public sealed class ThemeSwitch(IThemeController? theme = null) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        SegmentedControl(["Light", "Dark"], context.AppMode == ThemeMode.Dark ? 1 : 0,
+            picked => theme?.Apply(picked == 1 ? ThemeMode.Dark : ThemeMode.Light));
+}
+```
+
+`AppMode` ist die eigene Wahl der App, solange sie eine hat, und sonst die des Systems. Ändert er sich, wer auch immer ihn geändert hat (dieser Umschalter, ein anderer Teil der App, das System der Person), werden die Komponenten, die ihn gelesen haben, neu gebaut und sonst nichts. Der Umschalter hält kein eigenes Feld und abonniert nichts.
+
+`theme.Apply(null)` beendet die Wahl der App und folgt wieder dem System, und genau das verlangt ein drittes Segment, „System“. Ein Modus, den die App angewendet hat, gilt, bis die App einen anderen anwendet, auf jedem Ziel: Wechselt das System von Tag auf Nacht, nimmt es ihn nicht zurück.
+
+Der Server zeichnet eine Seite, die dem System folgt, mit `AppMode` hell, da er das System der Person nicht sehen kann. Die Seite hydriert, wie sie ausgeliefert wurde, und stellt sich in einem einzigen Render auf die Antwort des Browsers ein.
+
+**Wähle niemals eine Farbe danach.** Ein `ColorToken` hält beide Modi, und jedes Ziel löst ihn dort auf, wo es malt. Im Web malt eine Änderung des Modus die Seite ohne jeden Build neu, also wäre eine in einem Build gewählte Farbe die des anderen Modus, bis etwas die Komponente neu baut. Keine Komponente, die das SDK ausliefert, liest `AppMode`.
 
 ## Spezifikationstreue wird geprüft, nicht angestrebt
 
@@ -106,7 +129,7 @@ Pseudozustände senken sich auf atomare Pseudovarianten-Regeln (`:hover`/`:focus
 
 Eine Schnittstelle (Farben als helle/dunkle `ColorToken`-Paare, Typrollen, Formskala, Elevationsspezifikationen, Deckkraft für deaktiviert, und das Dokument um die Komponenten herum: siehe [Das Dokument gehört dem Theme](#das-dokument-gehört-dem-theme)), ausgewählt über `AddUI(...).UseTheme(...)` und von SSR zum Client überbrückt.
 
-**Hell/dunkel zur Laufzeit umzuschalten ist ein DIENST**: `IThemeController` (`Mode` + `Apply`) wird wie jede Fähigkeit über einen Konstruktor genommen, und die Komponente erfährt niemals, welches Ziel geantwortet hat. Der native Runner übermalt das Fenster gegen die andere Palette, der Browser kippt eine einzige `color-scheme`-Deklaration (die ganze Web-Palette ist als `light-dark()`-Paare geschrieben, der Tausch kostet also kein Neurendern). `ITextClipboard` wird auf dieselbe Weise für den eigenen Kopieren-Button einer Seite angeboten. Zwei Implementierungen werden ausgeliefert: **PhotonTheme** (die Vorgabe) und **MaterialTheme** (echtes Material 3: Grundlinie `MaterialTheme.Instance` oder dynamische Farbe `FromSeed(color)` über eine CAM16/HCT-Portierung, die gegen Googles Werte validiert ist). Die Form wird vom Theme getrieben; derselbe Komponentenbaum trägt mit einer Zeile eine andere Marke.
+**Hell/dunkel zur Laufzeit umzuschalten ist ein DIENST**: `IThemeController`, dessen einziges Mitglied `Apply` ist, wird wie jede Fähigkeit über einen Konstruktor genommen, und die Komponente erfährt niemals, welches Ziel geantwortet hat. Der native Runner übermalt das Fenster gegen die andere Palette, der Browser kippt eine einzige `color-scheme`-Deklaration (die ganze Web-Palette ist als `light-dark()`-Paare geschrieben, der Tausch baut also nur, was [den Modus zeigt](#eine-komponente-zeigt-den-modus)). `ITextClipboard` wird auf dieselbe Weise für den eigenen Kopieren-Button einer Seite angeboten. Zwei Implementierungen werden ausgeliefert: **PhotonTheme** (die Vorgabe) und **MaterialTheme** (echtes Material 3: Grundlinie `MaterialTheme.Instance` oder dynamische Farbe `FromSeed(color)` über eine CAM16/HCT-Portierung, die gegen Googles Werte validiert ist). Die Form wird vom Theme getrieben; derselbe Komponentenbaum trägt mit einer Zeile eine andere Marke.
 
 ### Kontraststufen
 

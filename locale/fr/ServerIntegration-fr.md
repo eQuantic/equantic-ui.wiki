@@ -49,7 +49,7 @@ builder.Services.AddUI(options => { ... });
 - `IServerRenderingService` - Le moteur de rendu SSR
 - `IAppTheme` - Le thème à écriture unique sélectionné (`UseTheme(...)` ; PhotonTheme par défaut, voir [DesignSystem](DesignSystem-fr))
 - `IComponentAssetProvider<T>` - Balayé automatiquement depuis les assemblages (voir [Actifs](Assets-fr))
-- `IThemeController` - La main du clair/sombre pendant le SSR (`UseInitialThemeMode(...)`) ; celle du navigateur prend le relais à l'hydratation
+- `IThemeController` - Le sélecteur clair/sombre, inerte pendant que le serveur rend ; celui du navigateur prend le relais à l'hydratation (voir [UseInitialThemeMode](#useinitialthememode))
 - `IServerEvents` - Une capacité qui ne se connecte jamais pendant que le serveur rend ; `UseServerEvents(...)` ajoute les points de terminaison que la connexion d'une page utilise (voir [Événements serveur](ServerEvents-fr))
 
 ## UIOptions
@@ -84,12 +84,29 @@ options.WithSsr(false);      // Désactiver
 
 ### UseInitialThemeMode
 
-Le mode clair ou sombre dans lequel le **serveur** rend, et c'est ce que le navigateur peint avant
-qu'aucun JavaScript ne tourne. `Light` sauf si on le pose.
+Le mode clair ou sombre dans lequel une page est servie, et c'est ce que le navigateur peint avant
+qu'aucun JavaScript ne tourne. Sans le poser, la page suit le système de la personne.
 
 ```csharp
 options.UseInitialThemeMode(ThemeMode.Dark);
 ```
+
+Une app qui garde le mode dans un endroit à elle, le profil de la personne connectée ou un en-tête, le
+répond à chaque requête, et null suit le système :
+
+```csharp
+options.UseInitialThemeMode(http => http.User.FindFirst("theme")?.Value switch
+{
+    "dark" => ThemeMode.Dark,
+    "light" => ThemeMode.Light,
+    _ => null,
+});
+```
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+
+Les couleurs de la page et ses composants lisent cette unique réponse : un composant qui
+[montre le mode](DesignSystem-fr#un-composant-montre-le-mode) la lit comme `context.AppMode`.
 
 C'est un DÉFAUT, pas une valeur fixe : un visiteur qui a basculé le thème porte un cookie
 (`eq-theme`), et celui-là gagne. Le contrôleur propre du navigateur l'écrit depuis `document.cookie`,
@@ -99,8 +116,9 @@ toute la raison pour laquelle c'est un cookie et non `localStorage` : l'exigence
 serveur n'en voit pas un mot, donc la page arriverait dans le mode par défaut et serait corrigée à
 l'hydratation, ce qui est le scintillement que ceci enlève.
 
-Une valeur de cookie non reconnue est ignorée plutôt que crue : c'est du texte fourni par
-l'utilisateur, et cette question a exactement deux réponses.
+Un visiteur qui rend le mode à son système (`Apply(null)`) est retenu lui aussi, comme `system`, et cela
+l'emporte également sur le défaut. Une valeur de cookie non reconnue est ignorée plutôt que crue : c'est
+du texte fourni par l'utilisateur.
 
 *Depuis **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
 
@@ -130,25 +148,12 @@ Notez la barrière : ceci est un interrupteur de **compilation**. Une app qui ve
 au moment où un visiteur accepte une bannière a besoin de sa propre main sur l'écriture : le framework
 n'expose pas encore de crochet de consentement à l'exécution.
 
-Ceci existe pour que rien n'ait à deviner. Un composant qui offre une bascule de thème résout
-`IThemeController` ; dans le navigateur c'est le contrôleur qui estampille `data-theme`, mais pendant
-le SSR il n'y a pas de navigateur, et un composant qui ne résoudrait rien devrait supposer un mode, une
-supposition qui décide du balisage que le lecteur voit d'abord, donc se tromper veut dire que la
-première peinture est le mauvais thème et que l'hydratation le corrige devant lui.
-
-> **Ce que la bascule LIT compte autant que ce qu'elle écrit.** Une bascule demande au contrôleur le
-> mode courant et applique l'autre, donc un contrôleur qui rapporte le mauvais mode applique le mode
-> dans lequel la page est déjà : le premier clic ne fait rien et le visiteur clique deux fois. Le
-> contrôleur du navigateur lit donc, dans l'ordre : son propre style en ligne (un choix vivant), puis
-> le `color-scheme` **calculé** (qui est la façon dont un mode déclaré par le serveur arrive, comme
-> une règle de feuille de styles qui n'apparaît jamais dans `element.style`), puis l'OS.
-> *Depuis **0.2.0-preview.12***
-
-Appliquer un mode sur le serveur est délibérément inerte, et le mode est lu **par requête** plutôt que
-capturé : le contrôleur est un **singleton**, donc une valeur capturée remettrait le choix d'un
-visiteur à la première peinture du suivant.
-Une app qui veut une mémoire par requête (un cookie, un en-tête) enregistre son propre
-`IThemeController`, et celui-ci est enregistré avec `TryAdd`, donc le vôtre gagne.
+**Appliquer un mode sur le serveur ne fait rien.** Un composant qui offre un sélecteur prend
+`IThemeController` par son constructeur et en reçoit un sur le serveur aussi, où `Apply` est inerte : il
+n'y a pas de page à l'écran à basculer, et le contrôleur est un **singleton**, donc un mode gardé en lui
+passerait au visiteur suivant. Le mode d'une requête a une seule source, le cookie du visiteur puis
+`UseInitialThemeMode`, et un composant le lit dans son contexte. Dans le navigateur, le contrôleur pose le
+`color-scheme` de la page, écrit le cookie, et le sélecteur est construit de nouveau où qu'il se trouve.
 
 Des pages individuelles peuvent se retirer :
 

@@ -17,6 +17,7 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **The person's settings reach every frame:** a Photon app follows its system's text size, less motion and contrast on iOS, Android and Windows, and a component reads `context.ReducedMotion` where it reads the density, on the web and on Photon ([the person's settings](DesignSystem#the-persons-settings-mode-contrast-less-motion-and-text-size)). An app built with the SDK writes nothing for it. (#499)
+- **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
 - **A section in its own type:** a `Theme` wrapped around part of a screen whose `TextFamily` or `MonoFamily` differ from the app's sets the faces of every text under it, its code and the components built inside it included, on the web, on Photon and in an email; a family that ships files is declared by the page that uses it ([A section with its own faces](WriteOnceComponents#a-section-with-its-own-faces)). Nothing changes where a section names the app's own faces. (#2300)
 - **A button's, a field's or an action's icon:** a button's leading icon, an icon button's icon, a field's leading
   icon, the culture switcher's icon and a revealed action's icon are each a node, an icon of a pack or a component of
@@ -66,6 +67,32 @@ window.Run(root, theme, ThemeMode.Dark)   // unchanged
 ```
 
 `PhotonTester` and `ComponentTester` gain `reducedMotion` (and `PhotonTester` `contrast`), so a test states the setting a component under test reads ([Testing](Testing)).
+
+### The mode is read from the context, and `IThemeController` only applies one
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="void Apply(ThemeMode? mode)" src="src/eQuantic.UI.Primitives" -->
+
+`IThemeController.Mode` goes, and a component that read it meets CS1061. It answered light on Photon before the
+window opened, and nothing told a component when it changed. Read `context.AppMode` in `Build`, and drop the field
+that kept the mode and the `SetState` that moved it:
+
+```csharp
+// was: private bool _dark = theme.Mode == ThemeMode.Dark;
+//      …  SetState(() => _dark = !_dark);  theme.Apply(_dark ? ThemeMode.Dark : ThemeMode.Light);
+var dark = context.AppMode == ThemeMode.Dark;
+Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Light : ThemeMode.Dark));
+```
+
+- `Apply` takes a `ThemeMode?`: null ends the app's choice and follows the system again. A class of the app's own that
+  implements `IThemeController` meets CS0535 until its `Apply` takes the nullable, and drops its `Mode`.
+- An `IThemeController` registered on the server to answer a mode for each request becomes one line,
+  `options.UseInitialThemeMode(http => …)` ([UseInitialThemeMode](ServerIntegration#useinitialthememode)). The page's
+  colours never asked that controller, and they follow this one.
+- **What an app sees change with no error:** on Windows, iOS and Android a mode the app applied used to be replaced the
+  next time the system changed its own, and now stands. An app that wants the system's back says `Apply(null)`.
+- `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
+
+Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
 
 ### `RenderChannels` takes the theme the page renders with
 

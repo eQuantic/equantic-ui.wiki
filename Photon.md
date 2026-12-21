@@ -310,7 +310,7 @@ outer), and both targets are pinned against those rules rather than against each
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
 
-Every shell states all four settings of [`SystemSettings`](DesignSystem#the-persons-settings-mode-contrast-less-motion-and-text-size) when the app starts, and follows each one its platform announces while the app runs, with no restart and no loss of state. The app writes nothing. The one thing it can fix is the mode (`PhotonOptions.Mode`), which the system's never replaces, and a mode the app switched to through `IThemeController` stays when the person changes any other setting.
+Every shell states all four settings of [`SystemSettings`](DesignSystem#the-persons-settings-mode-contrast-less-motion-and-text-size) when the app starts, and follows each one its platform announces while the app runs, with no restart and no loss of state. The app writes nothing. The one thing it can fix is the mode (`PhotonOptions.Mode`), which the system's never replaces, and a mode the app switched to through `IThemeController` stays until the app switches again: neither the system's own change of mode nor a change of any other setting takes it back, and `Apply(null)` follows the system once more. A component that shows the mode reads it as `context.AppMode` ([A component shows the mode](DesignSystem#a-component-shows-the-mode)).
 
 | | Mode | Contrast | Less motion | Text size |
 |---|---|---|---|---|

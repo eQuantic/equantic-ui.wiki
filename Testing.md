@@ -168,6 +168,7 @@ new ComponentTester(
     width: 400,                                          // dp; 1280 when omitted
     density: Density.Compact,
     reducedMotion: true,                                 // a component reads it from its context; false when omitted
+    mode: ThemeMode.Dark,                                // what a component reads as context.AppMode; light when omitted
     services: services);                                 // what a page's prefetch resolves
 ```
 
@@ -296,6 +297,7 @@ build finds the bun from the app the test project references.
   space, a comma, a semicolon, a backslash or a control character, bare or between quotes, is refused before anything
   is served.
 - **The browser can ask for less motion.** `HydrationOptions.ReducedMotion` is what the browser reports for the person's setting, false unless said. The page hydrates with motion as the server wrote it, since the server cannot know, and settles to what the browser reports right after; `HydrationReport.Html` is the page's body once it settled, so a test reads what the person is shown.
+- **The browser's system can be dark.** `HydrationOptions.SystemMode` is the mode the browser reports for the person's system, light unless said. A page no one chose a mode for is served light, hydrates as it was served, and settles: what [shows the mode](DesignSystem#a-component-shows-the-mode) says dark in `HydrationReport.Html`.
 
 The cases are `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, over the pages of `tests/HydrationSite`.
 

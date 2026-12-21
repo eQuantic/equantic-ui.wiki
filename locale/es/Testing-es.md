@@ -170,6 +170,7 @@ new ComponentTester(
     width: 400,                                          // dp; 1280 when omitted
     density: Density.Compact,
     reducedMotion: true,                                 // un componente lo lee de su contexto; false si se omite
+    mode: ThemeMode.Dark,                                // lo que un componente lee como context.AppMode; claro si se omite
     services: services);                                 // what a page's prefetch resolves
 ```
 
@@ -287,6 +288,7 @@ Una página que se hidrata como la dibujó el servidor devuelve su `HydrationRep
   nombre que no es nombre de cookie, o un valor con un espacio, una coma, un punto y coma, una barra invertida o un
   carácter de control, solo o entre comillas, se rechaza antes de servir nada.
 - **El navegador puede pedir menos movimiento.** `HydrationOptions.ReducedMotion` es lo que el navegador informa del ajuste de la persona, false si no se dice. La página se hidrata con el movimiento como lo escribió el servidor, pues el servidor no puede saberlo, y enseguida se ajusta a lo que el navegador informa; `HydrationReport.Html` es el cuerpo de la página una vez ajustada, de modo que una prueba lee lo que se le muestra a la persona.
+- **El sistema del navegador puede estar en oscuro.** `HydrationOptions.SystemMode` es el modo que el navegador informa del sistema de la persona, claro si no se dice. Una página para la que nadie eligió un modo se sirve en claro, se hidrata como se sirvió y se ajusta: lo que [muestra el modo](DesignSystem-es#un-componente-muestra-el-modo) dice oscuro en `HydrationReport.Html`.
 
 Los casos están en `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, sobre las páginas de `tests/HydrationSite`.
 

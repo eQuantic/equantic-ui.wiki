@@ -327,7 +327,7 @@ reglas en vez de uno contra el otro.
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
 
-Todo shell declara los cuatro ajustes de [`SystemSettings`](DesignSystem-es#los-ajustes-de-la-persona-modo-contraste-menos-movimiento-y-tamaño-del-texto) cuando la app arranca, y sigue cada uno que su plataforma anuncia mientras la app corre, sin reiniciar y sin perder estado. La app no escribe nada. Lo único que puede fijar es el modo (`PhotonOptions.Mode`), que el del sistema nunca reemplaza, y un modo al que la app cambió con `IThemeController` se mantiene cuando la persona cambia cualquier otro ajuste.
+Todo shell declara los cuatro ajustes de [`SystemSettings`](DesignSystem-es#los-ajustes-de-la-persona-modo-contraste-menos-movimiento-y-tamaño-del-texto) cuando la app arranca, y sigue cada uno que su plataforma anuncia mientras la app corre, sin reiniciar y sin perder estado. La app no escribe nada. Lo único que puede fijar es el modo (`PhotonOptions.Mode`), que el del sistema nunca reemplaza, y un modo al que la app cambió con `IThemeController` vale hasta que la app cambie otra vez: ni el cambio de modo del propio sistema ni el de cualquier otro ajuste lo retira, y `Apply(null)` vuelve a seguir el sistema. Un componente que muestra el modo lo lee como `context.AppMode` ([Un componente muestra el modo](DesignSystem-es#un-componente-muestra-el-modo)).
 
 | | Modo | Contraste | Menos movimiento | Tamaño del texto |
 |---|---|---|---|---|

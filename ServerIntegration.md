@@ -49,7 +49,7 @@ builder.Services.AddUI(options => { ... });
 - `IServerRenderingService` - SSR rendering engine
 - `IAppTheme` - The selected write-once theme (`UseTheme(...)`; PhotonTheme by default, see [DesignSystem](DesignSystem))
 - `IComponentAssetProvider<T>` - Auto-scanned from assemblies (see [Assets](Assets))
-- `IThemeController` - The light/dark hand during SSR (`UseInitialThemeMode(...)`); the browser's own takes over at hydration
+- `IThemeController` - The light/dark switch, inert while the server renders; the browser's own takes over at hydration (see [UseInitialThemeMode](#useinitialthememode))
 - `IServerEvents` - A capability that never connects while the server renders; `UseServerEvents(...)` adds the endpoints a page's connection uses (see [Server events](ServerEvents))
 
 ## UIOptions
@@ -84,12 +84,29 @@ options.WithSsr(false);      // Disable
 
 ### UseInitialThemeMode
 
-The light/dark mode the **server** renders in, which is what the browser paints before any
-JavaScript runs. `Light` unless set.
+The light/dark mode a page is served in, which is what the browser paints before any JavaScript
+runs. Unset, the page follows the person's system.
 
 ```csharp
 options.UseInitialThemeMode(ThemeMode.Dark);
 ```
+
+An app that keeps the mode somewhere of its own, a signed-in person's profile or a header, answers it
+for each request, and null follows the system:
+
+```csharp
+options.UseInitialThemeMode(http => http.User.FindFirst("theme")?.Value switch
+{
+    "dark" => ThemeMode.Dark,
+    "light" => ThemeMode.Light,
+    _ => null,
+});
+```
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+
+The page's colours and its components read this one answer: a component that
+[shows the mode](DesignSystem#a-component-shows-the-mode) reads it as `context.AppMode`.
 
 It is a DEFAULT, not a fixed value: a visitor who has toggled the theme carries a cookie
 (`eq-theme`), and that wins. The browser's own controller writes it from `document.cookie`, which
@@ -99,8 +116,9 @@ server**. Remembering in `localStorage` works perfectly and the server cannot se
 the page would arrive in the default mode and be corrected at hydration, which is the flash this
 removes.
 
-An unrecognised cookie value is ignored rather than trusted: it is user-supplied text, and this
-question has exactly two answers.
+A visitor who hands the mode back to their system (`Apply(null)`) is remembered as well, as `system`,
+and that outranks the default too. An unrecognised cookie value is ignored rather than trusted: it is
+user-supplied text.
 
 *Since **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
 
@@ -129,24 +147,12 @@ Note the fence: this is a **build-time** switch. An app that wants to start pers
 visitor accepts a banner needs its own hand on the writing: the framework does not yet expose a
 runtime consent hook.
 
-This exists so nothing has to guess. A component offering a theme toggle resolves `IThemeController`;
-in the browser that is the controller which stamps `data-theme`, but during SSR there is no browser,
-and a component that resolved nothing would have to assume a mode, an assumption that decides the markup
-the reader sees first, so guessing wrong means the first paint is the wrong theme and hydration
-corrects it in front of them.
-
-> **What the toggle reads matters as much as what it writes.** A toggle asks the controller for the
-> current mode and applies the other one, so a controller that reports the wrong mode applies the
-> mode the page is already in: the first click does nothing and the visitor clicks twice. The
-> browser's controller therefore reads, in order: its own inline style (a live choice), then the
-> **computed** `color-scheme` (which is how a server-declared mode arrives, as a stylesheet rule
-> that never appears in `element.style`), then the OS. *Since **0.2.0-preview.12***
-
-Applying a mode on the server is deliberately inert, and the mode is read **per request** rather
-than captured: the controller is a **singleton**, so a captured value would hand one visitor's
-choice to the next visitor's first paint.
-An app that wants per-request memory (a cookie, a header) registers its own `IThemeController`, and
-this one is registered with `TryAdd`, so yours wins.
+**Applying a mode on the server does nothing.** A component that offers a switch takes `IThemeController`
+through its constructor and gets one on the server too, where `Apply` is inert: there is no page on
+screen to switch, and the controller is a **singleton**, so a mode kept in it would be handed to the
+next visitor. The mode of a request has one source, the visitor's cookie and then
+`UseInitialThemeMode`, and a component reads it from its context. In the browser the controller sets
+the page's `color-scheme`, writes the cookie, and the switch is built again wherever it stands.
 
 Individual pages can opt-out:
 

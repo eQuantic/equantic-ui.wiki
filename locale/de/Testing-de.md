@@ -172,6 +172,7 @@ new ComponentTester(
     width: 400,                                          // dp; 1280 when omitted
     density: Density.Compact,
     reducedMotion: true,                                 // eine Komponente liest es aus ihrem Kontext; false, wenn ausgelassen
+    mode: ThemeMode.Dark,                                // was eine Komponente als context.AppMode liest; hell, wenn ausgelassen
     services: services);                                 // what a page's prefetch resolves
 ```
 
@@ -293,6 +294,7 @@ Eine Seite, die so hydriert, wie der Server sie gezeichnet hat, gibt ihren `Hydr
   Leerzeichen, einem Komma, einem Semikolon, einem Backslash oder einem Steuerzeichen, ob für sich oder in
   Anführungszeichen, wird abgelehnt, bevor etwas ausgeliefert wird.
 - **Der Browser kann um weniger Bewegung bitten.** `HydrationOptions.ReducedMotion` ist das, was der Browser zur Einstellung der Person meldet, false, wenn nichts gesagt wird. Die Seite hydriert mit der Bewegung, wie der Server sie geschrieben hat, da der Server sie nicht kennen kann, und stellt sich gleich danach auf das ein, was der Browser meldet; `HydrationReport.Html` ist der Body der Seite, sobald sie sich eingestellt hat, sodass ein Test liest, was die Person sieht.
+- **Das System des Browsers kann dunkel sein.** `HydrationOptions.SystemMode` ist der Modus, den der Browser vom System der Person meldet, hell, wenn nichts gesagt wird. Eine Seite, für die niemand einen Modus gewählt hat, wird hell ausgeliefert, hydriert, wie sie ausgeliefert wurde, und stellt sich ein: Was [den Modus zeigt](DesignSystem-de#eine-komponente-zeigt-den-modus), sagt in `HydrationReport.Html` dunkel.
 
 Die Fälle stehen in `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, über den Seiten von `tests/HydrationSite`.
 

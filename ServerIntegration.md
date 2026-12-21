@@ -49,7 +49,7 @@ builder.Services.AddUI(options => { ... });
 - `IServerRenderingService` - SSR rendering engine
 - `IAppTheme` - The selected write-once theme (`UseTheme(...)`; PhotonTheme by default, see [DesignSystem](DesignSystem))
 - `IComponentAssetProvider<T>` - Auto-scanned from assemblies (see [Assets](Assets))
-- `IThemeController` - The light/dark switch, inert while the server renders; the browser's own takes over at hydration (see [UseInitialThemeMode](#useinitialthememode))
+- `IThemeController` - The light/dark hand during SSR (`UseInitialThemeMode(...)`); the browser's own takes over at hydration
 - `IServerEvents` - A capability that never connects while the server renders; `UseServerEvents(...)` adds the endpoints a page's connection uses (see [Server events](ServerEvents))
 
 ## UIOptions
@@ -91,6 +91,22 @@ runs. Unset, the page follows the person's system.
 options.UseInitialThemeMode(ThemeMode.Dark);
 ```
 
+It is a DEFAULT, not a fixed value: a visitor who has toggled the theme carries a cookie
+(`eq-theme`), and that wins. The browser's own controller writes it from `document.cookie`, which
+costs nothing and needs no round trip per toggle, and the server reads it, which is the whole
+reason it is a cookie and not `localStorage`: the requirement is not "remember" but **tell the
+server**. Remembering in `localStorage` works perfectly and the server cannot see a word of it, so
+the page would arrive in the default mode and be corrected at hydration, which is the flash this
+removes.
+
+An unrecognised cookie value is ignored rather than trusted: it is user-supplied text.
+
+*Since **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
+
+### A mode for each request
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+
 An app that keeps the mode somewhere of its own, a signed-in person's profile or a header, answers it
 for each request, and null follows the system:
 
@@ -103,24 +119,18 @@ options.UseInitialThemeMode(http => http.User.FindFirst("theme")?.Value switch
 });
 ```
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
-
 The page's colours and its components read this one answer: a component that
 [shows the mode](DesignSystem#a-component-shows-the-mode) reads it as `context.AppMode`.
 
-It is a DEFAULT, not a fixed value: a visitor who has toggled the theme carries a cookie
-(`eq-theme`), and that wins. The browser's own controller writes it from `document.cookie`, which
-costs nothing and needs no round trip per toggle, and the server reads it, which is the whole
-reason it is a cookie and not `localStorage`: the requirement is not "remember" but **tell the
-server**. Remembering in `localStorage` works perfectly and the server cannot see a word of it, so
-the page would arrive in the default mode and be corrected at hydration, which is the flash this
-removes.
+A visitor who hands the mode back to their system (`Apply(null)`) is remembered in the cookie as `system`, and
+that outranks this answer as a chosen mode does.
 
-A visitor who hands the mode back to their system (`Apply(null)`) is remembered as well, as `system`,
-and that outranks the default too. An unrecognised cookie value is ignored rather than trusted: it is
-user-supplied text.
-
-*Since **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
+**Applying a mode on the server does nothing.** A component that offers a switch takes `IThemeController`
+through its constructor and gets one on the server too, where `Apply` is inert: there is no page on
+screen to switch, and the controller is a **singleton**, so a mode kept in it would be handed to the
+next visitor. The mode of a request has one source, the visitor's cookie and then
+`UseInitialThemeMode`, and a component reads it from its context. In the browser the controller sets
+the page's `color-scheme`, writes the cookie, and the switch is built again wherever it stands.
 
 ### The theme cookie is configurable, including off
 
@@ -146,13 +156,6 @@ starts from `UseInitialThemeMode` or the OS.
 Note the fence: this is a **build-time** switch. An app that wants to start persisting the moment a
 visitor accepts a banner needs its own hand on the writing: the framework does not yet expose a
 runtime consent hook.
-
-**Applying a mode on the server does nothing.** A component that offers a switch takes `IThemeController`
-through its constructor and gets one on the server too, where `Apply` is inert: there is no page on
-screen to switch, and the controller is a **singleton**, so a mode kept in it would be handed to the
-next visitor. The mode of a request has one source, the visitor's cookie and then
-`UseInitialThemeMode`, and a component reads it from its context. In the browser the controller sets
-the page's `color-scheme`, writes the cookie, and the switch is built again wherever it stands.
 
 Individual pages can opt-out:
 

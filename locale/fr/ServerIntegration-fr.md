@@ -49,7 +49,7 @@ builder.Services.AddUI(options => { ... });
 - `IServerRenderingService` - Le moteur de rendu SSR
 - `IAppTheme` - Le thème à écriture unique sélectionné (`UseTheme(...)` ; PhotonTheme par défaut, voir [DesignSystem](DesignSystem-fr))
 - `IComponentAssetProvider<T>` - Balayé automatiquement depuis les assemblages (voir [Actifs](Assets-fr))
-- `IThemeController` - Le sélecteur clair/sombre, inerte pendant que le serveur rend ; celui du navigateur prend le relais à l'hydratation (voir [UseInitialThemeMode](#useinitialthememode))
+- `IThemeController` - La main du clair/sombre pendant le SSR (`UseInitialThemeMode(...)`) ; celle du navigateur prend le relais à l'hydratation
 - `IServerEvents` - Une capacité qui ne se connecte jamais pendant que le serveur rend ; `UseServerEvents(...)` ajoute les points de terminaison que la connexion d'une page utilise (voir [Événements serveur](ServerEvents-fr))
 
 ## UIOptions
@@ -91,6 +91,22 @@ qu'aucun JavaScript ne tourne. Sans le poser, la page suit le système de la per
 options.UseInitialThemeMode(ThemeMode.Dark);
 ```
 
+C'est un DÉFAUT, pas une valeur fixe : un visiteur qui a basculé le thème porte un cookie
+(`eq-theme`), et celui-là gagne. Le contrôleur propre du navigateur l'écrit depuis `document.cookie`,
+ce qui ne coûte rien et ne demande aucun aller-retour par bascule, et le serveur le lit, ce qui est
+toute la raison pour laquelle c'est un cookie et non `localStorage` : l'exigence n'est pas
+« se souvenir » mais **le dire au serveur**. Se souvenir dans `localStorage` marche parfaitement et le
+serveur n'en voit pas un mot, donc la page arriverait dans le mode par défaut et serait corrigée à
+l'hydratation, ce qui est le scintillement que ceci enlève.
+
+Une valeur de cookie non reconnue est ignorée plutôt que crue : c'est du texte fourni par l'utilisateur.
+
+*Depuis **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
+
+### Un mode pour chaque requête
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+
 Une app qui garde le mode dans un endroit à elle, le profil de la personne connectée ou un en-tête, le
 répond à chaque requête, et null suit le système :
 
@@ -103,24 +119,18 @@ options.UseInitialThemeMode(http => http.User.FindFirst("theme")?.Value switch
 });
 ```
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
-
 Les couleurs de la page et ses composants lisent cette unique réponse : un composant qui
 [montre le mode](DesignSystem-fr#un-composant-montre-le-mode) la lit comme `context.AppMode`.
 
-C'est un DÉFAUT, pas une valeur fixe : un visiteur qui a basculé le thème porte un cookie
-(`eq-theme`), et celui-là gagne. Le contrôleur propre du navigateur l'écrit depuis `document.cookie`,
-ce qui ne coûte rien et ne demande aucun aller-retour par bascule, et le serveur le lit, ce qui est
-toute la raison pour laquelle c'est un cookie et non `localStorage` : l'exigence n'est pas
-« se souvenir » mais **le dire au serveur**. Se souvenir dans `localStorage` marche parfaitement et le
-serveur n'en voit pas un mot, donc la page arriverait dans le mode par défaut et serait corrigée à
-l'hydratation, ce qui est le scintillement que ceci enlève.
+Un visiteur qui rend le mode à son système (`Apply(null)`) est retenu dans le cookie comme `system`, et cela
+l'emporte sur cette réponse comme le fait un mode choisi.
 
-Un visiteur qui rend le mode à son système (`Apply(null)`) est retenu lui aussi, comme `system`, et cela
-l'emporte également sur le défaut. Une valeur de cookie non reconnue est ignorée plutôt que crue : c'est
-du texte fourni par l'utilisateur.
-
-*Depuis **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
+**Appliquer un mode sur le serveur ne fait rien.** Un composant qui offre un sélecteur prend
+`IThemeController` par son constructeur et en reçoit un sur le serveur aussi, où `Apply` est inerte : il
+n'y a pas de page à l'écran à basculer, et le contrôleur est un **singleton**, donc un mode gardé en lui
+passerait au visiteur suivant. Le mode d'une requête a une seule source, le cookie du visiteur puis
+`UseInitialThemeMode`, et un composant le lit dans son contexte. Dans le navigateur, le contrôleur pose le
+`color-scheme` de la page, écrit le cookie, et le sélecteur est construit de nouveau où qu'il se trouve.
 
 ### Le cookie de thème est configurable, y compris coupé
 
@@ -147,13 +157,6 @@ d'`UseInitialThemeMode` ou de l'OS.
 Notez la barrière : ceci est un interrupteur de **compilation**. Une app qui veut commencer à persister
 au moment où un visiteur accepte une bannière a besoin de sa propre main sur l'écriture : le framework
 n'expose pas encore de crochet de consentement à l'exécution.
-
-**Appliquer un mode sur le serveur ne fait rien.** Un composant qui offre un sélecteur prend
-`IThemeController` par son constructeur et en reçoit un sur le serveur aussi, où `Apply` est inerte : il
-n'y a pas de page à l'écran à basculer, et le contrôleur est un **singleton**, donc un mode gardé en lui
-passerait au visiteur suivant. Le mode d'une requête a une seule source, le cookie du visiteur puis
-`UseInitialThemeMode`, et un composant le lit dans son contexte. Dans le navigateur, le contrôleur pose le
-`color-scheme` de la page, écrit le cookie, et le sélecteur est construit de nouveau où qu'il se trouve.
 
 Des pages individuelles peuvent se retirer :
 

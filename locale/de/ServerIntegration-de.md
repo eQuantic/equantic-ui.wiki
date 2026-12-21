@@ -49,7 +49,7 @@ builder.Services.AddUI(options => { ... });
 - `IServerRenderingService` - Die SSR-Rendering-Engine
 - `IAppTheme` - Das gewählte Write-once-Theme (`UseTheme(...)`; PhotonTheme als Vorgabe, siehe [DesignSystem](DesignSystem-de))
 - `IComponentAssetProvider<T>` - Automatisch aus den Assemblys gescannt (siehe [Assets](Assets-de))
-- `IThemeController` - Der Umschalter für hell/dunkel, wirkungslos, während der Server rendert; der des Browsers übernimmt bei der Hydration (siehe [UseInitialThemeMode](#useinitialthememode))
+- `IThemeController` - Die Hand für hell/dunkel während des SSR (`UseInitialThemeMode(...)`); die des Browsers übernimmt bei der Hydration
 - `IServerEvents` - Eine Fähigkeit, die sich nie verbindet, während der Server rendert; `UseServerEvents(...)` fügt die Endpunkte hinzu, die die Verbindung einer Seite nutzt (siehe [Server-Ereignisse](ServerEvents-de))
 
 ## UIOptions
@@ -91,6 +91,22 @@ bevor irgendein JavaScript läuft. Ohne ihn zu setzen, folgt die Seite dem Syste
 options.UseInitialThemeMode(ThemeMode.Dark);
 ```
 
+Es ist eine VORGABE, kein fester Wert: ein Besucher, der das Theme umgeschaltet hat, trägt ein Cookie
+(`eq-theme`), und das gewinnt. Der eigene Controller des Browsers schreibt es aus `document.cookie`,
+was nichts kostet und je Umschaltung keinen Umweg braucht, und der Server liest es, was der ganze
+Grund ist, warum es ein Cookie und nicht `localStorage` ist: die Anforderung ist nicht „sich erinnern“,
+sondern **es dem Server sagen**. Sich in `localStorage` zu erinnern funktioniert einwandfrei und der
+Server sieht kein Wort davon, also käme die Seite im Vorgabemodus an und würde bei der Hydration
+korrigiert, und das ist das Aufblitzen, das dies entfernt.
+
+Ein nicht erkannter Cookie-Wert wird ignoriert statt geglaubt: er ist vom Nutzer gelieferter Text.
+
+*Seit **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
+
+### Ein Modus je Anfrage
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+
 Eine App, die den Modus an einem eigenen Ort hält, im Profil der angemeldeten Person oder in einem
 Header, beantwortet ihn je Anfrage, und null folgt dem System:
 
@@ -103,24 +119,19 @@ options.UseInitialThemeMode(http => http.User.FindFirst("theme")?.Value switch
 });
 ```
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
-
 Die Farben der Seite und ihre Komponenten lesen diese eine Antwort: Eine Komponente, die
 [den Modus zeigt](DesignSystem-de#eine-komponente-zeigt-den-modus), liest sie als `context.AppMode`.
 
-Es ist eine VORGABE, kein fester Wert: ein Besucher, der das Theme umgeschaltet hat, trägt ein Cookie
-(`eq-theme`), und das gewinnt. Der eigene Controller des Browsers schreibt es aus `document.cookie`,
-was nichts kostet und je Umschaltung keinen Umweg braucht, und der Server liest es, was der ganze
-Grund ist, warum es ein Cookie und nicht `localStorage` ist: die Anforderung ist nicht „sich erinnern“,
-sondern **es dem Server sagen**. Sich in `localStorage` zu erinnern funktioniert einwandfrei und der
-Server sieht kein Wort davon, also käme die Seite im Vorgabemodus an und würde bei der Hydration
-korrigiert, und das ist das Aufblitzen, das dies entfernt.
+Ein Besucher, der den Modus an sein System zurückgibt (`Apply(null)`), wird im Cookie als `system` gemerkt, und das
+gewinnt gegen diese Antwort, wie es ein gewählter Modus tut.
 
-Ein Besucher, der den Modus an sein System zurückgibt (`Apply(null)`), wird ebenfalls gemerkt, als
-`system`, und auch das gewinnt gegen die Vorgabe. Ein nicht erkannter Cookie-Wert wird ignoriert statt
-geglaubt: er ist vom Nutzer gelieferter Text.
-
-*Seit **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
+**Einen Modus auf dem Server anzuwenden tut nichts.** Eine Komponente, die einen Umschalter anbietet,
+nimmt `IThemeController` über ihren Konstruktor und bekommt auch auf dem Server einen, wo `Apply`
+wirkungslos ist: Es gibt keine Seite auf einem Bildschirm, die umzuschalten wäre, und der Controller ist
+ein **Singleton**, also ginge ein darin gehaltener Modus an den nächsten Besucher. Der Modus einer Anfrage
+hat eine einzige Quelle, das Cookie des Besuchers und danach `UseInitialThemeMode`, und eine Komponente
+liest ihn aus ihrem Kontext. Im Browser setzt der Controller das `color-scheme` der Seite, schreibt das
+Cookie, und der Umschalter wird neu gebaut, wo immer er steht.
 
 ### Das Theme-Cookie ist konfigurierbar, auch aus
 
@@ -147,14 +158,6 @@ sie nur nicht, also beginnt jeder Besuch bei `UseInitialThemeMode` oder beim Bet
 Beachte die Grenze: dies ist ein Schalter zur **Build-Zeit**. Eine App, die in dem Moment zu speichern
 beginnen will, in dem ein Besucher ein Banner annimmt, braucht ihre eigene Hand am Schreiben: das
 Framework bietet noch keinen Einwilligungs-Haken zur Laufzeit.
-
-**Einen Modus auf dem Server anzuwenden tut nichts.** Eine Komponente, die einen Umschalter anbietet,
-nimmt `IThemeController` über ihren Konstruktor und bekommt auch auf dem Server einen, wo `Apply`
-wirkungslos ist: Es gibt keine Seite auf einem Bildschirm, die umzuschalten wäre, und der Controller ist
-ein **Singleton**, also ginge ein darin gehaltener Modus an den nächsten Besucher. Der Modus einer Anfrage
-hat eine einzige Quelle, das Cookie des Besuchers und danach `UseInitialThemeMode`, und eine Komponente
-liest ihn aus ihrem Kontext. Im Browser setzt der Controller das `color-scheme` der Seite, schreibt das
-Cookie, und der Umschalter wird neu gebaut, wo immer er steht.
 
 Einzelne Seiten können sich herausnehmen:
 

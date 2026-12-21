@@ -169,12 +169,22 @@ new ComponentTester(
     culture: new CultureInfo("pt-BR"),                   // the invariant culture when omitted
     width: 400,                                          // dp; 1280 when omitted
     density: Density.Compact,
-    reducedMotion: true,                                 // un composant le lit dans son contexte ; false si omis
-    mode: ThemeMode.Dark,                                // ce qu'un composant lit comme context.AppMode ; clair si omis
     services: services);                                 // what a page's prefetch resolves
 ```
 
 Sans culture, un test lit la même chose sur toutes les machines.
+
+### Les réglages qu'un composant lit
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ThemeMode mode = ThemeMode.Light" src="src/eQuantic.UI.Testing/ComponentTester.cs" -->
+
+Un composant qui lit dans son contexte les réglages de la personne ou le mode de l'app se teste à chacun :
+
+```csharp
+new ComponentTester(
+    reducedMotion: true,      // context.ReducedMotion ; false si omis
+    mode: ThemeMode.Dark);    // context.AppMode ; clair si omis
+```
 
 ## Comment il dessine
 
@@ -290,10 +300,15 @@ Une page qui s'hydrate comme le serveur l'a dessinée renvoie son `HydrationRepo
   l'envoie aussi. Un nom qui n'est pas un nom de cookie, ou une valeur avec une espace, une virgule, un point-virgule,
   une barre oblique inverse ou un caractère de contrôle, nue ou entre guillemets, est refusé avant que rien ne soit
   servi.
-- **Le navigateur peut demander moins de mouvement.** `HydrationOptions.ReducedMotion` est ce que le navigateur rapporte du réglage de la personne, false si rien n'est dit. La page s'hydrate avec le mouvement tel que le serveur l'a écrit, puisque le serveur ne peut pas le savoir, et se règle aussitôt après sur ce que rapporte le navigateur ; `HydrationReport.Html` est le corps de la page une fois réglée, de sorte qu'un test lit ce que voit la personne.
-- **Le système du navigateur peut être sombre.** `HydrationOptions.SystemMode` est le mode que le navigateur rapporte du système de la personne, clair si rien n'est dit. Une page pour laquelle personne n'a choisi de mode est servie claire, s'hydrate telle qu'elle a été servie et se règle : ce qui [montre le mode](DesignSystem-fr#un-composant-montre-le-mode) dit sombre dans `HydrationReport.Html`.
 
 Les cas sont dans `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, sur les pages de `tests/HydrationSite`.
+
+### Les réglages du navigateur lui-même
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="SystemMode" src="src/eQuantic.UI.Testing/HydrationOptions.cs" -->
+
+- **Le navigateur peut demander moins de mouvement.** `HydrationOptions.ReducedMotion` est ce que le navigateur rapporte du réglage de la personne, false si rien n'est dit. La page s'hydrate avec le mouvement tel que le serveur l'a écrit, puisque le serveur ne peut pas le savoir, et se règle aussitôt après sur ce que rapporte le navigateur ; `HydrationReport.Html` est le corps de la page une fois réglée, de sorte qu'un test lit ce que voit la personne.
+- **Le système du navigateur peut être sombre.** `HydrationOptions.SystemMode` est le mode que le navigateur rapporte du système de la personne, clair si rien n'est dit. Une page pour laquelle personne n'a choisi de mode est servie claire, s'hydrate telle qu'elle a été servie et se règle : ce qui [montre le mode](DesignSystem-fr#un-composant-montre-le-mode) dit sombre dans `HydrationReport.Html`.
 
 ## Pas encore
 

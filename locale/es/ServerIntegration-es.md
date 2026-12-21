@@ -49,7 +49,7 @@ builder.Services.AddUI(options => { ... });
 - `IServerRenderingService` - El motor de renderizado de SSR
 - `IAppTheme` - El tema de escritura única seleccionado (`UseTheme(...)`; PhotonTheme por defecto, ver [DesignSystem](DesignSystem-es))
 - `IComponentAssetProvider<T>` - Autoescaneado de los ensamblados (ver [Activos](Assets-es))
-- `IThemeController` - El selector de claro/oscuro, inerte mientras el servidor renderiza; el propio del navegador toma el relevo en la hidratación (vea [UseInitialThemeMode](#useinitialthememode))
+- `IThemeController` - La mano de claro/oscuro durante el SSR (`UseInitialThemeMode(...)`); la propia del navegador toma el relevo en la hidratación
 - `IServerEvents` - Una capacidad que nunca conecta mientras el servidor renderiza; `UseServerEvents(...)` agrega los endpoints que usa la conexión de una página (ver [Eventos de servidor](ServerEvents-es))
 
 ## UIOptions
@@ -91,6 +91,22 @@ corra cualquier JavaScript. Sin fijarlo, la página sigue el sistema de la perso
 options.UseInitialThemeMode(ThemeMode.Dark);
 ```
 
+Es un VALOR POR DEFECTO, no un valor fijo: un visitante que ha cambiado el tema lleva una cookie
+(`eq-theme`), y esa gana. El controlador propio del navegador la escribe desde `document.cookie`, lo
+cual no cuesta nada y no necesita ida y vuelta por cada cambio, y el servidor la lee, que es toda la
+razón de que sea una cookie y no `localStorage`: el requisito no es «recordar» sino **decírselo al
+servidor**. Recordar en `localStorage` funciona perfectamente y el servidor no puede ver una palabra
+de ello, así que la página llegaría en el modo por defecto y se corregiría en la hidratación, que es
+el destello que esto quita.
+
+Un valor de cookie no reconocido se ignora en vez de confiarse: es texto provisto por el usuario.
+
+*Desde **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
+
+### Un modo para cada petición
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+
 Una app que guarda el modo en un lugar propio, el perfil de quien inició sesión o un encabezado, lo
 responde en cada petición, y null sigue el sistema:
 
@@ -103,24 +119,18 @@ options.UseInitialThemeMode(http => http.User.FindFirst("theme")?.Value switch
 });
 ```
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
-
 Los colores de la página y sus componentes leen esta única respuesta: un componente que
 [muestra el modo](DesignSystem-es#un-componente-muestra-el-modo) la lee como `context.AppMode`.
 
-Es un VALOR POR DEFECTO, no un valor fijo: un visitante que ha cambiado el tema lleva una cookie
-(`eq-theme`), y esa gana. El controlador propio del navegador la escribe desde `document.cookie`, lo
-cual no cuesta nada y no necesita ida y vuelta por cada cambio, y el servidor la lee, que es toda la
-razón de que sea una cookie y no `localStorage`: el requisito no es «recordar» sino **decírselo al
-servidor**. Recordar en `localStorage` funciona perfectamente y el servidor no puede ver una palabra
-de ello, así que la página llegaría en el modo por defecto y se corregiría en la hidratación, que es
-el destello que esto quita.
+Un visitante que devuelve el modo a su sistema (`Apply(null)`) se recuerda en la cookie como `system`, y eso gana a
+esta respuesta como gana un modo elegido.
 
-Un visitante que devuelve el modo a su sistema (`Apply(null)`) también se recuerda, como `system`, y eso
-también gana al valor por defecto. Un valor de cookie no reconocido se ignora en vez de confiarse: es
-texto provisto por el usuario.
-
-*Desde **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
+**Aplicar un modo en el servidor no hace nada.** Un componente que ofrece un selector toma
+`IThemeController` por su constructor y recibe uno también en el servidor, donde `Apply` es inerte: no
+hay página en pantalla que cambiar, y el controlador es un **singleton**, así que un modo guardado en él
+pasaría al siguiente visitante. El modo de una petición tiene una sola fuente, la cookie del visitante y
+después `UseInitialThemeMode`, y un componente lo lee de su contexto. En el navegador el controlador fija
+el `color-scheme` de la página, escribe la cookie, y el selector se construye de nuevo esté donde esté.
 
 ### La cookie de tema es configurable, incluido apagarla
 
@@ -147,13 +157,6 @@ sobrevive, así que cada visita empieza desde `UseInitialThemeMode` o desde el S
 Nota la cerca: esto es un interruptor de **tiempo de compilación**. Una app que quiera empezar a
 persistir en el momento en que un visitante acepta un banner necesita su propia mano en la escritura:
 el framework todavía no expone un gancho de consentimiento en tiempo de ejecución.
-
-**Aplicar un modo en el servidor no hace nada.** Un componente que ofrece un selector toma
-`IThemeController` por su constructor y recibe uno también en el servidor, donde `Apply` es inerte: no
-hay página en pantalla que cambiar, y el controlador es un **singleton**, así que un modo guardado en él
-pasaría al siguiente visitante. El modo de una petición tiene una sola fuente, la cookie del visitante y
-después `UseInitialThemeMode`, y un componente lo lee de su contexto. En el navegador el controlador fija
-el `color-scheme` de la página, escribe la cookie, y el selector se construye de nuevo esté donde esté.
 
 Páginas individuales pueden quedarse fuera:
 

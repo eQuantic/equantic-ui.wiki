@@ -208,8 +208,8 @@ de elevação, opacidade de desabilitado, e o documento em volta dos componentes
 [O documento é do tema](#o-documento-é-do-tema)), selecionada via `AddUI(...).UseTheme(...)` e
 transportada do SSR para o cliente.
 
-**Trocar claro/escuro em tempo de execução é um SERVIÇO**: `IThemeController`, cujo único membro é
-`Apply`, é tomado por construtor como qualquer capacidade, e o componente nunca aprende qual alvo respondeu. O
+**Trocar claro/escuro em tempo de execução é um SERVIÇO**: `IThemeController`
+é tomado por construtor como qualquer capacidade, e o componente nunca aprende qual alvo respondeu. O
 runner nativo repinta a janela contra a outra paleta; o browser vira uma declaração `color-scheme`
 (a paleta web inteira é autorada como pares `light-dark()`, então a troca constrói só o que
 [mostra o modo](#um-componente-mostra-o-modo)).

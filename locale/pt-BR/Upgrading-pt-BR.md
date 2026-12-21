@@ -87,7 +87,7 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `Apply` recebe um `ThemeMode?`: null encerra a escolha do app e volta a seguir o sistema. Uma classe do próprio app
   que implementa `IThemeController` encontra CS0535 até o seu `Apply` receber o anulável, e perde o seu `Mode`.
 - Um `IThemeController` registrado no servidor para responder um modo a cada requisição vira uma linha,
-  `options.UseInitialThemeMode(http => …)` ([UseInitialThemeMode](ServerIntegration-pt-BR#useinitialthememode)). As
+  `options.UseInitialThemeMode(http => …)` ([Um modo para cada requisição](ServerIntegration-pt-BR#um-modo-para-cada-requisição)). As
   cores da página nunca perguntaram àquele controller, e seguem esta.
 - **O que um app vê mudar sem erro algum:** no Windows, no iOS e no Android um modo que o app aplicou era substituído
   na próxima vez que o sistema mudava o dele, e agora vale. Um app que quer o do sistema de volta diz `Apply(null)`.

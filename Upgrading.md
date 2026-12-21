@@ -86,7 +86,7 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `Apply` takes a `ThemeMode?`: null ends the app's choice and follows the system again. A class of the app's own that
   implements `IThemeController` meets CS0535 until its `Apply` takes the nullable, and drops its `Mode`.
 - An `IThemeController` registered on the server to answer a mode for each request becomes one line,
-  `options.UseInitialThemeMode(http => …)` ([UseInitialThemeMode](ServerIntegration#useinitialthememode)). The page's
+  `options.UseInitialThemeMode(http => …)` ([A mode for each request](ServerIntegration#a-mode-for-each-request)). The page's
   colours never asked that controller, and they follow this one.
 - **What an app sees change with no error:** on Windows, iOS and Android a mode the app applied used to be replaced the
   next time the system changed its own, and now stands. An app that wants the system's back says `Apply(null)`.

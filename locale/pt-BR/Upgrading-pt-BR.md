@@ -16,6 +16,7 @@ se valeu a pena atualizar.
 ## Para 0.3.0-preview.2
 
 **O que ficou mais simples.**
+- **As configurações da pessoa chegam a todo frame:** um app Photon segue o tamanho do texto, o menos movimento e o contraste do sistema no iOS, no Android e no Windows, e um componente lê `context.ReducedMotion` onde lê a densidade, na web e no Photon ([as configurações da pessoa](DesignSystem-pt-BR#as-configurações-da-pessoa-modo-contraste-menos-movimento-e-tamanho-do-texto)). Um app feito com o SDK não escreve nada para isso. (#499)
 - **Uma seção com a sua própria tipografia:** um `Theme` em volta de parte de uma tela, cujo `TextFamily` ou `MonoFamily` difere do app, define as fontes de todo texto abaixo dele, o código e os componentes montados lá dentro incluídos, na web, no Photon e num email; uma família que traz arquivos é declarada pela página que a usa ([Uma seção com as suas próprias fontes](WriteOnceComponents-pt-BR#uma-seção-com-as-suas-próprias-fontes)). Nada muda onde a seção nomeia as fontes do próprio app. (#2300)
 - **O ícone de um botão, de um campo ou de uma ação:** o ícone à frente de um botão, o ícone de um botão de ícone, o
   ícone à frente de um campo, o ícone do seletor de cultura e o ícone de uma ação revelada são cada um um nó, um ícone
@@ -39,6 +40,34 @@ se valeu a pena atualizar.
   um contador, na web e no Photon, sem controller a criar nem a descartar
   ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
 - **Uma grade constrói só as linhas à vista:** `SliverGrid(count, gridDelegate, itemBuilder)` dispõe ladrilhos de um só tamanho num `CustomScrollView` ao lado de outros slivers, com os dois delegates do Flutter, uma quantidade fixa de colunas e uma largura máxima de ladrilho, e constrói só as linhas à vista e no cache em volta delas, na web e no Photon ([Listas e dados](ListsAndData-pt-BR#slivergrid-uma-grade-que-constrói-só-as-linhas-à-vista)). (#2066)
+- **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
+
+### Um host montado à mão declara as configurações da pessoa
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
+
+Um app feito com o SDK não muda nada: o seu shell monta o host. Código que monta um `PhotonHost` por conta própria (uma ferramenta, um teste, um host de design) declara as quatro configurações com que o seu frame desenha, num único registro com todo membro `required`, e encontra CS7036 ou CS1503 onde não o fez.
+
+```csharp
+new PhotonHost(root, theme, new SystemSettings { Mode = ThemeMode.Light, Contrast = ContrastLevel.Standard, ReducedMotion = false, TypeScale = 1 }, width, height)
+// era new PhotonHost(root, theme, ThemeMode.Light, width, height)
+
+host.Settings = host.Settings with { Mode = mode };   // era host.Mode = mode;
+```
+
+- `PhotonHost.Settings` substitui `Mode`, `Contrast` e `ReducedMotion`, e o `typeScale` do construtor some: é o `TypeScale` do registro. Atribuir um registro igual não pede nada; outro pede um frame, e constrói de novo só os componentes que leem o que mudou.
+- `PhotonRealizer.Realize` recebe um único `SystemSettings settings` onde recebia `mode`, `contrast`, `typeScale` e `reducedMotion`.
+- O construtor de `MarkupHost` ganha `reducedMotion`, e o de `ComponentContext` um último `reducedMotion`, ambos false quando omitidos.
+- No Windows, `PhotonWindow.Run` recebe um `ThemeMode?` onde recebia um `ThemeMode` e `followSystemTheme`: null segue o modo do sistema, um modo o fixa.
+- `LayoutContext` recebe o menos movimento no construtor (`reducedMotion`), e o seu `ReducedMotion` init-only some: um valor posto por um inicializador chegava depois de o `ComponentContext` do frame ser criado. Escreva `new LayoutContext(…, reducedMotion: true)` onde escrevia `new LayoutContext(…) { ReducedMotion = true }`.
+- No Windows, `WindowsTheme.SystemMode()` e `WindowsTheme.IsColorSetChange(nint)` somem: a única leitura do sistema que o shell faz agora é o seu registro de configurações, que uma janela construída à mão recebe pelo modo null de `PhotonWindow.Run`. `WindowsTheme` mantém a barra de título.
+
+```csharp
+window.Run(root, theme, null)             // era window.Run(root, theme, mode, followSystemTheme: true)
+window.Run(root, theme, ThemeMode.Dark)   // inalterado
+```
+
+`PhotonTester` e `ComponentTester` ganham `reducedMotion` (e `PhotonTester` `contrast`), de modo que um teste declara a configuração que um componente sob teste lê ([Testes](Testing-pt-BR)).
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 
@@ -296,6 +325,34 @@ new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExt
 ```
 
 **Migração:** repasse a extensão que o seu sliver recebeu (`constraints.CrossAxisExtent`) aos slivers que ele guarda. Um `Deconstruct` das constraints lista o membro novo por último. (#2066)
+
+### `With` recebe os records a pôr sobre o tema
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="System.Collections.Generic.IReadOnlyList<object!>? values = null) -> eQuantic.UI.Primitives.IAppTheme!" src="src/eQuantic.UI.Primitives" -->
+
+O `AppThemeExtensions.With` ganha `IReadOnlyList<object>? values = null` como último parâmetro, e a assinatura sem ele saiu. Uma chamada compila como estava escrita, e um projeto compilado contra a antiga é compilado de novo.
+
+```csharp
+theme.With(values: [inks with { Paper = paper }])
+```
+
+### `ThemeBridge.SerializeJson` recebe o escritor de um record
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="System.Func<object!, string!>? writeRecord = null) -> string!" src="src/eQuantic.UI.Web" -->
+
+Código que escreve o JSON de um tema por conta própria passa a função que escreve um record, `ThemeBridge.SerializeJson(theme, record => …)`: o servidor entrega o escritor do resultado de uma Server Action. Um tema que carrega records e é escrito sem a função lança uma exceção que nomeia o tema; um tema sem records escreve o JSON de sempre, e a chamada não precisa do segundo argumento.
+
+### Os papéis claros on-container do Material são o tom 30
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+Um app no `MaterialTheme` vê quatro cores claras mudarem: `on-primary-container`, `on-secondary-container`, `on-tertiary-container` e `on-error-container` passam do tom 10 para o tom 30, como o esquema atual do Google os declara (`#4F378B`, `#4A4458`, `#633B48` e `#8C1D18` no baseline, onde o pacote tinha `#21005D`, `#1D192B`, `#31111D` e `#410E0B`). O Success, o Warning e o Info do SDK seguem o mesmo tom no texto sobre um container. Uma captura de tela que contém uma dessas cores é tirada de novo.
+
+### Um token de cor que o servidor escreve leva as pernas de contraste elevado só quando sobe
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
+
+O `EqJson` escrevia todo `ColorToken` com `MoreLight` e `MoreDark`, iguais às pernas Standard quando o token não declarava nenhuma, e o navegador lia a presença delas como um token que muda no nível de contraste elevado, então um token que uma Server Action devolvia se hidratava numa classe que o servidor nunca escreveu. Um token agora cruza com essas pernas só quando `DiffersAtMore`; código que comparava o JSON de um token com as pernas presentes compara o novo formato.
 
 ---
 

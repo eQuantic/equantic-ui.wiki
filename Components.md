@@ -24,6 +24,8 @@ This page is the component model and the catalog. What the components share has 
 | `StatelessComponent` | Depends only on its properties. Override `Build(ComponentContext)` to return the tree. |
 | `StatefulComponent` | Holds persistent internal state; `SetState` triggers a rebuild. |
 
+Whether the person asked for less motion reaches a component the same way, as `context.ReducedMotion` ([A component asks for less motion](DesignSystem#a-component-asks-for-less-motion)).
+
 `ComponentContext` is the mode-free door everything target-dependent comes through: the theme,
 [Density](DesignSystem), text measurement (`MeasureText`/`MonoAdvance`), and capability services
 taken by constructor (`IThemeController`, `ITextClipboard`, device capabilities). Components author
@@ -68,6 +70,12 @@ Two `Build` cases, and a reader meets both immediately:
 
 An abstract base that declares members and no `Build` is emitted with those members, so a child
 calling into it finds them there.
+
+A base may take arguments, and declare members a subclass implements. `: base(controller)` hands the
+base's constructor what the subclass is built with, as C# hands it, and a member the base declares
+`abstract`, its `Build` included, stays abstract in its twin for the subclass to implement. The
+spreadsheet's views, the grid and its bars, share their lifecycle this way, through `SheetView`.
+(*Since 0.3.0-preview.2*)
 
 What a base may NOT carry is a `[ServerAction]`. The server registers an action under the name of
 the CONCRETE component (it skips abstract types and walks inherited methods), so an action declared

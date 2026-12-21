@@ -47,6 +47,12 @@ Regras de layout que fazem janelas funcionarem em todo lugar (invariantes do SDK
   espaço nunca conta como espaço livre, e o Photon mede o filho de novo no tamanho do viewport. O Flutter
   escreve o mesmo com um `LayoutBuilder` e um `ConstrainedBox(minHeight:)`. Um `CodeEditor` limitado usa
   isso nas duas views de rolagem dele. *Desde 0.2.0-preview.66*.
+- Um `ScrollView` cujo conteúdo não tem nada que receba o teclado, uma página de texto, é ele mesmo uma parada
+  de Tab, para que uma pessoa sem ponteiro possa rolá-lo: as setas do seu eixo movem uma linha, Page Up, Page
+  Down e a barra de espaço uma página (Shift volta), e Home e End vão até as pontas. Um que contém um controle é
+  alcançado pelo controle e não tem parada própria. A parada é decidida pela árvore, antes do layout, como o web
+  precisa decidir ao escrever a página, então uma view cujo conteúdo cabe também é uma parada, igual nos dois
+  alvos. *Desde 0.3.0-preview.2*.
 - A hidratação adota os marcadores `data-eq-*` do framework a partir da árvore do cliente, porque o SSR
   não pode conhecer identidades do lado do cliente, e as varreduras da passada posterior acham os
   elementos delas por eles.
@@ -812,6 +818,12 @@ new DataTable(_columns, rows)
   a mudam de 16 em 16 dp. Uma coluna fica entre a sua `MinWidth` (64 dp) e a sua `MaxWidth` (1024 dp). Uma coluna
   cuja largura o layout decide (`Flex`, `Auto`) não tem alça e fica com o que as outras deixam. Um leitor de tela
   ouve a alça como um separador com a sua largura, na web e no Photon.
+
+Uma tabela que seleciona nomeia as caixas de seleção da sua coluna de seleção para um leitor de tela, na cultura
+do app: "Selecionar todas as linhas" na do cabeçalho, e "Selecionar a linha 2" na de uma linha, pela sua posição
+entre as linhas. Elas não desenham palavras ao lado, então são nomeadas como qualquer `Checkbox` que não desenha
+nenhuma, pelo seu `Label`: `new Checkbox(value, onChanged) { Label = "Aceito os termos" }`.
+*Desde 0.3.0-preview.2*.
 
 Escopo: no Photon um título que não ordena só é movido por um ponteiro, já que não tem controle próprio
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).

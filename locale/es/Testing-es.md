@@ -175,6 +175,42 @@ new ComponentTester(
 
 Sin una cultura, una prueba lee lo mismo en cualquier máquina.
 
+### Si un botón está activado
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
+
+Un botón que alterna, un chip de filtro o un `Pressable` cuyo `selected` declaras, lo dice con el mismo
+`Selected` que tiene una pestaña o una opción: `true` cuando está activado, `false` cuando está
+desactivado y `null` para un botón que no alterna nada, así que una prueba nunca lee "desactivado" en un
+botón corriente.
+
+```csharp
+public sealed class Filters : StatefulComponent
+{
+    private bool _income = true;
+
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children:
+    [
+        Pressable(Text("Income"), () => SetState(() => _income = !_income), selected: _income),
+        Button("Apply", onPressed: () => { }),
+    ]);
+}
+
+[Fact]
+public void AFilterThatIsOn()
+{
+    using var tester = new ComponentTester();
+    tester.Pump(new Filters());
+    Assert.True(tester.Find("Income").Selected);
+
+    tester.Tap("Income");
+    tester.Pump();
+
+    Assert.False(tester.Find("Income").Selected);
+    Assert.Null(tester.Find("Apply").Selected);
+}
+```
+
 ## Cómo dibuja
 
 Cada frame se dibuja como lo dibuja una app viva. El tester guarda el árbol en el `BuildOwner` del
@@ -246,6 +282,22 @@ los tests que miden en él. En xUnit es una línea en el proyecto de pruebas:
 ```
 
 Un tester bombeado desde un segundo hilo mientras otro está montado falla, y dice por qué.
+
+### Lo que anuncia Photon
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
+
+`Semantics` lista lo que un shell de Photon entrega a VoiceOver, a TalkBack o a Narrator en el último
+fotograma, en orden de lectura. Cada parada es un `SemanticNode`: su rol, su nombre en `Label`, su valor
+y los mismos estados que tiene un `Announcement`, así que la pregunta que le haces a la web es la que
+haces aquí.
+
+```csharp
+using var tester = new PhotonTester(width: 360, height: 640);
+tester.Pump(new Filters());
+
+Assert.True(tester.Semantics.Single(stop => stop.Label == "Income").Selected);
+```
 
 ## Una página que se hidrata
 

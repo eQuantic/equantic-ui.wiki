@@ -39,6 +39,10 @@ whether the upgrade was worth taking.
   digits, on the web and on Photon, with no controller to create or dispose
   ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
+- **A test reads whether a button is on:** `Announcement.Selected` answers for a button that toggles, a filter chip or
+  a `Pressable` whose `selected` is stated, where it was always null, and `PhotonTester.Semantics` lists what Photon
+  announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)).
+  A test that expected null of such a button expects its state. (#2624)
 
 ### A host built by hand states the person's settings
 

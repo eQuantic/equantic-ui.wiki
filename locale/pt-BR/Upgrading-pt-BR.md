@@ -40,6 +40,10 @@ se valeu a pena atualizar.
   um contador, na web e no Photon, sem controller a criar nem a descartar
   ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
 - **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
+- **Um teste lê se um botão está ligado:** `Announcement.Selected` responde por um botão que alterna, um chip de filtro
+  ou um `Pressable` cujo `selected` é declarado, onde era sempre null, e `PhotonTester.Semantics` lista o que o Photon
+  anuncia, onde o VoiceOver, o TalkBack e o Narrator agora também ouvem esse estado
+  ([Testes](Testing-pt-BR#se-um-botão-está-ligado)). Um teste que esperava null de um botão assim passa a esperar o estado. (#2624)
 
 ### Um host montado à mão declara as configurações da pessoa
 

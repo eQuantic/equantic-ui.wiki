@@ -317,12 +317,12 @@ Every shell states all four settings of [`SystemSettings`](DesignSystem#the-pers
 | **iOS** | the screen's trait | Increase Contrast, a trait | Reduce Motion, followed through its notification | Dynamic Type: Body's size at the person's size over Body's at the default |
 | **Android** | the night mode, a configuration change the activity handles itself | the contrast level, from Android 14: `Medium` from 1/3 and `More` from 2/3 | "Remove animations", read from the animators' own switch | the font scale, a configuration change the activity handles itself |
 | **Windows** | the apps' light or dark setting | the high contrast feature | client-area animations being off | the text size setting |
-| **macOS** | the window's effective appearance | Increase Contrast | Reduce Motion | 1, as the platform has no text size setting for an app's type |
+| **macOS** | the window's effective appearance | Increase Contrast | Reduce Motion | 1, as macOS offers an app no public read of the person's text size |
 
 - **iOS** follows the mode, the contrast and the text size through one registration for the three traits (the trait-change callback below iOS 17).
 - **Android** follows the animators' switch through its duration-scale listener from Android 13 and an observer of the setting below it, and reads all four again whenever the activity resumes. A change of the font size used to rebuild the activity, and the app's screen and state with it, because the generated launcher did not handle it; the launcher now handles `FontScale` itself, so the app stays on the tab it was on.
 - **Windows** reads all four again whenever the system says a setting or the theme changed, and the title bar follows the mode.
-- **macOS** states all four when its window opens. Following them while the app runs is #1382.
+- **macOS** follows the mode, the contrast and less motion while the window is open: AppKit tells the window's content view that its effective appearance changed, and the workspace posts that its accessibility display options changed. The type scale stays 1: macOS has a text size setting (System Settings > Accessibility > Display > Text size), which applies to the apps that pane lists, all Apple's, and to the system's own surfaces, and Apple gives any other app no public read of it and no announcement of its change.
 - **The web** asks the browser for `prefers-reduced-motion` once and follows its change event ([A component asks for less motion](DesignSystem#a-component-asks-for-less-motion)).
 
 Every text role grows by the type scale up to the ceiling its theme states, so a larger text size never grows a role past what its theme allows. A component reads the setting it needs as `context.ReducedMotion` and `context.TypeScale`.

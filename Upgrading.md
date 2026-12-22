@@ -51,6 +51,9 @@ whether the upgrade was worth taking.
 - **An Android app that reads the network's state says so in one line:** `builder.Capabilities.UseNetworkStatus()` stopped
   the app as it started and asked Android for nothing, and now does its job
   ([Capabilities](Capabilities#the-networks-state-asks-nobody)). (#2689)
+- **A capability the build cannot read is named where it is declared:** one held in a constant of the app's asks for its
+  permission as the member does, and one chosen at run time, which asked for nothing, or given a blank reason, which
+  stopped the app as it started, fails the build with [`EQ3003`](Diagnostics). (#2708)
 
 ### A container's `children` passed by position reaches `key`
 

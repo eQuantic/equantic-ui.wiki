@@ -52,6 +52,9 @@ se valeu a pena atualizar.
 - **Um app de Android que lê o estado da rede diz isso em uma linha:** `builder.Capabilities.UseNetworkStatus()` parava o
   app na partida e não pedia nada ao Android, e agora faz o que diz
   ([Capabilities](Capabilities-pt-BR#o-estado-da-rede-não-pergunta-a-ninguém)). (#2689)
+- **Uma capacidade que o build não consegue ler é apontada onde foi declarada:** a que está numa constante do app pede a
+  permissão como o membro pede, e a que é escolhida em tempo de execução, que não pedia nada, ou tem a razão em branco, que
+  parava o app na partida, falha no build com [`EQ3003`](Diagnostics-pt-BR). (#2708)
 
 ### Os `children` de um contêiner passados por posição chegam a `key`
 

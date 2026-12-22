@@ -171,7 +171,7 @@ Actuellement, le compilateur prend en charge un large éventail de constructions
   - **Filtrage par type** :
     - `Cast<T>()` → passage direct (JavaScript est à typage dynamique)
     - `OfType<T>()` → `filter(($x) => typeof $x === 'type')` pour les primitifs, `filter(($x) => $x instanceof Type)` pour les objets
-      - depuis 0.3.0-preview.2, le test est celui que `x is T` écrit, et `Cast<T>()` convertit ce qu'un cast convertit (voir `OfType<T>()` demande ce que demande `is T`, plus bas)
+      - depuis 0.3.0-preview.3, le test est celui que `x is T` écrit, et `Cast<T>()` convertit ce qu'un cast convertit (voir `OfType<T>()` demande ce que demande `is T`, plus bas)
 - **Async/Await** : mise en correspondance de `Task` avec `Promise` et prise en charge native d'`await`.
 - **Opérateurs C# modernes** : prise en charge des opérateurs et des mots-clés modernes de C#
   - **Affectation avec fusion de nuls** : `x ??= value` → `x ?? (x = value)` - Affecte seulement si nul ou undefined
@@ -889,7 +889,7 @@ filterByType() {
 
 #### `OfType<T>()` demande ce que demande `is T`
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="TypeCheck(ExpressionSyntax typeSyntax, ITypeSymbol? input" src="src/eQuantic.UI.Compiler" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TypeCheck(ExpressionSyntax typeSyntax, ITypeSymbol? input" src="src/eQuantic.UI.Compiler" -->
 
 `OfType<T>()` garde les éléments que `x is T` accepte, par le même test de type, quel que soit `T` : un `long`, un
 `decimal`, un `char`, une énumération, une exception, une interface ou un type nullable. `Cast<T>()` lit chaque élément

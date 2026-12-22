@@ -75,6 +75,10 @@ fora deles (o projeto, a lista de referências, o ficheiro em edição, um buffe
 o desenha, e esse código roda com a conta do servidor. Uma operação que o host acrescenta também não recebe um caminho fora
 das raízes, e pergunta `session.Allows(path)` por um que venha nos seus próprios argumentos.
 
+Os assemblies que uma lista de referências nomeia são lidos onde estão, porque os de um pacote ficam no cache do NuGet, fora
+de qualquer projeto: é a lista que precisa estar dentro de uma raiz. Quanto um pedido pode trazer é o limite do próprio
+servidor para um corpo.
+
 Cada método do protocolo é um `IDesignOperation`, encontrado pelo nome. Um host acrescenta os seus ao lado dos do
 motor com um registro comum, e o motor se recusa a iniciar quando dois respondem ao mesmo método. Um `IPaletteSource`
 acrescenta componentes à paleta, e um `IPropertyOptions` oferece os valores de um tipo que o motor não conhece.

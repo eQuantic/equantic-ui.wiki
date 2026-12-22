@@ -72,6 +72,9 @@ stdio host does: its caller is the machine's own user.
 C# that draws it, and that code runs with the server's account. An operation a host adds is handed no path outside the
 roots either, and asks `session.Allows(path)` about one that comes in its own arguments.
 
+The assemblies a reference list names are read where they are, since a package's live in NuGet's cache, outside any project:
+the list is what has to lie inside a root. How much a request may carry is the server's own limit on a body.
+
 Every method of the protocol is an `IDesignOperation`, found by its name. A host adds its own beside the engine's with
 an ordinary registration, and the engine refuses to start when two answer the same method. An `IPaletteSource` adds
 components to the palette, and an `IPropertyOptions` offers the values of a type the engine knows nothing of.

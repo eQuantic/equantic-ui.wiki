@@ -79,6 +79,10 @@ de la machine lui-même.
 C# qui la dessine, et ce code s'exécute avec le compte du serveur. Une opération ajoutée par l'hôte ne reçoit pas non plus
 de chemin hors des racines, et interroge `session.Allows(path)` pour un chemin venu dans ses propres arguments.
 
+Les assemblies qu'une liste de références nomme sont lus là où ils sont, car ceux d'un paquet se trouvent dans le cache de
+NuGet, hors de tout projet : c'est la liste qui doit se trouver dans une racine. Ce qu'une requête peut porter est la limite
+que le serveur donne lui-même à un corps.
+
 Chaque méthode du protocole est un `IDesignOperation`, trouvé par son nom. Un hôte ajoute les siennes à côté de celles
 du moteur par un enregistrement ordinaire, et le moteur refuse de démarrer quand deux répondent à la même méthode. Un
 `IPaletteSource` ajoute des composants à la palette, et un `IPropertyOptions` propose les valeurs d'un type que le

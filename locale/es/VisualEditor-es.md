@@ -76,6 +76,10 @@ defina `AllowAnyPath`, cosa que solo hace el host stdio: quien lo llama es el pr
 que lo dibuja, y ese código se ejecuta con la cuenta del servidor. Una operación que añade el host tampoco recibe una ruta
 fuera de las raíces, y pregunta `session.Allows(path)` por una que llegue en sus propios argumentos.
 
+Los ensamblados que nombra una lista de referencias se leen donde están, porque los de un paquete viven en la caché de NuGet,
+fuera de cualquier proyecto: es la lista la que debe estar dentro de una raíz. Cuánto puede llevar una petición es el límite
+del propio servidor para un cuerpo.
+
 Cada método del protocolo es un `IDesignOperation`, encontrado por su nombre. Un host añade los suyos junto a los del
 motor con un registro corriente, y el motor se niega a arrancar cuando dos responden al mismo método. Un
 `IPaletteSource` añade componentes a la paleta, y un `IPropertyOptions` ofrece los valores de un tipo que el motor

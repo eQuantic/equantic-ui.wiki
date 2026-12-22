@@ -79,6 +79,10 @@ der Maschine.
 darf, schickt das C#, das ihn zeichnet, und dieser Code läuft unter dem Konto des Servers. Auch eine Operation, die ein Host
 hinzufügt, erhält keinen Pfad außerhalb der Wurzeln und fragt `session.Allows(path)` nach einem aus ihren eigenen Argumenten.
 
+Die Assemblies, die eine Referenzliste nennt, werden dort gelesen, wo sie liegen, denn die eines Pakets liegen im Cache von
+NuGet, außerhalb jedes Projekts: Die Liste muss in einer Wurzel liegen. Wie viel eine Anfrage mitbringen darf, ist die Grenze,
+die der Server selbst für einen Body setzt.
+
 Jede Methode des Protokolls ist eine `IDesignOperation`, die über ihren Namen gefunden wird. Ein Host fügt neben
 denen der Engine eigene mit einer gewöhnlichen Registrierung hinzu, und die Engine startet nicht, wenn zwei dieselbe
 Methode beantworten. Eine `IPaletteSource` fügt der Palette Komponenten hinzu, und eine `IPropertyOptions` bietet die

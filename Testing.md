@@ -244,7 +244,7 @@ drawn as a bar per line, as Flutter's tests draw every glyph as a box, so a box 
 the box CI measures on Linux. `ReadPixelsSrgb()` paints the frame on the CPU, through the reference
 backend the SDK's own goldens are held to.
 
-A `PhotonTester` also states what the person told their system: `contrast` (a `ContrastLevel`, standard when omitted) and `reducedMotion` (false when omitted) beside `mode` and `typeScale`, each with a property of its name, and a component under test reads the last as `context.ReducedMotion`. A `ComponentTester` takes `reducedMotion` too, and the markup it draws is the markup the server's page would carry for that answer.
+A `PhotonTester` also states what the person told their system: `contrast` (a `ContrastLevel`: `Standard` when omitted, or `Medium` or `More` to draw a token's pair for that level) and `reducedMotion` (false when omitted) beside `mode` and `typeScale`, each with a property of its name, and a component under test reads the last as `context.ReducedMotion`. A `ComponentTester` takes `reducedMotion` too, and the markup it draws is the markup the server's page would carry for that answer.
 
 Photon has one UI thread a process, as an app does, so run the tests that measure on it one at a
 time. In xUnit that is one line in the test project:

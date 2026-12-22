@@ -315,7 +315,7 @@ Every shell states all four settings of [`SystemSettings`](DesignSystem#the-pers
 | | Mode | Contrast | Less motion | Text size |
 |---|---|---|---|---|
 | **iOS** | the screen's trait | Increase Contrast, a trait | Reduce Motion, followed through its notification | Dynamic Type: Body's size at the person's size over Body's at the default |
-| **Android** | the night mode, a configuration change the activity handles itself | the contrast level, from Android 14 | "Remove animations", read from the animators' own switch | the font scale, a configuration change the activity handles itself |
+| **Android** | the night mode, a configuration change the activity handles itself | the contrast level, from Android 14: `Medium` from 1/3 and `More` from 2/3 | "Remove animations", read from the animators' own switch | the font scale, a configuration change the activity handles itself |
 | **Windows** | the apps' light or dark setting | the high contrast feature | client-area animations being off | the text size setting |
 | **macOS** | the window's effective appearance | Increase Contrast | Reduce Motion | 1, as the platform has no text size setting for an app's type |
 

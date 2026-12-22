@@ -248,7 +248,7 @@ glyphe comme une boîte, donc une boîte que vous figez sur un Mac est la boîte
 Linux. `ReadPixelsSrgb()` peint le frame sur le CPU, par le backend de référence auquel les goldens du
 SDK lui-même sont tenus.
 
-Un `PhotonTester` déclare aussi ce que la personne a dit à son système : `contrast` (un `ContrastLevel`, standard si omis) et `reducedMotion` (false si omis) à côté de `mode` et `typeScale`, chacun avec une propriété du même nom, et un composant testé lit le dernier comme `context.ReducedMotion`. Un `ComponentTester` prend aussi `reducedMotion`, et le markup qu'il dessine est celui que la page du serveur porterait pour cette réponse.
+Un `PhotonTester` déclare aussi ce que la personne a dit à son système : `contrast` (un `ContrastLevel` : `Standard` si omis, ou `Medium` ou `More` pour dessiner la paire d'un token à ce niveau) et `reducedMotion` (false si omis) à côté de `mode` et `typeScale`, chacun avec une propriété du même nom, et un composant testé lit le dernier comme `context.ReducedMotion`. Un `ComponentTester` prend aussi `reducedMotion`, et le markup qu'il dessine est celui que la page du serveur porterait pour cette réponse.
 
 Photon a un thread d'interface par processus, comme une application, donc exécutez un par un les
 tests qui mesurent dessus. Dans xUnit, c'est une ligne dans le projet de tests :

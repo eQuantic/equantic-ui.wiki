@@ -247,7 +247,7 @@ motor y se dibuja como una barra por línea, como las pruebas de Flutter dibujan
 caja, así que una caja que fijas en un Mac es la caja que la CI mide en Linux. `ReadPixelsSrgb()`
 pinta el frame en la CPU, con el backend de referencia al que se atan los goldens del propio SDK.
 
-Un `PhotonTester` también declara lo que la persona le dijo a su sistema: `contrast` (un `ContrastLevel`, estándar si se omite) y `reducedMotion` (false si se omite) junto a `mode` y `typeScale`, cada uno con una propiedad de su nombre, y un componente bajo prueba lee el último como `context.ReducedMotion`. Un `ComponentTester` también recibe `reducedMotion`, y el markup que dibuja es el que llevaría la página del servidor para esa respuesta.
+Un `PhotonTester` también declara lo que la persona le dijo a su sistema: `contrast` (un `ContrastLevel`: `Standard` si se omite, o `Medium` o `More` para dibujar el par de un token para ese nivel) y `reducedMotion` (false si se omite) junto a `mode` y `typeScale`, cada uno con una propiedad de su nombre, y un componente bajo prueba lee el último como `context.ReducedMotion`. Un `ComponentTester` también recibe `reducedMotion`, y el markup que dibuja es el que llevaría la página del servidor para esa respuesta.
 
 Photon tiene un hilo de UI por proceso, como lo tiene una aplicación, así que ejecuta de uno en uno
 los tests que miden en él. En xUnit es una línea en el proyecto de pruebas:

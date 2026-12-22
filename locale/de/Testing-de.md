@@ -250,7 +250,7 @@ also ist ein Kasten, den du auf einem Mac festhältst, der Kasten, den die CI un
 `ReadPixelsSrgb()` malt den Frame auf der CPU, über das Referenz-Backend, an dem die Goldens des SDK
 selbst gemessen werden.
 
-Ein `PhotonTester` nennt auch, was die Person ihrem System gesagt hat: `contrast` (ein `ContrastLevel`, standardmäßig Standard) und `reducedMotion` (false, wenn ausgelassen) neben `mode` und `typeScale`, jedes mit einer Eigenschaft gleichen Namens, und eine getestete Komponente liest das letzte als `context.ReducedMotion`. Ein `ComponentTester` nimmt ebenfalls `reducedMotion`, und das Markup, das er zeichnet, ist das, was die Seite des Servers für diese Antwort trüge.
+Ein `PhotonTester` nennt auch, was die Person ihrem System gesagt hat: `contrast` (ein `ContrastLevel`: `Standard`, wenn ausgelassen, oder `Medium` oder `More`, um das Paar eines Tokens für diese Stufe zu zeichnen) und `reducedMotion` (false, wenn ausgelassen) neben `mode` und `typeScale`, jedes mit einer Eigenschaft gleichen Namens, und eine getestete Komponente liest das letzte als `context.ReducedMotion`. Ein `ComponentTester` nimmt ebenfalls `reducedMotion`, und das Markup, das er zeichnet, ist das, was die Seite des Servers für diese Antwort trüge.
 
 Photon hat einen UI-Thread pro Prozess, wie eine App, also führe die Tests, die darauf messen,
 einzeln aus. In xUnit ist das eine Zeile im Testprojekt:

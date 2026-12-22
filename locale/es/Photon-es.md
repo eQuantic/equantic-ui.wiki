@@ -332,7 +332,7 @@ Todo shell declara los cuatro ajustes de [`SystemSettings`](DesignSystem-es#los-
 | | Modo | Contraste | Menos movimiento | Tamaño del texto |
 |---|---|---|---|---|
 | **iOS** | el trait de la pantalla | Aumentar contraste, un trait | Reducir movimiento, seguido por su notificación | Dynamic Type: el tamaño de Body al tamaño de la persona sobre el de Body por defecto |
-| **Android** | el modo nocturno, un cambio de configuración que la activity maneja sola | el nivel de contraste, desde Android 14 | «Quitar animaciones», leído del interruptor propio de los animadores | la escala de fuente, un cambio de configuración que la activity maneja sola |
+| **Android** | el modo nocturno, un cambio de configuración que la activity maneja sola | el nivel de contraste, desde Android 14: `Medium` desde 1/3 y `More` desde 2/3 | «Quitar animaciones», leído del interruptor propio de los animadores | la escala de fuente, un cambio de configuración que la activity maneja sola |
 | **Windows** | el ajuste claro u oscuro de las apps | la función de alto contraste | los efectos de animación del área de cliente desactivados | el ajuste de tamaño del texto |
 | **macOS** | la apariencia efectiva de la ventana | Aumentar contraste | Reducir movimiento | 1, pues la plataforma no tiene ajuste de tamaño de texto para el tipo de una app |
 

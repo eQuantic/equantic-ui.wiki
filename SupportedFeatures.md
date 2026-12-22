@@ -173,7 +173,7 @@ maximum with .NET's `ArgumentException`, its values written in the current cultu
 NaN bound is passed over and a negative zero keeps its sign (*Since 0.2.0-preview.73*).
 `Math.Pow` to a whole number from 3 to 1000 is the double nearest the power on every engine, where Safari's own rounds at
 every step, and `Math.ScaleB` answers as .NET does also where its power of two alone is past what a double holds (*Since
-0.3.0-preview.2*).
+0.3.0-preview.3*).
 
 ### Primitives
 

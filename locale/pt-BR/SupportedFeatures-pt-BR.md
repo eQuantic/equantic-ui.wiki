@@ -177,7 +177,7 @@ do máximo com a `ArgumentException` do .NET, com os valores escritos na cultura
 modo que um limite NaN é ignorado e um zero negativo mantém o sinal (*Desde 0.2.0-preview.73*).
 `Math.Pow` elevado a um número inteiro de 3 a 1000 é o double mais próximo da potência em todo motor, onde o do Safari
 arredonda a cada passo, e o `Math.ScaleB` responde como o .NET também onde a sua potência de dois, sozinha, passa do que um
-double guarda (*Desde 0.3.0-preview.2*).
+double guarda (*Desde 0.3.0-preview.3*).
 
 ### Primitivos
 

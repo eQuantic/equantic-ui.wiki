@@ -290,7 +290,19 @@ Die Details je Typ stehen in der Tabelle **.NET-BCL-Abdeckung & Konformität** u
 - ✅ `Console.WriteLine` → `console.log`.
 - ✅ `Math.*` (Min, Max, Abs, Round usw.) → `Math.*`.
 - ✅ `Guid` (`NewGuid`, `Empty`, `Parse`, `TryParse`, `new Guid(text)`) → `crypto.randomUUID()` für eine neue, und ihr kanonischer Text, das kleingeschriebene `D`-Format, für eine, die aus Text in irgendeinem Format gelesen wird, das .NET liest, sodass zwei Schreibweisen einer Guid für `==`, ein Dictionary und eine Menge ein einziger Wert sind (*Seit 0.2.0-preview.60*).
-- ✅ `Regex` → JavaScript-`RegExp`.
+- ✅ `Regex`, `Match`, `Group`, `MatchCollection` und `GroupCollection` (`System.Text.RegularExpressions`), mit den
+  Antworten von .NET (*Seit 0.3.0-preview.2*). Ein Muster wird gelesen, wie .NET es liest: `\w`, `\d` und `\s` sind
+  Unicode, `$` und `.` halten nur an einem Zeilenvorschub, `\A`, `\z` und `\Z` funktionieren, die Gruppen werden
+  nummeriert, wie .NET sie nummeriert, eine Ersetzung liest `$1`, `${name}` und den Rest nach den Regeln von .NET, und
+  die Groß- und Kleinschreibung wird angeglichen, wie die Kultur sie angleicht. Eine Seite, die nie eine Regex
+  verwendet, lädt nichts davon.
+  - ⚠️ Was die Engine des Browsers nicht wie .NET abgleichen kann, wirft beim Erstellen des Musters
+    `NotSupportedException`, statt anders abzugleichen: `RightToLeft`, `\G`, eine Bedingung, eine Ausgleichsgruppe, ein
+    Unicode-Block mit Namen, ein Gruppenname, den zwei Gruppen teilen, ein Rückverweis unter `IgnoreCase`, in einem
+    Lookbehind oder auf eine Gruppe, die vielleicht nichts abgeglichen hat, eine Gruppe, die eine Schleife ohne Wert
+    lassen kann, und eine Schleife, deren Rumpf nichts abgleichen kann.
+  - ❌ `Captures`, die Span-Mitglieder (`EnumerateMatches`) und `[GeneratedRegex]` lehnt der Build ab. Das Zeitlimit des
+    Abgleichs wird angenommen und nicht durchgesetzt.
 
 ---
 

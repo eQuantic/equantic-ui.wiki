@@ -87,7 +87,7 @@ language the app was written in: every frame of its call stack is C#, or is name
   and one an asynchronous method raised that nothing awaited says so under the message.
 - **A frame of your app is its C#**: the file and line its module's map leads to, with the C# around
   the first one as the source context. A module built without a map (a configuration other than
-  Debug, or `EQuanticSourceMaps` set to `none`) is named by its C# type, with no line.
+  Debug, or `EqSourceMaps` set to `none`) is named by its C# type, with no line.
 - **A frame inside the SDK is named as the SDK's**: by the SDK's own C# file and line where the SDK's
   C# was transpiled into its runtime (`eQuantic.UI.Sheet/Editing/SheetController.cs:412`), and by the
   runtime's module elsewhere (`eQuantic.UI runtime › shared/lowering`). Those frames are dimmed and
@@ -145,10 +145,10 @@ came from, so the browser's debugger shows the C# itself.
 
 ### Source Maps
 
-What a module's map carries is the `EQuanticSourceMaps` property, and its default follows the
+What a module's map carries is the `EqSourceMaps` property, and its default follows the
 configuration:
 
-| `EQuanticSourceMaps` | Default for | What the build writes |
+| `EqSourceMaps` | Default for | What the build writes |
 | --- | --- | --- |
 | `full` | Debug | a map beside each module, linked from it, with the C# inside, for the browser's debugger |
 | `external` | (opt in) | a map without the C# and without the link, for an error reporter that uploads maps itself; bun's `debugId` is kept |
@@ -160,7 +160,7 @@ takes no map from the compiler's output. To keep maps for a deployed build, writ
 
 ```xml
 <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-  <EQuanticSourceMaps>external</EQuanticSourceMaps>
+  <EqSourceMaps>external</EqSourceMaps>
 </PropertyGroup>
 ```
 
@@ -328,7 +328,7 @@ dotnet build -v:detailed
 
 Look for:
 
-- `CompileEQuanticUI` target duration
+- `EqCompile` target duration
 - Number of components compiled
 - TypeScript generation time
 - Bun bundling time
@@ -339,7 +339,7 @@ Look for:
 
 **Symptom**: `boot()` never executes, `GET /_equantic/runtime.js` returns 404
 
-**Solution**: the browser is answered by the Server, not by the file in `wwwroot/_equantic/`: `app.MapUI()` maps `/_equantic/runtime.js` to the bundle the **eQuantic.UI.Server** assembly embeds. A 404 comes either from that endpoint, whose response then names the resources the assembly does carry, or from no endpoint at all, so check that `app.MapUI()` runs. The build's own copy, `wwwroot/_equantic/runtime.js`, is the same bytes for the tools that load the modules outside a server; the `CopyEQuanticRuntime` target takes it from the Server package, and the build fails with "the served runtime was not found" when it cannot (see [Package Architecture](PackageArchitecture))
+**Solution**: the browser is answered by the Server, not by the file in `wwwroot/_equantic/`: `app.MapUI()` maps `/_equantic/runtime.js` to the bundle the **eQuantic.UI.Server** assembly embeds. A 404 comes either from that endpoint, whose response then names the resources the assembly does carry, or from no endpoint at all, so check that `app.MapUI()` runs. The build's own copy, `wwwroot/_equantic/runtime.js`, is the same bytes for the tools that load the modules outside a server; the `EqCopyRuntime` target takes it from the Server package, and the build fails with "the served runtime was not found" when it cannot (see [Package Architecture](PackageArchitecture))
 
 ```bash
 # The copy comes from the Server package (not the SDK's)
@@ -368,7 +368,7 @@ dotnet build -v:n
 
 **Solution**:
 
-1. Build in Debug, or set `EQuanticSourceMaps` to `full`: a build in any other configuration writes no map, and an `external` map is not linked from its module, so the browser does not find it on its own
+1. Build in Debug, or set `EqSourceMaps` to `full`: a build in any other configuration writes no map, and an `external` map is not linked from its module, so the browser does not find it on its own
 2. Check that `.map` files exist in `wwwroot/_equantic/`
 3. Enable source maps in browser DevTools settings
 4. Clear browser cache and rebuild
@@ -382,7 +382,7 @@ dotnet build -v:n
 
 1. Is the app running in Development? The page logs `[eQuantic.UI] Running in DEVELOPMENT mode` to the console when it is.
 2. Is it the browser's `ResizeObserver loop` notice? The overlay ignores it on purpose: it is no error of the app or the SDK.
-3. The call stack names your modules but no C# lines: build in Debug, or set `EQuanticSourceMaps` to `full`.
+3. The call stack names your modules but no C# lines: build in Debug, or set `EqSourceMaps` to `full`.
 
 ## 🎯 Best Practices
 
@@ -391,7 +391,7 @@ dotnet build -v:n
 1. **Use Logger Liberally**: Add debug logs during development, they're free in production
 2. **Test Both Modes**: Always test with `Development` and `Production` environment
 3. **Monitor Network**: Keep DevTools Network tab open to catch failed Server Actions
-4. **Source Maps Come with Debug**: a Debug build writes them (`EQuanticSourceMaps` is `full` there), so there is nothing to enable
+4. **Source Maps Come with Debug**: a Debug build writes them (`EqSourceMaps` is `full` there), so there is nothing to enable
 5. **Use Error Overlay**: Don't suppress errors - let the overlay show them
 
 ### Production Debugging
@@ -401,7 +401,7 @@ For production issues:
 1. **Server Logs**: Check ASP.NET Core logs for Server Action errors
 2. **Browser Console**: Only `warn` and `error` logs appear
 3. **Sentry/AppInsights**: Integrate error tracking services
-4. **Source Maps**: a publish ships none. Build with `EQuanticSourceMaps=external` and upload the maps it writes in `wwwroot/_equantic/` to your error tracker; never serve a `full` map from a web root, since it is the component's source
+4. **Source Maps**: a publish ships none. Build with `EqSourceMaps=external` and upload the maps it writes in `wwwroot/_equantic/` to your error tracker; never serve a `full` map from a web root, since it is the component's source
 
 ### Debugging Checklist
 

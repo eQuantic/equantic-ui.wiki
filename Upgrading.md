@@ -13,6 +13,38 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.3
+
+**What got simpler.**
+- **A button, a checkbox, a chip, a pressable or a link is one call:** `Button("Save", onPressed: Save, disabled: !valid)`,
+  `Checkbox(any, ToggleAll, "Select all", indeterminate: some)` and `Link("/docs", title, keepsPosition: true)`, where a
+  screen wrote an initializer. (#2143)
+
+### A button's, a toggle's, a pressable's and a link's knobs are arguments
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool keepsPosition = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Button("Save", onPressed: Save, disabled: !valid, loading: saving)      // was: new Button("Save", onPressed: Save) { Disabled = !valid, Loading = saving }
+IconButton(Icon(Icons.Heart), "Like", onPressed: Like, selected: liked)  // was: new IconButton(…) { Selected = liked }
+Checkbox(any, ToggleAll, "Select all", indeterminate: some)              // was: new Checkbox(any, ToggleAll, "Select all") { Indeterminate = some }
+Chip("Paid", ChipKind.Tag, variant: Variant.Success)                     // was: new Chip("Paid", ChipKind.Tag) { Variant = Variant.Success }
+SegmentedControl(ranges, range, Pick, stretch: false, size: SizeVariant.Small)
+// was: new SegmentedControl(ranges, range, Pick) { Stretch = false, Size = SizeVariant.Small }
+Pressable(row, Open, label: "Open", initialFocus: true)                  // was: new Pressable(row, Open) { Label = "Open", InitialFocus = true }
+Link("/docs/Storage", title, keepsPosition: true)                        // was: new Link("/docs/Storage", title) { KeepsPosition = true }
+```
+
+`Button`'s `Disabled`, `Expand`, `InitialFocus` and `Loading`, `IconButton`'s `Disabled` and `Selected`, `Checkbox`'s
+`Disabled`, `Label`, `Error` and `Indeterminate`, `Chip.Variant`, `SegmentedControl`'s `Stretch`, `Size` and `Disabled`,
+`Pressable`'s nine knobs (`Label`, `Selected`, `Disabled`, `Expanded`, `Role`, `CanRequestFocus`, `InitialFocus`,
+`Mixed` and `TreePlace`) and `Link`'s four (`Label`, `Current`, `OpensBeside` and `KeepsPosition`) are read-only. Each
+constructor takes them as optional parameters after the ones it had, and its factory mirrors them, so a positional call
+compiles unchanged. `Pressable.OnPressed` and `Link.Destination`, already constructor parameters, are read-only too.
+An initializer that set one no longer compiles (CS0200): pass it by name instead. (#2143)
+
+---
+
 ## To 0.3.0-preview.2
 
 **What got simpler.**
@@ -45,9 +77,6 @@ whether the upgrade was worth taking.
 - **A draggable, an adjustable, a stepper or a picker is one call:** `Draggable(sheet, axis: DragAxis.Horizontal, min: -96)`,
   `Stepper(count, Set, min: 1, max: 9)` and `DatePicker(day, Pick, disabled: true)`, where a screen wrote an
   initializer. (#2144, #2149)
-- **A button, a checkbox, a chip, a pressable or a link is one call:** `Button("Save", onPressed: Save, disabled: !valid)`,
-  `Checkbox(any, ToggleAll, "Select all", indeterminate: some)` and `Link("/docs", title, keepsPosition: true)`, where a
-  screen wrote an initializer. (#2143)
 - **A grid builds only the rows in view:** `SliverGrid(count, gridDelegate, itemBuilder)` lays tiles of one size in a `CustomScrollView` beside other slivers, with Flutter's two delegates, a fixed count of columns and a maximum width of a tile, and builds only the rows in view and in the cache around them, on the web and on Photon ([Lists and Data](ListsAndData#slivergrid-a-grid-that-builds-only-the-rows-in-view)). (#2066)
 - **A node keyed without `new`:** every factory takes the node's `key` as its last tail, the SDK's and the ones
   generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
@@ -427,29 +456,6 @@ optional parameters after the ones it had, and its factory mirrors them, so a po
 `Draggable.OnReleased` and `Adjustable.OnAdjust`, already constructor parameters, are read-only too. An initializer
 that set one no longer compiles, with CS0200 for `Draggable`, `Adjustable` and `Stepper` and CS0272 for the calendar
 and the pickers, whose setters stay private: pass it by name instead. (#2144, #2149)
-
-### A button's, a toggle's, a pressable's and a link's knobs are arguments
-
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool keepsPosition = false" src="src/eQuantic.UI.Primitives" -->
-
-```csharp
-Button("Save", onPressed: Save, disabled: !valid, loading: saving)      // was: new Button("Save", onPressed: Save) { Disabled = !valid, Loading = saving }
-IconButton(Icon(Icons.Heart), "Like", onPressed: Like, selected: liked)  // was: new IconButton(…) { Selected = liked }
-Checkbox(any, ToggleAll, "Select all", indeterminate: some)              // was: new Checkbox(any, ToggleAll, "Select all") { Indeterminate = some }
-Chip("Paid", ChipKind.Tag, variant: Variant.Success)                     // was: new Chip("Paid", ChipKind.Tag) { Variant = Variant.Success }
-SegmentedControl(ranges, range, Pick, stretch: false, size: SizeVariant.Small)
-// was: new SegmentedControl(ranges, range, Pick) { Stretch = false, Size = SizeVariant.Small }
-Pressable(row, Open, label: "Open", initialFocus: true)                  // was: new Pressable(row, Open) { Label = "Open", InitialFocus = true }
-Link("/docs/Storage", title, keepsPosition: true)                        // was: new Link("/docs/Storage", title) { KeepsPosition = true }
-```
-
-`Button`'s `Disabled`, `Expand`, `InitialFocus` and `Loading`, `IconButton`'s `Disabled` and `Selected`, `Checkbox`'s
-`Disabled`, `Label`, `Error` and `Indeterminate`, `Chip.Variant`, `SegmentedControl`'s `Stretch`, `Size` and `Disabled`,
-`Pressable`'s nine knobs (`Label`, `Selected`, `Disabled`, `Expanded`, `Role`, `CanRequestFocus`, `InitialFocus`,
-`Mixed` and `TreePlace`) and `Link`'s four (`Label`, `Current`, `OpensBeside` and `KeepsPosition`) are read-only. Each
-constructor takes them as optional parameters after the ones it had, and its factory mirrors them, so a positional call
-compiles unchanged. `Pressable.OnPressed` and `Link.Destination`, already constructor parameters, are read-only too.
-An initializer that set one no longer compiles (CS0200): pass it by name instead. (#2143)
 
 ### `ScrollView.OnViewportChanged` reports the viewport's `Size`
 

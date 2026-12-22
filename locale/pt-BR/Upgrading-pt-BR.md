@@ -39,12 +39,46 @@ se valeu a pena atualizar.
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
   um contador, na web e no Photon, sem controller a criar nem a descartar
   ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
+- **Um nó com chave sem `new`:** toda fábrica recebe a `key` do nó como a sua última cauda, as do SDK e as geradas
+  para os seus componentes, e uma lista com a chave do que mostra mantém o elemento de cada item, o seu foco e o seu
+  estado quando uma reconstrução a reordena, na web e no Photon ([Toda fábrica recebe uma chave](DeclarativeSurface-pt-BR#toda-fábrica-recebe-uma-chave)). (#2500)
 - **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
 - **Uma expressão regular responde como a do .NET:** `Regex`, seus matches, grupos, substituições e `Split` atravessam
   para o navegador, onde um padrão era recusado pelo build ou, em `Regex.IsMatch(texto, padrão)`, lido como o JavaScript
   o lê: `\w` aceita `é` e `$` para só no line feed em todos os alvos. Um padrão que o navegador não consegue casar como
   o .NET lança `NotSupportedException` quando é construído
   ([Recursos suportados](SupportedFeatures-pt-BR)). (#1131)
+
+### Os `children` de um contêiner passados por posição chegam a `key`
+
+Toda fábrica agora recebe `key` antes dos `children` finais de um contêiner, então uma chamada que passava `children`
+por posição, depois de todos os outros argumentos, entrega a coleção a `key`, e o compilador a recusa (CS1503, uma
+coleção não é uma `string`). Dê-lhe o nome, como toda chamada documentada faz:
+
+```csharp
+Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default, default, children: [ … ])
+// antes: Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default, default, [ … ])
+```
+
+Uma fábrica gerada para um componente do próprio app recebe `key` da mesma forma, antes de `children` finais que têm
+um valor por omissão. Um componente cujo construtor recebe um parâmetro chamado `key` o mantém como o que a sua
+fábrica espelha. (#2500)
+
+### Uma fábrica entregue pelo nome é escrita como lambda
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="string? key = null, VisualNode[]? children = null" src="src/eQuantic.UI.Components" -->
+
+Uma fábrica só com parâmetros obrigatórios podia ser entregue pelo nome, como em `Select(Mermaid)`. Agora ela tem um
+`key` opcional, e o C# não faz um delegate de um método cujos parâmetros opcionais o delegate deixa de fora: CS0411, ou
+CS0123 onde o tipo do delegate está escrito. Chame-a numa lambda. Vale para as fábricas do SDK e para as geradas para os
+componentes do próprio app:
+
+```csharp
+Column(children: [.. sources.Select(source => Mermaid(source))])
+// antes: Column(children: [.. sources.Select(Mermaid)])
+```
+
+Um componente entregue assim guarda o seu lugar na lista, não o seu item: aproveite e dê-lhe um `key`. (#2500)
 
 ### Um host montado à mão declara as configurações da pessoa
 

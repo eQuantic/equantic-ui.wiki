@@ -78,6 +78,42 @@ Un peso, una base o un shrink negativos se rechazan donde se escriben, con una
 Un `Spacer` no tiene hijo cuyo tamaño conservar, así que su peso es 1 o más, como el de Flutter:
 `Spacer(0)` se rechaza igual, y un hueco rígido es `Gap(dp)`.
 
+#### Una parte la llena su hijo
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class DeclaredSize" src="src/eQuantic.UI.Primitives" -->
+
+Una parte es un espacio reservado, y un hijo que no declara un tamaño propio lo llena en los dos ejes, en la web y en
+Photon, ya sea una caja, una lista, un botón o un texto:
+
+```csharp
+var editor = Column(width: SizeValue.Fill, height: SizeValue.Fill, children: [
+    Toolbar(),
+    Flexible(Row(cross: CrossAlign.Stretch, width: SizeValue.Fill, children: [
+        Flexible(EditorPane()),
+        Flexible(PreviewPane()),
+    ])),
+]);
+```
+
+Ningún panel declara una altura, y los dos llegan al final de la columna. Una lista en una parte es tan alta como la parte,
+y se desplaza dentro de ella. En el otro eje del contenedor, la parte tiene el tamaño que el contenedor le da:
+`CrossAlign.Stretch` le da la fila o la columna entera, y cualquier otra alineación, el tamaño del propio hijo.
+
+Un hijo que declara un ancho o una altura lo conserva, al inicio de su parte. Un control alrededor de su contenido, un
+`Pressable` o un `Link`, se dispone como su contenido, así que en una parte llena una pulsación en cualquier punto es una
+pulsación del control. Un `Pinned` sigue siendo tan alto como su contenido, porque viaja dentro de su parte mientras la
+página se desplaza.
+
+Es lo que Flutter llama `Expanded`, y no hay un segundo nodo para un hijo que no llena. Para conservar un hijo al tamaño de
+su contenido, ponlo en un `Row`, un `Column` o un `Stack`, que llena la parte y lo alinea allí:
+
+```csharp
+var footer = Row(width: SizeValue.Fill, children: [
+    Flexible(Row(children: [Button("Save")])),
+    Text("Saved"),
+]);
+```
+
 ### Construir un hijo contra su propia caja: `LayoutBuilder`, `BoxConstraints` y `ConstrainedBox`
 
 *Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class LayoutBuilder" src="src/eQuantic.UI.Primitives" -->

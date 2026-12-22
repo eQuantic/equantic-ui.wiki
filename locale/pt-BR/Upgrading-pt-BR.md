@@ -363,6 +363,23 @@ Um app no `MaterialTheme` vê quatro cores claras mudarem: `on-primary-container
 
 O `EqJson` escrevia todo `ColorToken` com `MoreLight` e `MoreDark`, iguais às pernas Standard quando o token não declarava nenhuma, e o navegador lia a presença delas como um token que muda no nível de contraste elevado, então um token que uma Server Action devolvia se hidratava numa classe que o servidor nunca escreveu. Um token agora cruza com essas pernas só quando `DiffersAtMore`; código que comparava o JSON de um token com as pernas presentes compara o novo formato.
 
+### O filho de um `Flexible` preenche a sua parte também na web
+
+Na web, um `Flexible` dava ao filho a largura da sua parte e o deixava com a altura do conteúdo, onde o Photon preenchia a
+parte nos dois eixos. Agora os dois preenchem (#2590). Um filho com `Width` ou `Height` a mantém, e o que uma página já
+esticava à mão continua igual. O que muda é um filho sem nenhuma das duas: numa linha que estica, ou numa coluna de altura
+fixa, ele tem a altura da sua parte, e um botão ou um link tem a largura dela.
+
+Onde um filho precisa manter o tamanho do seu conteúdo, coloque-o num `Row`, num `Column` ou num `Stack`, que preenche a
+parte e o alinha:
+
+```csharp
+Flexible(Button("Save"))                      // tão largo quanto a sua parte
+Flexible(Row(children: [Button("Save")]))     // tão largo quanto o rótulo, no início da parte
+```
+
+Um `Pinned` não precisa de nada: ele continua com a altura do seu conteúdo numa parte, e também numa linha que estica.
+
 ---
 
 ## Para 0.3.0-preview.1

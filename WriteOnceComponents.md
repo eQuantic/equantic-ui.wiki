@@ -77,6 +77,41 @@ A negative weight, basis or shrink is refused where it is written, with an
 A `Spacer` has no child to keep a size for, so its weight is 1 or more, as Flutter's is: `Spacer(0)`
 is refused the same way, and a rigid gap is `Gap(dp)`.
 
+#### A share is filled by its child
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class DeclaredSize" src="src/eQuantic.UI.Primitives" -->
+
+A share is a slot, and a child that states no size of its own fills it on both axes, on the web and on Photon, whether it
+is a box, a list, a button or a text:
+
+```csharp
+var editor = Column(width: SizeValue.Fill, height: SizeValue.Fill, children: [
+    Toolbar(),
+    Flexible(Row(cross: CrossAlign.Stretch, width: SizeValue.Fill, children: [
+        Flexible(EditorPane()),
+        Flexible(PreviewPane()),
+    ])),
+]);
+```
+
+Neither pane names a height, and both reach the bottom of the column. A list in a share is as tall as the share, and
+scrolls inside it. Across the container, the share is as large as the container makes it: `CrossAlign.Stretch` gives it
+the whole row or column, and any other alignment the child's own size.
+
+A child that states a width or a height keeps it, at the start of its share. A control around its content, a `Pressable`
+or a `Link`, is laid out as its content is, so in a filled share a press anywhere is a press of the control. A `Pinned`
+stays as tall as its content, because it travels inside its share as the page scrolls.
+
+This is what Flutter calls `Expanded`, and there is no second node for a child that does not fill. To keep a child at its
+content's size, put it in a `Row`, a `Column` or a `Stack`, which fills the share and aligns it there:
+
+```csharp
+var footer = Row(width: SizeValue.Fill, children: [
+    Flexible(Row(children: [Button("Save")])),
+    Text("Saved"),
+]);
+```
+
 ### Building a child against its own box: `LayoutBuilder`, `BoxConstraints` and `ConstrainedBox`
 
 *Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class LayoutBuilder" src="src/eQuantic.UI.Primitives" -->

@@ -294,7 +294,7 @@ Eine Komponente, die einen eigenen Service der App über ihren Konstruktor erhä
 |---|---|---|
 | `EQ2116` | Ein Service, den der Browser auflöst, kann dort nicht gebaut werden: Eine Komponente braucht einen Service der App, den `Program.cs` nicht registriert (`AddSingleton`, `AddScoped`, `AddTransient` oder ihre `TryAdd`-Formen), nur als etwas registriert, das der Server ausführt (eine Factory, eine Instanz), oder mehr als einmal registriert; oder seine Implementierung hat keinen öffentlichen Konstruktor, erhält einen Parameter, den kein Container liefert, hat zwei öffentliche Konstruktoren mit den meisten Parametern, zwischen denen der Container nicht wählen kann, oder hängt über ihre eigenen Registrierungen von sich selbst ab; oder die App deklariert zwei Interfaces gleichen Namens, die der nach dem Namen geschlüsselte Container des Browsers nicht unterscheiden kann. Gelesen in den Quellen der App und den Projekten, die sie referenziert. | Registrieren Sie die Klasse selbst, `builder.Services.AddSingleton<IService, Service>()`, einmal; geben Sie einem Konstruktorparameter, der kein Service ist, einen Standardwert; oder deklarieren Sie den Parameter der Komponente als `IService?`, wenn sie ohne ihn arbeiten kann. |
 
-## EQ3001–EQ3007: der Photon-App-Generator
+## EQ3001–EQ3008: der Photon-App-Generator
 
 | Code | Bedeutung |
 |---|---|
@@ -305,6 +305,7 @@ Eine Komponente, die einen eigenen Service der App über ihren Konstruktor erhä
 | `EQ3005` | Eine Bundle-Tatsache muss konstant sein: die Info.plist wird zur Build-Zeit geschrieben, also erreicht ein zur Laufzeit gebautes Argument das Manifest der App nie. Jedes der Argumente zählt, und was die Methode auch nimmt: eine Zeichenkette, ein bool, ein `AppCategory`. |
 | `EQ3006` | Eine Photon-App schreibt ihren eigenen Einstiegspunkt. Das SDK erzeugt einen aus `CreateApp`, also hat eine App, die ihr `Main` (oder ihre Top-Level-Anweisungen) behielt, zwei, was der Compiler als `CS0017` gegen eine generierte Datei meldet, die die App nie gesehen hat. Lösche das der App: was es zuerst tat, gehört in `CreateApp`, die einzige Hälfte, die Android ausführt. |
 | `EQ3007` | Ein Schema, das eine Telefon-App öffnet, muss eine Konstante sein. Ein Telefon antwortet `CanOpen` nur für die Schemata, die sein Manifest auflistet (`LSApplicationQueriesSchemes` unter iOS, `queries` unter Android), und das Manifest wird zur Build-Zeit geschrieben, also würde ein an `builder.Workspace.Opens(…)` oder an `OpenUrlPolicy.Allowing(…)` übergebenes Schema, das zur Laufzeit gebaut wird, seine Links öffnen und ihm würde dennoch gesagt, nichts öffne sie. Nur dort gemeldet, wo ein Manifest geschrieben wird: eine Desktop-App liest die Zeile allein zur Laufzeit. |
+| `EQ3008` | Noch keine API des SDK nutzt diese Fähigkeit (`Microphone`, `PhotoLibraryAdd`, `Contacts`, `Notifications`). App Review und Google Play lehnen eine App ab, die eine Berechtigung anfordert, die sie nicht nutzt, daher wird die Deklaration abgelehnt, statt ins Manifest geschrieben zu werden. Entfernen Sie sie, bis die API kommt. |
 
 ## EQ3101–EQ3108: die Quellgeneratoren und ihre Analyzer
 

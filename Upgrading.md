@@ -42,6 +42,8 @@ whether the upgrade was worth taking.
   generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
   when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
+- **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
+  reaches a Mac's, and the build names the three only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
 
 ### A container's `children` passed by position reaches `key`
 
@@ -360,6 +362,14 @@ An app on `MaterialTheme` sees four light colours change: `on-primary-container`
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 `EqJson` wrote every `ColorToken` with both `MoreLight` and `MoreDark`, equal to the Standard legs when the token stated none, and the browser read their presence as a token that switches at the raised contrast level, so a token a Server Action returned hydrated to a class the server never wrote. A token now crosses with those legs only when `DiffersAtMore`; code that compared the JSON of a token with the legs present compares the new shape.
+
+### Four capabilities wait for their APIs
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+`UseMicrophone`, `UsePhotoLibraryAdd`, `UseContacts` and `UseNotifications` are gone from `builder.Capabilities`, and
+`Use(DeviceCapability.X, …)` for those four fails the build with `EQ3008`. They wrote a permission no API of the SDK
+used, which App Review and Google Play both reject. Remove the line: the declaration comes back with its API. (#779)
 
 ---
 

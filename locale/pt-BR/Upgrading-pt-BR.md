@@ -43,6 +43,8 @@ se valeu a pena atualizar.
   para os seus componentes, e uma lista com a chave do que mostra mantém o elemento de cada item, o seu foco e o seu
   estado quando uma reconstrução a reordena, na web e no Photon ([Toda fábrica recebe uma chave](DeclarativeSurface-pt-BR#toda-fábrica-recebe-uma-chave)). (#2500)
 - **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
+- **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
+  ao de um Mac, e o build nomeia os três que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
 
 ### Os `children` de um contêiner passados por posição chegam a `key`
 
@@ -362,6 +364,15 @@ Um app no `MaterialTheme` vê quatro cores claras mudarem: `on-primary-container
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 O `EqJson` escrevia todo `ColorToken` com `MoreLight` e `MoreDark`, iguais às pernas Standard quando o token não declarava nenhuma, e o navegador lia a presença delas como um token que muda no nível de contraste elevado, então um token que uma Server Action devolvia se hidratava numa classe que o servidor nunca escreveu. Um token agora cruza com essas pernas só quando `DiffersAtMore`; código que comparava o JSON de um token com as pernas presentes compara o novo formato.
+
+### Quatro capacidades esperam as suas APIs
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+`UseMicrophone`, `UsePhotoLibraryAdd`, `UseContacts` e `UseNotifications` saíram de `builder.Capabilities`, e
+`Use(DeviceCapability.X, …)` para essas quatro faz o build falhar com `EQ3008`. Elas escreviam uma permissão que
+nenhuma API do SDK usava, o que a App Review e o Google Play rejeitam. Remova a linha: a declaração volta com a sua
+API. (#779)
 
 ---
 

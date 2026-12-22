@@ -506,6 +506,15 @@ becomes `0.2.0`, and the build says so once.
 
 *Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="class PhotonBundleBuilder" src="src/eQuantic.UI.Native.Hosting" -->
 
+### What an iPhone reads of it
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/eQuantic.UI.Native.Build" -->
+
+The same facts reach an iPhone's Info.plist, the ones stated by name included:
+`builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` answers the question Apple asks about an app's
+encryption. Three stay out, because only a Mac reads them, and the build names each: `Category`,
+`MinimumSystemVersion` and `Agent`. A phone's minimum comes from `SupportedOSPlatformVersion`.
+
 ### Notarization and a disk image
 
 Apple scanning the signed app and issuing a ticket, without which a downloaded app is refused with

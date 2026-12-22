@@ -708,6 +708,15 @@ besoin.
 > ordinal, une valeur insérée au milieu d'un enum transformerait Location en Motion dans un manifeste
 > livré : le build vert, et l'application demandant la mauvaise autorisation.
 
+### Une capacité attend son API
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+Une capacité n'est déclarée que lorsqu'une API du SDK l'utilise. `Microphone`, `PhotoLibraryAdd`, `Contacts` et
+`Notifications` n'en ont pas encore, donc `builder.Capabilities.Use(DeviceCapability.Contacts, …)` fait échouer le
+build avec [`EQ3008`](Diagnostics-fr), qui nomme la capacité : App Review et Google Play rejettent une app qui demande
+une autorisation qu'elle n'utilise pas. Chacune revient avec son API.
+
 ## Quel shell répond
 
 Un composant ne demande jamais sur quelle cible il se trouve. Quelqu'un qui choisit des cibles a

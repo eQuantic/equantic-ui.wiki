@@ -538,6 +538,15 @@ de préversion .NET n'en fait pas, donc un bundle qui la porte est refusé par l
 
 *Depuis **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="class PhotonBundleBuilder" src="src/eQuantic.UI.Native.Hosting" -->
 
+### Ce qu'un iPhone en lit
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/eQuantic.UI.Native.Build" -->
+
+Les mêmes faits atteignent l'Info.plist d'un iPhone, y compris ceux déclarés par leur nom :
+`builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` répond à la question qu'Apple pose sur le chiffrement
+d'une app. Trois restent dehors, parce que seul un Mac les lit, et le build nomme chacun : `Category`,
+`MinimumSystemVersion` et `Agent`. Le minimum d'un téléphone vient de `SupportedOSPlatformVersion`.
+
 ### La notarisation et une image disque
 
 Apple scannant l'app signée et émettant un ticket, sans lequel une app téléchargée est refusée avec

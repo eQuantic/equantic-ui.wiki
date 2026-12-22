@@ -516,6 +516,15 @@ pré-lançamento do .NET não é, então um bundle que a leve é recusado pela n
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="class PhotonBundleBuilder" src="src/eQuantic.UI.Native.Hosting" -->
 
+### O que um iPhone lê disso
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/eQuantic.UI.Native.Build" -->
+
+Os mesmos fatos chegam ao Info.plist de um iPhone, inclusive os declarados pelo nome:
+`builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` responde à pergunta que a Apple faz sobre a
+criptografia de um app. Três ficam de fora, porque só um Mac os lê, e o build nomeia cada um: `Category`,
+`MinimumSystemVersion` e `Agent`. O mínimo de um telefone vem de `SupportedOSPlatformVersion`.
+
 ### Notarização e uma imagem de disco
 
 A Apple a examinar a app assinada e a emitir um bilhete, sem o qual uma app descarregada é recusada

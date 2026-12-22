@@ -672,6 +672,15 @@ que o usuário lê é declarada uma vez, no app, ao lado do código que precisa 
 > valor inserido no meio de um enum transformaria Location em Motion num manifesto publicado: o build
 > verde, e o app pedindo a permissão errada.
 
+### Uma capacidade espera a sua API
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+Uma capacidade só é declarada quando uma API do SDK a usa. `Microphone`, `PhotoLibraryAdd`, `Contacts` e
+`Notifications` ainda não têm nenhuma, então `builder.Capabilities.Use(DeviceCapability.Contacts, …)` faz o build
+falhar com [`EQ3008`](Diagnostics-pt-BR), que nomeia a capacidade: a App Review e o Google Play rejeitam um app que
+pede uma permissão que não usa. Cada uma volta com a sua API.
+
 ## Qual shell responde
 
 Um componente nunca pergunta em que alvo está. Quem escolhe os alvos ainda precisa saber o que cada

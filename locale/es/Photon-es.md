@@ -531,6 +531,15 @@ de prelanzamiento de .NET no lo es, así que la notarización rechaza un bundle 
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="class PhotonBundleBuilder" src="src/eQuantic.UI.Native.Hosting" -->
 
+### Lo que un iPhone lee de ello
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/eQuantic.UI.Native.Build" -->
+
+Los mismos datos llegan al Info.plist de un iPhone, incluidos los declarados por su nombre:
+`builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` responde a la pregunta que Apple hace sobre el cifrado
+de una app. Tres quedan fuera, porque solo un Mac los lee, y el build nombra cada uno: `Category`,
+`MinimumSystemVersion` y `Agent`. El mínimo de un teléfono viene de `SupportedOSPlatformVersion`.
+
 ### Notarización y una imagen de disco
 
 Apple escaneando la app firmada y emitiendo un ticket, sin el cual una app descargada se rechaza con

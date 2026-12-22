@@ -662,6 +662,15 @@ reason a user reads is stated once, in the app, next to the code that needs it.
 > a value inserted into the middle of an enum would turn Location into Motion in a shipped manifest:
 > the build green, and the app asking for the wrong permission.
 
+### A capability waits for its API
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+A capability is declared only when an API of the SDK uses it. `Microphone`, `PhotoLibraryAdd`, `Contacts` and
+`Notifications` have none yet, so `builder.Capabilities.Use(DeviceCapability.Contacts, …)` fails the build with
+[`EQ3008`](Diagnostics), naming the capability: App Review and Google Play both reject an app that asks for a
+permission it does not use. Each comes back with its API.
+
 ## Which shell answers
 
 A component never asks which target it is on. Someone choosing targets still needs to know what each

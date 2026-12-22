@@ -292,7 +292,7 @@ Um componente que recebe um serviço do próprio app pelo construtor o recebe no
 |---|---|---|
 | `EQ2116` | Um serviço que o browser resolve não pode ser construído lá: um componente precisa de um serviço do app que `Program.cs` não registra (`AddSingleton`, `AddScoped`, `AddTransient` ou as formas `TryAdd`), ou registra só como algo que o servidor roda (uma factory, uma instância), ou registra mais de uma vez; ou a sua implementação não tem construtor público, recebe um parâmetro que nenhum container fornece, tem dois construtores públicos com o máximo de parâmetros, entre os quais o container não sabe escolher, ou depende de si mesma pelos próprios registros; ou o app declara duas interfaces com o mesmo nome, que o container do browser, indexado pelo nome, não distingue. Lido nos fontes do app e nos projetos que ele referencia. | Registre a própria classe, `builder.Services.AddSingleton<IService, Service>()`, uma vez; dê um default a um parâmetro do construtor que não é serviço; ou declare o parâmetro do componente como `IService?` quando ele funciona sem o serviço. |
 
-## EQ3001–EQ3007 — o gerador de app Photon
+## EQ3001–EQ3008 — o gerador de app Photon
 
 | Código | Significado |
 |---|---|
@@ -303,6 +303,7 @@ Um componente que recebe um serviço do próprio app pelo construtor o recebe no
 | `EQ3005` | Um fato do bundle precisa ser constante — o Info.plist é escrito em tempo de build, então um argumento construído em runtime nunca chega ao manifesto do app. Qualquer argumento conta, e seja o que for que o método receba: uma string, um bool, um `AppCategory`. |
 | `EQ3006` | Um app Photon escreve o próprio entry point. O SDK gera um a partir do `CreateApp`, então um app que manteve o `Main` dele (ou as instruções de nível superior) tem dois — o que o compilador reporta como `CS0017` contra um arquivo gerado que o app nunca viu. Apague o do app: o que ele fazia primeiro pertence ao `CreateApp`, que é a única metade que o Android roda. |
 | `EQ3007` | Um esquema que um app de telefone abre precisa ser uma constante. Um telefone responde `CanOpen` só para os esquemas que o manifesto dele lista (`LSApplicationQueriesSchemes` no iOS, `queries` no Android), e o manifesto é escrito em tempo de build, então um esquema passado a `builder.Workspace.Opens(…)` ou a `OpenUrlPolicy.Allowing(…)` construído em runtime abriria os links dele e ainda ouviria que nada os abre. Reportado só onde um manifesto é escrito: um app de desktop lê a linha só em runtime. |
+| `EQ3008` | Nenhuma API do SDK usa esta capacidade ainda (`Microphone`, `PhotoLibraryAdd`, `Contacts`, `Notifications`). A App Review e o Google Play rejeitam um app que pede uma permissão que não usa, então a declaração é recusada em vez de escrita no manifesto. Remova-a até a API chegar. |
 
 ## EQ3101–EQ3108 — os source generators e seus analisadores
 

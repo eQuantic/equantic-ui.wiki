@@ -183,7 +183,7 @@ As diferenças do Flutter. O delegate de extensão máxima conta `ceil((W + s) /
 
 ## SliverToBoxAdapter: uma caixa da altura do seu conteúdo
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverToBoxAdapter" src="src/eQuantic.UI.Components" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SliverToBoxAdapter" src="src/eQuantic.UI.Components" -->
 
 `SliverToBoxAdapter(child)` põe qualquer caixa entre os slivers de um `CustomScrollView`: um campo de busca, uma nota, uma imagem com a sua legenda. A caixa ocupa a largura toda da área e tem a altura do que contém, e você não declara altura nenhuma. Os slivers depois dela começam onde ela termina, e a acompanham quando ela muda de tamanho: uma imagem que carrega, uma seção que se abre, uma janela que se estreita.
 
@@ -210,7 +210,7 @@ CustomScrollView(
 
 ### Um sliver seu que guarda vários
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverContext.At(int index" src="src/eQuantic.UI.Components" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="eQuantic.UI.Components.SliverContext.At(int index" src="src/eQuantic.UI.Components" -->
 
 Um sliver do próprio app que guarda mais de um entrega a cada um o seu próprio contexto, `context.At(index, sliver)`, no `Layout` e no `Build`. É ali que a área guarda a altura de uma caixa, então duas caixas com o mesmo contexto dividiriam um só número, e a área recusa isso com uma exceção que nomeia a chamada. O `SliverMainAxisGroup` já faz isso.
 

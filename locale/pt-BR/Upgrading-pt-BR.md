@@ -13,6 +13,13 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.3
+
+**O que ficou mais simples.**
+- **Uma caixa entre as listas, da altura do seu conteúdo:** `SliverToBoxAdapter(child)` põe qualquer caixa num `CustomScrollView` e você não declara altura nenhuma: os slivers depois dela seguem o que ela mediu, e uma caixa que muda de tamanho acima do que está sendo lido não move nada na tela ([Listas e Dados](ListsAndData-pt-BR#slivertoboxadapter-uma-caixa-da-altura-do-seu-conteúdo)). `Measured(child, onChanged)` diz com que tamanho qualquer coisa ficou no layout, e o `ScrollView` recebe um `offsetCorrection` ([Layout](LayoutLinksAndOverlays-pt-BR#saber-com-que-tamanho-algo-ficou)). (#2067)
+
+---
+
 ## Para 0.3.0-preview.2
 
 **O que ficou mais simples.**
@@ -47,7 +54,6 @@ se valeu a pena atualizar.
   `Stepper(count, Set, min: 1, max: 9)` e `DatePicker(day, Pick, disabled: true)`, onde uma tela escrevia um
   inicializador. (#2144, #2149)
 - **Uma grade constrói só as linhas à vista:** `SliverGrid(count, gridDelegate, itemBuilder)` dispõe ladrilhos de um só tamanho num `CustomScrollView` ao lado de outros slivers, com os dois delegates do Flutter, uma quantidade fixa de colunas e uma largura máxima de ladrilho, e constrói só as linhas à vista e no cache em volta delas, na web e no Photon ([Listas e dados](ListsAndData-pt-BR#slivergrid-uma-grade-que-constrói-só-as-linhas-à-vista)). (#2066)
-- **Uma caixa entre as listas, da altura do seu conteúdo:** `SliverToBoxAdapter(child)` põe qualquer caixa num `CustomScrollView` e você não declara altura nenhuma: os slivers depois dela seguem o que ela mediu, e uma caixa que muda de tamanho acima do que está sendo lido não move nada na tela ([Listas e Dados](ListsAndData-pt-BR#slivertoboxadapter-uma-caixa-da-altura-do-seu-conteúdo)). `Measured(child, onChanged)` diz com que tamanho qualquer coisa ficou no layout, e o `ScrollView` recebe um `offsetCorrection` ([Layout](LayoutLinksAndOverlays-pt-BR#saber-com-que-tamanho-algo-ficou)). (#2067)
 - **Um nó com chave sem `new`:** toda fábrica recebe a `key` do nó como a sua última cauda, as do SDK e as geradas
   para os seus componentes, e uma lista com a chave do que mostra mantém o elemento de cada item, o seu foco e o seu
   estado quando uma reconstrução a reordena, na web e no Photon ([Toda fábrica recebe uma chave](DeclarativeSurface-pt-BR#toda-fábrica-recebe-uma-chave)). (#2500)

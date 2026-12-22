@@ -134,7 +134,7 @@ Im Web sorgen zwei Dinge dafür, dass irgendetwas davon überhaupt etwas meldet:
 
 ## Wissen, wie groß etwas angeordnet wurde
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class Measured" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Measured" src="src/eQuantic.UI.Primitives" -->
 
 Eine Komponente baut, bevor irgendetwas angeordnet ist, also ist die Höhe eines umbrochenen Absatzes oder eines Formulars eine Zahl, die sie erfinden müsste. `Measured(child, onChanged)` sagt sie ihr: die `Size`, in der das Kind angeordnet wurde, sobald sie bekannt ist und erneut bei jeder Änderung seiner Breite oder Höhe.
 
@@ -155,7 +155,7 @@ In einem `CustomScrollView` misst [`SliverToBoxAdapter`](ListsAndData-de#slivert
 
 ### Das Gelesene halten, während darüber etwas wächst
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float?" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float?" src="src/eQuantic.UI.Primitives" -->
 
 Ein Chat, der ältere Nachrichten über den sichtbaren lädt, darf diese nicht nach unten schieben. `ScrollView` nimmt `offsetCorrection`, um wie viel der Inhalt darüber bisher gewachsen ist, als laufende Summe: Die Ansicht verschiebt ihren Versatz um jede Änderung dieser Summe, einmal, in dem Frame, der die Änderung zeichnet. Der erste Wert, den sie erhält, verschiebt nichts, beginnen Sie also bei 0, und ein laufendes Scrollen geht zum selben Inhalt weiter.
 

@@ -13,6 +13,13 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.3
+
+**What got simpler.**
+- **A box between the lists, as tall as its content:** `SliverToBoxAdapter(child)` puts any box in a `CustomScrollView` and you state no height: the slivers after it follow what it measured, and a box that resizes above what is being read moves nothing on the screen ([Lists and Data](ListsAndData#slivertoboxadapter-a-box-as-tall-as-its-content)). `Measured(child, onChanged)` tells you the size anything was laid out at, and `ScrollView` takes an `offsetCorrection` ([Layout](LayoutLinksAndOverlays#knowing-how-big-something-was-laid-out)). (#2067)
+
+---
+
 ## To 0.3.0-preview.2
 
 **What got simpler.**
@@ -46,7 +53,6 @@ whether the upgrade was worth taking.
   `Stepper(count, Set, min: 1, max: 9)` and `DatePicker(day, Pick, disabled: true)`, where a screen wrote an
   initializer. (#2144, #2149)
 - **A grid builds only the rows in view:** `SliverGrid(count, gridDelegate, itemBuilder)` lays tiles of one size in a `CustomScrollView` beside other slivers, with Flutter's two delegates, a fixed count of columns and a maximum width of a tile, and builds only the rows in view and in the cache around them, on the web and on Photon ([Lists and Data](ListsAndData#slivergrid-a-grid-that-builds-only-the-rows-in-view)). (#2066)
-- **A box between the lists, as tall as its content:** `SliverToBoxAdapter(child)` puts any box in a `CustomScrollView` and you state no height: the slivers after it follow what it measured, and a box that resizes above what is being read moves nothing on the screen ([Lists and Data](ListsAndData#slivertoboxadapter-a-box-as-tall-as-its-content)). `Measured(child, onChanged)` tells you the size anything was laid out at, and `ScrollView` takes an `offsetCorrection` ([Layout](LayoutLinksAndOverlays#knowing-how-big-something-was-laid-out)). (#2067)
 - **A node keyed without `new`:** every factory takes the node's `key` as its last tail, the SDK's and the ones
   generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
   when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)

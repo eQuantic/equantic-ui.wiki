@@ -937,8 +937,12 @@ Delegaten, über einem `object[]` ein Build-Fehler.
 
 Ein Array von Ganzzahlen wird so gelesen, wie .NET es liest: `new[] { 1, 0 }.OfType<Tone>()` ergibt `Cool` und `Warm`, und
 `OfType<uint>()` ergibt die Zahlen als uint, während dasselbe über einer `List<int>` leer ist. Ein `IEnumerable<int>` kann
-beides sein, deshalb ist dieser Aufruf darüber ein Build-Fehler. Ein als `object` gehaltenes Werttupel ist wie eine Liste ein
-JavaScript-Array, also nehmen `OfType<List<int>>()` und `is List<int>` es ebenfalls an.
+beides sein, deshalb ist dieser Aufruf darüber ein Build-Fehler, ebenso wie die Frage nach den `uint[]` oder den
+`IEnumerable<uint>` einer `List<int[]>`. Ein als `object` gehaltenes Werttupel ist wie eine Liste ein JavaScript-Array, also
+nehmen `OfType<List<int>>()` und `is List<int>` es ebenfalls an, und auch eine Liste jedes anderen Typs.
+
+Kein Array im Browser sagt, was es enthält, deshalb wird ein Typtest auf ein Array dort beantwortet, wo der Typ des Werts es
+sagt: `numbers is int[]` lässt sich über einem `IEnumerable<int>` bauen, und über einem `object` ist es ein Build-Fehler (EQ2004).
 
 ### Moderne C#-Operatoren
 

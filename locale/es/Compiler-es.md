@@ -916,8 +916,13 @@ También lo es `OfType` de un tipo para el que el navegador no tiene prueba, com
 
 Un array de enteros se lee como lo lee .NET: `new[] { 1, 0 }.OfType<Tone>()` da `Cool` y `Warm`, y `OfType<uint>()` da los
 números como uints, mientras que lo mismo sobre un `List<int>` queda vacío. Un `IEnumerable<int>` puede ser cualquiera de los
-dos, así que esa llamada sobre uno es un error de compilación. Una tupla de valor guardada como `object` es un array de
-JavaScript, igual que una lista, así que `OfType<List<int>>()` e `is List<int>` también la aceptan.
+dos, así que esa llamada sobre uno es un error de compilación, y también lo es pedirle a un `List<int[]>` sus `uint[]` o sus
+`IEnumerable<uint>`. Una tupla de valor guardada como `object` es un array de JavaScript, igual que una lista, así que
+`OfType<List<int>>()` e `is List<int>` también la aceptan, igual que una lista de cualquier otro tipo.
+
+Ningún array del navegador dice lo que contiene, así que una prueba de tipo de un array solo tiene respuesta donde el tipo
+del valor lo dice: `numbers is int[]` compila sobre un `IEnumerable<int>`, y sobre un `object` es un error de compilación
+(EQ2004).
 
 ### Operadores modernos de C#
 

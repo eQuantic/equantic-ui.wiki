@@ -890,8 +890,12 @@ has no test for, such as a `Guid` or a delegate, over an `object[]`.
 
 An array of integers is read as .NET reads it: `new[] { 1, 0 }.OfType<Tone>()` gives `Cool` and `Warm`, and `OfType<uint>()`
 gives the numbers as uints, where the same over a `List<int>` is empty. An `IEnumerable<int>` may be either, so that call
-is a build error over one. A value tuple held as `object` is a JavaScript array, as a list is, so `OfType<List<int>>()` and
-`is List<int>` take it too.
+is a build error over one, and so is a `List<int[]>` asked for its `uint[]` or its `IEnumerable<uint>`. A value tuple held
+as `object` is a JavaScript array, as a list is, so `OfType<List<int>>()` and `is List<int>` take it too, and a list of any
+other type.
+
+No array in the browser says what it holds, so a type test of one is answered where the type of the value says it:
+`numbers is int[]` builds over an `IEnumerable<int>`, and over an `object` it is a build error (EQ2004).
 
 ### Modern C# Operators
 

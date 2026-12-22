@@ -903,8 +903,12 @@ um erro de build o `OfType` de um tipo para o qual o navegador não tem teste, c
 
 Um array de inteiros é lido como o .NET o lê: `new[] { 1, 0 }.OfType<Tone>()` dá `Cool` e `Warm`, e `OfType<uint>()` dá os
 números como uints, enquanto o mesmo sobre um `List<int>` dá uma sequência vazia. Um `IEnumerable<int>` pode ser qualquer um
-dos dois, então essa chamada sobre um deles é um erro de build. Uma tupla de valor guardada como `object` é um array
-JavaScript, como uma lista, então `OfType<List<int>>()` e `is List<int>` também a aceitam.
+dos dois, então essa chamada sobre um deles é um erro de build, e também o é pedir a um `List<int[]>` os seus `uint[]` ou os
+seus `IEnumerable<uint>`. Uma tupla de valor guardada como `object` é um array JavaScript, como uma lista, então
+`OfType<List<int>>()` e `is List<int>` também a aceitam, assim como uma lista de qualquer outro tipo.
+
+Nenhum array no navegador diz o que guarda, então um teste de tipo de um array só tem resposta onde o tipo do valor o diz:
+`numbers is int[]` compila sobre um `IEnumerable<int>`, e sobre um `object` é um erro de build (EQ2004).
 
 ### Operadores modernos do C#
 

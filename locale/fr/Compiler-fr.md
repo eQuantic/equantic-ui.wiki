@@ -923,8 +923,12 @@ d'élément, comme `IEnumerable` ou `Array`, est une erreur de build (EQ1004) : 
 
 Un tableau d'entiers est lu comme .NET le lit : `new[] { 1, 0 }.OfType<Tone>()` donne `Cool` et `Warm`, et `OfType<uint>()`
 donne les nombres en uint, alors que le même appel sur un `List<int>` ne donne rien. Un `IEnumerable<int>` peut être l'un ou
-l'autre, donc cet appel sur l'un d'eux est une erreur de build. Un tuple valeur tenu comme `object` est un tableau JavaScript,
-comme une liste, donc `OfType<List<int>>()` et `is List<int>` l'acceptent aussi.
+l'autre, donc cet appel sur l'un d'eux est une erreur de build, tout comme demander à un `List<int[]>` ses `uint[]` ou ses
+`IEnumerable<uint>`. Un tuple valeur tenu comme `object` est un tableau JavaScript, comme une liste, donc
+`OfType<List<int>>()` et `is List<int>` l'acceptent aussi, ainsi qu'une liste de n'importe quel autre type.
+
+Aucun tableau du navigateur ne dit ce qu'il contient, donc un test de type d'un tableau n'a de réponse que là où le type de la
+valeur le dit : `numbers is int[]` compile sur un `IEnumerable<int>`, et sur un `object` c'est une erreur de build (EQ2004).
 
 ### Opérateurs C# modernes
 

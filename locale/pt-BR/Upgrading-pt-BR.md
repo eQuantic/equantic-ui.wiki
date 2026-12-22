@@ -19,7 +19,18 @@ se valeu a pena atualizar.
 - **Um teste lê se um botão está ligado:** `Announcement.Selected` responde por um botão que alterna, um chip de filtro
   ou um `Pressable` cujo `selected` é declarado, onde era sempre null, e `PhotonTester.Semantics` lista o que o Photon
   anuncia, onde o VoiceOver, o TalkBack e o Narrator agora também ouvem esse estado
-  ([Testes](Testing-pt-BR#se-um-botão-está-ligado)). Um teste que esperava null de um botão assim passa a esperar o estado. (#2624)
+  ([Testes](Testing-pt-BR#se-um-botão-está-ligado)). (#2624)
+
+### Um botão que alterna responde `Selected` num teste
+
+O `ComponentTester.Find` respondia null para o `Selected` de um botão que alterna, qualquer que fosse o estado. Agora ele
+responde o estado (#2624), então um teste que esperava null falha, e passa a esperar o que o botão mostra:
+
+```csharp
+Assert.True(tester.Find("Income").Selected);   // antes: Assert.Null(…)
+```
+
+Um botão que não alterna nada continua respondendo null.
 
 ---
 

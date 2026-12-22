@@ -18,8 +18,18 @@ whether the upgrade was worth taking.
 **What got simpler.**
 - **A test reads whether a button is on:** `Announcement.Selected` answers for a button that toggles, a filter chip or
   a `Pressable` whose `selected` is stated, where it was always null, and `PhotonTester.Semantics` lists what Photon
-  announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)).
-  A test that expected null of such a button expects its state. (#2624)
+  announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)). (#2624)
+
+### A button that toggles answers `Selected` in a test
+
+`ComponentTester.Find` answered null for the `Selected` of a button that toggles, whatever its state. It answers the state
+now (#2624), so a test that expected null of one fails, and expects what the button shows:
+
+```csharp
+Assert.True(tester.Find("Income").Selected);   // was: Assert.Null(…)
+```
+
+A button that toggles nothing still answers null.
 
 ---
 

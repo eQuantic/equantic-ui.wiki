@@ -640,6 +640,9 @@ months' names and its words for the morning and the afternoon:
 | `25:00`, `0:90` | twenty-five hours, an hour and a half |
 | `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | the text typed: no comma, no space, a day of the week |
 
+What the page's culture writes is read back in it, with its own characters, marks and clock: `2024年1月31日` in Japanese,
+`31.1.2024 13.30` in Finnish. A code that is no date, `A10-12`, is text.
+
 ### Copying a formula
 
 *Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->

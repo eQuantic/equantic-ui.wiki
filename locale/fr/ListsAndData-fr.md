@@ -668,6 +668,9 @@ culture, avec les noms de ses mois et ses mots pour le matin et l'après-midi :
 | `25:00`, `0:90` | vingt-cinq heures, une heure et demie |
 | `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | le texte saisi : sans virgule, sans espace, avec le jour de la semaine |
 
+Ce que la culture de la page écrit y est relu, avec ses caractères, ses marques et son horloge : `2024年1月31日` en japonais,
+`31.1.2024 13.30` en finnois. Un code qui n'est pas une date, `A10-12`, est du texte.
+
 ### Copier une formule
 
 *Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->

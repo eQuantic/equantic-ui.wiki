@@ -674,6 +674,9 @@ Reihenfolge der Kultur, mit den Namen ihrer Monate und ihren Wörtern für Vormi
 | `25:00`, `0:90` | fünfundzwanzig Stunden, eineinhalb Stunden |
 | `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | den getippten Text: ohne Komma, ohne Leerzeichen, mit dem Wochentag |
 
+Was die Kultur der Seite selbst schreibt, wird in ihr auch gelesen, mit ihren Zeichen, ihren Trennzeichen und ihrer Uhr:
+`2024年1月31日` auf Japanisch, `31.1.2024 13.30` auf Finnisch. Ein Code, der kein Datum ist, `A10-12`, ist Text.
+
 ### Eine Formel kopieren
 
 *Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->

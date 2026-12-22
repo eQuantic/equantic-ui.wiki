@@ -649,6 +649,9 @@ nomes dos meses dela e as suas palavras para a manhã e a tarde:
 | `25:00`, `0:90` | vinte e cinco horas, uma hora e meia |
 | `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | o texto digitado: sem vírgula, sem espaço, com o dia da semana |
 
+O que a cultura da página escreve é lido de volta nela, com os seus caracteres, as suas marcas e o seu relógio:
+`2024年1月31日` em japonês, `31.1.2024 13.30` em finlandês. Um código que não é data, `A10-12`, é texto.
+
 ### Copiar uma fórmula
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->

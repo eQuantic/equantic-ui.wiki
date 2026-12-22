@@ -520,8 +520,12 @@ and a phone states them for the Mac:
 
 ```csharp
 builder.Bundle.UrlScheme("acme");
-if (OperatingSystem.IsMacOS()) builder.Bundle.Agent();
+if (OperatingSystem.IsMacOS()) builder.Bundle.Agent().Key("CFBundleDisplayName", "Acme for Mac");
+else builder.Bundle.Key("CFBundleDisplayName", "Acme");
 ```
+
+The build reads that `if`, so each system's manifest takes the lines that run on it: the Mac's name above never reaches
+the phone, and the phone's never reaches the Mac. It reads `!`, `&&`, `||` and `else`, and not a `return` above the call.
 
 Three keys come from the project's file and are left out when stated by name: `CFBundleIdentifier` (`ApplicationId`),
 `MinimumOSVersion` (`SupportedOSPlatformVersion`) and `CFBundleExecutable` (`AssemblyName`). A line that states one of

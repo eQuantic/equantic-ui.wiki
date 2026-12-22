@@ -545,8 +545,13 @@ y a un teléfono los declara para el Mac:
 
 ```csharp
 builder.Bundle.UrlScheme("acme");
-if (OperatingSystem.IsMacOS()) builder.Bundle.Agent();
+if (OperatingSystem.IsMacOS()) builder.Bundle.Agent().Key("CFBundleDisplayName", "Acme for Mac");
+else builder.Bundle.Key("CFBundleDisplayName", "Acme");
 ```
+
+El build lee ese `if`, así que el manifiesto de cada sistema recibe las líneas que se ejecutan en él: el nombre del Mac de
+arriba nunca llega al teléfono, ni el del teléfono al Mac. Lee `!`, `&&`, `||` y `else`, y no un `return` antes de la
+llamada.
 
 Tres claves vienen del archivo del proyecto y quedan fuera cuando se declaran por su nombre: `CFBundleIdentifier`
 (`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) y `CFBundleExecutable` (`AssemblyName`). Una línea

@@ -380,9 +380,13 @@ whose own platform code uses one states the permission itself, as
 
 `Category`, `MinimumSystemVersion` and `Agent` of `builder.Bundle` now bring .NET's `CA1416` in an iOS or Android build,
 which never read them. Where one `Program.cs` serves a Mac too, put the call under `if (OperatingSystem.IsMacOS())`: the
-Mac's Info.plist still has it. A key stated by name that an iPhone leaves out, one of the Mac's or one the project's file
-settles, brings [`EQ3009`](Diagnostics) in an iPhone's build, and the same guard answers it. A build that treats warnings
-as errors fails on the line until then. (#878)
+Mac's Info.plist still has it, and the phone's manifest does not. A key stated by name that an iPhone leaves out, one of
+the Mac's or one the project's file settles, brings [`EQ3009`](Diagnostics) in an iPhone's build, and the same guard
+answers it. A build that treats warnings as errors fails on the line until then.
+
+The build now reads that guard for every fact on `builder.Bundle`, URL schemes included. A line under
+`if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
+need it. (#878)
 
 ---
 

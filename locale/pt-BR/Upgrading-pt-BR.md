@@ -382,9 +382,14 @@ API. Um app cujo próprio código de plataforma usa uma delas declara a permiss�
 
 `Category`, `MinimumSystemVersion` e `Agent` de `builder.Bundle` passam a trazer o `CA1416` do .NET num build de iOS ou
 Android, que nunca os leu. Onde um só `Program.cs` serve também um Mac, ponha a chamada sob
-`if (OperatingSystem.IsMacOS())`: o Info.plist do Mac continua a tê-la. Uma chave declarada pelo nome que um iPhone deixa
-de fora, uma do Mac ou uma que o arquivo do projeto define, traz o [`EQ3009`](Diagnostics-pt-BR) no build de um iPhone, e
-a mesma guarda o resolve. Um build que trata avisos como erros falha na linha até então. (#878)
+`if (OperatingSystem.IsMacOS())`: o Info.plist do Mac continua a tê-la, e o manifesto do telefone não. Uma chave declarada
+pelo nome que um iPhone deixa de fora, uma do Mac ou uma que o arquivo do projeto define, traz o
+[`EQ3009`](Diagnostics-pt-BR) no build de um iPhone, e a mesma guarda o resolve. Um build que trata avisos como erros
+falha na linha até então.
+
+O build passa a ler essa guarda para todo fato de `builder.Bundle`, inclusive os esquemas de URL. Uma linha sob
+`if (OperatingSystem.IsIOS())` também estava no Info.plist do Mac, e deixa de estar: tire-a do `if` quando os dois
+precisam dela. (#878)
 
 ---
 

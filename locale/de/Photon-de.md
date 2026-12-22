@@ -559,8 +559,13 @@ an der Zeile selbst, mit der Warnung von .NET für eine API, mit der eine Plattf
 
 ```csharp
 builder.Bundle.UrlScheme("acme");
-if (OperatingSystem.IsMacOS()) builder.Bundle.Agent();
+if (OperatingSystem.IsMacOS()) builder.Bundle.Agent().Key("CFBundleDisplayName", "Acme for Mac");
+else builder.Bundle.Key("CFBundleDisplayName", "Acme");
 ```
+
+Der Build liest dieses `if`, daher erhält das Manifest jedes Systems die Zeilen, die dort ausgeführt werden: Der Name des
+Macs oben kommt nie auf das Telefon und der des Telefons nie auf den Mac. Er liest `!`, `&&`, `||` und `else`, aber kein
+`return` vor dem Aufruf.
 
 Drei Schlüssel kommen aus der Projektdatei und bleiben draußen, wenn sie mit ihrem Namen deklariert werden:
 `CFBundleIdentifier` (`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) und `CFBundleExecutable`

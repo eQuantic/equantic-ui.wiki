@@ -39,6 +39,23 @@ through [Photon](Photon).
 - There are **no overloads**. The surface transpiles to a JavaScript twin, and JS methods cannot
   overload, so each type has ONE canonical factory.
 
+### Every factory takes a key
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="string? key = null, VisualNode[]? children = null" src="src/eQuantic.UI.Components" -->
+
+A node's key is its identity among its siblings, and every factory takes it as its last tail, before a container's
+`children`: the SDK's, and the ones the generator writes for your own components. A list keyed by what it shows keeps
+each item's element when a rebuild inserts, removes or reorders its items, on the web and on Photon, with the focus,
+the scroll and the state the element held.
+
+```csharp
+Column(children: [.. orders.Select(order =>
+    Pressable(Text(order.Title), () => Open(order), label: order.Title, key: order.Id))])
+```
+
+Unkeyed, each element stays at its place and takes the item now there. A component whose constructor takes a `key`
+of its own keeps it as the one its factory mirrors. (#2500)
+
 ### Layout is parameters, not an initializer
 
 *Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="public Row(float gap = 0, MainAlign main" -->

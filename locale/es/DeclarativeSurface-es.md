@@ -42,6 +42,23 @@ layout y estilos incluidos, y la misma clase se renderiza en la web y de forma n
 - **No hay sobrecargas.** La superficie se transpila a un gemelo en JavaScript, y los métodos de JS
   no pueden sobrecargarse, así que cada tipo tiene UNA factory canónica.
 
+### Toda fábrica recibe una clave
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="string? key = null, VisualNode[]? children = null" src="src/eQuantic.UI.Components" -->
+
+La clave de un nodo es su identidad entre sus hermanos, y toda fábrica la recibe como su última cola, antes de los
+`children` de un contenedor: las del SDK y las que el generador escribe para tus propios componentes. Una lista con la
+clave de lo que muestra conserva el elemento de cada ítem cuando una reconstrucción inserta, quita o reordena sus
+ítems, en la web y en Photon, con el foco, el desplazamiento y el estado que tenía el elemento.
+
+```csharp
+Column(children: [.. orders.Select(order =>
+    Pressable(Text(order.Title), () => Open(order), label: order.Title, key: order.Id))])
+```
+
+Sin clave, cada elemento se queda en su sitio y recibe el ítem que ahora está allí. Un componente cuyo constructor
+recibe una `key` propia la conserva como la que su fábrica refleja. (#2500)
+
 ### El layout son parámetros, no un inicializador
 
 *Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="public Row(float gap = 0, MainAlign main" -->

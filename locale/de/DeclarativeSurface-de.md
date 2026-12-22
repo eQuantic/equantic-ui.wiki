@@ -42,6 +42,24 @@ Benutzeroberfläche, Layout und Styling eingeschlossen, und dieselbe Klasse rend
 - **Es gibt keine Überladungen.** Die Oberfläche transpiliert zu einem JavaScript-Zwilling, und
   JS-Methoden können nicht überladen, also hat jeder Typ EINE kanonische Factory.
 
+### Jede Fabrik nimmt einen Schlüssel
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="string? key = null, VisualNode[]? children = null" src="src/eQuantic.UI.Components" -->
+
+Der Schlüssel eines Knotens ist seine Identität unter seinen Geschwistern, und jede Fabrik nimmt ihn als ihren
+letzten Schwanzparameter, vor den `children` eines Containers: die des SDK und die, die der Generator für Ihre eigenen
+Komponenten schreibt. Eine Liste mit dem Schlüssel dessen, was sie zeigt, behält das Element jedes Eintrags, wenn ein
+Neuaufbau Einträge einfügt, entfernt oder umordnet, im Web und auf Photon, mit dem Fokus, der Scrollposition und dem
+Zustand, den das Element hielt.
+
+```csharp
+Column(children: [.. orders.Select(order =>
+    Pressable(Text(order.Title), () => Open(order), label: order.Title, key: order.Id))])
+```
+
+Ohne Schlüssel bleibt jedes Element an seinem Platz und nimmt den Eintrag, der jetzt dort steht. Eine Komponente,
+deren Konstruktor einen eigenen `key` nimmt, behält ihn als den, den ihre Fabrik spiegelt. (#2500)
+
 ### Layout sind Parameter, kein Initialisierer
 
 *Seit **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="public Row(float gap = 0, MainAlign main" -->

@@ -41,7 +41,42 @@ whether the upgrade was worth taking.
 - **An opt-in package needs no version:** `<PackageReference Include="eQuantic.UI.Lucide" />` restores at the SDK's own
   version, and every name an app sets reads `Eq…`, one root in `appsettings` (`Eq:ServerActions`, `Eq:Photon`)
   ([Package Architecture](PackageArchitecture#the-sdk-pins-its-siblings-to-its-own-version)).
+- **A grid builds only the rows in view:** `SliverGrid(count, gridDelegate, itemBuilder)` lays tiles of one size in a `CustomScrollView` beside other slivers, with Flutter's two delegates, a fixed count of columns and a maximum width of a tile, and builds only the rows in view and in the cache around them, on the web and on Photon ([Lists and Data](ListsAndData#slivergrid-a-grid-that-builds-only-the-rows-in-view)). (#2066)
+- **A node keyed without `new`:** every factory takes the node's `key` as its last tail, the SDK's and the ones
+  generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
+  when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
+- **The server needs one call:** `app.MapUI()` answers the Server Actions too, wherever the app put its own middleware, and `AddUI` may be called by a library as well as by the app, one configuration for both ([The Server Actions endpoint](ServerIntegration#the-server-actions-endpoint), [AddUI may be called more than once](ServerIntegration#adddui-may-be-called-more-than-once)).
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
+
+### A container's `children` passed by position reaches `key`
+
+Every factory now takes `key` before a container's trailing `children`, so a call that passed `children` by position,
+after every other argument, hands the collection to `key`, which the compiler refuses (CS1503, a collection is no
+`string`). Name it, as every documented call does:
+
+```csharp
+Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default, default, children: [ … ])
+// was: Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default, default, [ … ])
+```
+
+A factory generated for an app's own component takes `key` the same way, before a trailing `children` that has a
+default. A component whose constructor takes a parameter named `key` keeps it as the one its factory mirrors. (#2500)
+
+### A factory handed over by its name is written as a lambda
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="string? key = null, VisualNode[]? children = null" src="src/eQuantic.UI.Components" -->
+
+A factory with only required parameters could be handed over by its name, as in `Select(Mermaid)`. It now has an
+optional `key`, and C# makes no delegate out of a method whose optional parameters the delegate leaves out: CS0411, or
+CS0123 where the delegate's type is written. Call it in a lambda. This holds for the SDK's factories and for the ones
+generated for an app's own components:
+
+```csharp
+Column(children: [.. sources.Select(source => Mermaid(source))])
+// was: Column(children: [.. sources.Select(Mermaid)])
+```
+
+A component passed this way keeps its place in the list, not its item: hand it a `key` while you are there. (#2500)
 
 ### A host built by hand states the person's settings
 
@@ -341,6 +376,73 @@ name stops, naming what to write instead: the SDK reads an old name only to refu
   `ProjectReference`.
 
 The old names are refused through the 0.x and 1.x lines and leave in the first preview of 2.0.
+
+### `ScrollView.OnViewportChanged` reports the viewport's `Size`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OnViewportChanged.get -> System.Action<eQuantic.UI.Primitives.Size>?" src="src/eQuantic.UI.Primitives" -->
+
+A scroll view reports the size of its viewport, both extents of the room inside the scroller, where it reported one number, the extent along its axis. `ScrollView.OnViewportChanged` is `Action<Size>?`, and the `Action<float>?` shape is gone, with nothing kept beside it. A handler an app wrote meets a compile error where it uses the number (CS0029 where it stores it, CS0123 where it is a method group):
+
+```csharp
+OnViewportChanged = viewport => _height = viewport.Height   // was h => _height = h
+```
+
+**Migration:** read `viewport.Height` where the handler read the number on a vertical view, and `viewport.Width` on a horizontal one. `viewport.Width` on a vertical view is the extent across the axis, which is what a `SliverGrid` counts its columns from. A `CodeBlock`'s own `OnViewportChanged` keeps its `Action<float>?`. (#2066)
+
+### `SliverConstraints` takes `CrossAxisExtent`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverConstraints.CrossAxisExtent.get -> float" src="src/eQuantic.UI.Components" -->
+
+`SliverConstraints` gained `CrossAxisExtent`, Flutter's `crossAxisExtent`, as its last constructor parameter, with no default, so a sliver that builds the constraints of others (a group of its own) cannot forget to pass it on. Where an app builds one it meets CS7036:
+
+```csharp
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent, crossAxisExtent)   // was without crossAxisExtent, the last argument
+```
+
+**Migration:** pass the extent your sliver was handed (`constraints.CrossAxisExtent`) on to the slivers it holds. The constructor in the sliver protocol's entry above takes it too, after the six arguments that entry shows. A `Deconstruct` of the constraints lists the new member last. (#2066)
+
+### `app.UseServerActions()` is gone: `MapUI` maps the actions
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ServerActionsEndpoint" src="src/eQuantic.UI.Server" -->
+
+An app that calls `UseServerActions` meets CS1061 (`UseServerActions` and the public `ServerActionsMiddleware` are removed): delete the line. `MapUI` maps `POST /api/_equantic/actions`, anonymous to ASP.NET Core's authorization middleware and decided by the SDK's own rule, and the endpoint runs after the app's whole pipeline.
+
+```csharp
+app.UseAuthentication();
+app.UseAuthorization();
+// app.UseServerActions();   // delete
+app.MapUI();
+```
+
+What answers differently:
+
+- **Middleware written after the old call now runs before every action.** A check on every `/api/*` request or a status code page that stood after `UseServerActions` runs ahead of an action now.
+- **Under a fallback policy, an `[AllowAnonymous]` action is open.** It was answered 401 through the documented order, because ASP.NET Core's middleware challenged the shell's fallback endpoint before the actions' middleware ran. An action that names no requirement is still answered 401, by the SDK's rule.
+- **A signed-in caller is read wherever the app wrote `UseAuthentication`.** An app that wrote `UseServerActions` before it had a signed-in caller of an `[Authorize]` action answered 401.
+- **The log category is `eQuantic.UI.Server.ServerActionsEndpoint`.** A `Logging:LogLevel` entry for `eQuantic.UI.Server.ServerActionsMiddleware` is ignored without a word: rename it.
+- **Every app now answers `POST /api/_equantic/actions`: read this.** An app that left out `UseServerActions` on purpose, or whose actions were never reachable, now exposes every `[ServerAction]` of the assemblies it scans, a library scanned only for its pages included. Put the action's own `[Authorize]` on every action that must not be open, or set a fallback policy (`SetFallbackPolicy(...RequireAuthenticatedUser())`), under which an action that names no requirement is answered 401.
+- **The path is the SDK's.** An app route at `/api/_equantic/actions` is now ambiguous with it. And `MapUI` on a `RouteGroupBuilder` takes the group's prefix for the pages, while the browser still posts to the fixed path, so call `MapUI` on the application, not on a group.
+- **An `IAuthorizationHandler` that succeeds when the endpoint is anonymous now passes every `[Authorize(Policy = …)]` action: check yours.** The endpoint carries `AllowAnonymous`, as the uploads' and the server events' endpoints do, and a policy is evaluated with the `HttpContext` as its resource. A handler written as a workaround for a global requirement, which succeeds for an endpoint with `IAllowAnonymous`, answers for the actions too; make it check the action's own requirement, or leave actions out.
+- **A container or the image optimizer named by two `AddUI` calls says the same in both.** `UseGtm("GTM-X")` and `UseImageOptimization(...)` called by a library and by the app are kept once when the settings are equal, and refused at startup, naming the setting, when they differ: the first call's consent gate or quality never wins in silence.
+- **An app's own authorization result handler stops seeing actions.** A refused action is answered with the SDK's JSON 401 or 403, which the runtime reads; pages and navigations still go through the handler.
+
+### `SsrCacheDuration`, `MapScriptJs` and `MapPages` are gone
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ServerActionsEndpoint" src="src/eQuantic.UI.Server" -->
+
+Three members that nothing read leave, and each meets a compile error where it was called.
+
+```csharp
+[Page("/pricing")]                                  // was [Page("/pricing", SsrCacheDuration = 60)]
+app.MapGet("/theme.js", () => Results.Text(js, "text/javascript"));   // was app.MapScriptJs("/theme.js", () => js)
+app.MapUI();                                        // was app.MapPages(); app.MapUI();
+```
+
+- `PageAttribute.SsrCacheDuration`: delete the named argument. Every page is answered `Cache-Control: no-store`, and a page's document carries a nonce and per-user state, so it was never cached.
+- `ScriptEndpointExtensions` and both `MapScriptJs` overloads: write `MapGet` with the same path, which is all the method did.
+- `UIExtensions.MapPages`: delete the call. `MapUI` maps every page, and an app that called both mapped each page twice.
+
+The members removed, for a search of the build's errors: `ScriptEndpointExtensions` and both `MapScriptJs`, `UIExtensions.MapPages`, `ServerActionsMiddleware` (its constructor and `InvokeAsync`), `ServerActionRequest`, `UIExtensions.UseServerActions`, and `PageAttribute.SsrCacheDuration`.
 
 ### `With` takes the records to lay over the theme
 

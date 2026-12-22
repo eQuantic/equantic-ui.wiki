@@ -314,7 +314,7 @@ async loadTodos() {
 
 ### 4.3 El puente
 
-`app.UseServerActions()` responde a `POST /api/_equantic/actions`. Solo son invocables los métodos
+`app.MapUI()` responde a `POST /api/_equantic/actions`. Solo son invocables los métodos
 marcados con `[ServerAction]` (una whitelist, no una convención), y `[Authorize]` se aplica antes de
 que el método corra. El tamaño del payload y los tipos de los argumentos se validan; vea
 [Seguridad](Security-es). Una Server Action es petición/respuesta; lo que el servidor publica
@@ -400,8 +400,7 @@ builder.Services.AddUI(options => options.ScanAssembly(typeof(Program).Assembly)
 
 var app = builder.Build();
 app.UseStaticFiles();
-app.UseServerActions();
-app.MapUI();   // cada [Page], más el fallback de la SPA
+app.MapUI();   // todos los [Page], los posts de las acciones, más el fallback SPA
 app.Run();
 ```
 

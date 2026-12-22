@@ -42,6 +42,23 @@ l'interface, layout et styles compris, et la même classe se rend sur le web et 
 - **Il n'y a pas de surcharges.** La surface se transpile en un jumeau JavaScript, et les méthodes JS
   ne peuvent pas se surcharger, donc chaque type a UNE factory canonique.
 
+### Chaque fabrique prend une clé
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="string? key = null, VisualNode[]? children = null" src="src/eQuantic.UI.Components" -->
+
+La clé d'un nœud est son identité parmi ses frères, et chaque fabrique la prend comme sa dernière queue, avant les
+`children` d'un conteneur : celles du SDK et celles que le générateur écrit pour vos propres composants. Une liste
+munie de la clé de ce qu'elle montre garde l'élément de chaque item quand une reconstruction insère, retire ou
+réordonne ses items, sur le web et sur Photon, avec le focus, le défilement et l'état que l'élément portait.
+
+```csharp
+Column(children: [.. orders.Select(order =>
+    Pressable(Text(order.Title), () => Open(order), label: order.Title, key: order.Id))])
+```
+
+Sans clé, chaque élément reste à sa place et prend l'item qui s'y trouve désormais. Un composant dont le constructeur
+prend une `key` à lui la garde comme celle que sa fabrique reflète. (#2500)
+
 ### Le layout, ce sont des paramètres, pas un initialiseur
 
 *Depuis **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="public Row(float gap = 0, MainAlign main" -->

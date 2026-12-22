@@ -77,6 +77,14 @@ The reconciler supports **Keyed Diffing** through the `key` property.
 
 - If two nodes in different positions have the same key, the framework understands that the element has been moved, preserving the browser's internal state (such as the cursor position in an input or the scroll state).
 
+### A moved element keeps its focus
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="function moveKept" src="src/eQuantic.UI.Runtime" -->
+
+An element the reconciler moves keeps its focus: it moves with `moveBefore` where the browser has it, and otherwise the
+focus is given back to the element that held it, without scrolling. A keyed item the person was in stays focused when
+a rebuild reorders its list. (#2500)
+
 ## 🧠 Event and Memory Management
 
 To prevent memory leaks, the runtime uses an event tracking system based on **WeakMap**.

@@ -1573,8 +1573,9 @@ new CodeEditor(source, "csharp")
 - **On a line that opens or closes a block**, the stronger guide is that block's.
 - **A guide stands at each step of the language's `IndentWidth`**, which is where Tab goes. A tab in the text counts to
   its next stop.
-- **A bracket in a string or a comment has neither a colour nor a depth.** A closing one pairs with the last of its own
-  kind that is open, so a line half typed miscolours itself and not the rest of the file.
+- **A bracket in text has neither a colour nor a depth**: in a string, a comment, a quoted key of JSON or a regular
+  expression of TypeScript. A closing one pairs with the last of its own kind that is open, so a line half typed
+  miscolours itself and not the rest of the file.
 
 A language says which brackets nest, and whether a block ends with its indentation, as Python's do. It colours the pairs
 in `Brackets` when it says none of its own, and markup and plain text colour none:

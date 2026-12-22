@@ -1649,8 +1649,9 @@ new CodeEditor(source, "csharp")
 - **Sur une ligne qui ouvre ou ferme un bloc**, le guide le plus marqué est celui de ce bloc.
 - **Un guide se tient à chaque pas de l'`IndentWidth` du langage**, là où va la touche Tab. Une tabulation dans le texte
   compte jusqu'à son arrêt suivant.
-- **Un crochet dans une chaîne ou un commentaire n'a ni couleur ni profondeur.** Un crochet fermant va avec le dernier
-  ouvert de son espèce, donc une ligne à moitié tapée se trompe de couleur sans entraîner le reste du fichier.
+- **Un crochet dans du texte n'a ni couleur ni profondeur** : dans une chaîne, un commentaire, une clé JSON entre
+  guillemets ou une expression régulière de TypeScript. Un crochet fermant va avec le dernier ouvert de son espèce,
+  donc une ligne à moitié tapée se trompe de couleur sans entraîner le reste du fichier.
 
 Un langage dit quelles paires s'imbriquent, et si un bloc finit avec son indentation, comme ceux de Python. Il colore les
 paires de `Brackets` quand il n'en dit aucune, et le balisage et le texte brut n'en colorent aucune :

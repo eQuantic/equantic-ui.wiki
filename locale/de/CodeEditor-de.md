@@ -1669,8 +1669,9 @@ new CodeEditor(source, "csharp")
 - **Auf einer Zeile, die einen Block öffnet oder schließt**, ist die kräftigere Linie die dieses Blocks.
 - **Eine Linie steht an jedem Schritt des `IndentWidth` der Sprache**, wohin auch Tab geht. Ein Tabulator im Text zählt bis
   zu seinem nächsten Stopp.
-- **Eine Klammer in einer Zeichenkette oder einem Kommentar hat weder Farbe noch Tiefe.** Eine schließende gehört zur
-  letzten offenen ihrer Art. Eine halb getippte Zeile färbt daher nur sich selbst falsch und nicht den Rest der Datei.
+- **Eine Klammer in Text hat weder Farbe noch Tiefe**: in einer Zeichenkette, einem Kommentar, einem JSON-Schlüssel in
+  Anführungszeichen oder einem regulären Ausdruck in TypeScript. Eine schließende gehört zur letzten offenen ihrer
+  Art. Eine halb getippte Zeile färbt daher nur sich selbst falsch und nicht den Rest der Datei.
 
 Eine Sprache sagt, welche Paare sich verschachteln und ob ein Block mit seiner Einrückung endet, wie in Python. Sie färbt
 die Paare aus `Brackets`, wenn sie keine eigenen nennt, und Markup und reiner Text färben keine:

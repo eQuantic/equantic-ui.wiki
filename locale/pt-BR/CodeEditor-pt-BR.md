@@ -1604,8 +1604,9 @@ new CodeEditor(source, "csharp")
 - **Numa linha que abre ou fecha um bloco**, a guia mais forte é a desse bloco.
 - **Uma guia fica em cada passo do `IndentWidth` da linguagem**, que é para onde o Tab vai. Uma tabulação no texto conta
   até a parada seguinte.
-- **Um colchete numa string ou num comentário não tem cor nem profundidade.** Um que fecha faz par com o último aberto do
-  mesmo tipo, então uma linha digitada pela metade erra a própria cor, e não a do resto do arquivo.
+- **Um colchete num texto não tem cor nem profundidade**: numa string, num comentário, numa chave de JSON entre aspas
+  ou numa expressão regular do TypeScript. Um que fecha faz par com o último aberto do mesmo tipo, então uma linha
+  digitada pela metade erra a própria cor, e não a do resto do arquivo.
 
 Uma linguagem diz quais pares se aninham, e se um bloco termina com o recuo, como os do Python. Ela colore os pares de
 `Brackets` quando não diz nenhum próprio, e marcação e texto simples não colorem nenhum:

@@ -273,6 +273,11 @@ editor.Find.Replace();      // writes over it and selects the next
 editor.Find.ReplaceAll();   // every match that is left, as one undo step
 ```
 
+The editor on screen shows each of them, and `OnChanged` and `OnSelectionChanged` hear it as they hear a key.
+The keys that open the bar answer only where it is drawn: in a `CodeDiff`'s sides and in a cell being edited
+they go on to the browser's own find. If you draw a bar of your own over a controller, say so with
+`editor.Find.HasBar = true`.
+
 Its commands run from a menu as any other does (`Execute(CodeCommand.FindReplace)`), and a key of your own for
 one of them answers in the code and in the bar. A `CodeSearch` is also what `FindAll`, `FindNext` and the
 editor's `Search` take, for an IDE with a find UI of its own:

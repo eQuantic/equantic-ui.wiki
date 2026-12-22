@@ -286,6 +286,11 @@ editor.Find.Replace();      // écrit dessus et sélectionne la suivante
 editor.Find.ReplaceAll();   // toutes celles qui restent, en une étape d'annulation
 ```
 
+L'éditeur à l'écran montre chacun d'eux, et `OnChanged` et `OnSelectionChanged` en sont avertis comme par une
+touche. Les touches qui ouvrent la barre ne répondent que là où elle est dessinée : dans les côtés d'un `CodeDiff`
+et dans une cellule en cours d'édition, elles passent à la recherche du navigateur. Si vous dessinez votre propre
+barre sur un controller, dites-le avec `editor.Find.HasBar = true`.
+
 Ses commandes s'exécutent depuis un menu comme les autres (`Execute(CodeCommand.FindReplace)`), et une touche à
 vous pour l'une d'elles répond dans le code et dans la barre. Un `CodeSearch` est aussi ce que prennent `FindAll`,
 `FindNext` et le `Search` de l'éditeur, pour un IDE avec sa propre interface de recherche :

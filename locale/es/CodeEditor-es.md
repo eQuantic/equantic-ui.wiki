@@ -286,6 +286,11 @@ editor.Find.Replace();      // escribe sobre ella y selecciona la siguiente
 editor.Find.ReplaceAll();   // todas las que quedan, en un solo paso de deshacer
 ```
 
+El editor en pantalla muestra cada uno de ellos, y `OnChanged` y `OnSelectionChanged` se enteran como con una
+tecla. Las teclas que abren la barra solo responden donde se dibuja: en los lados de un `CodeDiff` y en una celda
+en edición siguen hacia la búsqueda del propio navegador. Si dibujas una barra tuya sobre un controller, dilo con
+`editor.Find.HasBar = true`.
+
 Sus comandos corren desde un menú como cualquier otro (`Execute(CodeCommand.FindReplace)`), y una tecla tuya
 para uno de ellos responde en el código y en la barra. Un `CodeSearch` es también lo que reciben `FindAll`,
 `FindNext` y el `Search` del editor, para un IDE con su propia UI de búsqueda:

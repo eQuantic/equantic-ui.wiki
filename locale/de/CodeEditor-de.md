@@ -289,6 +289,11 @@ editor.Find.Replace();      // schreibt darüber und wählt den nächsten aus
 editor.Find.ReplaceAll();   // alle übrigen, in einem Schritt zum Rückgängigmachen
 ```
 
+Der Editor auf dem Bildschirm zeigt jeden davon, und `OnChanged` und `OnSelectionChanged` erfahren es wie bei
+einer Taste. Die Tasten, die die Leiste öffnen, antworten nur, wo sie gezeichnet wird: in den Seiten eines
+`CodeDiff` und in einer Zelle in Bearbeitung gehen sie an die Suche des Browsers weiter. Wer eine eigene Leiste
+über einem Controller zeichnet, sagt es mit `editor.Find.HasBar = true`.
+
 Ihre Befehle laufen aus einem Menü wie jeder andere (`Execute(CodeCommand.FindReplace)`), und eine eigene Taste
 für einen davon antwortet im Code und in der Leiste. Ein `CodeSearch` ist auch das, was `FindAll`, `FindNext` und
 das `Search` des Editors nehmen, für eine IDE mit eigener Suchoberfläche:

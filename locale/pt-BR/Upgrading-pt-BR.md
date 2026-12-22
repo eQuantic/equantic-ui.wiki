@@ -39,11 +39,46 @@ se valeu a pena atualizar.
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
   um contador, na web e no Photon, sem controller a criar nem a descartar
   ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
+- **Uma grade constrói só as linhas à vista:** `SliverGrid(count, gridDelegate, itemBuilder)` dispõe ladrilhos de um só tamanho num `CustomScrollView` ao lado de outros slivers, com os dois delegates do Flutter, uma quantidade fixa de colunas e uma largura máxima de ladrilho, e constrói só as linhas à vista e no cache em volta delas, na web e no Photon ([Listas e dados](ListsAndData-pt-BR#slivergrid-uma-grade-que-constrói-só-as-linhas-à-vista)). (#2066)
+- **Um nó com chave sem `new`:** toda fábrica recebe a `key` do nó como a sua última cauda, as do SDK e as geradas
+  para os seus componentes, e uma lista com a chave do que mostra mantém o elemento de cada item, o seu foco e o seu
+  estado quando uma reconstrução a reordena, na web e no Photon ([Toda fábrica recebe uma chave](DeclarativeSurface-pt-BR#toda-fábrica-recebe-uma-chave)). (#2500)
 - **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
 - **Um teste lê se um botão está ligado:** `Announcement.Selected` responde por um botão que alterna, um chip de filtro
   ou um `Pressable` cujo `selected` é declarado, onde era sempre null, e `PhotonTester.Semantics` lista o que o Photon
   anuncia, onde o VoiceOver, o TalkBack e o Narrator agora também ouvem esse estado
   ([Testes](Testing-pt-BR#se-um-botão-está-ligado)). Um teste que esperava null de um botão assim passa a esperar o estado. (#2624)
+
+### Os `children` de um contêiner passados por posição chegam a `key`
+
+Toda fábrica agora recebe `key` antes dos `children` finais de um contêiner, então uma chamada que passava `children`
+por posição, depois de todos os outros argumentos, entrega a coleção a `key`, e o compilador a recusa (CS1503, uma
+coleção não é uma `string`). Dê-lhe o nome, como toda chamada documentada faz:
+
+```csharp
+Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default, default, children: [ … ])
+// antes: Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default, default, [ … ])
+```
+
+Uma fábrica gerada para um componente do próprio app recebe `key` da mesma forma, antes de `children` finais que têm
+um valor por omissão. Um componente cujo construtor recebe um parâmetro chamado `key` o mantém como o que a sua
+fábrica espelha. (#2500)
+
+### Uma fábrica entregue pelo nome é escrita como lambda
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="string? key = null, VisualNode[]? children = null" src="src/eQuantic.UI.Components" -->
+
+Uma fábrica só com parâmetros obrigatórios podia ser entregue pelo nome, como em `Select(Mermaid)`. Agora ela tem um
+`key` opcional, e o C# não faz um delegate de um método cujos parâmetros opcionais o delegate deixa de fora: CS0411, ou
+CS0123 onde o tipo do delegate está escrito. Chame-a numa lambda. Vale para as fábricas do SDK e para as geradas para os
+componentes do próprio app:
+
+```csharp
+Column(children: [.. sources.Select(source => Mermaid(source))])
+// antes: Column(children: [.. sources.Select(Mermaid)])
+```
+
+Um componente entregue assim guarda o seu lugar na lista, não o seu item: aproveite e dê-lhe um `key`. (#2500)
 
 ### Um host montado à mão declara as configurações da pessoa
 
@@ -304,6 +339,30 @@ então um frame que lança no meio de uma passada deixa o dispositivo pronto par
 ```csharp
 public void Dispose() { if (!_submitted) Abandon(); }   // uma passada que lançou é largada, nunca deixada aberta
 ```
+
+### `ScrollView.OnViewportChanged` informa o `Size` da viewport
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OnViewportChanged.get -> System.Action<eQuantic.UI.Primitives.Size>?" src="src/eQuantic.UI.Primitives" -->
+
+Uma área de rolagem informa o tamanho da sua viewport, as duas extensões do espaço dentro do rolador, onde informava um só número, a extensão ao longo do seu eixo. `ScrollView.OnViewportChanged` é `Action<Size>?`, e a forma `Action<float>?` saiu, sem nada mantido ao lado. Um handler que um app escreveu encontra erro de compilação onde usa o número (CS0029 onde o guarda, CS0123 onde é um grupo de métodos):
+
+```csharp
+OnViewportChanged = viewport => _height = viewport.Height   // was h => _height = h
+```
+
+**Migração:** leia `viewport.Height` onde o handler lia o número numa área vertical, e `viewport.Width` numa horizontal. `viewport.Width` numa área vertical é a extensão através do eixo, de onde um `SliverGrid` conta as suas colunas. O `OnViewportChanged` próprio de um `CodeBlock` mantém o seu `Action<float>?`. (#2066)
+
+### `SliverConstraints` recebe `CrossAxisExtent`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverConstraints.CrossAxisExtent.get -> float" src="src/eQuantic.UI.Components" -->
+
+`SliverConstraints` ganhou `CrossAxisExtent`, o `crossAxisExtent` do Flutter, como último parâmetro do construtor, sem valor padrão, então um sliver que monta as constraints de outros (um grupo próprio) não consegue esquecer de repassá-lo. Onde um app monta uma, encontra CS7036:
+
+```csharp
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent, crossAxisExtent)   // was without crossAxisExtent, the last argument
+```
+
+**Migração:** repasse a extensão que o seu sliver recebeu (`constraints.CrossAxisExtent`) aos slivers que ele guarda. O construtor da entrada do protocolo de slivers acima também a recebe, depois dos seis argumentos que ela mostra. Um `Deconstruct` das constraints lista o membro novo por último. (#2066)
 
 ### `With` recebe os records a pôr sobre o tema
 

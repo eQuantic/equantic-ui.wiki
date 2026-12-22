@@ -38,11 +38,45 @@ whether the upgrade was worth taking.
   over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
   digits, on the web and on Photon, with no controller to create or dispose
   ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
+- **A grid builds only the rows in view:** `SliverGrid(count, gridDelegate, itemBuilder)` lays tiles of one size in a `CustomScrollView` beside other slivers, with Flutter's two delegates, a fixed count of columns and a maximum width of a tile, and builds only the rows in view and in the cache around them, on the web and on Photon ([Lists and Data](ListsAndData#slivergrid-a-grid-that-builds-only-the-rows-in-view)). (#2066)
+- **A node keyed without `new`:** every factory takes the node's `key` as its last tail, the SDK's and the ones
+  generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
+  when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
 - **A test reads whether a button is on:** `Announcement.Selected` answers for a button that toggles, a filter chip or
   a `Pressable` whose `selected` is stated, where it was always null, and `PhotonTester.Semantics` lists what Photon
   announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)).
   A test that expected null of such a button expects its state. (#2624)
+
+### A container's `children` passed by position reaches `key`
+
+Every factory now takes `key` before a container's trailing `children`, so a call that passed `children` by position,
+after every other argument, hands the collection to `key`, which the compiler refuses (CS1503, a collection is no
+`string`). Name it, as every documented call does:
+
+```csharp
+Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default, default, children: [ … ])
+// was: Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default, default, [ … ])
+```
+
+A factory generated for an app's own component takes `key` the same way, before a trailing `children` that has a
+default. A component whose constructor takes a parameter named `key` keeps it as the one its factory mirrors. (#2500)
+
+### A factory handed over by its name is written as a lambda
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="string? key = null, VisualNode[]? children = null" src="src/eQuantic.UI.Components" -->
+
+A factory with only required parameters could be handed over by its name, as in `Select(Mermaid)`. It now has an
+optional `key`, and C# makes no delegate out of a method whose optional parameters the delegate leaves out: CS0411, or
+CS0123 where the delegate's type is written. Call it in a lambda. This holds for the SDK's factories and for the ones
+generated for an app's own components:
+
+```csharp
+Column(children: [.. sources.Select(source => Mermaid(source))])
+// was: Column(children: [.. sources.Select(Mermaid)])
+```
+
+A component passed this way keeps its place in the list, not its item: hand it a `key` while you are there. (#2500)
 
 ### A host built by hand states the person's settings
 
@@ -303,6 +337,30 @@ lets go of a pass that was never submitted, and does nothing after `Submit`.
 ```csharp
 public void Dispose() { if (!_submitted) Abandon(); }   // a pass that threw is let go, never left open
 ```
+
+### `ScrollView.OnViewportChanged` reports the viewport's `Size`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OnViewportChanged.get -> System.Action<eQuantic.UI.Primitives.Size>?" src="src/eQuantic.UI.Primitives" -->
+
+A scroll view reports the size of its viewport, both extents of the room inside the scroller, where it reported one number, the extent along its axis. `ScrollView.OnViewportChanged` is `Action<Size>?`, and the `Action<float>?` shape is gone, with nothing kept beside it. A handler an app wrote meets a compile error where it uses the number (CS0029 where it stores it, CS0123 where it is a method group):
+
+```csharp
+OnViewportChanged = viewport => _height = viewport.Height   // was h => _height = h
+```
+
+**Migration:** read `viewport.Height` where the handler read the number on a vertical view, and `viewport.Width` on a horizontal one. `viewport.Width` on a vertical view is the extent across the axis, which is what a `SliverGrid` counts its columns from. A `CodeBlock`'s own `OnViewportChanged` keeps its `Action<float>?`. (#2066)
+
+### `SliverConstraints` takes `CrossAxisExtent`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverConstraints.CrossAxisExtent.get -> float" src="src/eQuantic.UI.Components" -->
+
+`SliverConstraints` gained `CrossAxisExtent`, Flutter's `crossAxisExtent`, as its last constructor parameter, with no default, so a sliver that builds the constraints of others (a group of its own) cannot forget to pass it on. Where an app builds one it meets CS7036:
+
+```csharp
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent, crossAxisExtent)   // was without crossAxisExtent, the last argument
+```
+
+**Migration:** pass the extent your sliver was handed (`constraints.CrossAxisExtent`) on to the slivers it holds. The constructor in the sliver protocol's entry above takes it too, after the six arguments that entry shows. A `Deconstruct` of the constraints lists the new member last. (#2066)
 
 ### `With` takes the records to lay over the theme
 

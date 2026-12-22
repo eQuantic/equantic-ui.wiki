@@ -225,6 +225,52 @@ escreve um token com par More com os dois pares, cada um atrás de um interrupto
 consulta vira, então um texto, uma borda ou um ladrilho tingido por ele pinta as cores More na web
 como no Photon.
 
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="WithMedium" src="src/eQuantic.UI.Primitives" -->
+
+`ContrastLevel` tem três membros: `Standard`, `Medium` e `More`. Uma linguagem que define um nível do
+meio, o contraste médio do Material, declara um par para ele com `WithMedium`, ao lado de `WithMore`:
+
+```csharp
+public ColorToken Outline { get; } =
+    new ColorToken(light, dark)
+        .WithMedium(mediumLight, mediumDark)
+        .WithMore(moreLight, moreDark);
+```
+
+Cada chamada declara um nível e deixa o outro como estava, então as duas chamadas dão o mesmo token em
+qualquer ordem. Um token guarda os pares como foram declarados, uma perna igual à sua perna Standard
+incluída: "igual no Medium e no Standard, e mais forte no More" é um token que um tema pode declarar.
+
+Um nível que um token não declara responde o mais próximo que ele declara:
+
+| Nível lido | O token responde |
+|---|---|
+| `Medium` | o seu par Medium, senão o seu par More, senão o seu par Standard |
+| `More` | o seu par More, senão o seu par Medium, senão o seu par Standard |
+
+Assim, um tema que declara só More o pinta no Medium, e um token que declara só Medium o mantém no
+More: quem pede o máximo de contraste nunca recebe menos que no nível abaixo. Dois tokens são iguais
+quando pintam igual, então um par Medium declarado igual ao par More não muda nada, e `WithOpacity`,
+`MidpointWith` e os tons de referência derivam os três níveis. Os números de `ContrastLevel` são a
+ordem em que os níveis chegaram (`Medium` é 2), nunca uma ordem de contraste: não compare níveis com
+`<` ou `>`.
+
+Qual configuração seleciona qual nível:
+
+| Alvo | `Standard` | `Medium` | `More` |
+|---|---|---|---|
+| Android 14 em diante | o nível de contraste abaixo de 1/3 | a partir de 1/3 | a partir de 2/3 |
+| iOS e macOS | Aumentar Contraste desligado | nunca: a Apple define dois níveis | Aumentar Contraste ligado |
+| Windows | sem tema de contraste | nunca | um tema de contraste |
+| A web | `prefers-contrast` não é `more` | nunca: nenhum navegador informa um nível do meio | `prefers-contrast: more` |
+
+O número do Android vai de -1 a 1, e as configurações dele gravam 0, 0,5 e 1, que selecionam os três
+níveis. O Android anterior ao 14 é `Standard`. Os limiares são os que o Material Components para
+Android aplica para escolher entre as três paletas de um tema. Uma página num navegador de um celular
+ajustado ao nível do meio pinta `Standard`, onde um app Photon no mesmo celular pinta `Medium`, porque
+nenhuma API entrega o número à página. O PhotonTheme não declara par Medium: a linguagem dele define
+dois níveis, então o Medium dele é o More. O `MaterialTheme` ainda não declara nenhum acima do Standard.
+
 ### Slots do tema
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -378,7 +424,7 @@ var forest = context.Theme.Value<BrandInks>().Forest;
 Theme(context.Theme.With(values: [inks with { Paper = Color.FromRgb(0xF4, 0xEF, 0xE6) }]), child)
 ```
 
-- **Uma cor acompanha os modos.** Um `ColorToken` lido assim acompanha claro e escuro e o nível de contraste nos dois alvos, como qualquer outro token. No código de uma página, `token.MoreLight` de um token que não declara perna de contraste elevado é a sua perna clara, como no .NET, e `DiffersAtMore` e `Resolve` existem.
+- **Uma cor acompanha os modos.** Um `ColorToken` lido assim acompanha claro e escuro e o nível de contraste nos dois alvos, como qualquer outro token. No código de uma página, `token.MoreLight` de um token que não declara perna de contraste elevado é a sua perna clara, como no .NET, e `MediumLight`, `MediumDark`, `DiffersAtMore`, `DiffersAtMedium`, `WithMedium` e `Resolve` existem.
 - **Um record ausente falha onde é lido.** `Value<T>()` num tema que não carrega o record lança uma exceção que nomeia o record e o tema. `theme.Values.Get<T>()` responde null a quem quer apenas perguntar.
 - **Um record é substituído inteiro.** `With(values: …)` põe um record sobre o do seu tipo; `inks with { Paper = … }` é a sobrescrita membro a membro que o C# já tem. Um tema carrega um record de cada tipo.
 - **Um record é dado.** Os seus membros são um `ColorToken`, um `VariantColors`, um `TypeStyle`, uma `FontFamily`, um `Space`, um `EdgeInsets`, um `ShadowSpec`, um `MotionSpec`, uma `Curve`, um número, um flag, uma string, um enum, uma lista ou um record disso. Nunca um delegate nem um nó. O build recusa um record com membro sem forma no fio, no SDK web e no nativo, então um record escrito para um alvo funciona no outro: **EQ3108** o reporta onde o tipo é entregue a `ThemeValues.Of` ou lido com `Value<T>()`, e **EQ2020** reporta uma leitura que o navegador não poderia responder, um record de um pacote que não carrega fontes (veja [Arquitetura de pacotes](PackageArchitecture-pt-BR)).

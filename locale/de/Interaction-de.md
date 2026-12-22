@@ -467,6 +467,7 @@ Ein Titel, der nichts sagt, ist auf keinem Ziel eine Überschrift: ein leerer, e
 aus Bedienelementen besteht, etwa ein Kontowechsler. Setzen Sie einen solchen Titel in eine `Group` mit einem `Label`,
 dann ist das Label die Überschrift, und die Bedienelemente bleiben eigene Halte danach. Ein Text mit einem Link darin
 benennt die Überschrift mit all seinen Wörtern, und der Link bleibt ein eigener Halt danach.
+*Seit 0.3.0-preview.3*.
 
 ### Ein Teil benennt oder beschreibt, was neben ihm steht
 

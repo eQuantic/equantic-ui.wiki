@@ -461,6 +461,7 @@ Un titre qui ne dit rien n'est un titre sur aucune cible : un titre vide, un tit
 de contrôles, comme un sélecteur de compte. Placez un tel titre dans un `Group` avec un `Label`, et le libellé est le
 titre, les contrôles restant des arrêts après lui. Un texte qui contient un lien nomme le titre par tous ses mots, et le
 lien reste un arrêt après lui.
+*Depuis 0.3.0-preview.3*.
 
 ### Une partie nomme ou décrit ce qui est à côté d'elle
 

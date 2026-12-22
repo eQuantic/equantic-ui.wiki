@@ -441,6 +441,7 @@ Um título que não diz nada não é título em nenhum alvo: um vazio, um só de
 um seletor de conta. Ponha um título assim em um `Group` com um `Label`, e o rótulo é o título, com os controles ainda
 como paradas depois dele. Um texto com um link dentro nomeia o título com todas as suas palavras, e o link continua uma
 parada depois dele.
+*Desde 0.3.0-preview.3*.
 
 ### Uma parte nomeia ou descreve o que está ao seu lado
 

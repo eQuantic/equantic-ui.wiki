@@ -436,6 +436,7 @@ writes a static text with that heading level.
 A title that says nothing is no heading on any target: an empty one, one of spaces, or one made only of controls, such as
 an account switcher. Put a title like that in a `Group` with a `Label`, and the label is the heading, with the controls
 still stops after it. A text with a link in it names the heading with all its words, and the link stays a stop after it.
+*Since 0.3.0-preview.3*.
 
 ### A part names or describes what it stands beside
 

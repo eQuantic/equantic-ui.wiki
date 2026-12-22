@@ -28,6 +28,11 @@ se valeu a pena atualizar.
   e refatorações que o seu serviço de linguagem oferece, o ⇧⌥F formata o documento e o ⌘K ⌘F a seleção, cada um num passo
   só de desfazer, na web e no Photon ([Editor de código](CodeEditor-pt-BR#o-que-dá-para-fazer-no-cursor)). Um app entrega
   os serviços em `ActionProviders` e `FormattingProviders`, e sem nenhum as teclas continuam dele. (#1122)
+- **O editor de código desenha um nome na cor do que ele é:** um tipo, um método, uma propriedade e um parâmetro se
+  distinguem pelo que o seu serviço de linguagem diz, e mantêm as cores enquanto a pessoa digita, na web e no Photon
+  ([Editor de código](CodeEditor-pt-BR#um-nome-na-cor-do-que-ele-é)). Um app entrega o serviço em
+  `SemanticTokenProviders`. Uma função no código tem cor própria no `PhotonTheme`, onde tinha a de um tipo, e um tema que
+  responde `Code` ele mesmo diz mais um tipo, `Parameter`. (#1123)
 
 ### O `Search` do editor de código é um `CodeSearch`
 

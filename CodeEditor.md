@@ -1420,6 +1420,83 @@ public sealed class Format : ICodeFormattingProvider
 To format as you save, call `editor.Formatting.Format()` on a controller of yours, and save when its `Changed` says
 `IsFormatting` is over.
 
+## A name in the colour of what it is
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeSemanticTokens" src="src/eQuantic.UI.Code" -->
+
+The editor's grammar colours a name by how it is written: a capital is a type, and a name before a parenthesis is a
+function. A language service knows what each name is. Hand it in, and a type, a method, a property and a parameter
+are told apart at a glance, on the web and on Photon.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    SemanticTokenProviders = [_meanings],   // kept in a field, as every provider is
+};
+```
+
+A provider answers where each name stands and what it is, as LSP's `textDocument/semanticTokens` does:
+
+```csharp
+public sealed class Meanings : ICodeSemanticTokenProvider
+{
+    public async Task<IReadOnlyList<CodeSemanticToken>?> TokensAsync(CodeDocument document,
+        CancellationToken cancellation)
+    {
+        var tokens = new List<CodeSemanticToken>();
+        foreach (var name in await NamesAsync(document.Text, cancellation))   // what your language server answers
+            tokens.Add(new CodeSemanticToken(
+                new CodeRange(new CodePosition(name.Line, name.Start), new CodePosition(name.Line, name.End)),
+                KindOf(name.Type)));
+        return tokens;
+    }
+
+    private static CodeTokenKind KindOf(string type) => type switch
+    {
+        "class" or "struct" or "interface" or "enum" or "type" or "typeParameter" => CodeTokenKind.Type,
+        "method" or "function" or "macro" => CodeTokenKind.Function,
+        "property" or "event" => CodeTokenKind.Property,
+        "enumMember" => CodeTokenKind.Constant,
+        "parameter" => CodeTokenKind.Parameter,
+        "decorator" => CodeTokenKind.Attribute,
+        "keyword" or "modifier" => CodeTokenKind.Keyword,
+        "string" or "regexp" => CodeTokenKind.String,
+        "number" => CodeTokenKind.Number,
+        "comment" => CodeTokenKind.Comment,
+        "operator" => CodeTokenKind.Operator,
+        _ => CodeTokenKind.Plain,   // a local variable, a namespace
+    };
+}
+```
+
+- **What you say nothing about keeps the grammar's colour**, so answer the names and leave the rest.
+- **`Plain` is an answer too.** It draws a name in the text's own colour where the grammar took it for something else.
+- **The colours stay while the person types.** They move with the text until your next answer, and a name being typed
+  keeps its own.
+- **You are asked when a document opens and 300 ms after an edit**, one question at a time. An answer about a text
+  edited since is not lost: it is moved through those edits and drawn, and you are asked again.
+- **The first provider that answers is taken.** Null says the document is not yours, and the next one is asked. An
+  empty list says there is nothing to colour. One that throws leaves the colours as they are, and
+  `editor.SemanticTokens.Failed` says so.
+
+An editor of your own over a `CodeEditorController` has the colours in `Highlighter.TokensFor`, which it draws already.
+Add your providers to `editor.SemanticTokens.Providers`, call `Check()`, and draw again when `Changed` is raised.
+
+### A parameter's colour in your theme
+
+`CodeTokenKind.Parameter` is the kind a grammar never finds. A theme with no colours for code of its own takes it from
+its palette, with nothing to write. One that answers `Code` says it as it says the others:
+
+```csharp
+public ColorToken Code(CodeTokenKind kind) => kind switch
+{
+    CodeTokenKind.Parameter => _parameter,
+    CodeTokenKind.Function => _function,
+    // the kinds you already answer
+    _ => TextPrimary,
+};
+```
+
 ## Folding
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
@@ -1516,11 +1593,12 @@ VS Code's default, since the vocabulary has no hover that reaches a column's chi
 | Where a name stands, and renaming it: the washes, F2 (`CodeOccurrences`, `CodeRename`) | ✅ since 0.3.0-preview.3 |
 | What can be done at the caret: the bulb, ⌘. and its list (`CodeActions`) | ✅ since 0.3.0-preview.3 |
 | Formatting the document and the selection: ⇧⌥F, ⌘K ⌘F (`CodeFormatting`) | ✅ since 0.3.0-preview.3 |
+| What a name means, in its colour: a type, a method, a property, a parameter (`CodeSemanticTokens`) | ✅ since 0.3.0-preview.3 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,
 `CodeViewModelTests`, `CodeEditorComponentTests`, `CodeEditorPerfTests`, `CodeDiagnosticsTests`,
-`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`), and the width table on
+`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`), and the width table on
 both sides in `CellWidthOracleTests`.
 Every behaviour above is asserted there, which is also the best place to read what the editor
 promises.

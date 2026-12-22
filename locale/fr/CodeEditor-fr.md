@@ -1489,6 +1489,85 @@ public sealed class Format : ICodeFormattingProvider
 Pour formater à l'enregistrement, appelez `editor.Formatting.Format()` sur un contrôleur à vous, et enregistrez quand son
 `Changed` dit que `IsFormatting` est terminé.
 
+## Un nom dans la couleur de ce qu'il est
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeSemanticTokens" src="src/eQuantic.UI.Code" -->
+
+La grammaire de l'éditeur colore un nom d'après son écriture : une majuscule est un type, et un nom avant une parenthèse
+est une fonction. Un service de langage sait ce qu'est chaque nom. Donnez-lui le vôtre, et un type, une méthode, une
+propriété et un paramètre se distinguent d'un coup d'œil, sur le web et sur Photon.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    SemanticTokenProviders = [_meanings],   // kept in a field, as every provider is
+};
+```
+
+Un fournisseur répond où se trouve chaque nom et ce qu'il est, comme le `textDocument/semanticTokens` de LSP :
+
+```csharp
+public sealed class Meanings : ICodeSemanticTokenProvider
+{
+    public async Task<IReadOnlyList<CodeSemanticToken>?> TokensAsync(CodeDocument document,
+        CancellationToken cancellation)
+    {
+        var tokens = new List<CodeSemanticToken>();
+        foreach (var name in await NamesAsync(document.Text, cancellation))   // what your language server answers
+            tokens.Add(new CodeSemanticToken(
+                new CodeRange(new CodePosition(name.Line, name.Start), new CodePosition(name.Line, name.End)),
+                KindOf(name.Type)));
+        return tokens;
+    }
+
+    private static CodeTokenKind KindOf(string type) => type switch
+    {
+        "class" or "struct" or "interface" or "enum" or "type" or "typeParameter" => CodeTokenKind.Type,
+        "method" or "function" or "macro" => CodeTokenKind.Function,
+        "property" or "event" => CodeTokenKind.Property,
+        "enumMember" => CodeTokenKind.Constant,
+        "parameter" => CodeTokenKind.Parameter,
+        "decorator" => CodeTokenKind.Attribute,
+        "keyword" or "modifier" => CodeTokenKind.Keyword,
+        "string" or "regexp" => CodeTokenKind.String,
+        "number" => CodeTokenKind.Number,
+        "comment" => CodeTokenKind.Comment,
+        "operator" => CodeTokenKind.Operator,
+        _ => CodeTokenKind.Plain,   // a local variable, a namespace
+    };
+}
+```
+
+- **Ce dont vous ne dites rien garde la couleur de la grammaire** : répondez les noms et laissez le reste.
+- **`Plain` est aussi une réponse.** Il dessine un nom dans la couleur du texte là où la grammaire l'a pris pour autre
+  chose.
+- **Les couleurs restent pendant la frappe.** Elles suivent le texte jusqu'à votre prochaine réponse, et un nom que l'on
+  tape garde la sienne.
+- **Vous êtes interrogé à l'ouverture d'un document et 300 ms après une modification**, une question à la fois. Une réponse
+  sur un texte modifié depuis n'est pas perdue : elle passe par ces modifications et elle est dessinée, puis vous êtes
+  interrogé de nouveau.
+- **Le premier fournisseur qui répond est retenu.** Null dit que le document n'est pas le vôtre, et le suivant est
+  interrogé. Une liste vide dit qu'il n'y a rien à colorer. Un fournisseur qui lève une exception laisse les couleurs
+  telles quelles, et `editor.SemanticTokens.Failed` le signale.
+
+Un éditeur à vous sur un `CodeEditorController` a les couleurs dans `Highlighter.TokensFor`, qu'il dessine déjà. Ajoutez vos
+fournisseurs à `editor.SemanticTokens.Providers`, appelez `Check()`, et redessinez quand `Changed` est levé.
+
+### La couleur d'un paramètre dans votre thème
+
+`CodeTokenKind.Parameter` est la sorte qu'une grammaire ne trouve jamais. Un thème sans couleurs de code à lui la tire de sa
+palette, sans rien à écrire. Un thème qui répond `Code` la donne comme il donne les autres :
+
+```csharp
+public ColorToken Code(CodeTokenKind kind) => kind switch
+{
+    CodeTokenKind.Parameter => _parameter,
+    CodeTokenKind.Function => _function,
+    // the kinds you already answer
+    _ => TextPrimary,
+};
+```
+
 ## Replier le code
 
 *Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
@@ -1591,11 +1670,12 @@ qui atteigne les enfants d'une colonne.
 | Où se trouve un nom, et comment le renommer : les surlignages, F2 (`CodeOccurrences`, `CodeRename`) | ✅ depuis 0.3.0-preview.3 |
 | Ce que l'on peut faire au caret : l'ampoule, ⌘. et sa liste (`CodeActions`) | ✅ depuis 0.3.0-preview.3 |
 | Formater le document et la sélection : ⇧⌥F, ⌘K ⌘F (`CodeFormatting`) | ✅ depuis 0.3.0-preview.3 |
+| Ce que signifie un nom, dans sa couleur : un type, une méthode, une propriété, un paramètre (`CodeSemanticTokens`) | ✅ depuis 0.3.0-preview.3 |
 
 Le modèle, la surface et les comportements de finition sont couverts dans
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`), et la table des largeurs des deux côtés dans `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`), et la table des largeurs des deux côtés dans `CellWidthOracleTests`.
 Chaque comportement ci-dessus y est affirmé, et c'est aussi le meilleur endroit pour lire ce que
 l'éditeur promet.
 

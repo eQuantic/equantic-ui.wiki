@@ -1447,6 +1447,84 @@ public sealed class Format : ICodeFormattingProvider
 Para formatar ao salvar, chame `editor.Formatting.Format()` num controlador seu, e salve quando o `Changed` dele disser que
 `IsFormatting` acabou.
 
+## Um nome na cor do que ele é
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeSemanticTokens" src="src/eQuantic.UI.Code" -->
+
+A gramática do editor colore um nome pelo jeito como ele é escrito: uma maiúscula é um tipo, e um nome antes de um
+parêntese é uma função. Um serviço de linguagem sabe o que cada nome é. Entregue o seu, e um tipo, um método, uma
+propriedade e um parâmetro se distinguem num relance, na web e no Photon.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    SemanticTokenProviders = [_meanings],   // kept in a field, as every provider is
+};
+```
+
+Um provedor responde onde cada nome está e o que ele é, como o `textDocument/semanticTokens` do LSP:
+
+```csharp
+public sealed class Meanings : ICodeSemanticTokenProvider
+{
+    public async Task<IReadOnlyList<CodeSemanticToken>?> TokensAsync(CodeDocument document,
+        CancellationToken cancellation)
+    {
+        var tokens = new List<CodeSemanticToken>();
+        foreach (var name in await NamesAsync(document.Text, cancellation))   // what your language server answers
+            tokens.Add(new CodeSemanticToken(
+                new CodeRange(new CodePosition(name.Line, name.Start), new CodePosition(name.Line, name.End)),
+                KindOf(name.Type)));
+        return tokens;
+    }
+
+    private static CodeTokenKind KindOf(string type) => type switch
+    {
+        "class" or "struct" or "interface" or "enum" or "type" or "typeParameter" => CodeTokenKind.Type,
+        "method" or "function" or "macro" => CodeTokenKind.Function,
+        "property" or "event" => CodeTokenKind.Property,
+        "enumMember" => CodeTokenKind.Constant,
+        "parameter" => CodeTokenKind.Parameter,
+        "decorator" => CodeTokenKind.Attribute,
+        "keyword" or "modifier" => CodeTokenKind.Keyword,
+        "string" or "regexp" => CodeTokenKind.String,
+        "number" => CodeTokenKind.Number,
+        "comment" => CodeTokenKind.Comment,
+        "operator" => CodeTokenKind.Operator,
+        _ => CodeTokenKind.Plain,   // a local variable, a namespace
+    };
+}
+```
+
+- **O que você não menciona fica com a cor da gramática**, então responda os nomes e deixe o resto.
+- **`Plain` também é uma resposta.** Desenha um nome na cor do próprio texto onde a gramática o tomou por outra coisa.
+- **As cores ficam enquanto a pessoa digita.** Elas andam com o texto até a sua próxima resposta, e um nome que está
+  sendo digitado mantém a dele.
+- **Você é consultado quando um documento abre e 300 ms depois de uma edição**, uma pergunta de cada vez. Uma resposta
+  sobre um texto editado desde então não se perde: ela passa por essas edições e é desenhada, e você é consultado de
+  novo.
+- **O primeiro provedor que responde é o que vale.** Nulo diz que o documento não é seu, e o seguinte é consultado. Uma
+  lista vazia diz que não há nada para colorir. Um que lança uma exceção deixa as cores como estão, e o
+  `editor.SemanticTokens.Failed` avisa.
+
+Um editor seu sobre um `CodeEditorController` tem as cores no `Highlighter.TokensFor`, que ele já desenha. Junte os seus
+provedores a `editor.SemanticTokens.Providers`, chame `Check()`, e desenhe de novo quando o `Changed` disparar.
+
+### A cor de um parâmetro no seu tema
+
+`CodeTokenKind.Parameter` é o tipo que uma gramática nunca encontra. Um tema sem cores próprias para código a tira da sua
+paleta, sem nada para escrever. Um que responde `Code` a diz como diz as outras:
+
+```csharp
+public ColorToken Code(CodeTokenKind kind) => kind switch
+{
+    CodeTokenKind.Parameter => _parameter,
+    CodeTokenKind.Function => _function,
+    // the kinds you already answer
+    _ => TextPrimary,
+};
+```
+
 ## Dobrar o código
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
@@ -1545,11 +1623,12 @@ padrão do VS Code, já que o vocabulário não tem um hover que alcance os filh
 | Onde um nome está, e como renomeá-lo: os destaques, F2 (`CodeOccurrences`, `CodeRename`) | ✅ desde 0.3.0-preview.3 |
 | O que dá para fazer no cursor: a lâmpada, ⌘. e a sua lista (`CodeActions`) | ✅ desde 0.3.0-preview.3 |
 | Formatar o documento e a seleção: ⇧⌥F, ⌘K ⌘F (`CodeFormatting`) | ✅ desde 0.3.0-preview.3 |
+| O que um nome significa, na sua cor: um tipo, um método, uma propriedade, um parâmetro (`CodeSemanticTokens`) | ✅ desde 0.3.0-preview.3 |
 
 O modelo, a superfície e os comportamentos de acabamento estão cobertos em
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`), e a tabela de larguras nos dois lados em `CellWidthOracleTests`. Todo
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`), e a tabela de larguras nos dois lados em `CellWidthOracleTests`. Todo
 comportamento acima é afirmado lá, que também é o melhor lugar para ler o que o editor promete.
 
 ## Relacionado

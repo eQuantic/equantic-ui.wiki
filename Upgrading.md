@@ -28,6 +28,11 @@ whether the upgrade was worth taking.
   refactorings your language service offers, ⇧⌥F formats the document and ⌘K ⌘F the selection, each as one undo step, on
   the web and on Photon ([Code Editor](CodeEditor#what-can-be-done-at-the-caret)). An app hands the services in as
   `ActionProviders` and `FormattingProviders`, and with none the keys stay its own. (#1122)
+- **The code editor draws a name in the colour of what it is:** a type, a method, a property and a parameter are told
+  apart by what your language service says, and keep their colours while the person types, on the web and on Photon
+  ([Code Editor](CodeEditor#a-name-in-the-colour-of-what-it-is)). An app hands the service in as
+  `SemanticTokenProviders`. A function in code has a colour of its own in `PhotonTheme`, where it had a type's, and a
+  theme that answers `Code` itself says one more kind, `Parameter`. (#1123)
 
 ### The code editor's `Search` is a `CodeSearch`
 

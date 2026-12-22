@@ -1469,6 +1469,84 @@ public sealed class Format : ICodeFormattingProvider
 Para formatear al guardar, llama a `editor.Formatting.Format()` en un controlador tuyo, y guarda cuando su `Changed` diga
 que `IsFormatting` terminó.
 
+## Un nombre en el color de lo que es
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeSemanticTokens" src="src/eQuantic.UI.Code" -->
+
+La gramática del editor colorea un nombre por cómo está escrito: una mayúscula es un tipo, y un nombre antes de un
+paréntesis es una función. Un servicio de lenguaje sabe qué es cada nombre. Entrega el tuyo, y un tipo, un método, una
+propiedad y un parámetro se distinguen de un vistazo, en la web y en Photon.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    SemanticTokenProviders = [_meanings],   // kept in a field, as every provider is
+};
+```
+
+Un proveedor responde dónde está cada nombre y qué es, como el `textDocument/semanticTokens` de LSP:
+
+```csharp
+public sealed class Meanings : ICodeSemanticTokenProvider
+{
+    public async Task<IReadOnlyList<CodeSemanticToken>?> TokensAsync(CodeDocument document,
+        CancellationToken cancellation)
+    {
+        var tokens = new List<CodeSemanticToken>();
+        foreach (var name in await NamesAsync(document.Text, cancellation))   // what your language server answers
+            tokens.Add(new CodeSemanticToken(
+                new CodeRange(new CodePosition(name.Line, name.Start), new CodePosition(name.Line, name.End)),
+                KindOf(name.Type)));
+        return tokens;
+    }
+
+    private static CodeTokenKind KindOf(string type) => type switch
+    {
+        "class" or "struct" or "interface" or "enum" or "type" or "typeParameter" => CodeTokenKind.Type,
+        "method" or "function" or "macro" => CodeTokenKind.Function,
+        "property" or "event" => CodeTokenKind.Property,
+        "enumMember" => CodeTokenKind.Constant,
+        "parameter" => CodeTokenKind.Parameter,
+        "decorator" => CodeTokenKind.Attribute,
+        "keyword" or "modifier" => CodeTokenKind.Keyword,
+        "string" or "regexp" => CodeTokenKind.String,
+        "number" => CodeTokenKind.Number,
+        "comment" => CodeTokenKind.Comment,
+        "operator" => CodeTokenKind.Operator,
+        _ => CodeTokenKind.Plain,   // a local variable, a namespace
+    };
+}
+```
+
+- **Lo que no mencionas conserva el color de la gramática**, así que responde los nombres y deja el resto.
+- **`Plain` también es una respuesta.** Dibuja un nombre en el color del propio texto donde la gramática lo tomó por otra
+  cosa.
+- **Los colores se quedan mientras la persona escribe.** Se mueven con el texto hasta tu próxima respuesta, y un nombre que
+  se está escribiendo conserva el suyo.
+- **Se te consulta cuando se abre un documento y 300 ms después de una edición**, una pregunta cada vez. Una respuesta
+  sobre un texto editado desde entonces no se pierde: pasa por esas ediciones y se dibuja, y se te consulta de nuevo.
+- **Vale el primer proveedor que responde.** Nulo dice que el documento no es tuyo, y se consulta al siguiente. Una lista
+  vacía dice que no hay nada que colorear. Uno que lanza una excepción deja los colores como están, y
+  `editor.SemanticTokens.Failed` lo avisa.
+
+Un editor tuyo sobre un `CodeEditorController` tiene los colores en `Highlighter.TokensFor`, que ya dibuja. Añade tus
+proveedores a `editor.SemanticTokens.Providers`, llama a `Check()`, y dibuja de nuevo cuando se dispare `Changed`.
+
+### El color de un parámetro en tu tema
+
+`CodeTokenKind.Parameter` es la clase que una gramática nunca encuentra. Un tema sin colores propios para el código lo saca
+de su paleta, sin nada que escribir. Uno que responde `Code` lo dice como dice los demás:
+
+```csharp
+public ColorToken Code(CodeTokenKind kind) => kind switch
+{
+    CodeTokenKind.Parameter => _parameter,
+    CodeTokenKind.Function => _function,
+    // the kinds you already answer
+    _ => TextPrimary,
+};
+```
+
 ## Plegar el código
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
@@ -1570,11 +1648,12 @@ hijos de una columna.
 | Dónde está un nombre, y cómo renombrarlo: los resaltados, F2 (`CodeOccurrences`, `CodeRename`) | ✅ desde 0.3.0-preview.3 |
 | Qué se puede hacer en el caret: la bombilla, ⌘. y su lista (`CodeActions`) | ✅ desde 0.3.0-preview.3 |
 | Formatear el documento y la selección: ⇧⌥F, ⌘K ⌘F (`CodeFormatting`) | ✅ desde 0.3.0-preview.3 |
+| Lo que significa un nombre, en su color: un tipo, un método, una propiedad, un parámetro (`CodeSemanticTokens`) | ✅ desde 0.3.0-preview.3 |
 
 El modelo, la superficie y los comportamientos de acabado están cubiertos en
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
 Todo comportamiento de arriba se afirma ahí, que es además el mejor lugar para leer qué promete el
 editor.
 

@@ -103,8 +103,8 @@ Trimmed to the parts that matter, that file reads:
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk.Web" />
 
   <PropertyGroup>
-    <EnableEQuanticUICompilation>true</EnableEQuanticUICompilation>
-    <EQuanticOutputPath>wwwroot/_equantic/</EQuanticOutputPath>
+    <EqEnableCompilation>true</EqEnableCompilation>
+    <EqOutputPath>wwwroot/_equantic/</EqOutputPath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -126,13 +126,13 @@ Microsoft.NET.Sdk.Web, the ordinary pipeline, through CoreCompile (the app's C#)
     ↓
 ResolveBunPath        the embedded Bun for this machine, unpacked once into the user's cache
     ↓
-CompileEQuanticUI     after CoreCompile, and before the static web assets are defined
+EqCompile     after CoreCompile, and before the static web assets are defined
     1. eqc reads the project's sources and the library's shipped sources
     2. Roslyn binds them. The semantic model is authoritative; an unbindable call is a build error
     3. one TypeScript module per page or component
-    4. Bun bundles each module; in Debug, with a source map back to the C# (EQuanticSourceMaps)
+    4. Bun bundles each module; in Debug, with a source map back to the C# (EqSourceMaps)
     ↓
-CopyEQuanticRuntime   the served runtime.js, from the Server package
+EqCopyRuntime   the served runtime.js, from the Server package
     ↓
 Output: wwwroot/_equantic/, defined as static web assets from what is on disk, so the
         compression, the manifests and the publish see this build's files
@@ -187,7 +187,7 @@ size on every pull request.
 | File | What it is |
 |---|---|
 | `runtime.js` | the browser runtime: the reconciler, events, state, the Server Actions bridge, the router, but not the shared component library: its transpiled modules are modules of the same set (`/_equantic/runtime/<set hash>/`), which a page imports where it reaches them. The page reaches it as the bare module `@equantic/runtime` through the shell's import map, and the Server answers that URL with the bundle it embeds; this file is the same bytes, for the tools that load the modules outside a server (the VS Code preview reads it) |
-| `<Component>.js`, and `.js.map` in Debug | one module per page or component, flat. The boot imports the page's module on navigation, so per-route lazy loading falls out of the module graph; there is no `pages/` folder. eqc runs bun with `--splitting`, so what two or more modules share is a chunk named after one of them with a content hash: `NotFoundScreen-<hash>.js` in the dashboard sample is its console shell, not a second type of that name. The map carries the C# the module came from, so `EQuanticSourceMaps` is `full` in Debug and `none` everywhere else (`external` writes one without the C#, for an error reporter), and a publish never takes one |
+| `<Component>.js`, and `.js.map` in Debug | one module per page or component, flat. The boot imports the page's module on navigation, so per-route lazy loading falls out of the module graph; there is no `pages/` folder. eqc runs bun with `--splitting`, so what two or more modules share is a chunk named after one of them with a content hash: `NotFoundScreen-<hash>.js` in the dashboard sample is its console shell, not a second type of that name. The map carries the C# the module came from, so `EqSourceMaps` is `full` in Debug and `none` everywhere else (`external` writes one without the C#, for an error reporter), and a publish never takes one |
 | `strings/<culture>.json` | the culture catalogs, when the app has `.resx` |
 | `icons/` | the app icon sizes, the tab's `favicon.ico` and the web manifest, when an `AppIcon` is declared |
 
@@ -312,7 +312,7 @@ async loadTodos() {
 
 ### 4.3 The bridge
 
-`app.UseServerActions()` answers `POST /api/_equantic/actions`. Only methods marked `[ServerAction]`
+`app.MapUI()` answers `POST /api/_equantic/actions`. Only methods marked `[ServerAction]`
 are callable (a whitelist, not a convention), and `[Authorize]` is enforced before the method runs.
 Payload size and argument types are validated; see [Security](Security). A Server Action is
 request/response; what the server publishes while a page is open reaches it over
@@ -397,8 +397,7 @@ builder.Services.AddUI(options => options.ScanAssembly(typeof(Program).Assembly)
 
 var app = builder.Build();
 app.UseStaticFiles();
-app.UseServerActions();
-app.MapUI();   // every [Page], plus the SPA fallback
+app.MapUI();   // every [Page], the action posts, and the SPA fallback
 app.Run();
 ```
 

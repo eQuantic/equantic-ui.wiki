@@ -41,7 +41,40 @@ whether the upgrade was worth taking.
 - **A draggable, an adjustable, a stepper or a picker is one call:** `Draggable(sheet, axis: DragAxis.Horizontal, min: -96)`,
   `Stepper(count, Set, min: 1, max: 9)` and `DatePicker(day, Pick, disabled: true)`, where a screen wrote an
   initializer.
+- **A node keyed without `new`:** every factory takes the node's `key` as its last tail, the SDK's and the ones
+  generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
+  when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
+
+### A container's `children` passed by position reaches `key`
+
+Every factory now takes `key` before a container's trailing `children`, so a call that passed `children` by position,
+after every other argument, hands the collection to `key`, which the compiler refuses (CS1503, a collection is no
+`string`). Name it, as every documented call does:
+
+```csharp
+Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default, default, children: [ … ])
+// was: Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default, default, [ … ])
+```
+
+A factory generated for an app's own component takes `key` the same way, before a trailing `children` that has a
+default. A component whose constructor takes a parameter named `key` keeps it as the one its factory mirrors. (#2500)
+
+### A factory handed over by its name is written as a lambda
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="string? key = null, VisualNode[]? children = null" src="src/eQuantic.UI.Components" -->
+
+A factory with only required parameters could be handed over by its name, as in `Select(Mermaid)`. It now has an
+optional `key`, and C# makes no delegate out of a method whose optional parameters the delegate leaves out: CS0411, or
+CS0123 where the delegate's type is written. Call it in a lambda. This holds for the SDK's factories and for the ones
+generated for an app's own components:
+
+```csharp
+Column(children: [.. sources.Select(source => Mermaid(source))])
+// was: Column(children: [.. sources.Select(Mermaid)])
+```
+
+A component passed this way keeps its place in the list, not its item: hand it a `key` while you are there. (#2500)
 
 ### A host built by hand states the person's settings
 

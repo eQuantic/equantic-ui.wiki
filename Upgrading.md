@@ -13,6 +13,31 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.3
+
+**What got simpler.**
+- **A share is filled by its child on the web too:** what a `Flexible` holds reaches both edges of its share, as on
+  Photon, so two panes side by side are as tall as their row and a list in a share scrolls inside it, with no height
+  written ([A share is filled by its child](WriteOnceComponents#a-share-is-filled-by-its-child)). (#2590)
+
+### A `Flexible`'s child fills its share on the web too
+
+On the web a `Flexible` gave its child the width of its share and left it as tall as its content, where Photon filled the
+share on both axes. Both fill it now (#2590). A child with a `Width` or a `Height` keeps it, and so does what a page already
+stretched by hand. What moves is a child with neither: in a row that stretches, or in a column of a fixed height, it is as
+tall as its share, and a button or a link is as wide.
+
+Where a child must keep its content's size, put it in a `Row`, a `Column` or a `Stack`, which fills the share and aligns it:
+
+```csharp
+Flexible(Button("Save"))                      // as wide as its share
+Flexible(Row(children: [Button("Save")]))     // as wide as its label, at the start of the share
+```
+
+A `Pinned` needs nothing: it stays as tall as its content in a share, and in a row that stretches as well.
+
+---
+
 ## To 0.3.0-preview.2
 
 **What got simpler.**
@@ -547,22 +572,6 @@ An app on `MaterialTheme` sees four light colours change: `on-primary-container`
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 `EqJson` wrote every `ColorToken` with both `MoreLight` and `MoreDark`, equal to the Standard legs when the token stated none, and the browser read their presence as a token that switches at the raised contrast level, so a token a Server Action returned hydrated to a class the server never wrote. A token now crosses with those legs only when `DiffersAtMore`; code that compared the JSON of a token with the legs present compares the new shape.
-
-### A `Flexible`'s child fills its share on the web too
-
-On the web a `Flexible` gave its child the width of its share and left it as tall as its content, where Photon filled the
-share on both axes. Both fill it now (#2590). A child with a `Width` or a `Height` keeps it, and so does what a page already
-stretched by hand. What moves is a child with neither: in a row that stretches, or in a column of a fixed height, it is as
-tall as its share, and a button or a link is as wide.
-
-Where a child must keep its content's size, put it in a `Row`, a `Column` or a `Stack`, which fills the share and aligns it:
-
-```csharp
-Flexible(Button("Save"))                      // as wide as its share
-Flexible(Row(children: [Button("Save")]))     // as wide as its label, at the start of the share
-```
-
-A `Pinned` needs nothing: it stays as tall as its content in a share, and in a row that stretches as well.
 
 ### `ListDetail`'s titles are builders, in its constructor
 

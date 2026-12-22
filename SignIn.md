@@ -26,12 +26,12 @@ var app = builder.Build();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseServerActions();
 app.MapUI();
 ```
 
-`UseAuthentication` and `UseAuthorization` come before `UseServerActions` and `MapUI`, so the pages
-and the actions know who is asking. `LoginPath` is where a visitor who is not signed in is sent.
+`UseAuthentication` and `UseAuthorization` go anywhere before `MapUI` runs, so the pages and the
+actions know who is asking. Under a fallback policy that requires a signed-in visitor, an action marked
+`[AllowAnonymous]` stays open: the SDK's own rule decides it, not the policy's challenge. `LoginPath` is where a visitor who is not signed in is sent.
 `Accounts` is the app's own list of users, shown [below](#checking-a-password).
 
 ## Pages for signed-in visitors

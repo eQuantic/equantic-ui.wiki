@@ -23,8 +23,8 @@ new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
 }
 ```
 
-Das Fenster konvergiert statt zu blockieren: Der erste Frame baut gegen eine Viewport-Vermutung, der
-realisierte Frame meldet den wahren Viewport und Versatz über die Ausgangskanäle der ScrollView
+Das Fenster konvergiert statt zu blockieren: Der erste Frame baut gegen die `Height`, die
+die Liste angibt, wenn sie fest ist, und sonst gegen eine Viewport-Vermutung, der realisierte Frame meldet den wahren Viewport und Versatz über die Ausgangskanäle der ScrollView
 (`OnScrolled` / `OnViewportChanged`, auf beiden Zielen verdrahtet), und der nächste Frame baut das
 korrigierte Fenster. Pixel scrollen ohne Neuaufbau; der Zustand ändert sich nur, wenn eine Reihe den
 Overscan-Rand überschreitet. Umfang (v1): vertikale Listen mit festem `ItemExtent`; variable

@@ -22,8 +22,8 @@ new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
 }
 ```
 
-The window converges rather than blocks: the first frame builds against a viewport guess, the
-realized frame reports the true viewport and offset through the ScrollView's out-channels
+The window converges rather than blocks: the first frame builds against the `Height` the
+list states when it is a fixed one, and against a viewport guess when it is not, the realized frame reports the true viewport and offset through the ScrollView's out-channels
 (`OnScrolled` / `OnViewportChanged`, wired on both targets), and the next frame builds the
 corrected window. Pixels scroll without a rebuild; state only changes when a row crosses the
 overscan margin. Scope (v1): vertical lists with a fixed `ItemExtent`; variable extents are not

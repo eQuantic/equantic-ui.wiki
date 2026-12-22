@@ -23,8 +23,8 @@ new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
 }
 ```
 
-A janela converge em vez de bloquear: o primeiro frame constrói contra um palpite de viewport, o frame
-realizado reporta o viewport e o deslocamento verdadeiros pelos canais de saída do ScrollView
+A janela converge em vez de bloquear: o primeiro frame constrói contra a `Height` que a
+lista declara, quando ela é fixa, e contra um palpite de viewport quando não é, o frame realizado reporta o viewport e o deslocamento verdadeiros pelos canais de saída do ScrollView
 (`OnScrolled` / `OnViewportChanged`, ligados nos dois alvos), e o frame seguinte constrói a janela
 corrigida. Os pixels rolam sem reconstrução; o estado só muda quando uma linha cruza a margem de
 sobrevarredura. Escopo (v1): listas verticais com `ItemExtent` fixo; extensões variáveis não estão

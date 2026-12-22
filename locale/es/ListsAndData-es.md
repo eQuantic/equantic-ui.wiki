@@ -23,8 +23,8 @@ new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
 }
 ```
 
-La ventana converge en lugar de bloquear: el primer frame construye contra una suposición de
-viewport, el frame realizado reporta el viewport y el desplazamiento reales por los canales de salida
+La ventana converge en lugar de bloquear: el primer frame construye contra la `Height`
+que la lista declara, cuando es fija, y contra una suposición de viewport cuando no lo es, el frame realizado reporta el viewport y el desplazamiento reales por los canales de salida
 del ScrollView (`OnScrolled` / `OnViewportChanged`, conectados en los dos destinos), y el siguiente
 frame construye la ventana corregida. Los píxeles hacen scroll sin una reconstrucción; el estado solo
 cambia cuando una fila cruza el margen de overscan. Alcance (v1): listas verticales con un

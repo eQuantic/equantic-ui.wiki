@@ -23,8 +23,8 @@ new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
 }
 ```
 
-La fenêtre converge au lieu de bloquer : la première frame construit contre une supposition de
-viewport, la frame réalisée rapporte le vrai viewport et le vrai décalage par les canaux de sortie du
+La fenêtre converge au lieu de bloquer : la première frame construit contre la `Height`
+que la liste déclare, quand elle est fixe, et contre une supposition de viewport sinon, la frame réalisée rapporte le vrai viewport et le vrai décalage par les canaux de sortie du
 ScrollView (`OnScrolled` / `OnViewportChanged`, câblés sur les deux cibles), et la frame suivante
 construit la fenêtre corrigée. Les pixels défilent sans reconstruction ; l'état ne change que quand
 une rangée franchit la marge d'overscan. Portée (v1) : listes verticales à `ItemExtent` fixe ; les

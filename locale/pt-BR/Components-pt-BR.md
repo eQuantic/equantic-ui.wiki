@@ -235,6 +235,31 @@ Uma cerca honesta, sobre a troca de painel no compacto, que é uma navegação e
 foco do teclado fica onde estava em vez de ir para o painel que chegou (o vocabulário ainda não tem um
 "foque esta subárvore" neutro de alvo).
 
+#### Os títulos do ListDetail recebem o seu próprio conteúdo
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
+
+O título da lista e o do detalhe são builders como os painéis, `Func<VisualNode?>?`, porque cada um é desenhado nas
+duas formas. São argumentos depois do `onBack`, no lugar das strings `ListTitle` e `Title` da chamada acima. Uma string
+é lida pela lambda, e qualquer nó do próprio app, um glifo ao lado das palavras ou uma contagem, é o título da barra e
+o título de nível 1 da tela:
+
+```csharp
+new ListDetail(
+    list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
+    detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
+    onBack: () => SetState(() => _selected = null),
+    listTitle: () => Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]),
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null)
+{
+    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."),
+}
+```
+
+O builder do detalhe também roda sem nada escolhido, para o painel largo que mostra o placeholder, então ele responde
+por esse caso também, e um builder que não devolve nada não desenha barra.
+
 ### Overlays
 
 | Componente | Para que serve |

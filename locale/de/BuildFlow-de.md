@@ -283,7 +283,7 @@ eigenen Namen setzt, der Freund, den die Bibliothek benannt hat.
 
 ### Ihre Icons
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ReferenceSourceFiles" src="src/eQuantic.UI.Compiler" -->
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsInlinedGlyph" src="src/eQuantic.UI.Compiler" -->
 
 Eine Komponente der Bibliothek kann eine Glyphe eines Icon-Pakets zeichnen, und das Bundle enthält die Daten dieser
 Glyphe dort, wo die Bibliothek sie benennt, wie in den eigenen Seiten der App. Das gilt, ob die App das Paket selbst

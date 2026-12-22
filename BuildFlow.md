@@ -274,7 +274,7 @@ build knows the app by the name its project evaluates to, so an app whose projec
 
 ### Its icons
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ReferenceSourceFiles" src="src/eQuantic.UI.Compiler" -->
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsInlinedGlyph" src="src/eQuantic.UI.Compiler" -->
 
 A component of the library may draw a glyph of an icon pack, and the bundle holds that glyph's data where the
 library names it, as in the app's own pages. It is so whether the app references the pack itself or only the

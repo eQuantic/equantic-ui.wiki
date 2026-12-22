@@ -279,7 +279,7 @@ est l'ami que la bibliothèque a nommé.
 
 ### Ses icônes
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ReferenceSourceFiles" src="src/eQuantic.UI.Compiler" -->
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsInlinedGlyph" src="src/eQuantic.UI.Compiler" -->
 
 Un composant de la bibliothèque peut dessiner un glyphe d'un pack d'icônes, et le bundle porte les données de ce
 glyphe là où la bibliothèque le nomme, comme dans les pages de l'app. C'est le cas que l'app référence le pack

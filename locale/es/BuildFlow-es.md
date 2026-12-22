@@ -276,7 +276,7 @@ biblioteca nombró.
 
 ### Sus iconos
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ReferenceSourceFiles" src="src/eQuantic.UI.Compiler" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsInlinedGlyph" src="src/eQuantic.UI.Compiler" -->
 
 Un componente de la biblioteca puede dibujar un glifo de un paquete de iconos, y el bundle lleva los datos de ese
 glifo donde la biblioteca lo nombra, como en las páginas de la propia app. Es así tanto si la app referencia el

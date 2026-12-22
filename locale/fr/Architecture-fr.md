@@ -105,8 +105,8 @@ Réduit à ce qui compte, ce fichier se lit ainsi :
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk.Web" />
 
   <PropertyGroup>
-    <EnableEQuanticUICompilation>true</EnableEQuanticUICompilation>
-    <EQuanticOutputPath>wwwroot/_equantic/</EQuanticOutputPath>
+    <EqEnableCompilation>true</EqEnableCompilation>
+    <EqOutputPath>wwwroot/_equantic/</EqOutputPath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -128,13 +128,13 @@ Microsoft.NET.Sdk.Web, la pipeline ordinaire, jusqu'à CoreCompile (le C# de l'a
     ↓
 ResolveBunPath        le Bun embarqué pour cette machine, décompressé une fois dans le cache de l'utilisateur
     ↓
-CompileEQuanticUI     après CoreCompile, et avant la définition des static web assets
+EqCompile     après CoreCompile, et avant la définition des static web assets
     1. eqc lit les sources du projet et les sources livrées par la bibliothèque
     2. Roslyn les lie. Le modèle sémantique fait autorité ; un appel non liable est une erreur de build
     3. un module TypeScript par page ou composant
-    4. Bun empaquette chaque module ; en Debug, avec une source map vers le C# (EQuanticSourceMaps)
+    4. Bun empaquette chaque module ; en Debug, avec une source map vers le C# (EqSourceMaps)
     ↓
-CopyEQuanticRuntime   le runtime.js servi, depuis le paquet Server
+EqCopyRuntime   le runtime.js servi, depuis le paquet Server
     ↓
 Sortie : wwwroot/_equantic/, défini comme static web assets à partir de ce qui est sur le disque,
          pour que la compression, les manifests et le publish voient les fichiers de ce build
@@ -190,7 +190,7 @@ rapporte la taille du module de chaque page à chaque pull request.
 | Fichier | Ce que c'est |
 |---|---|
 | `runtime.js` | le runtime du navigateur : le réconciliateur, les événements, l'état, le pont des Server Actions, le routeur, mais pas la bibliothèque de composants partagée : ses modules transpilés sont des modules du même ensemble (`/_equantic/runtime/<set hash>/`), qu'une page importe là où elle les atteint. La page l'atteint comme le module nu `@equantic/runtime` via l'import map du shell, et le Server répond à cette URL avec le bundle qu'il embarque ; ce fichier, ce sont les mêmes octets, pour les outils qui chargent les modules hors d'un serveur (l'aperçu de VS Code le lit) |
-| `<Component>.js`, et `.js.map` en Debug | un module par page ou composant, à plat. Le boot importe le module de la page à la navigation, donc le chargement paresseux par route découle du graphe de modules lui-même ; il n'y a pas de dossier `pages/`. eqc lance bun avec `--splitting`, donc ce que deux modules ou plus partagent est un chunk nommé d'après l'un d'eux avec un hash de contenu : `NotFoundScreen-<hash>.js` dans l'exemple du dashboard est son shell de console, pas un second type de ce nom. La map porte le C# dont vient le module, donc `EQuanticSourceMaps` vaut `full` en Debug et `none` partout ailleurs (`external` en écrit une sans le C#, pour un rapporteur d'erreurs), et un publish n'en emporte jamais |
+| `<Component>.js`, et `.js.map` en Debug | un module par page ou composant, à plat. Le boot importe le module de la page à la navigation, donc le chargement paresseux par route découle du graphe de modules lui-même ; il n'y a pas de dossier `pages/`. eqc lance bun avec `--splitting`, donc ce que deux modules ou plus partagent est un chunk nommé d'après l'un d'eux avec un hash de contenu : `NotFoundScreen-<hash>.js` dans l'exemple du dashboard est son shell de console, pas un second type de ce nom. La map porte le C# dont vient le module, donc `EqSourceMaps` vaut `full` en Debug et `none` partout ailleurs (`external` en écrit une sans le C#, pour un rapporteur d'erreurs), et un publish n'en emporte jamais |
 | `strings/<culture>.json` | les catalogues de culture, quand l'application a des `.resx` |
 | `icons/` | les tailles de l'icône de l'application, le `favicon.ico` de l'onglet et le manifest web, quand un `AppIcon` est déclaré |
 
@@ -318,7 +318,7 @@ async loadTodos() {
 
 ### 4.3 Le pont
 
-`app.UseServerActions()` répond à `POST /api/_equantic/actions`. Seules les méthodes marquées
+`app.MapUI()` répond à `POST /api/_equantic/actions`. Seules les méthodes marquées
 `[ServerAction]` sont appelables (une liste blanche, pas une convention), et `[Authorize]` est
 appliqué avant que la méthode ne tourne. La taille du payload et les types des arguments sont
 validés ; voir [Sécurité](Security-fr). Une Server Action est requête/réponse ; ce que le serveur
@@ -405,8 +405,7 @@ builder.Services.AddUI(options => options.ScanAssembly(typeof(Program).Assembly)
 
 var app = builder.Build();
 app.UseStaticFiles();
-app.UseServerActions();
-app.MapUI();   // chaque [Page], plus le fallback SPA
+app.MapUI();   // chaque [Page], les posts des actions, plus le repli SPA
 app.Run();
 ```
 

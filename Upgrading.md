@@ -38,6 +38,9 @@ whether the upgrade was worth taking.
   over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
   digits, on the web and on Photon, with no controller to create or dispose
   ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
+- **An opt-in package needs no version:** `<PackageReference Include="eQuantic.UI.Lucide" />` restores at the SDK's own
+  version, and every name an app sets reads `Eq…`, one root in `appsettings` (`Eq:ServerActions`, `Eq:Photon`)
+  ([Package Architecture](PackageArchitecture#the-sdk-pins-its-siblings-to-its-own-version)).
 - **A grid builds only the rows in view:** `SliverGrid(count, gridDelegate, itemBuilder)` lays tiles of one size in a `CustomScrollView` beside other slivers, with Flutter's two delegates, a fixed count of columns and a maximum width of a tile, and builds only the rows in view and in the cache around them, on the web and on Photon ([Lists and Data](ListsAndData#slivergrid-a-grid-that-builds-only-the-rows-in-view)). (#2066)
 - **A node keyed without `new`:** every factory takes the node's `key` as its last tail, the SDK's and the ones
   generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
@@ -339,6 +342,45 @@ lets go of a pass that was never submitted, and does nothing after `Submit`.
 ```csharp
 public void Dispose() { if (!_submitted) Abandon(); }   // a pass that threw is let go, never left open
 ```
+
+### The SDK's names are `Eq…`, and an opt-in package takes the SDK's version
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="EQ4011" src="src/eQuantic.UI.Sdk/Sdk" -->
+
+Everything an app writes outside C# is renamed from `EQuantic…` to `Eq…`, and a build or a start that still uses an old
+name stops, naming what to write instead: the SDK reads an old name only to refuse it, never as a setting.
+
+- **Properties.** Rename each `EQuantic…` property of your csproj, your `Directory.Build.props`, your command line and
+  your CI's environment to `Eq…` (`EQuanticSourceMaps` is `EqSourceMaps`, `EQuanticSigningIdentity` is
+  `EqSigningIdentity`, `EQuanticBundleId` is `EqBundleId`, `EnableEQuanticUICompilation` is `EqEnableCompilation`),
+  and the metadata `EQuanticFont="true"` on an `EmbeddedResource` to `EqFont="true"`. Delete `IsEQuanticDevMode`, which is the
+  SDK's own now. `EQuanticUIVersion` has no new name: the SDK no longer reads it, and every `eQuantic.UI` package takes the
+  SDK's version. A project outside the SDK that reads it (a `Directory.Build.props` that feeds a central `PackageVersion`,
+  say) needs a property with a name of your own. A build that still names one fails with [EQ4011](Diagnostics), listing
+  every old name with the new one. An icon pack of your own declared with `EQuanticIconPack.marker` is
+  `EqIconPack.marker` now, and a reference to a pack built with the old one fails with EQ4011 naming the pack.
+- **Targets.** `CompileEQuanticUI` is `EqCompile` and `CopyEQuanticRuntime` is `EqCopyRuntime`; every other
+  `EQuantic…` target is `Eq…`. **Act on this one:** MSBuild accepts a hook on a target that does not exist, so
+  a target of yours that is ordered `BeforeTargets` or `AfterTargets` `CompileEQuanticUI`, `CopyEQuanticRuntime` or
+  `EQuanticVectors` stops running with no error. Search your projects for the old names and write `EqCompile`,
+  `EqCopyRuntime` and `EqVectors`.
+- **Configuration.** One root, `Eq`: move the `"EQuantic"` section of `appsettings.json` to `"Eq"`
+  (`EQuantic:ServerActions` is `Eq:ServerActions`, and so `Eq:ContentSecurityPolicy`, `Eq:FrameHost`,
+  `Eq:ServerEvents` and `Eq:Uploads`), and the `"Photon"` section under it as `Eq:Photon`. In the environment
+  `EQuantic__X` is `Eq__X` and `Photon__X` is `Eq__Photon__X`; on a command line `--Photon:MaxFrames 120` is
+  `--Eq:Photon:MaxFrames 120`. An app that still has a section the SDK read under the old root does not start: the
+  server stops at its start and a Photon app before its window opens, each naming the old key and the new one. A section
+  of your own under `EQuantic` or `Photon` (a `"Photon": { "AppId": … }` of a networking library, say) was never the SDK's
+  and is left alone.
+- **Versions.** Drop the `Version` of every `eQuantic.UI.*` reference, with or without Central Package Management:
+  `<PackageReference Include="eQuantic.UI.Lucide" />` takes the SDK's version, and `Version="$(EQuanticUIVersion)"`
+  keeps working until you drop it, as long as nothing sets the property: unset it is empty, and the reference has no
+  version. A version of another number, in a `Version`, a `VersionOverride` or a central
+  `PackageVersion`, fails with [EQ4010](Diagnostics). Beside the repository's own source tree a package is a
+  project: a reference without a version fails with [EQ4012](Diagnostics), which says to write the
+  `ProjectReference`.
+
+The old names are refused through the 0.x and 1.x lines and leave in the first preview of 2.0.
 
 ### `ScrollView.OnViewportChanged` reports the viewport's `Size`
 

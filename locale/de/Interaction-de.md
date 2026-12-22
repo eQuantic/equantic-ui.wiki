@@ -260,7 +260,7 @@ Editor auch offen hat.
 
 #### Ein Akkord, der auf einem Mac der eine und anderswo der andere ist
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
 
 Ein Befehl, dessen Akkord auf einem Mac der eine und überall sonst der andere ist, sind zwei Shortcuts, von denen
 jeder seine Tradition mit `convention:` nennt. Auf einem Host der anderen bindet der Akkord nichts, und die Taste

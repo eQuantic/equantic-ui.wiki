@@ -246,7 +246,7 @@ ist.
 
 ### Suchen nach Muster, und ersetzen
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
 
 Drei Optionen stehen neben dem Feld, wie in VS Code: Groß- und Kleinschreibung, ganzes Wort und regulärer
 Ausdruck. Ein ganzes Wort ist ein Treffer, der an keinem Ende ein Wort zerschneidet, im einfachen Text wie in
@@ -1337,7 +1337,7 @@ hält.
 
 ## Wo ein Name steht, und wie er umbenannt wird
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class CodeRename" src="src/eQuantic.UI.Code" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeRename" src="src/eQuantic.UI.Code" -->
 
 Bleibt das Caret auf einem Namen stehen, werden alle anderen Stellen, an denen er im Dokument steht, hinterlegt, die
 schreibenden in einer anderen Farbe als die lesenden. `F2` benennt ihn um: Unter dem Namen öffnet sich ein Feld, in
@@ -1404,7 +1404,7 @@ Ein eigener Editor über einem `CodeEditorController` führt dieselben zwei Sitz
 
 ## Was sich am Caret tun lässt
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class CodeActions" src="src/eQuantic.UI.Code" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeActions" src="src/eQuantic.UI.Code" -->
 
 Neben der Zeile des Carets steht eine Glühbirne, wenn Ihr Sprachdienst dort etwas anzubieten hat. Ein Druck darauf oder
 `⌘.` (sonst Strg+.) listet die Aktionen auf, die Korrekturen zuerst, und die gewählte wird als ein einziger Schritt beim
@@ -1475,7 +1475,7 @@ und `Close()` auf.
 
 ## Code formatieren
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class CodeFormatting" src="src/eQuantic.UI.Code" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeFormatting" src="src/eQuantic.UI.Code" -->
 
 `⇧⌥F` (Umschalt+Alt+F) formatiert das Dokument und `⌘K ⌘F` (Strg+K Strg+F) die Auswahl, oder die Zeile des Carets, wenn
 nichts ausgewählt ist. Beides ist je ein einziger Schritt beim Rückgängigmachen, und die Tasten gehören dem Editor nur,
@@ -1606,10 +1606,10 @@ hat, das die Kinder einer Spalte erreicht.
 | Zu einer Zeile und einem Symbol gehen, und die Sprungliste (`CodeGoTo`, `CodeJumpList`) | ✅ seit 0.2.0-preview.66 |
 | Definitionen und Verweise: F12, ⌘F12, ⇧F12, ⌘ und ein Klick, F4 (`CodeDefinitions`) | ✅ seit 0.2.0-preview.66 |
 | Code falten: die Pfeile, das `⋯`, sieben Tasten, eine Faltung, die nie verbirgt, woran gearbeitet wird (`CodeFolding`) | ✅ seit 0.2.0-preview.66 |
-| Suchen nach Muster, ganzem Wort und Schreibung, und einen oder alle ersetzen (`CodeFind`, `CodeSearch`) | ✅ seit 0.3.0-preview.2 |
-| Wo ein Name steht, und wie er umbenannt wird: die Hinterlegung, F2 (`CodeOccurrences`, `CodeRename`) | ✅ seit 0.3.0-preview.2 |
-| Was sich am Caret tun lässt: die Glühbirne, ⌘. und ihre Liste (`CodeActions`) | ✅ seit 0.3.0-preview.2 |
-| Dokument und Auswahl formatieren: ⇧⌥F, ⌘K ⌘F (`CodeFormatting`) | ✅ seit 0.3.0-preview.2 |
+| Suchen nach Muster, ganzem Wort und Schreibung, und einen oder alle ersetzen (`CodeFind`, `CodeSearch`) | ✅ seit 0.3.0-preview.3 |
+| Wo ein Name steht, und wie er umbenannt wird: die Hinterlegung, F2 (`CodeOccurrences`, `CodeRename`) | ✅ seit 0.3.0-preview.3 |
+| Was sich am Caret tun lässt: die Glühbirne, ⌘. und ihre Liste (`CodeActions`) | ✅ seit 0.3.0-preview.3 |
+| Dokument und Auswahl formatieren: ⇧⌥F, ⌘K ⌘F (`CodeFormatting`) | ✅ seit 0.3.0-preview.3 |
 
 Das Modell, die Oberfläche und die abschließenden Verhalten sind in
 `eQuantic.UI.Native.Engine.Tests` abgedeckt (`CodeModelTests`, `CodeEditorControllerTests`,

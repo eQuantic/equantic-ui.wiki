@@ -200,7 +200,7 @@ la `OpenUrlPolicy` de la app.
 
 ## Un panel abierto se coloca donde hay sitio
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
 
 Un menú, la lista de un select, un popover, el panel de un selector, una lista de sugerencias y un consejo se abren junto
 al control al que pertenecen, y el SDK pone cada uno donde la ventana tiene sitio para él, en el navegador y en Photon.

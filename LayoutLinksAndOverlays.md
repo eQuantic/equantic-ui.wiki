@@ -191,7 +191,7 @@ the characters it ignores included. On Photon a pressed link hands its destinati
 
 ## An open panel stands where it has room
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
 
 A menu, a select's list, a popover, a picker's panel, a completion list and a hint open beside the control they belong
 to, and the SDK puts each one where the window has room for it, in the browser and on Photon. There is nothing to

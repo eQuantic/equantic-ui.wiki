@@ -203,7 +203,7 @@ erlaubt.
 
 ## Ein offenes Panel steht, wo Platz ist
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
 
 Ein Menü, die Liste eines Selects, ein Popover, das Panel eines Pickers, eine Vorschlagsliste und ein Hinweis öffnen neben
 dem Bedienelement, zu dem sie gehören, und das SDK stellt jedes dorthin, wo das Fenster Platz dafür hat, im Browser und

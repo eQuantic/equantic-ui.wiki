@@ -199,7 +199,7 @@ Sur Photon, un lien pressé remet sa destination au `NavigationRequested` de l'a
 
 ## Un panneau ouvert se place où il a de la place
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
 
 Un menu, la liste d'un select, un popover, le panneau d'un sélecteur, une liste de suggestions et une infobulle s'ouvrent
 à côté du contrôle auquel ils appartiennent, et le SDK place chacun là où la fenêtre a de la place pour lui, dans le

@@ -192,7 +192,7 @@ app permite.
 
 ## Um painel aberto fica onde há espaço
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
 
 Um menu, a lista de um select, um popover, o painel de um seletor, uma lista de sugestões e uma dica abrem ao lado do
 controle a que pertencem, e o SDK põe cada um onde a janela tem espaço para ele, no navegador e no Photon. Não há nada a

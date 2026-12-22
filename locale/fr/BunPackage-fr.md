@@ -34,9 +34,9 @@ dotnet build
     │       ├── Lance : bun add <paquet>@<version>
     │       └── Lie : node_modules → obj/eQuantic/npm/node_modules/
     │
-    ├── 3. CompileEQuanticUI       ← C# → TypeScript → JavaScript
+    ├── 3. EqCompile       ← C# → TypeScript → JavaScript
     │
-    ├── 4. CopyEQuanticRuntime     ← Copie runtime.js
+    ├── 4. EqCopyRuntime     ← Copie runtime.js
     │
 ```
 
@@ -97,7 +97,7 @@ La cible `InstallBunPackages` vit dans `Sdk.targets` :
 ```xml
 <Target Name="InstallBunPackages"
     AfterTargets="ResolveBunPath"
-    BeforeTargets="CompileEQuanticUI"
+    BeforeTargets="EqCompile"
     Condition="'@(BunPackage)' != '' And '$(BunPath)' != ''">
 ```
 

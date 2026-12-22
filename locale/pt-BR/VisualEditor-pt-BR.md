@@ -53,6 +53,42 @@ manda todo buffer C# que o editor tem aberto, não só o ativo, e o host sobrep�
 compilação antes de compilar. Do contrário o preview te mostraria a última versão salva de tudo,
 exceto do arquivo em que você por acaso está digitando.
 
+### O motor é uma biblioteca
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class DesignEngine" src="src/eQuantic.UI.Design" -->
+
+O `eqdesign` agora é só o host stdio do motor. O motor em si é o `eQuantic.UI.Design`, uma biblioteca publicada como
+pacote próprio, para que um editor que não seja o VS Code, ou um servidor, o tenha no seu próprio processo:
+
+```csharp
+builder.Services.AddDesignEngine(options => options.Roots.Add(workspace)); // os diretórios que um pedido pode nomear
+var engine = app.Services.GetRequiredService<DesignEngine>(); // um por projeto
+var response = engine.Handle(request);                        // o pedido do protocolo, e a sua resposta
+```
+
+Um host nomeia em `Roots` os diretórios que um pedido pode alcançar. Um pedido que nomeie um ficheiro ou diretório
+fora deles (o projeto, a lista de referências, o ficheiro em edição, um buffer aberto, o ficheiro que uma origem nomeia)
+é recusado antes de o motor ler qualquer coisa. Um motor sem raízes não é construído, a menos que o host defina
+`AllowAnyPath`, o que só o host stdio faz: quem o chama é o próprio utilizador da máquina.
+
+`Roots` limita os caminhos que um pedido nomeia, não o código que ele traz: quem pode pedir um frame nativo envia o C# que
+o desenha, e esse código roda com a conta do servidor. Uma operação que o host acrescenta também não recebe um caminho fora
+das raízes, e pergunta `session.Allows(path)` por um que venha nos seus próprios argumentos.
+
+Os assemblies que uma lista de referências nomeia são lidos onde estão, porque os de um pacote ficam no cache do NuGet, fora
+de qualquer projeto: é a lista que precisa estar dentro de uma raiz. Quanto um pedido pode trazer é o limite do próprio
+servidor para um corpo.
+
+Cada método do protocolo é um `IDesignOperation`, encontrado pelo nome. Um host acrescenta os seus ao lado dos do
+motor com um registro comum, e o motor se recusa a iniciar quando dois respondem ao mesmo método. Um `IPaletteSource`
+acrescenta componentes à paleta, e um `IPropertyOptions` oferece os valores de um tipo que o motor não conhece.
+
+O motor executa o código do próprio projeto. O `Build()` de uma página roda num processo filho por frame, então uma
+página que nunca retorna não derruba o motor. Esse filho isola **falhas**, não ataques: um servidor que edita
+projetos em que não confia roda o motor num ambiente isolado próprio para cada um.
+
+O pacote é para editores e servidores. Nenhum dos SDKs o leva para dentro de uma app.
+
 ## Modo de design: um nó lembra do C# que o construiu
 
 *Desde **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="string? Origin" src="src/eQuantic.UI.Primitives" -->

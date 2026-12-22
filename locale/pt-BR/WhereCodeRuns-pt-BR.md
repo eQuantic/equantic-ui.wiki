@@ -105,8 +105,7 @@ public sealed class NotesPage(NoteStore store) : StatefulComponent
   `HttpClient`, configuração, segredos.
 - **Só o que você marca pode ser chamado.** O servidor responde a um método marcado com
   `[ServerAction]` e a nada mais, e um `[Authorize]` na action ou na página dela é conferido antes de
-  ela rodar ([Segurança](Security-pt-BR)). O `app.UseServerActions()` no `Program.cs`, que o template
-  já tem, é o que responde às chamadas.
+  ela rodar ([Segurança](Security-pt-BR)). O `app.MapUI()` no `Program.cs` responde às chamadas, e o template não tem outra linha para elas.
 - **Cada chamada é uma ida e volta**, então uma action é para o que precisa do servidor. Ordenar uma
   lista que a página já tem, ou conferir que um campo foi preenchido, fica no browser.
 

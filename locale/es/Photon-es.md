@@ -80,7 +80,7 @@ la promesa todavía no cubre es cómo la pista nativa los dibuja, y la API propi
 
 ## Los shells: Photon en una ventana de verdad
 
-**macOS** (`eQuantic.UI.Native.Shell.MacOS`): una NSWindow que hospeda una CAMetalLayer, **cero paquetes de terceros**, solo enlaces tipados y delgados de AppKit por `objc_msgSend`. El backend de Metal codifica cada fotograma directo en el drawable de la capa (caché de pipeline por formato de píxel, BGRA8Unorm para ventanas); `PhotonHost.RenderScale` rasteriza a `backingScaleFactor` mientras la maquetación y la entrada se quedan en dp (retina). Los eventos de ratón, scroll y teclado del SO se enrutan a la cadena de entrada ordinaria, así que los visuales de presión, los diffs de hover y los menús anclados se comportan exactamente como en las pruebas. Texto San Francisco de verdad e iconos de paquete de verdad se renderizan en pantalla. Dos modos sin cabeza no necesitan ventana en absoluto: `--Photon:MaxFrames 120` presenta esa cantidad de fotogramas y sale, y **`--Photon:ScreenshotPath out.png`** (con `--Photon:Mode Dark` para la otra paleta) renderiza UN fotograma asentado por el backend de referencia con las mismas métricas de CoreText. Ese es el paso de captura de CI, y la manera de comprobar una pasada de fidelidad contra una entrega de diseño. Llamar a `Run()` fuera del hilo principal lo dice en términos de .NET en vez de morir dentro de AppKit. Redimensiona la ventana libremente: el host adopta el viewport con todo el estado intacto.
+**macOS** (`eQuantic.UI.Native.Shell.MacOS`): una NSWindow que hospeda una CAMetalLayer, **cero paquetes de terceros**, solo enlaces tipados y delgados de AppKit por `objc_msgSend`. El backend de Metal codifica cada fotograma directo en el drawable de la capa (caché de pipeline por formato de píxel, BGRA8Unorm para ventanas); `PhotonHost.RenderScale` rasteriza a `backingScaleFactor` mientras la maquetación y la entrada se quedan en dp (retina). Los eventos de ratón, scroll y teclado del SO se enrutan a la cadena de entrada ordinaria, así que los visuales de presión, los diffs de hover y los menús anclados se comportan exactamente como en las pruebas. Texto San Francisco de verdad e iconos de paquete de verdad se renderizan en pantalla. Dos modos sin cabeza no necesitan ventana en absoluto: `--Eq:Photon:MaxFrames 120` presenta esa cantidad de fotogramas y sale, y **`--Eq:Photon:ScreenshotPath out.png`** (con `--Eq:Photon:Mode Dark` para la otra paleta) renderiza UN fotograma asentado por el backend de referencia con las mismas métricas de CoreText. Ese es el paso de captura de CI, y la manera de comprobar una pasada de fidelidad contra una entrega de diseño. Llamar a `Run()` fuera del hilo principal lo dice en términos de .NET en vez de morir dentro de AppKit. Redimensiona la ventana libremente: el host adopta el viewport con todo el estado intacto.
 
 **Ninguno de los dos modos sin cabeza te dice que la app funcionó, y vale entenderlo antes de
 construir una comprobación sobre uno.** Un componente que lanza está CONTENIDO: su subárbol se
@@ -95,7 +95,7 @@ Así que el resumen de fotograma nombra lo que quedó contenido:
 
 Nombres, no una cuenta: un componente que lanza lanza en cada fotograma, así que una cuenta reporta la
 tasa de fotogramas y sepulta el único dato que vale tener. Se imprime en los dos modos sin cabeza, y
-`--Photon:StrictRender true` hace que el proceso salga con código distinto de cero mientras algo esté
+`--Eq:Photon:StrictRender true` hace que el proceso salga con código distinto de cero mientras algo esté
 contenido: apagado por defecto, porque la contención es lo correcto en una app entregada y un código
 de salida no es donde un usuario se entera de ello, y encendido para una autoprueba o una barrera de
 CI, donde lo contrario es verdad.
@@ -249,14 +249,14 @@ receta a mano. Lo que funciona, y las trampas que conviene conocer:
   `xcrun simctl launch booted <bundle id>`. `Console.WriteLine` va a NINGUNA PARTE en iOS: lee el
   registro unificado (`xcrun simctl spawn booted log show --last 45s --predicate 'processImagePath
   CONTAINS "<App>"'`). Los argumentos de lanzamiento nunca llegan a `Main`; la configuración viaja como
-  entorno (`SIMCTL_CHILD_Photon__MaxFrames=90 xcrun simctl launch …`). Una caída de «AOT module … out
+  entorno (`SIMCTL_CHILD_Eq__Photon__MaxFrames=90 xcrun simctl launch …`). Una caída de «AOT module … out
   of date» después de recompilar un shell significa `obj/` y `bin/` rancios para el TFM de iOS:
   bórralos.
 - **Emulador de Android**: arráncalo con **`-gpu host`**: con `swiftshader_indirect` no hay Vulkan,
   Photon cae al backend de Referencia por software, el hilo de UI se clava al 100% y toda consulta de
   accesibilidad expira. Compila `-c Debug -p:EmbedAssembliesIntoApk=true` (si no el APK no lleva
   ensamblados), luego `adb install -r` y `adb shell am start`. La configuración viaja por un archivo
-  `@(AndroidEnvironment)` (`Photon__MaxFrames=90`); `setprop debug.mono.env` no. Lo que el teclado en
+  `@(AndroidEnvironment)` (`Eq__Photon__MaxFrames=90`); `setprop debug.mono.env` no. Lo que el teclado en
   pantalla y el shell se dicen se registra después de
   `adb shell setprop log.tag.PhotonInput DEBUG`, desde la siguiente edición en adelante
   (`adb logcat -s PhotonInput`). Un campo que esconde lo que se teclea muestra solo cuán largo es su
@@ -334,12 +334,12 @@ Todo shell declara los cuatro ajustes de [`SystemSettings`](DesignSystem-es#los-
 | **iOS** | el trait de la pantalla | Aumentar contraste, un trait | Reducir movimiento, seguido por su notificación | Dynamic Type: el tamaño de Body al tamaño de la persona sobre el de Body por defecto |
 | **Android** | el modo nocturno, un cambio de configuración que la activity maneja sola | el nivel de contraste, desde Android 14: `Medium` desde 1/3 y `More` desde 2/3 | «Quitar animaciones», leído del interruptor propio de los animadores | la escala de fuente, un cambio de configuración que la activity maneja sola |
 | **Windows** | el ajuste claro u oscuro de las apps | la función de alto contraste | los efectos de animación del área de cliente desactivados | el ajuste de tamaño del texto |
-| **macOS** | la apariencia efectiva de la ventana | Aumentar contraste | Reducir movimiento | 1, pues la plataforma no tiene ajuste de tamaño de texto para el tipo de una app |
+| **macOS** | la apariencia efectiva de la ventana | Aumentar contraste | Reducir movimiento | 1, pues macOS no ofrece a una app ninguna lectura pública del tamaño de texto de la persona |
 
 - **iOS** sigue el modo, el contraste y el tamaño del texto con un solo registro para los tres traits (el callback de cambio de trait por debajo de iOS 17).
 - **Android** sigue el interruptor de los animadores con el listener de la escala de duración desde Android 13 y un observador del ajuste por debajo, y lee los cuatro de nuevo cada vez que la activity se reanuda. Un cambio del tamaño de fuente reconstruía la activity, y con ella la pantalla y el estado de la app, porque el launcher generado no lo manejaba; ahora maneja `FontScale` por sí mismo, así que la app se queda en la pestaña donde estaba.
 - **Windows** lee los cuatro de nuevo cada vez que el sistema avisa de que cambió un ajuste o el tema, y la barra de título sigue el modo.
-- **macOS** declara los cuatro cuando se abre su ventana. Seguirlos mientras la app corre es la #1382.
+- **macOS** sigue el modo, el contraste y el menos movimiento mientras la ventana está abierta: AppKit avisa a la content view de la ventana de que su apariencia efectiva cambió, y el workspace notifica que sus opciones de visualización de accesibilidad cambiaron. La escala de tipo sigue en 1: macOS tiene un ajuste de tamaño de texto (Ajustes del Sistema > Accesibilidad > Pantalla > Tamaño del texto), que se aplica a las apps que ese panel enumera, todas de Apple, y a las superficies del propio sistema, y Apple no da a ninguna otra app una lectura pública de él ni un aviso de su cambio.
 - **La web** le pregunta al navegador por `prefers-reduced-motion` una vez y sigue su evento de cambio ([Un componente pide menos movimiento](DesignSystem-es#un-componente-pide-menos-movimiento)).
 
 Todo rol de texto crece por la escala de texto hasta el techo que declara su tema, así que un tamaño de texto mayor nunca lleva un rol más allá de lo que su tema permite. Un componente lee el ajuste que necesita como `context.ReducedMotion` y `context.TypeScale`.
@@ -386,10 +386,10 @@ nombra rompe la compilación con `EQ2010` (*desde 0.2.0-preview.61*).
 Una cabeza de escritorio construida con `eQuantic.UI.Sdk.Native` en macOS sale como una APLICACIÓN, no
 como un proceso con una ventana: después de `Build`, el SDK escribe `<ApplicationTitle>.app` al lado de
 la salida de compilación, el `Info.plist` desde el proyecto (`ApplicationTitle`, `Version`, el id de
-bundle desde `EQuanticBundleId`, por defecto `com.equantic.<assemblyname>`), el icono desde el mismo
+bundle desde `EqBundleId`, por defecto `com.equantic.<assemblyname>`), el icono desde el mismo
 `Assets/AppIcon` que alimenta a los teléfonos, el manifiesto de capacidades leído del ensamblado, y lo
 firma de forma ad hoc bajo ese identificador. Quédate fuera con
-`<EQuanticMacAppBundle>false</EQuanticMacAppBundle>`.
+`<EqMacAppBundle>false</EqMacAppBundle>`.
 
 ### Firmar una app que puedas entregar de verdad
 
@@ -399,11 +399,11 @@ endurecido, que prohíbe cosas por defecto y no las rechaza con cortesía. El c�
 ellas no se deniega, el proceso se mata.
 
 ```xml
-<EQuanticSigningIdentity>Developer ID Application: Your Org (TEAMID)</EQuanticSigningIdentity>
+<EqSigningIdentity>Developer ID Application: Your Org (TEAMID)</EqSigningIdentity>
 ```
 
 Esa única propiedad es todo el interruptor: reemplaza la firma ad hoc y enciende el runtime endurecido
-con ella (`EQuanticHardenedRuntime` sobrescribe ese valor por defecto en cualquier dirección).
+con ella (`EqHardenedRuntime` sobrescribe ese valor por defecto en cualquier dirección).
 
 Lo que tu propio código necesita, lo dice en C#, en el builder, al lado de todo lo demás que declara:
 
@@ -539,13 +539,13 @@ así que el SDK los hace: comprimir como `notarytool` espera, enviar y ESPERAR, 
 dentro del bundle para que se verifique sin red alguna.
 
 ```xml
-<EQuanticSigningIdentity>Developer ID Application: Acme (TEAMID)</EQuanticSigningIdentity>
-<EQuanticNotaryProfile>acme-notary</EQuanticNotaryProfile>
-<EQuanticPackageFormat>Dmg</EQuanticPackageFormat>
+<EqSigningIdentity>Developer ID Application: Acme (TEAMID)</EqSigningIdentity>
+<EqNotaryProfile>acme-notary</EqNotaryProfile>
+<EqPackageFormat>Dmg</EqPackageFormat>
 ```
 
 Las credenciales nunca viven en el proyecto: o un perfil de llavero de `notarytool`, o
-`EQuanticNotaryAppleId` + `EQuanticNotaryTeamId` + `EQuanticNotaryPassword` desde los secretos de un
+`EqNotaryAppleId` + `EqNotaryTeamId` + `EqNotaryPassword` desde los secretos de un
 CI: un portátil tiene llavero y un agente de compilación no. Cada una de ellas llega a `notarytool`
 como un argumento propio, sin ningún shell leyéndola, y la compilación no repite la línea de comandos
 que lleva la contraseña (*Desde 0.2.0-preview.62*). Un diagnóstico o un registro binario todavía anota

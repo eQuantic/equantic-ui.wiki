@@ -107,8 +107,7 @@ public sealed class NotesPage(NoteStore store) : StatefulComponent
   `HttpClient`, Konfiguration, Geheimnisse.
 - **Nur was Sie markieren, kann aufgerufen werden.** Der Server beantwortet eine mit `[ServerAction]`
   markierte Methode und sonst nichts, und ein `[Authorize]` an der Action oder an ihrer Seite wird
-  geprüft, bevor sie läuft ([Sicherheit](Security-de)). `app.UseServerActions()` in `Program.cs`, das
-  die Vorlage schon enthält, ist das, was die Aufrufe beantwortet.
+  geprüft, bevor sie läuft ([Sicherheit](Security-de)). `app.MapUI()` in `Program.cs` beantwortet die Aufrufe, und die Vorlage hat dafür keine weitere Zeile.
 - **Jeder Aufruf ist ein Roundtrip**, also ist eine Action für das da, was den Server braucht. Eine
   Liste zu sortieren, die die Seite schon hat, oder zu prüfen, ob ein Feld ausgefüllt ist, gehört in
   den Browser.

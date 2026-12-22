@@ -55,6 +55,46 @@ Erweiterung jeden C#-Puffer, den der Editor gerade hält, nicht nur den aktiven,
 alle über die Kompilierung, bevor er kompiliert. Sonst würde die Vorschau dir die letzte gespeicherte
 Version von allem zeigen, außer von der Datei, in der du gerade tippst.
 
+### Die Engine ist eine Bibliothek
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class DesignEngine" src="src/eQuantic.UI.Design" -->
+
+`eqdesign` ist jetzt nur noch der stdio-Host der Engine. Die Engine selbst ist `eQuantic.UI.Design`, eine Bibliothek,
+die als eigenes Paket veröffentlicht wird, damit ein anderer Editor als VS Code oder ein Server sie im eigenen
+Prozess halten kann:
+
+```csharp
+builder.Services.AddDesignEngine(options => options.Roots.Add(workspace)); // die Verzeichnisse, die eine Anfrage nennen darf
+var engine = app.Services.GetRequiredService<DesignEngine>(); // eine pro Projekt
+var response = engine.Handle(request);                        // die Anfrage des Protokolls und ihre Antwort
+```
+
+Ein Host nennt in `Roots` die Verzeichnisse, die eine Anfrage erreichen darf. Eine Anfrage, die eine Datei oder ein
+Verzeichnis außerhalb davon nennt (das Projekt, die Referenzliste, die bearbeitete Datei, einen offenen Puffer, die
+Datei, die ein Ursprung nennt), wird abgelehnt, bevor die Engine irgendetwas liest. Eine Engine ohne Wurzeln wird nicht
+gebaut, es sei denn, der Host setzt `AllowAnyPath`, was nur der stdio-Host tut: Sein Aufrufer ist der eigene Benutzer
+der Maschine.
+
+`Roots` begrenzt die Pfade, die eine Anfrage nennt, nicht den Code, den sie mitbringt: Wer einen nativen Frame anfordern
+darf, schickt das C#, das ihn zeichnet, und dieser Code läuft unter dem Konto des Servers. Auch eine Operation, die ein Host
+hinzufügt, erhält keinen Pfad außerhalb der Wurzeln und fragt `session.Allows(path)` nach einem aus ihren eigenen Argumenten.
+
+Die Assemblies, die eine Referenzliste nennt, werden dort gelesen, wo sie liegen, denn die eines Pakets liegen im Cache von
+NuGet, außerhalb jedes Projekts: Die Liste muss in einer Wurzel liegen. Wie viel eine Anfrage mitbringen darf, ist die Grenze,
+die der Server selbst für einen Body setzt.
+
+Jede Methode des Protokolls ist eine `IDesignOperation`, die über ihren Namen gefunden wird. Ein Host fügt neben
+denen der Engine eigene mit einer gewöhnlichen Registrierung hinzu, und die Engine startet nicht, wenn zwei dieselbe
+Methode beantworten. Eine `IPaletteSource` fügt der Palette Komponenten hinzu, und eine `IPropertyOptions` bietet die
+Werte eines Typs an, den die Engine nicht kennt.
+
+Die Engine führt den Code des Projekts selbst aus. Das `Build()` einer Seite läuft pro Frame in einem Kindprozess,
+sodass eine Seite, die nie zurückkehrt, die Engine nicht mitreißt. Dieser Kindprozess isoliert **Abstürze**, keine
+Angriffe: Ein Server, der Projekte bearbeitet, denen er nicht vertraut, führt die Engine für jedes in einer eigenen
+isolierten Umgebung aus.
+
+Das Paket ist für Editoren und Server gedacht. Keines der beiden SDKs bringt es je in eine App.
+
 ## Design-Modus: ein Knoten erinnert sich an das C#, das ihn gebaut hat
 
 *Seit **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="string? Origin" src="src/eQuantic.UI.Primitives" -->

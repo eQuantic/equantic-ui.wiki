@@ -536,6 +536,18 @@ nome. O formato largo mostra o painel do detalhe também sem nada escolhido, ent
 e responde por ele: `() => open?.Title`. Um builder que não devolve nada não desenha barra, como um título nulo.
 (#2086)
 
+### `GradientSink.Add` responde o id com que um gradiente é declarado
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="public string Add(VectorPaint paint)" src="src/eQuantic.UI.Web" -->
+
+Para um realizador do próprio app. `GradientSink.Add` recebe a pintura e responde o id, onde antes recebia um id feito
+por quem chamava. `WebRealizer.GradientId` não é mais público: o sink da página é dono dos ids, então um id nomeia
+sempre um único gradiente. (#1947)
+
+```csharp
+var id = gradients.Add(paint);   // antes: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
+```
+
 ---
 
 ## Para 0.3.0-preview.1

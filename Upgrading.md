@@ -533,6 +533,18 @@ the constructor and the factory take them after `onBack`, so a `style` passed by
 wide shape shows the detail's pane with nothing chosen too, so the detail's builder also runs then, and answers for
 it: `() => open?.Title`. A builder that returns nothing draws no bar, as a null title did. (#2086)
 
+### `GradientSink.Add` answers the id a gradient is declared under
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="public string Add(VectorPaint paint)" src="src/eQuantic.UI.Web" -->
+
+For a realizer of the app's own. `GradientSink.Add` takes the paint and answers the id, where it took an id the caller
+had made. `WebRealizer.GradientId` is no longer public: the page's sink owns the ids, so an id always names one
+gradient. (#1947)
+
+```csharp
+var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
+```
+
 ---
 
 ## To 0.3.0-preview.1

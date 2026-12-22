@@ -232,7 +232,7 @@ enquanto o primeiro está em voo (o clique duplo que cobra o cartão duas vezes)
 um crash.
 
 As regras do cliente são uma cortesia. A validação que conta roda onde os dados moram: um
-[Server Action](ServerIntegration-pt-BR#useserveractions) confere as DataAnnotations dos seus argumentos
+[Server Action](ServerIntegration-pt-BR#o-endpoint-dos-server-actions) confere as DataAnnotations dos seus argumentos
 antes de rodar. Então a action recebe o modelo, e a recusa volta para os campos do formulário sozinha:
 
 ```csharp

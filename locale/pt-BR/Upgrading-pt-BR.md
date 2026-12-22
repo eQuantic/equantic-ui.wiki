@@ -42,6 +42,7 @@ se valeu a pena atualizar.
 - **Um arrastável, um ajustável, um stepper ou um seletor é uma chamada:** `Draggable(sheet, axis: DragAxis.Horizontal, min: -96)`,
   `Stepper(count, Set, min: 1, max: 9)` e `DatePicker(day, Pick, disabled: true)`, onde uma tela escrevia um
   inicializador.
+- **Uma grade constrói só as linhas à vista:** `SliverGrid(count, gridDelegate, itemBuilder)` dispõe ladrilhos de um só tamanho num `CustomScrollView` ao lado de outros slivers, com os dois delegates do Flutter, uma quantidade fixa de colunas e uma largura máxima de ladrilho, e constrói só as linhas à vista e no cache em volta delas, na web e no Photon ([Listas e dados](ListsAndData-pt-BR#slivergrid-uma-grade-que-constrói-só-as-linhas-à-vista)). (#2066)
 - **Um nó com chave sem `new`:** toda fábrica recebe a `key` do nó como a sua última cauda, as do SDK e as geradas
   para os seus componentes, e uma lista com a chave do que mostra mantém o elemento de cada item, o seu foco e o seu
   estado quando uma reconstrução a reordena, na web e no Photon ([Toda fábrica recebe uma chave](DeclarativeSurface-pt-BR#toda-fábrica-recebe-uma-chave)). (#2500)
@@ -359,6 +360,30 @@ compila sem mudança. `Draggable.OnReleased` e `Adjustable.OnAdjust`, que já er
 somente leitura. Um inicializador que definia um deles não compila mais, com CS0200 para `Draggable`, `Adjustable` e
 `Stepper` e CS0272 para o calendário e os seletores, cujos setters continuam privados: passe-o pelo nome.
 (#2144, #2149)
+
+### `ScrollView.OnViewportChanged` informa o `Size` da viewport
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OnViewportChanged.get -> System.Action<eQuantic.UI.Primitives.Size>?" src="src/eQuantic.UI.Primitives" -->
+
+Uma área de rolagem informa o tamanho da sua viewport, as duas extensões do espaço dentro do rolador, onde informava um só número, a extensão ao longo do seu eixo. `ScrollView.OnViewportChanged` é `Action<Size>?`, e a forma `Action<float>?` saiu, sem nada mantido ao lado. Um handler que um app escreveu encontra erro de compilação onde usa o número (CS0029 onde o guarda, CS0123 onde é um grupo de métodos):
+
+```csharp
+OnViewportChanged = viewport => _height = viewport.Height   // was h => _height = h
+```
+
+**Migração:** leia `viewport.Height` onde o handler lia o número numa área vertical, e `viewport.Width` numa horizontal. `viewport.Width` numa área vertical é a extensão através do eixo, de onde um `SliverGrid` conta as suas colunas. O `OnViewportChanged` próprio de um `CodeBlock` mantém o seu `Action<float>?`. (#2066)
+
+### `SliverConstraints` recebe `CrossAxisExtent`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverConstraints.CrossAxisExtent.get -> float" src="src/eQuantic.UI.Components" -->
+
+`SliverConstraints` ganhou `CrossAxisExtent`, o `crossAxisExtent` do Flutter, como último parâmetro do construtor, sem valor padrão, então um sliver que monta as constraints de outros (um grupo próprio) não consegue esquecer de repassá-lo. Onde um app monta uma, encontra CS7036:
+
+```csharp
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent, crossAxisExtent)   // was without crossAxisExtent, the last argument
+```
+
+**Migração:** repasse a extensão que o seu sliver recebeu (`constraints.CrossAxisExtent`) aos slivers que ele guarda. O construtor da entrada do protocolo de slivers acima também a recebe, depois dos seis argumentos que ela mostra. Um `Deconstruct` das constraints lista o membro novo por último. (#2066)
 
 ### `With` recebe os records a pôr sobre o tema
 

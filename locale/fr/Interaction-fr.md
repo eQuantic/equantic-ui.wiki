@@ -902,10 +902,10 @@ public sealed class Keypad : StatefulComponent
     {
         VisualNode keypad = Column(gap: Space.S2, children:
         [
-            Row(gap: Space.S2, children: [Key(0), Key(1), Key(2)]),
-            Row(gap: Space.S2, children: [Key(3), Key(4), Key(5)]),
-            Row(gap: Space.S2, children: [Key(6), Key(7), Key(8)]),
-            Key(9),
+            Row(gap: Space.S2, children: [KeyCap(0), KeyCap(1), KeyCap(2)]),
+            Row(gap: Space.S2, children: [KeyCap(3), KeyCap(4), KeyCap(5)]),
+            Row(gap: Space.S2, children: [KeyCap(6), KeyCap(7), KeyCap(8)]),
+            KeyCap(9),
         ]);
         keypad = Shortcut(keypad, KeyChord.ArrowUp, () => Move(TraversalDirection.Up), focusScoped: true);
         keypad = Shortcut(keypad, KeyChord.ArrowRight, () => Move(TraversalDirection.Right), focusScoped: true);
@@ -914,7 +914,7 @@ public sealed class Keypad : StatefulComponent
         return Column(gap: Space.S3, children: [FocusScope(keypad), Text(_typed)]);
     }
 
-    private VisualNode Key(int key) =>
+    private VisualNode KeyCap(int key) =>
         Focus(focusNode: _keys[key],
             child: Button(Names[key], Variant.Secondary, onPressed: () => SetState(() => _typed += Names[key])));
 

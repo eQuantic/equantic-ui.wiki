@@ -115,7 +115,7 @@ A web pergunta ao navegador uma vez só: o runtime guarda uma única consulta e 
 
 ### Um componente mostra o modo
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ThemeMode AppMode" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode AppMode" src="src/eQuantic.UI.Primitives" -->
 
 Um seletor de claro e escuro mostra em qual dos dois o app está. Ele lê `context.AppMode` e pede outro ao `IThemeController`:
 

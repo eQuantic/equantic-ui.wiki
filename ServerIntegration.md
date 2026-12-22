@@ -117,7 +117,7 @@ An unrecognised cookie value is ignored rather than trusted: it is user-supplied
 
 ### A mode for each request
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
 
 An app that keeps the mode somewhere of its own, a signed-in person's profile or a header, answers it
 for each request, and null follows the system:

@@ -174,7 +174,7 @@ Without a culture, a test reads the same on every machine.
 
 ### The settings a component reads
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ThemeMode mode = ThemeMode.Light" src="src/eQuantic.UI.Testing/ComponentTester.cs" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode mode = ThemeMode.Light" src="src/eQuantic.UI.Testing/ComponentTester.cs" -->
 
 A component that reads the person's settings or the app's mode from its context is tested at each:
 
@@ -311,7 +311,7 @@ The cases are `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, over th
 
 ### The browser's own settings
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="SystemMode" src="src/eQuantic.UI.Testing/HydrationOptions.cs" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SystemMode" src="src/eQuantic.UI.Testing/HydrationOptions.cs" -->
 
 - **The browser can ask for less motion.** `HydrationOptions.ReducedMotion` is what the browser reports for the person's setting, false unless said. The page hydrates with motion as the server wrote it, since the server cannot know, and settles to what the browser reports right after; `HydrationReport.Html` is the page's body once it settled, so a test reads what the person is shown.
 - **The browser's system can be dark.** `HydrationOptions.SystemMode` is the mode the browser reports for the person's system, light unless said. A page no one chose a mode for is served light, hydrates as it was served, and settles: what [shows the mode](DesignSystem#a-component-shows-the-mode) says dark in `HydrationReport.Html`.

@@ -176,7 +176,7 @@ Sin una cultura, una prueba lee lo mismo en cualquier máquina.
 
 ### Los ajustes que lee un componente
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ThemeMode mode = ThemeMode.Light" src="src/eQuantic.UI.Testing/ComponentTester.cs" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode mode = ThemeMode.Light" src="src/eQuantic.UI.Testing/ComponentTester.cs" -->
 
 Un componente que lee de su contexto los ajustes de la persona o el modo de la app se prueba en cada uno:
 
@@ -302,7 +302,7 @@ Los casos están en `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, s
 
 ### Los ajustes del propio navegador
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="SystemMode" src="src/eQuantic.UI.Testing/HydrationOptions.cs" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SystemMode" src="src/eQuantic.UI.Testing/HydrationOptions.cs" -->
 
 - **El navegador puede pedir menos movimiento.** `HydrationOptions.ReducedMotion` es lo que el navegador informa del ajuste de la persona, false si no se dice. La página se hidrata con el movimiento como lo escribió el servidor, pues el servidor no puede saberlo, y enseguida se ajusta a lo que el navegador informa; `HydrationReport.Html` es el cuerpo de la página una vez ajustada, de modo que una prueba lee lo que se le muestra a la persona.
 - **El sistema del navegador puede estar en oscuro.** `HydrationOptions.SystemMode` es el modo que el navegador informa del sistema de la persona, claro si no se dice. Una página para la que nadie eligió un modo se sirve en claro, se hidrata como se sirvió y se ajusta: lo que [muestra el modo](DesignSystem-es#un-componente-muestra-el-modo) dice oscuro en `HydrationReport.Html`.

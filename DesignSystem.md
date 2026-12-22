@@ -63,7 +63,7 @@ The web asks the browser once: the runtime keeps one query and follows its chang
 
 ### A component shows the mode
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ThemeMode AppMode" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode AppMode" src="src/eQuantic.UI.Primitives" -->
 
 A light and dark switch shows which of the two the app is in. It reads `context.AppMode`, and asks `IThemeController` for another one:
 

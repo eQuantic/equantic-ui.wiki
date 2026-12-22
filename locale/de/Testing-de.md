@@ -178,7 +178,7 @@ Ohne Kultur liest ein Test auf jeder Maschine dasselbe.
 
 ### Die Einstellungen, die eine Komponente liest
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ThemeMode mode = ThemeMode.Light" src="src/eQuantic.UI.Testing/ComponentTester.cs" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode mode = ThemeMode.Light" src="src/eQuantic.UI.Testing/ComponentTester.cs" -->
 
 Eine Komponente, die die Einstellungen der Person oder den Modus der App aus ihrem Kontext liest, wird in jeder davon getestet:
 
@@ -308,7 +308,7 @@ Die Fälle stehen in `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, 
 
 ### Die Einstellungen des Browsers selbst
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="SystemMode" src="src/eQuantic.UI.Testing/HydrationOptions.cs" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SystemMode" src="src/eQuantic.UI.Testing/HydrationOptions.cs" -->
 
 - **Der Browser kann um weniger Bewegung bitten.** `HydrationOptions.ReducedMotion` ist das, was der Browser zur Einstellung der Person meldet, false, wenn nichts gesagt wird. Die Seite hydriert mit der Bewegung, wie der Server sie geschrieben hat, da der Server sie nicht kennen kann, und stellt sich gleich danach auf das ein, was der Browser meldet; `HydrationReport.Html` ist der Body der Seite, sobald sie sich eingestellt hat, sodass ein Test liest, was die Person sieht.
 - **Das System des Browsers kann dunkel sein.** `HydrationOptions.SystemMode` ist der Modus, den der Browser vom System der Person meldet, hell, wenn nichts gesagt wird. Eine Seite, für die niemand einen Modus gewählt hat, wird hell ausgeliefert, hydriert, wie sie ausgeliefert wurde, und stellt sich ein: Was [den Modus zeigt](DesignSystem-de#eine-komponente-zeigt-den-modus), sagt in `HydrationReport.Html` dunkel.

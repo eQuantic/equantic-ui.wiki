@@ -63,7 +63,7 @@ Le web interroge le navigateur une seule fois : le runtime garde une seule requ�
 
 ### Un composant montre le mode
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ThemeMode AppMode" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode AppMode" src="src/eQuantic.UI.Primitives" -->
 
 Un sélecteur clair et sombre montre dans lequel des deux se trouve l'app. Il lit `context.AppMode` et en demande un autre à `IThemeController` :
 

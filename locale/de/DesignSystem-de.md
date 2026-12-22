@@ -63,7 +63,7 @@ Das Web fragt den Browser nur einmal: Die Runtime hält eine einzige Abfrage und
 
 ### Eine Komponente zeigt den Modus
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ThemeMode AppMode" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode AppMode" src="src/eQuantic.UI.Primitives" -->
 
 Ein Umschalter für hell und dunkel zeigt, in welchem der beiden die App ist. Er liest `context.AppMode` und bittet `IThemeController` um einen anderen:
 

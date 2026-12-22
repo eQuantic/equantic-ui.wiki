@@ -117,7 +117,7 @@ Un valor de cookie no reconocido se ignora en vez de confiarse: es texto provist
 
 ### Un modo para cada petición
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
 
 Una app que guarda el modo en un lugar propio, el perfil de quien inició sesión o un encabezado, lo
 responde en cada petición, y null sigue el sistema:

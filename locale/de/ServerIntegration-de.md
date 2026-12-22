@@ -117,7 +117,7 @@ Ein nicht erkannter Cookie-Wert wird ignoriert statt geglaubt: er ist vom Nutzer
 
 ### Ein Modus je Anfrage
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
 
 Eine App, die den Modus an einem eigenen Ort hält, im Profil der angemeldeten Person oder in einem
 Header, beantwortet ihn je Anfrage, und null folgt dem System:

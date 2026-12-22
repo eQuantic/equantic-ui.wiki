@@ -117,7 +117,7 @@ Une valeur de cookie non reconnue est ignorée plutôt que crue : c'est du texte
 
 ### Un mode pour chaque requête
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
 
 Une app qui garde le mode dans un endroit à elle, le profil de la personne connectée ou un en-tête, le
 répond à chaque requête, et null suit le système :

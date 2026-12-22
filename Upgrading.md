@@ -47,6 +47,10 @@ whether the upgrade was worth taking.
   reads one: `\w` takes `é` and `$` stops at a line feed alone on every target. A pattern the browser cannot match as
   .NET does throws `NotSupportedException` when it is built
   ([Supported Features](SupportedFeatures#other-utilities)). (#1131)
+- **The code editor finds by pattern and replaces:** the find bar takes match case, whole word and a regular
+  expression in .NET's syntax, ⌥⌘F (Ctrl+H) opens it with a replace field, and replacing every match is one undo step,
+  on the web and on Photon ([Code Editor](CodeEditor#find-by-pattern-and-replace)). An app that draws a `CodeEditor`
+  writes nothing for it. (#1120)
 
 ### A container's `children` passed by position reaches `key`
 
@@ -365,6 +369,28 @@ An app on `MaterialTheme` sees four light colours change: `on-primary-container`
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 `EqJson` wrote every `ColorToken` with both `MoreLight` and `MoreDark`, equal to the Standard legs when the token stated none, and the browser read their presence as a token that switches at the raised contrast level, so a token a Server Action returned hydrated to a class the server never wrote. A token now crosses with those legs only when `DiffersAtMore`; code that compared the JSON of a token with the legs present compares the new shape.
+
+### The code editor's `Search` is a `CodeSearch`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+
+What an app looks for in a `CodeEditor` says how it is read, so it is one value: the text, `MatchCase`, `WholeWord`
+and `IsRegex`. `CodeEditor.Search` is a `CodeSearch?`, `SearchMatchCase` is gone, and `FindAll` and `FindNext` of the
+controller take a `CodeSearch` where they took the text and the case:
+
+```csharp
+new CodeEditor(source, "csharp") { Search = new CodeSearch("total", MatchCase: true) }
+// was: new CodeEditor(source, "csharp") { Search = "total", SearchMatchCase = true }
+
+editor.FindAll(new CodeSearch("total", MatchCase: true));
+// was: editor.FindAll("total", matchCase: true)
+
+editor.FindNext(new CodeSearch("total"), backward: true);
+// was: editor.FindNext("total", backward: true)
+```
+
+⌘F, ⌥⌘F and the find's other chords are commands of the keymap now, so an app that kept one of them for itself inside
+the editor binds it to `CodeCommand.None` in `KeyBindings`. (#1120)
 
 ---
 

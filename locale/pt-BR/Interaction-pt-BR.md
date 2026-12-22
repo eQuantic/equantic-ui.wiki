@@ -230,6 +230,18 @@ mesmo jeito, então abrir um painel não move nada na árvore e o foco do teclad
 A fábrica `Shortcut` recebe os dois, `focusScoped:` e `enabled:`, como o seu construtor, então uma tela os
 passa como argumentos e nunca os define num inicializador.
 
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+
+Um comando cuja combinação é uma no Mac e outra em todo o resto são dois atalhos, cada um dizendo a sua tradição
+com `convention:`. Num host da outra, a combinação não liga nada e a tecla segue para o que mais a pegaria, então
+Alt+C, uma combinação no Windows, nunca toma o ç que um Mac digita com ela:
+
+```csharp
+Shortcut(
+    Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
+    new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
+```
+
 De dois atalhos da mesma combinação em que um envolve o outro, responde o de dentro, na web e no
 Photon, como no Flutter respondem primeiro os atalhos mais perto do foco: num diálogo, o Escape da
 barra de busca fecha a barra, e o Escape seguinte fecha o diálogo.

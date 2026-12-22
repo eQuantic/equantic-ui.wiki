@@ -228,8 +228,58 @@ outlined, because "next match" that moves something invisible has told you nothi
   keyboard back to the code.
 - The close button is named in the interface's language (`SdkStrings.CloseFind`).
 
-An IDE with its own find UI skips all of it and sets `Search` / `SearchMatchCase` directly: its
+An IDE with its own find UI skips all of it and sets `Search` directly: its
 matches are marked while the editor's own bar is closed or its field empty.
+
+### Find by pattern, and replace
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+
+Three choices stand beside the field, as in VS Code: match case, whole word and regular expression. A
+whole word is a match that cuts no word at either edge, in plain text and in a pattern alike. `⌥⌘F`
+(Ctrl+H) opens the bar with a replace field under the first, and so does the chevron before the field.
+
+| | Apple | Standard |
+|---|---|---|
+| find, and find with the replace field | `⌘F`, `⌥⌘F` | Ctrl+F, Ctrl+H |
+| the next match, and the one before | `⌘G` `⇧⌘G`, F3 `⇧`F3 | F3, Shift+F3 |
+| match case, whole word, regular expression | `⌥⌘C`, `⌥⌘W`, `⌥⌘R` | Alt+C, Alt+W, Alt+R |
+| replace one, replace all | `⇧⌘1`, `⌥⌘`Enter | Ctrl+Shift+1, Ctrl+Alt+Enter |
+| select every match, a caret on each | `⌥`Enter | Alt+Enter |
+| in the find field | Enter the next, `⇧`Enter the one before | the same |
+| in the replace field | Enter replaces one, `⌘`Enter every one | Enter replaces one |
+
+- **What is looked for starts from the selection**, when it is on one line, escaped when the regular
+  expression is on. The search outlives the bar: F3 goes on through the matches with the bar closed.
+- **A pattern is .NET's `Regex` on every target.** It runs over each line by itself, so `^` and `$` are a
+  line's ends, unless it can match a line break, as `\n` or `\W` can: then a match may span lines. A
+  pattern that cannot be searched says why under the field and marks nothing. In a page, a backreference
+  (`\1`) is one of those until match case is on, because a browser compares it by another rule.
+- **Replacing writes over the match you see.** The first press selects it, the next one writes over it and
+  goes on. Replacing all is one undo step. With the regular expression on, the replacement reads .NET's
+  substitutions (`$1`, `${name}`, `$&`, `$$`) and `\n`, `\t` and `\\`. In plain text it is written as it is.
+- **The bar says where you are**, `3 of 12` or that there are no results, in the interface's language, and a
+  screen reader hears it change. A read-only editor finds and offers no replacement.
+
+`CodeEditorController.Find` is the session the bar draws, so an app drives it with no key:
+
+```csharp
+var editor = new CodeEditorController(text, CodeLanguages.CSharp);
+
+editor.Find.Search = new CodeSearch(@"(\w+)\.Name", MatchCase: true, IsRegex: true);
+editor.Find.Replacement = "Name($1)";
+editor.Find.Next();         // selects the first match after the caret
+editor.Find.Replace();      // writes over it and selects the next
+editor.Find.ReplaceAll();   // every match that is left, as one undo step
+```
+
+Its commands run from a menu as any other does (`Execute(CodeCommand.FindReplace)`), and a key of your own for
+one of them answers in the code and in the bar. A `CodeSearch` is also what `FindAll`, `FindNext` and the
+editor's `Search` take, for an IDE with a find UI of its own:
+
+```csharp
+new CodeEditor(source, "csharp") { Search = new CodeSearch("total", WholeWord: true) }
+```
 
 ### Brackets
 
@@ -549,7 +599,6 @@ editor.AddNextOccurrence();       // ⌘D: the word, then its next occurrence
 editor.InsertSnippet(CodeSnippet.Parse("Log($1);$0"));  // Tab walks its stops
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
-editor.FindNext("needle");
 editor.MatchingBracket(editor.Caret);
 editor.Apply(range, "renamed");   // a refactor: undoes like anything typed
 ```
@@ -1291,11 +1340,12 @@ VS Code's default, since the vocabulary has no hover that reaches a column's chi
 | Going to a line and a symbol, and the jump list (`CodeGoTo`, `CodeJumpList`) | ✅ since 0.2.0-preview.66 |
 | Definitions and references: F12, ⌘F12, ⇧F12, ⌘ and a click, F4 (`CodeDefinitions`) | ✅ since 0.2.0-preview.66 |
 | Folding: the chevrons, the `⋯`, seven keys, a fold that never hides what is worked on (`CodeFolding`) | ✅ since 0.2.0-preview.66 |
+| Find by pattern, whole word and case, and replace one or all (`CodeFind`, `CodeSearch`) | ✅ since 0.3.0-preview.2 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,
 `CodeViewModelTests`, `CodeEditorComponentTests`, `CodeEditorPerfTests`, `CodeDiagnosticsTests`,
-`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`), and the width table on
+`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`), and the width table on
 both sides in `CellWidthOracleTests`.
 Every behaviour above is asserted there, which is also the best place to read what the editor
 promises.

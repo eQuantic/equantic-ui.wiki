@@ -246,6 +246,19 @@ bleibt, wo er war.
 Die Fabrik `Shortcut` nimmt beide, `focusScoped:` und `enabled:`, wie ihr Konstruktor, also übergibt ein
 Bildschirm sie als Argumente und setzt sie nie in einem Initialisierer.
 
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+
+Ein Befehl, dessen Akkord auf einem Mac der eine und überall sonst der andere ist, sind zwei Shortcuts, von denen
+jeder seine Tradition mit `convention:` nennt. Auf einem Host der anderen bindet der Akkord nichts, und die Taste
+geht weiter zu dem, was sie sonst nehmen würde, also nimmt Alt+C, ein Akkord unter Windows, nie das ç, das ein Mac
+damit schreibt:
+
+```csharp
+Shortcut(
+    Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
+    new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
+```
+
 Von zwei Shortcuts eines Akkords, bei denen einer den anderen umhüllt, antwortet der innere, im Web
 und auf Photon, so wie in Flutter die Shortcuts dem Fokus am nächsten zuerst antworten: In einem
 Dialog schließt das Escape der Suchleiste die Leiste, und das nächste Escape schließt den Dialog.

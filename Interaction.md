@@ -228,6 +228,18 @@ panel moves nothing in the tree and the keyboard focus stays where it was.
 The `Shortcut` factory takes both, `focusScoped:` and `enabled:`, as its constructor does, so a screen passes
 them as arguments and never sets them in an initializer.
 
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+
+A command whose chord is one on a Mac and another everywhere else is two shortcuts, each naming its tradition
+with `convention:`. On a host of the other one the chord binds nothing and the key goes on to whatever else would
+take it, so Alt+C, a chord on Windows, never takes the ç a Mac types with it:
+
+```csharp
+Shortcut(
+    Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
+    new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
+```
+
 Of two shortcuts of one chord where one wraps the other, the inner one answers, on the web and on
 Photon, as the shortcuts nearest the focus answer first in Flutter: in a dialog, the find bar's
 Escape closes the bar, and the next Escape closes the dialog.

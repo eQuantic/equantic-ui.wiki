@@ -175,7 +175,7 @@ Without a culture, a test reads the same on every machine.
 
 ### Whether a button is on
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
 
 A button that toggles, a filter chip or a `Pressable` whose `selected` you state, says it through the
 same `Selected` a tab or an option has: `true` when it is on, `false` when it is off, and `null` for a
@@ -281,7 +281,7 @@ A tester pumped from a second thread while another one is mounted fails, and say
 
 ### What Photon announces
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
 
 `Semantics` lists what a Photon shell hands VoiceOver, TalkBack or Narrator in the last frame, in
 reading order. Each stop is a `SemanticNode`: its role, its name in `Label`, its value and the same

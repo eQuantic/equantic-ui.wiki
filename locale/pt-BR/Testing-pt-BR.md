@@ -177,7 +177,7 @@ Sem uma cultura, um teste lê o mesmo em qualquer máquina.
 
 ### Se um botão está ligado
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
 
 Um botão que alterna, um chip de filtro ou um `Pressable` cujo `selected` você declara, diz isso pelo
 mesmo `Selected` que uma aba ou uma opção tem: `true` quando está ligado, `false` quando está desligado
@@ -283,7 +283,7 @@ Um testador bombeado de uma segunda thread enquanto outro está montado falha, e
 
 ### O que o Photon anuncia
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
 
 `Semantics` lista o que um shell do Photon entrega ao VoiceOver, ao TalkBack ou ao Narrator no último
 quadro, em ordem de leitura. Cada parada é um `SemanticNode`: o seu papel, o seu nome em `Label`, o seu

@@ -13,6 +13,16 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.3
+
+**O que ficou mais simples.**
+- **Um teste lê se um botão está ligado:** `Announcement.Selected` responde por um botão que alterna, um chip de filtro
+  ou um `Pressable` cujo `selected` é declarado, onde era sempre null, e `PhotonTester.Semantics` lista o que o Photon
+  anuncia, onde o VoiceOver, o TalkBack e o Narrator agora também ouvem esse estado
+  ([Testes](Testing-pt-BR#se-um-botão-está-ligado)). Um teste que esperava null de um botão assim passa a esperar o estado. (#2624)
+
+---
+
 ## Para 0.3.0-preview.2
 
 **O que ficou mais simples.**
@@ -56,10 +66,6 @@ se valeu a pena atualizar.
   estado quando uma reconstrução a reordena, na web e no Photon ([Toda fábrica recebe uma chave](DeclarativeSurface-pt-BR#toda-fábrica-recebe-uma-chave)). (#2500)
 - **O servidor precisa de uma chamada:** o `app.MapUI()` responde também aos Server Actions, onde quer que o app tenha posto o seu próprio middleware, e o `AddUI` pode ser chamado por uma biblioteca além do app, com uma configuração só para os dois ([O endpoint dos Server Actions](ServerIntegration-pt-BR#o-endpoint-dos-server-actions), [O AddUI pode ser chamado mais de uma vez](ServerIntegration-pt-BR#o-adddui-pode-ser-chamado-mais-de-uma-vez)).
 - **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
-- **Um teste lê se um botão está ligado:** `Announcement.Selected` responde por um botão que alterna, um chip de filtro
-  ou um `Pressable` cujo `selected` é declarado, onde era sempre null, e `PhotonTester.Semantics` lista o que o Photon
-  anuncia, onde o VoiceOver, o TalkBack e o Narrator agora também ouvem esse estado
-  ([Testes](Testing-pt-BR#se-um-botão-está-ligado)). Um teste que esperava null de um botão assim passa a esperar o estado. (#2624)
 - **Uma linha centrada mantém o começo ao alcance:** um `Row` ou um `Column` com `MainAlign.Center` ou `MainAlign.End`
   cujos filhos são maiores do que ele passa a começá-los no seu início também na web, como no Photon, e um scroller em
   volta alcança todos eles. O que cabe fica onde estava, e um invólucro escrito para contornar isso pode sair. (#2596)

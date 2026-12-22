@@ -179,7 +179,7 @@ Ohne Kultur liest ein Test auf jeder Maschine dasselbe.
 
 ### Ob ein Button eingeschaltet ist
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
 
 Ein Button, der umschaltet, ein Filter-Chip oder ein `Pressable`, dessen `selected` Sie angeben, sagt es
 mit demselben `Selected`, das ein Tab oder eine Option hat: `true`, wenn er eingeschaltet ist, `false`,
@@ -289,7 +289,7 @@ und sagt, warum.
 
 ### Was Photon ansagt
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
 
 `Semantics` listet, was eine Photon-Shell VoiceOver, TalkBack oder Narrator im letzten Frame übergibt, in
 Lesereihenfolge. Jeder Halt ist ein `SemanticNode`: seine Rolle, sein Name in `Label`, sein Wert und

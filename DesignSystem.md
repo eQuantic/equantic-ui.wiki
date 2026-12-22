@@ -16,7 +16,7 @@ The design system behind the [write-once components](WriteOnceComponents): a com
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Spacing** (`Space.S1`–`S16`, 4dp base, gap-owned, no margin exists), **radius** (`Radius.Xs`–`Full`, engine-clamped), **icon sizes** (a fixed scale of 16/20/24/32; a constant off it fails the build, `EQ3106`, and any other size throws), **touch** (≥48dp hit contract under a finger, a 24dp floor under a pointer), **elevation** (one analytic shadow per node), **motion** (durations + curves + spring).
+- **Spacing** (`Space.S1`–`S16`, the steps of the theme's `Spacing` scale, 4dp base, gap-owned, no margin exists), **radius** (`Radius.Xs`–`Full`, engine-clamped), **icon sizes** (a fixed scale of 16/20/24/32; a constant off it fails the build, `EQ3106`, and any other size throws), **touch** (≥48dp hit contract under a finger, a 24dp floor under a pointer), **elevation** (one analytic shadow per node), **motion** (durations + curves + spring).
 
 ## Density: the same button, 32dp under a thumb and 26dp under a mouse
 
@@ -443,6 +443,31 @@ Button("Save", style: MaterialButtons.Elevated)
 
 Compose's own code departs from its token files in three disabled values. The
 [package's README](https://github.com/eQuantic/equantic-ui/blob/main/src/eQuantic.UI.Material/README.md) lists them; the package draws the token files' values.
+
+### Spacing
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
+
+A `Space` is a distance that is either a **step** of the theme's scale or a **literal** number: `Gap(12)` is the literal 12dp, and a step is a rung of the ten the theme names, `S1` to `S16`, each with its value in dp. `IAppTheme.Spacing` returns that `SpaceScale`; a theme that states none gets `SpaceScale.Default`, the 4dp grid, and `SpaceScale.OnGrid(unit)` makes the scale of another grid: each rung is its step number times the unit. The ten constants `Space.S1` to `Space.S16` and `Space.Gutter` keep their names and their values, so no screen moves.
+
+```csharp
+// The app's scale on a 6dp grid: its S4 rung is 24dp and its S8 rung is 48dp.
+builder.Services.AddUI(ui => ui.UseTheme(
+    PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(6))));
+
+// The scale of one section, under the app's own.
+new Theme(PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(8)), child)
+```
+
+`With(spacing:)` lays the scale over the theme it wraps, as `With` does for every slot. A step resolves against the **nearest** theme: a subtree under a `Theme` with another scale resolves by that scale, and the rest of the page keeps the app's.
+
+What each target does with a scale:
+
+- **Web**: the ten `--eq-space-*` variables are declared at `:root` from the app's theme, and declared again on the section's own element (the class `eq-space-scope`) where a `Theme`'s scale differs from the one in effect. A step is written as `var(--eq-space-s4)`, so the cascade resolves it there.
+- **Photon**: the measure holds the scale of the theme in effect where the node stands, and has the resolver for a step.
+- **Email**: the walk has the resolver too, to pixels, since an email has no variables.
+
+No member takes a `Space`: `EdgeInsets`, the gaps and the components' paddings are numbers, and `Space.S4` is the constant 16. So a scale declares its variables and answers `Resolve` where it is asked, and nothing a screen draws moves with it.
 
 ### A theme's own records
 

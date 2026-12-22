@@ -16,7 +16,7 @@ El sistema de diseño detrás de los [componentes de escritura única](WriteOnce
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Espaciado** (`Space.S1`–`S16`, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (una escala fija de 16/20/24/32; una constante fuera de ella hace fallar el build, `EQ3106`, y cualquier otro tamaño lanza), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
+- **Espaciado** (`Space.S1`–`S16`, los pasos de la escala `Spacing` del tema, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (una escala fija de 16/20/24/32; una constante fuera de ella hace fallar el build, `EQ3106`, y cualquier otro tamaño lanza), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
 
 ## Densidad: el mismo botón, 32dp bajo un pulgar y 26dp bajo un ratón
 
@@ -451,6 +451,31 @@ Button("Save", style: MaterialButtons.Elevated)
 
 El propio código de Compose se aparta de sus archivos de tokens en tres valores de deshabilitado. El
 [README del paquete](https://github.com/eQuantic/equantic-ui/blob/main/src/eQuantic.UI.Material/README.md) los enumera; el paquete dibuja los valores de los archivos de tokens.
+
+### Espaciado
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
+
+Un `Space` es una distancia que es un **paso** de la escala del tema o un número **literal**: `Gap(12)` es el literal 12dp, y un paso es un peldaño de los diez que nombra el tema, `S1` a `S16`, cada uno con su valor en dp. `IAppTheme.Spacing` devuelve esa `SpaceScale`; un tema que no declara ninguna recibe `SpaceScale.Default`, la cuadrícula de 4dp, y `SpaceScale.OnGrid(unit)` crea la escala de otra cuadrícula: cada peldaño es el número de su paso por la unidad. Las diez constantes `Space.S1` a `Space.S16` y `Space.Gutter` conservan nombres y valores, así que ninguna pantalla se mueve.
+
+```csharp
+// The app's scale on a 6dp grid: its S4 rung is 24dp and its S8 rung is 48dp.
+builder.Services.AddUI(ui => ui.UseTheme(
+    PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(6))));
+
+// The scale of one section, under the app's own.
+new Theme(PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(8)), child)
+```
+
+`With(spacing:)` coloca la escala sobre el tema que envuelve, como `With` hace con cada slot. Un paso se resuelve contra el tema **más cercano**: un subárbol bajo un `Theme` con otra escala se resuelve por esa escala, y el resto de la página conserva la de la app.
+
+Lo que hace cada destino con una escala:
+
+- **Web**: las diez variables `--eq-space-*` se declaran en `:root` a partir del tema de la app, y de nuevo en el elemento propio de la sección (la clase `eq-space-scope`) donde la escala de un `Theme` difiere de la vigente. Un paso se escribe como `var(--eq-space-s4)`, así que la cascada lo resuelve allí.
+- **Photon**: la medición guarda la escala del tema vigente donde está el nodo, y tiene el resolvedor de un paso.
+- **Correo**: el recorrido tiene también el resolvedor, en píxeles, porque un correo no tiene variables.
+
+Ningún miembro toma un `Space`: `EdgeInsets`, los espacios entre elementos y los espaciados internos de los componentes son números, y `Space.S4` es la constante 16. Así que una escala declara sus variables y responde a `Resolve` donde se le pregunta, y nada de lo que dibuja una pantalla se mueve con ella.
 
 ### Los records propios de un tema
 

@@ -621,9 +621,9 @@ string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the ce
   ist der `SheetValueReader`, der die Eingaben liest, und `Shown(cell)` ist, was die Zelle zeichnet.
 - **Ein Rechner wird eingesteckt.** `ISheetCalculator` ist die Naht, die eine Formel-Engine nutzt, und das optionale
   Paket [`eQuantic.UI.Sheet.Formulas`](Formulas-de) implementiert sie. `Claims(input)` sagt, ob eine Eingabe eine ist,
-  die er berechnet, `Bind(cell, input)` hört jede Eingabe, die das Dokument hält, und `Recalculate(step)` berechnet, einmal je
-  Schritt, die Zellen, die der Schritt ohne Wert geschrieben hat, und jede Zelle, deren Wert einer folgt, die er geschrieben hat, jede nach den Zellen, die sie liest, und
-  übergibt jeden Wert mit `step.Hold(cell, value)`. Geben Sie ihn dem Controller,
+  die er berechnet, `Bind(cell, input)` hört jede Eingabe, die das Dokument hält, `Evaluate(cell, document)` antwortet
+  mit dem Wert dessen, was er gebunden hat, und `Dependents(changed)` nennt, je einmal und in der Reihenfolge der
+  Auswertung, die Zellen, deren Werte einer der geänderten folgen. Geben Sie ihn dem Controller,
   `new SheetController(calculator: new FormulaCalculator())`, oder setzen Sie ihn als `SheetDocument.Calculator`: das
   Dokument bindet jeden Schreibvorgang, rechnet einmal je Schritt neu, und eine beanspruchte Zelle zeigt ihren Wert, wie
   Excels Standardformat ihn schreibt, während ihre Eingabe in der Bearbeitungsleiste bleibt. Verweise, Reihenfolge und
@@ -658,6 +658,16 @@ Die Suiten für Controller, Editieren und Komponente treiben das Gitter durch de
 transpilierte Zwilling spielt dieselben Züge unter vitest, dazu Web-Flächen-Spezifikationen mit
 echten DOM-Events.
 
+### Ein eigener Rechner berechnet einen Schritt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`Evaluate` und `Dependents` sind jetzt ein einziges Mitglied, `Recalculate(step)`. Das Dokument ruft es einmal je Schritt auf,
+und der Rechner übergibt jeden Wert mit `step.Hold(cell, value)`: den der Zellen, die der Schritt noch ohne Wert geschrieben
+hat (`step.Written`, `step.Owed(cell)`), und den jeder Zelle, deren Wert einer davon folgt, jede nach den Zellen, die sie
+liest. `step.Now` ist der Moment des Schritts. Was es ersetzt, steht Seite an Seite auf
+[Upgrading](Upgrading#a-calculator-of-your-own-computes-a-step-in-recalculate).
+
 ### Ein Datum oder eine Uhrzeit in den Formen, die Excel liest
 
 *Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
@@ -676,6 +686,9 @@ Reihenfolge der Kultur, mit den Namen ihrer Monate und ihren Wörtern für Vormi
 
 Was die Kultur der Seite selbst schreibt, wird in ihr auch gelesen, mit ihren Zeichen, ihren Trennzeichen und ihrer Uhr:
 `2024年1月31日` auf Japanisch, `31.1.2024 13.30` auf Finnisch. Ein Code, der kein Datum ist, `A10-12`, ist Text.
+
+Ein Monat und eine Zahl sind ein Tag, wo die Kultur den Monat zuerst schreibt, `Jan 24` in `en-US`, und ein Jahr, wo sie den Tag
+zuerst schreibt, `Jan 24` in `de-DE`. Ein Datum, das ohne Jahr getippt wird, liegt im laufenden Jahr der Uhr der Maschine.
 
 ### Eine Formel kopieren
 

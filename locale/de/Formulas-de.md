@@ -167,9 +167,10 @@ kann ([Supported C# Features](SupportedFeatures-de)).
 
 *Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="enum FormulaReading" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-Ein Parameter sagt, wie sein Argument gelesen wird. `FormulaReading.Value`, die Vorgabe, ist ein Wert, und ein Bereich ist die
-Zelle in der Zeile oder Spalte der Formel selbst. `Values` sind so viele, wie das Argument hält, Zelle für Zelle berechnet, wo
-es ein Ausdruck über einen Bereich ist. `Reference` ist, wo die Zellen sind, und nie, was sie halten.
+Ein Parameter sagt, wie sein Argument gelesen wird. `FormulaReading.Value`, die Vorgabe, ist ein Wert: `Number(i)`, `Text(i)`,
+`Boolean(i)` und `Value(i)` lesen von einem Bereich die Zelle in der Zeile oder Spalte der Formel selbst, und `Numbers(i)` und
+`Values(i)` lesen ihn ganz. `Values` nimmt auch einen Ausdruck über einen Bereich, `=SPREAD(A1:A9*2)`, Zelle für Zelle
+berechnet. `Reference` ist, wo die Zellen sind, und nie, was sie halten.
 
 ```csharp
 var catalog = FormulaCatalog.Standard

@@ -598,9 +598,9 @@ string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the ce
   `Shown(cell)` é o que a célula desenha.
 - **Um calculador se conecta.** `ISheetCalculator` é a costura que um motor de fórmulas usa, e o pacote opcional
   [`eQuantic.UI.Sheet.Formulas`](Formulas-pt-BR) a implementa. `Claims(input)` diz se uma entrada é uma que ele calcula,
-  `Bind(cell, input)` ouve toda entrada que o documento guarda, e `Recalculate(step)` calcula, uma vez por passo, as
-  células que o passo escreveu sem valor e cada célula cujo valor segue uma que ele escreveu, cada uma depois das que lê, e entrega cada valor com
-  `step.Hold(cell, value)`. Entregue-o ao controlador, `new SheetController(calculator: new FormulaCalculator())`, ou atribua-o a
+  `Bind(cell, input)` ouve toda entrada que o documento guarda, `Evaluate(cell, document)` responde o valor do que ele
+  ligou e `Dependents(changed)` nomeia, uma vez cada, na ordem de avaliá-las, as células cujos valores seguem qualquer
+  uma das alteradas. Entregue-o ao controlador, `new SheetController(calculator: new FormulaCalculator())`, ou atribua-o a
   `SheetDocument.Calculator`: o documento faz o bind de cada escrita, recalcula uma vez por passo, e uma célula
   reclamada mostra o valor como o formato Geral do Excel o escreve, enquanto a entrada continua na barra de fórmulas.
   Referências, ordem e ciclos são do calculador; o motor só guarda os valores. Sem calculador, `=7*6` é o texto que foi digitado.
@@ -633,6 +633,16 @@ não quebra uma linha na borda da vista até chegarem as linhas com quebra. As
 suítes de controller, edição e componente dirigem a grade pelo host; o gêmeo transpilado roda os
 mesmos movimentos sob o vitest, mais specs de superfície web com eventos DOM de verdade.
 
+### Um calculador seu computa um passo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`Evaluate` e `Dependents` são um membro só agora, `Recalculate(step)`. O documento o chama uma vez por passo, e o calculador
+entrega cada valor com `step.Hold(cell, value)`: o das células que o passo escreveu ainda sem valor (`step.Written`,
+`step.Owed(cell)`) e o de cada célula cujo valor segue uma dessas, cada uma depois das que lê. `step.Now` é o momento do
+passo. O que ele substituiu, lado a lado, está em
+[Atualização](Upgrading-pt-BR#um-calculador-seu-computa-um-passo-em-recalculate).
+
 ### Uma data ou uma hora nas formas que o Excel lê
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
@@ -651,6 +661,9 @@ nomes dos meses dela e as suas palavras para a manhã e a tarde:
 
 O que a cultura da página escreve é lido de volta nela, com os seus caracteres, as suas marcas e o seu relógio:
 `2024年1月31日` em japonês, `31.1.2024 13.30` em finlandês. Um código que não é data, `A10-12`, é texto.
+
+Um mês e um número são um dia onde a cultura escreve o mês primeiro, `Jan 24` em `en-US`, e um ano onde ela escreve o dia
+primeiro, `jan/24` em `pt-BR`. Uma data digitada sem o ano é do ano corrente no relógio da máquina.
 
 ### Copiar uma fórmula
 

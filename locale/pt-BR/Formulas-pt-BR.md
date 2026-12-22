@@ -164,9 +164,10 @@ delegate o leia. O seu delegate é C# write-once, então deve ficar dentro do qu
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="enum FormulaReading" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-Um parâmetro diz como o seu argumento é lido. `FormulaReading.Value`, o padrão, é um valor, e um intervalo é a célula na
-linha ou na coluna da própria fórmula. `Values` é quantos o argumento guardar, calculados célula a célula onde ele é uma
-expressão sobre um intervalo. `Reference` é onde as células estão e nunca o que guardam.
+Um parâmetro diz como o seu argumento é lido. `FormulaReading.Value`, o padrão, é um valor: `Number(i)`, `Text(i)`,
+`Boolean(i)` e `Value(i)` leem de um intervalo a célula na linha ou na coluna da própria fórmula, e `Numbers(i)` e
+`Values(i)` o leem inteiro. `Values` aceita também uma expressão sobre um intervalo, `=SPREAD(A1:A9*2)`, calculada célula a
+célula. `Reference` é onde as células estão e nunca o que guardam.
 
 ```csharp
 var catalog = FormulaCatalog.Standard

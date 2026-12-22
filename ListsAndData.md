@@ -589,9 +589,9 @@ string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the ce
   inputs, and `Shown(cell)` is what the cell draws.
 - **A calculator plugs in.** `ISheetCalculator` is the seam a formula engine uses, and the opt-in package
   [`eQuantic.UI.Sheet.Formulas`](Formulas) implements it. `Claims(input)` says whether an input is one it computes,
-  `Bind(cell, input)` hears every input the document holds, and `Recalculate(step)` computes, once a step, the cells
-  the step wrote with no value and every cell whose value follows one it wrote, each after the cells it reads, handing each value over with
-  `step.Hold(cell, value)`. Give it to the controller, `new SheetController(calculator: new FormulaCalculator())`, or set it as
+  `Bind(cell, input)` hears every input the document holds, `Evaluate(cell, document)` answers the value of what it
+  bound, and `Dependents(changed)` names, once each and in the order to evaluate them, the cells whose values follow
+  any of the changed ones. Give it to the controller, `new SheetController(calculator: new FormulaCalculator())`, or set it as
   `SheetDocument.Calculator`: the document binds each write, recalculates once per step, and a claimed cell shows its
   value as Excel's General format writes it, while its input stays in the formula bar. References, order and cycles
   are the calculator's; the engine only keeps the values. Without a calculator `=7*6` is the text that was typed.
@@ -624,6 +624,16 @@ wrap a line at the view's edge until wrapping rows come. Controller, editing and
 component suites drive the grid through the host; the transpiled twin runs the same moves under
 vitest, plus web-surface specs with real DOM events.
 
+### A calculator of your own computes a step
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`Evaluate` and `Dependents` are one member now, `Recalculate(step)`. The document calls it once a step, and the calculator
+hands each value over with `step.Hold(cell, value)`: for the cells the step wrote with no value yet (`step.Written`,
+`step.Owed(cell)`), and for every cell whose value follows one of those, each after the cells it reads. `step.Now` is the
+step's moment. What it replaced, side by side, is on
+[Upgrading](Upgrading#a-calculator-of-your-own-computes-a-step-in-recalculate).
+
 ### A date or a time in the shapes Excel reads
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
@@ -642,6 +652,9 @@ months' names and its words for the morning and the afternoon:
 
 What the page's culture writes is read back in it, with its own characters, marks and clock: `2024年1月31日` in Japanese,
 `31.1.2024 13.30` in Finnish. A code that is no date, `A10-12`, is text.
+
+A month and one number are a day where the culture writes the month first, `Jan 24` in `en-US`, and a year where it writes the
+day first, `jan/24` in `pt-BR`. A date typed without a year is of the current year on the clock of the machine.
 
 ### Copying a formula
 

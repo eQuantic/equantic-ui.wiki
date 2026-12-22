@@ -70,8 +70,23 @@ static FormulaOperand Commission(FormulaArguments args) => SheetValue.FromNumber
 // was: static SheetValue Commission(FormulaArguments args) => …
 ```
 
-A parameter that reads a range as many values says so, `new FormulaParameter("numbers", Reading: FormulaReading.Values)`:
-without it a range is the one cell of it on the formula's own row or column. (#2212)
+A range is still read whole by `Numbers(i)` and `Values(i)`. A parameter that is to take an expression over ranges too,
+`=SPREAD(A1:A9*2)`, says so: `new FormulaParameter("numbers", Reading: FormulaReading.Values)`. A variable that holds a
+function's delegate is a `Func<FormulaArguments, FormulaOperand>`, and `FormulaFunction` and `FormulaParameter` hold more
+members, so a deconstruction of one names them all. (#2212)
+
+### A function of your own that the catalogue now holds
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class VLookupFunction" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`FormulaCatalog.Standard.With(function)` throws an `ArgumentException` where the catalogue already holds the name, and it
+holds 71 more, `VLOOKUP`, `SUMIFS` and `TODAY` among them. Drop yours, or keep it in the place of the catalogue's:
+
+```csharp
+var catalog = FormulaCatalog.Standard.Without("VLOOKUP").With(mine); // was: FormulaCatalog.Standard.With(mine)
+```
+
+(#2211, #2212)
 
 ### A date before 1 March 1900 holds Excel's serial
 

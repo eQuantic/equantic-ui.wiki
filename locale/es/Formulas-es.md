@@ -166,9 +166,10 @@ delegado lo lea. Tu delegado es C# write-once, así que debe quedarse dentro de 
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="enum FormulaReading" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-Un parámetro dice cómo se lee su argumento. `FormulaReading.Value`, el predeterminado, es un valor, y un rango es la celda en
-la fila o la columna de la propia fórmula. `Values` son tantos como guarde el argumento, calculados celda a celda donde es
-una expresión sobre un rango. `Reference` es dónde están las celdas y nunca lo que guardan.
+Un parámetro dice cómo se lee su argumento. `FormulaReading.Value`, el predeterminado, es un valor: `Number(i)`, `Text(i)`,
+`Boolean(i)` y `Value(i)` leen de un rango la celda en la fila o la columna de la propia fórmula, y `Numbers(i)` y `Values(i)`
+lo leen entero. `Values` acepta también una expresión sobre un rango, `=SPREAD(A1:A9*2)`, calculada celda a celda.
+`Reference` es dónde están las celdas y nunca lo que guardan.
 
 ```csharp
 var catalog = FormulaCatalog.Standard

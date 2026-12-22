@@ -164,9 +164,10 @@ delegate reading it. Your delegate is write-once C#, so it must stay inside what
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="enum FormulaReading" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-A parameter says how its argument is read. `FormulaReading.Value`, the default, is one value, and a range is the cell on
-the formula's own row or column. `Values` is as many as the argument holds, computed cell by cell where it is an
-expression over a range. `Reference` is where the cells are and never what they hold.
+A parameter says how its argument is read. `FormulaReading.Value`, the default, is one value: `Number(i)`, `Text(i)`,
+`Boolean(i)` and `Value(i)` read of a range the cell on the formula's own row or column, and `Numbers(i)` and `Values(i)`
+read it whole. `Values` takes an expression over a range too, `=SPREAD(A1:A9*2)`, computed cell by cell. `Reference` is
+where the cells are and never what they hold.
 
 ```csharp
 var catalog = FormulaCatalog.Standard

@@ -71,8 +71,23 @@ static FormulaOperand Commission(FormulaArguments args) => SheetValue.FromNumber
 // antes: static SheetValue Commission(FormulaArguments args) => …
 ```
 
-Um parâmetro que lê um intervalo como muitos valores diz isso, `new FormulaParameter("numbers", Reading: FormulaReading.Values)`:
-sem isso, um intervalo é a única célula dele na linha ou na coluna da própria fórmula. (#2212)
+Um intervalo continua sendo lido inteiro por `Numbers(i)` e `Values(i)`. Um parâmetro que deve aceitar também uma expressão
+sobre intervalos, `=SPREAD(A1:A9*2)`, diz isso: `new FormulaParameter("numbers", Reading: FormulaReading.Values)`. Uma variável
+que guarda o delegate de uma função é um `Func<FormulaArguments, FormulaOperand>`, e `FormulaFunction` e `FormulaParameter`
+têm mais membros, então uma desconstrução de um deles nomeia todos. (#2212)
+
+### Uma função sua que o catálogo agora tem
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class VLookupFunction" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`FormulaCatalog.Standard.With(function)` lança uma `ArgumentException` quando o catálogo já tem o nome, e ele tem mais 71,
+`VLOOKUP`, `SUMIFS` e `TODAY` entre eles. Tire a sua, ou mantenha-a no lugar da do catálogo:
+
+```csharp
+var catalog = FormulaCatalog.Standard.Without("VLOOKUP").With(mine); // antes: FormulaCatalog.Standard.With(mine)
+```
+
+(#2211, #2212)
 
 ### Uma data anterior a 1º de março de 1900 guarda o serial do Excel
 

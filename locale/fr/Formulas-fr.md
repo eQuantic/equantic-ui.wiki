@@ -168,10 +168,10 @@ votre délégué la lise. Votre délégué est du C# write-once, donc il doit re
 
 *Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="enum FormulaReading" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-Un paramètre dit comment son argument est lu. `FormulaReading.Value`, la valeur par défaut, est une seule valeur, et une plage
-est la cellule sur la ligne ou la colonne de la formule elle-même. `Values` en est autant que l'argument en contient, calculées
-cellule par cellule là où il est une expression sur une plage. `Reference` est l'endroit où sont les cellules et jamais ce
-qu'elles contiennent.
+Un paramètre dit comment son argument est lu. `FormulaReading.Value`, la valeur par défaut, est une seule valeur : `Number(i)`,
+`Text(i)`, `Boolean(i)` et `Value(i)` lisent d'une plage la cellule sur la ligne ou la colonne de la formule elle-même, et
+`Numbers(i)` et `Values(i)` la lisent entière. `Values` accepte aussi une expression sur une plage, `=SPREAD(A1:A9*2)`,
+calculée cellule par cellule. `Reference` est l'endroit où sont les cellules et jamais ce qu'elles contiennent.
 
 ```csharp
 var catalog = FormulaCatalog.Standard

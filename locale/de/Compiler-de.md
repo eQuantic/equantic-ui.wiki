@@ -935,6 +935,11 @@ wie `IEnumerable` oder `Array` ist ein Build-Fehler (EQ1004): Verwenden Sie eine
 `Enum.GetValues<Tone>()`. Ebenso ist `OfType` eines Typs, für den der Browser keinen Test hat, etwa eines `Guid` oder eines
 Delegaten, über einem `object[]` ein Build-Fehler.
 
+Ein Array von Ganzzahlen wird so gelesen, wie .NET es liest: `new[] { 1, 0 }.OfType<Tone>()` ergibt `Cool` und `Warm`, und
+`OfType<uint>()` ergibt die Zahlen als uint, während dasselbe über einer `List<int>` leer ist. Ein `IEnumerable<int>` kann
+beides sein, deshalb ist dieser Aufruf darüber ein Build-Fehler. Ein als `object` gehaltenes Werttupel ist wie eine Liste ein
+JavaScript-Array, also nehmen `OfType<List<int>>()` und `is List<int>` es ebenfalls an.
+
 ### Moderne C#-Operatoren
 
 **C#-Quelle:**

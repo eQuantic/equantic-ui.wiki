@@ -901,6 +901,11 @@ lista diz o que guarda. `OfType` de um enum ou de um `float` sobre uma sequênci
 um erro de build o `OfType` de um tipo para o qual o navegador não tem teste, como um `Guid` ou um delegate, sobre um
 `object[]`.
 
+Um array de inteiros é lido como o .NET o lê: `new[] { 1, 0 }.OfType<Tone>()` dá `Cool` e `Warm`, e `OfType<uint>()` dá os
+números como uints, enquanto o mesmo sobre um `List<int>` dá uma sequência vazia. Um `IEnumerable<int>` pode ser qualquer um
+dos dois, então essa chamada sobre um deles é um erro de build. Uma tupla de valor guardada como `object` é um array
+JavaScript, como uma lista, então `OfType<List<int>>()` e `is List<int>` também a aceitam.
+
 ### Operadores modernos do C#
 
 **Código C#:**

@@ -921,6 +921,11 @@ d'élément, comme `IEnumerable` ou `Array`, est une erreur de build (EQ1004) : 
 `Enum.GetValues<Tone>()`. Il en va de même pour `OfType` d'un type que le navigateur n'a aucun moyen de tester, comme un
 `Guid` ou un délégué, sur un `object[]`.
 
+Un tableau d'entiers est lu comme .NET le lit : `new[] { 1, 0 }.OfType<Tone>()` donne `Cool` et `Warm`, et `OfType<uint>()`
+donne les nombres en uint, alors que le même appel sur un `List<int>` ne donne rien. Un `IEnumerable<int>` peut être l'un ou
+l'autre, donc cet appel sur l'un d'eux est une erreur de build. Un tuple valeur tenu comme `object` est un tableau JavaScript,
+comme une liste, donc `OfType<List<int>>()` et `is List<int>` l'acceptent aussi.
+
 ### Opérateurs C# modernes
 
 **Source C# :**

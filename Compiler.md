@@ -888,6 +888,11 @@ holds. `OfType` of an enum or a `float` over a sequence with no element type, su
 build error (EQ1004): use a typed one, such as `Enum.GetValues<Tone>()`. So is `OfType` of a type the browser
 has no test for, such as a `Guid` or a delegate, over an `object[]`.
 
+An array of integers is read as .NET reads it: `new[] { 1, 0 }.OfType<Tone>()` gives `Cool` and `Warm`, and `OfType<uint>()`
+gives the numbers as uints, where the same over a `List<int>` is empty. An `IEnumerable<int>` may be either, so that call
+is a build error over one. A value tuple held as `object` is a JavaScript array, as a list is, so `OfType<List<int>>()` and
+`is List<int>` take it too.
+
 ### Modern C# Operators
 
 **C# Source:**

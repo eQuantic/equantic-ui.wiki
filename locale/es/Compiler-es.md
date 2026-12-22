@@ -914,6 +914,11 @@ la lista dice lo que contiene. `OfType` de un enum o de un `float` sobre una sec
 También lo es `OfType` de un tipo para el que el navegador no tiene prueba, como un `Guid` o un delegado, sobre un
 `object[]`.
 
+Un array de enteros se lee como lo lee .NET: `new[] { 1, 0 }.OfType<Tone>()` da `Cool` y `Warm`, y `OfType<uint>()` da los
+números como uints, mientras que lo mismo sobre un `List<int>` queda vacío. Un `IEnumerable<int>` puede ser cualquiera de los
+dos, así que esa llamada sobre uno es un error de compilación. Una tupla de valor guardada como `object` es un array de
+JavaScript, igual que una lista, así que `OfType<List<int>>()` e `is List<int>` también la aceptan.
+
 ### Operadores modernos de C#
 
 **Fuente de C#:**

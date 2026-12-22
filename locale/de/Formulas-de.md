@@ -87,7 +87,7 @@ mit Bedingungen, Datumswerte und Suchen stehen unter [Die anderen Stufen](#die-a
 
 ## Die anderen Stufen
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SumIfsFunction" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SumIfsFunction" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 `FormulaCatalog.Standard` hält 113 Funktionen: die 42 der ersten Stufe und diese 71. Eine App schreibt nichts dafür.
 
@@ -165,7 +165,7 @@ kann ([Supported C# Features](SupportedFeatures-de)).
 
 ### Eine Funktion über Bereiche, oder eine, die einen Verweis antwortet
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="enum FormulaReading" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="enum FormulaReading" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 Ein Parameter sagt, wie sein Argument gelesen wird. `FormulaReading.Value`, die Vorgabe, ist ein Wert, und ein Bereich ist die
 Zelle in der Zeile oder Spalte der Formel selbst. `Values` sind so viele, wie das Argument hält, Zelle für Zelle berechnet, wo
@@ -221,7 +221,7 @@ Wo das Listentrennzeichen einer Kultur ihr eigener Dezimaltrenner ist (.NETs `en
 
 ### Die Namen der Funktionen in der Sprache der Seite
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaNames" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FormulaNames" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 Die Funktionen tragen die Namen, die Excel ihnen in brasilianischem Portugiesisch, Spanisch, Französisch und Deutsch gibt, im
 Editor der Zelle, in der Bearbeitungsleiste, in der Liste der Namen und im Hinweis zu den Argumenten. Die Zelle behält den
@@ -261,7 +261,7 @@ Beim Wechsel auf eine Zelle mit einer Formel hört ein Screenreader den Wert, de
 
 ### Nur was eine Formel liest, bildet einen Zyklus
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 Eine Formel darf ihre eigene Zelle in einem Zweig nennen, den sie nicht nimmt, wie in Excel: `=IF(C1="",0,B1+1)` in B1 ist 0,
 solange C1 leer ist, und nichts wird gemeldet. B1 ist ein Zirkelbezug ab dem Schritt, in dem die Formel sie liest.
@@ -280,7 +280,7 @@ Arbeitsmappe), folgen spätere Änderungen wie einer, die berechnet wurde.
 
 ### Die Uhr und die Würfel der Tabelle
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetRecalculation" src="src/eQuantic.UI.Sheet" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetRecalculation" src="src/eQuantic.UI.Sheet" -->
 
 `TODAY` und `NOW` lesen die Uhr des Dokuments, dieselbe, die auch das Tastenkürzel für das heutige Datum liest, und `RAND` und
 `RANDBETWEEN` die Würfel des Rechners. Beides können Sie ersetzen, in einem Test oder in einer Tabelle, die einen vergangenen

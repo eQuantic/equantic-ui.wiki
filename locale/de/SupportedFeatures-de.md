@@ -499,7 +499,7 @@ Jedes Konstrukt wird über einen von drei Mechanismen aufgelöst (siehe `docs/DO
      haben) und eine Konstruktion eines .NET-Typs, den keine Strategie baut (`new Random()`), jeweils dort
      abgelehnt, wo der Code sie schreibt, mit Namen (*Seit 0.2.0-preview.64*).
      Ein Zug aus der geteilten Quelle, `Random.Shared.NextDouble()` und `Next` in seinen drei Formen, geht in
-     die des Browsers über (*Seit 0.3.0-preview.2*).
+     die des Browsers über (*Seit 0.3.0-preview.3*).
    - Die Grenze zwischen Client und Server (`EQ21xx`): ein Aufruf, ein Lesezugriff, eine Konstruktion, eine
      Methodengruppe oder eine Erweiterung von `System.IO`, `System.Net.Http`, `System.Net.Sockets`, EF Core /
      `System.Data`, OS-Threading (`Thread`/`Monitor`/`Mutex`), `Process`, `InteropServices` (P/Invoke) oder

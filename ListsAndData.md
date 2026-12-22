@@ -626,7 +626,7 @@ vitest, plus web-surface specs with real DOM events.
 
 ### A date or a time in the shapes Excel reads
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
 
 A cell, a criterion and a function that takes a text read a date or a time as Excel does, in the culture's order, with its
 months' names and its words for the morning and the afternoon:

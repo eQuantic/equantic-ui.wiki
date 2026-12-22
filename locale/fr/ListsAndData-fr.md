@@ -654,7 +654,7 @@ de vrais événements DOM.
 
 ### Une date ou une heure dans les formes qu'Excel lit
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
 
 Une cellule, un critère et une fonction qui reçoit un texte lisent une date ou une heure comme Excel, dans l'ordre de la
 culture, avec les noms de ses mois et ses mots pour le matin et l'après-midi :

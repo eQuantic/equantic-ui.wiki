@@ -84,7 +84,7 @@ as datas e as buscas estão em [os outros níveis](#os-outros-níveis).
 
 ## Os outros níveis
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SumIfsFunction" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SumIfsFunction" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 `FormulaCatalog.Standard` guarda 113 funções: as 42 do primeiro nível e estas 71. Um app não escreve nada para tê-las.
 
@@ -162,7 +162,7 @@ delegate o leia. O seu delegate é C# write-once, então deve ficar dentro do qu
 
 ### Uma função sobre intervalos, ou uma que responde uma referência
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="enum FormulaReading" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="enum FormulaReading" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 Um parâmetro diz como o seu argumento é lido. `FormulaReading.Value`, o padrão, é um valor, e um intervalo é a célula na
 linha ou na coluna da própria fórmula. `Values` é quantos o argumento guardar, calculados célula a célula onde ele é uma
@@ -217,7 +217,7 @@ Onde o separador de lista de uma cultura é o seu próprio separador decimal (o 
 
 ### Os nomes das funções na língua da página
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaNames" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FormulaNames" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 As funções têm os nomes que o Excel lhes dá em português do Brasil, espanhol, francês e alemão, no editor da célula, na
 barra de fórmulas, na lista de nomes e na dica dos argumentos. A célula guarda o nome em inglês.
@@ -255,7 +255,7 @@ Ao mover-se para uma célula que guarda uma fórmula, um leitor de tela ouve o v
 
 ### Só o que uma fórmula lê forma um ciclo
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 Uma fórmula pode citar a própria célula num ramo que não toma, como no Excel: `=IF(C1="",0,B1+1)` em B1 é 0 enquanto C1 está
 vazia, e nada é avisado. B1 é uma referência circular a partir do passo em que a fórmula a lê.
@@ -274,7 +274,7 @@ trabalho) é seguida pelas mudanças posteriores como uma que foi calculada.
 
 ### O relógio e os dados da planilha
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetRecalculation" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetRecalculation" src="src/eQuantic.UI.Sheet" -->
 
 `TODAY` e `NOW` leem o relógio do documento, o mesmo que o atalho que digita a data de hoje lê, e `RAND` e `RANDBETWEEN` os
 dados do calculador. Os dois são seus para trocar, num teste ou numa planilha que deve mostrar um dia passado:

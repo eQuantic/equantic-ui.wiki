@@ -660,7 +660,7 @@ echten DOM-Events.
 
 ### Ein Datum oder eine Uhrzeit in den Formen, die Excel liest
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
 
 Eine Zelle, ein Kriterium und eine Funktion, die einen Text nimmt, lesen ein Datum oder eine Uhrzeit wie Excel, in der
 Reihenfolge der Kultur, mit den Namen ihrer Monate und ihren Wörtern für Vormittag und Nachmittag:

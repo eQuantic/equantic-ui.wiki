@@ -650,7 +650,7 @@ eventos de DOM reales.
 
 ### Una fecha o una hora en las formas que lee Excel
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
 
 Una celda, un criterio y una función que recibe un texto leen una fecha o una hora como Excel, en el orden de la cultura, con
 los nombres de sus meses y sus palabras para la mañana y la tarde:

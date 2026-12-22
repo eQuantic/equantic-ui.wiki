@@ -635,7 +635,7 @@ mesmos movimentos sob o vitest, mais specs de superfície web com eventos DOM de
 
 ### Uma data ou uma hora nas formas que o Excel lê
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
 
 Uma célula, um critério e uma função que recebe um texto leem uma data ou uma hora como o Excel, na ordem da cultura, com os
 nomes dos meses dela e as suas palavras para a manhã e a tarde:

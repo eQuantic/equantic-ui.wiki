@@ -84,7 +84,7 @@ are in [the other tiers](#the-other-tiers).
 
 ## The other tiers
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SumIfsFunction" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SumIfsFunction" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 `FormulaCatalog.Standard` holds 113 functions: the 42 of the first tier and these 71. An app writes nothing for them.
 
@@ -162,7 +162,7 @@ delegate reading it. Your delegate is write-once C#, so it must stay inside what
 
 ### A function over ranges, or one that answers a reference
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="enum FormulaReading" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="enum FormulaReading" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 A parameter says how its argument is read. `FormulaReading.Value`, the default, is one value, and a range is the cell on
 the formula's own row or column. `Values` is as many as the argument holds, computed cell by cell where it is an
@@ -218,7 +218,7 @@ Where a culture's list separator is its own decimal separator (.NET's `en-PT` wr
 
 ### The functions' names in the page's language
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaNames" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FormulaNames" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 The functions are named as Excel names them in Brazilian Portuguese, Spanish, French and German, in the cell's editor, in
 the formula bar, in the list of names and in the argument hint. The cell keeps the English name.
@@ -256,7 +256,7 @@ Moving onto a cell that holds a formula, a screen reader hears the value the cel
 
 ### Only what a formula reads makes a cycle
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 A formula may name its own cell in a branch it does not take, as it may in Excel: `=IF(C1="",0,B1+1)` in B1 is 0 while C1
 is empty, and nothing is reported. B1 is a circular reference from the step in which the formula reads it.
@@ -274,7 +274,7 @@ by later changes as one that was computed.
 
 ### The sheet's clock and dice
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetRecalculation" src="src/eQuantic.UI.Sheet" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetRecalculation" src="src/eQuantic.UI.Sheet" -->
 
 `TODAY` and `NOW` read the document's clock, the same one the chord that types today's date reads, and `RAND` and
 `RANDBETWEEN` the calculator's dice. Both are yours to replace, in a test or in a sheet that must show a past day:

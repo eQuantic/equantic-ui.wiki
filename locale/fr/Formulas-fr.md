@@ -88,7 +88,7 @@ avec conditions, les dates et les recherches sont dans [les autres niveaux](#les
 
 ## Les autres niveaux
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SumIfsFunction" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SumIfsFunction" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 `FormulaCatalog.Standard` contient 113 fonctions : les 42 du premier niveau et ces 71. Une app n'écrit rien pour les avoir.
 
@@ -166,7 +166,7 @@ votre délégué la lise. Votre délégué est du C# write-once, donc il doit re
 
 ### Une fonction sur des plages, ou une qui répond une référence
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="enum FormulaReading" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="enum FormulaReading" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 Un paramètre dit comment son argument est lu. `FormulaReading.Value`, la valeur par défaut, est une seule valeur, et une plage
 est la cellule sur la ligne ou la colonne de la formule elle-même. `Values` en est autant que l'argument en contient, calculées
@@ -223,7 +223,7 @@ Là où le séparateur de liste d'une culture est son propre séparateur décima
 
 ### Les noms des fonctions dans la langue de la page
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaNames" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FormulaNames" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 Les fonctions portent les noms qu'Excel leur donne en portugais du Brésil, en espagnol, en français et en allemand, dans
 l'éditeur de la cellule, dans la barre de formule, dans la liste des noms et dans l'aide des arguments. La cellule garde le nom
@@ -263,7 +263,7 @@ En se déplaçant sur une cellule qui contient une formule, un lecteur d'écran 
 
 ### Seul ce qu'une formule lit forme un cycle
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 Une formule peut nommer sa propre cellule dans une branche qu'elle ne prend pas, comme dans Excel : `=IF(C1="",0,B1+1)` en B1
 vaut 0 tant que C1 est vide, et rien n'est signalé. B1 est une référence circulaire à partir de l'étape où la formule la lit.
@@ -282,7 +282,7 @@ classeur) est suivie par les changements ultérieurs comme une formule qui a ét
 
 ### L'horloge et les dés de la feuille
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetRecalculation" src="src/eQuantic.UI.Sheet" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetRecalculation" src="src/eQuantic.UI.Sheet" -->
 
 `TODAY` et `NOW` lisent l'horloge du document, celle que lit aussi le raccourci qui saisit la date du jour, et `RAND` et
 `RANDBETWEEN` les dés du calculateur. Vous pouvez remplacer les deux, dans un test ou dans une feuille qui doit montrer un jour

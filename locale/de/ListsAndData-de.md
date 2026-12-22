@@ -864,8 +864,8 @@ new DataTable(_columns, rows)
 Eine Tabelle, die auswählt, benennt die Kontrollkästchen ihrer Auswahlspalte für einen Screenreader, in der
 Kultur der App: "Select all rows" das der Kopfzeile, und "Select row 2" das einer Zeile, nach ihrem Platz unter
 den Zeilen (auf Englisch, solange die App diese Wörter nicht auf Deutsch hat). Sie zeichnen keine Wörter neben
-sich, also werden sie benannt wie jede `Checkbox`, die keine zeichnet, durch ihr `Label`: `new Checkbox(value,
-onChanged) { Label = "Ich akzeptiere die Bedingungen" }`. *Seit 0.3.0-preview.2*.
+sich, also werden sie benannt wie jede `Checkbox`, die keine zeichnet, durch ihr `label`:
+`Checkbox(value, onChanged, label: "Ich akzeptiere die Bedingungen")`. *Seit 0.3.0-preview.2*.
 
 Umfang: Auf Photon wird eine Überschrift, die nicht sortiert, nur mit einem Zeiger verschoben, da sie kein eigenes
 Steuerelement hat ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).

@@ -857,8 +857,8 @@ new DataTable(_columns, rows)
 Une table qui sélectionne nomme les cases de sa colonne de sélection pour un lecteur d'écran, dans la culture de
 l'application : « Select all rows » sur celle de l'en-tête, et « Select row 2 » sur celle d'une ligne, par sa
 place parmi les lignes (en anglais, tant que l'application n'a pas ces mots en français). Elles ne dessinent
-aucun mot à côté, donc elles sont nommées comme toute `Checkbox` qui n'en dessine aucun, par son `Label` : `new
-Checkbox(value, onChanged) { Label = "J'accepte les conditions" }`. *Depuis 0.3.0-preview.2*.
+aucun mot à côté, donc elles sont nommées comme toute `Checkbox` qui n'en dessine aucun, par son `label` :
+`Checkbox(value, onChanged, label: "J'accepte les conditions")`. *Depuis 0.3.0-preview.2*.
 
 Portée : sur Photon un en-tête qui ne trie pas ne se déplace qu'avec un pointeur, faute de contrôle à lui
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).

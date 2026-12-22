@@ -42,6 +42,9 @@ se valeu a pena atualizar.
 - **Um arrastável, um ajustável, um stepper ou um seletor é uma chamada:** `Draggable(sheet, axis: DragAxis.Horizontal, min: -96)`,
   `Stepper(count, Set, min: 1, max: 9)` e `DatePicker(day, Pick, disabled: true)`, onde uma tela escrevia um
   inicializador. (#2144, #2149)
+- **Um botão, um checkbox, um chip, um pressable ou um link é uma chamada:** `Button("Save", onPressed: Save, disabled: !valid)`,
+  `Checkbox(any, ToggleAll, "Select all", indeterminate: some)` e `Link("/docs", title, keepsPosition: true)`, onde uma
+  tela escrevia um inicializador. (#2143)
 - **Uma grade constrói só as linhas à vista:** `SliverGrid(count, gridDelegate, itemBuilder)` dispõe ladrilhos de um só tamanho num `CustomScrollView` ao lado de outros slivers, com os dois delegates do Flutter, uma quantidade fixa de colunas e uma largura máxima de ladrilho, e constrói só as linhas à vista e no cache em volta delas, na web e no Photon ([Listas e dados](ListsAndData-pt-BR#slivergrid-uma-grade-que-constrói-só-as-linhas-à-vista)). (#2066)
 - **Um nó com chave sem `new`:** toda fábrica recebe a `key` do nó como a sua última cauda, as do SDK e as geradas
   para os seus componentes, e uma lista com a chave do que mostra mantém o elemento de cada item, o seu foco e o seu
@@ -362,6 +365,30 @@ compila sem mudança. `Draggable.OnReleased` e `Adjustable.OnAdjust`, que já er
 somente leitura. Um inicializador que definia um deles não compila mais, com CS0200 para `Draggable`, `Adjustable` e
 `Stepper` e CS0272 para o calendário e os seletores, cujos setters continuam privados: passe-o pelo nome.
 (#2144, #2149)
+
+### Os ajustes de um botão, de uma alternância, de um pressable e de um link são argumentos
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool keepsPosition = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Button("Save", onPressed: Save, disabled: !valid, loading: saving)      // era: new Button("Save", onPressed: Save) { Disabled = !valid, Loading = saving }
+IconButton(Icon(Icons.Heart), "Like", onPressed: Like, selected: liked)  // era: new IconButton(…) { Selected = liked }
+Checkbox(any, ToggleAll, "Select all", indeterminate: some)              // era: new Checkbox(any, ToggleAll, "Select all") { Indeterminate = some }
+Chip("Paid", ChipKind.Tag, variant: Variant.Success)                     // era: new Chip("Paid", ChipKind.Tag) { Variant = Variant.Success }
+SegmentedControl(ranges, range, Pick, stretch: false, size: SizeVariant.Small)
+// era: new SegmentedControl(ranges, range, Pick) { Stretch = false, Size = SizeVariant.Small }
+Pressable(row, Open, label: "Open", initialFocus: true)                  // era: new Pressable(row, Open) { Label = "Open", InitialFocus = true }
+Link("/docs/Storage", title, keepsPosition: true)                        // era: new Link("/docs/Storage", title) { KeepsPosition = true }
+```
+
+`Disabled`, `Expand`, `InitialFocus` e `Loading` de `Button`, `Disabled` e `Selected` de `IconButton`, `Disabled`,
+`Label`, `Error` e `Indeterminate` de `Checkbox`, `Chip.Variant`, `Stretch`, `Size` e `Disabled` de `SegmentedControl`,
+os nove ajustes de `Pressable` (`Label`, `Selected`, `Disabled`, `Expanded`, `Role`, `CanRequestFocus`, `InitialFocus`,
+`Mixed` e `TreePlace`) e os quatro de `Link` (`Label`, `Current`, `OpensBeside` e `KeepsPosition`) são somente leitura.
+Cada construtor os recebe como parâmetros opcionais depois dos que já tinha, e a sua fábrica os espelha, então uma
+chamada posicional compila sem mudança. `Pressable.OnPressed` e `Link.Destination`, que já eram parâmetros do
+construtor, também são somente leitura. Um inicializador que definia um deles não compila mais (CS0200): passe-o pelo
+nome. (#2143)
 
 ### `ScrollView.OnViewportChanged` informa o `Size` da viewport
 

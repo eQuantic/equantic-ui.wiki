@@ -137,7 +137,7 @@ Im Web sorgen zwei Dinge dafür, dass irgendetwas davon überhaupt etwas meldet:
 *Seit **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-new Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+Link("/docs/Storage", Text("Storage"), keepsPosition: true)
 ```
 
 Eine Navigation beginnt die neue Seite oben, was für einen Link richtig ist, der Sie woandershin

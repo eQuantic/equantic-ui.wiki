@@ -283,7 +283,18 @@ Voir le tableau **Couverture et conformité de la BCL .NET** ci-dessous pour le 
 - ✅ `Console.WriteLine` → `console.log`.
 - ✅ `Math.*` (Min, Max, Abs, Round, etc.) → `Math.*`.
 - ✅ `Guid` (`NewGuid`, `Empty`, `Parse`, `TryParse`, `new Guid(text)`) → `crypto.randomUUID()` pour un nouveau, et son texte canonique, le format `D` en minuscules, pour un Guid lu depuis un texte dans n'importe quel format que lit .NET, donc deux écritures d'un même Guid sont une seule valeur pour `==`, un dictionnaire et un ensemble (*Depuis 0.2.0-preview.60*).
-- ✅ `Regex` → `RegExp` JavaScript.
+- ✅ `Regex`, `Match`, `Group`, `MatchCollection` et `GroupCollection` (`System.Text.RegularExpressions`), avec les
+  réponses de .NET (*Depuis 0.3.0-preview.2*). Un motif est lu comme .NET le lit : `\w`, `\d` et `\s` sont Unicode, `$`
+  et `.` s'arrêtent au seul saut de ligne, `\A`, `\z` et `\Z` fonctionnent, les groupes sont numérotés comme .NET les
+  numérote, un remplacement lit `$1`, `${name}` et le reste selon les règles de .NET, et la casse se replie comme la
+  culture la replie. Une page qui n'utilise jamais de regex n'en télécharge rien.
+  - ⚠️ Ce que le moteur du navigateur ne sait pas reconnaître comme .NET lève `NotSupportedException` à la construction
+    du motif, sans jamais reconnaître autre chose : `RightToLeft`, `\G`, un conditionnel, un groupe d'équilibrage, un
+    bloc Unicode par son nom, un nom de groupe que deux groupes partagent, une référence arrière sous `IgnoreCase`,
+    dans un lookbehind ou vers un groupe qui peut n'avoir rien reconnu, un groupe qu'une boucle peut laisser sans valeur,
+    et une boucle dont le corps peut ne rien reconnaître.
+  - ❌ `Captures`, les membres de span (`EnumerateMatches`) et `[GeneratedRegex]` sont refusés par le build. Le délai
+    du match est accepté et n'est pas appliqué.
 
 ---
 

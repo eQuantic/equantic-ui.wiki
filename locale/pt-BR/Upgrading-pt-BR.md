@@ -40,6 +40,10 @@ se valeu a pena atualizar.
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
   um contador, na web e no Photon, sem controller a criar nem a descartar
   ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
+- **Um loop que pulsa, se apaga ou corre à vez:** `LoopMotion` escala e apaga além de deslizar, numa curva, para lá e
+  para cá e com uma fase à frente dos irmãos, então o pulso de um ponto ao vivo e um indicador de digitação são poucos
+  nós sem controller, iguais na web e no Photon
+  ([Dar vida a um filho em loop](WriteOnceComponents-pt-BR#dar-vida-a-um-filho-em-loop-loopmotion)). (#713)
 - **Um pacote opcional dispensa a versão:** `<PackageReference Include="eQuantic.UI.Lucide" />` restaura na versão do
   próprio SDK, e todo nome que um app define é `Eq…`, com uma raiz só no `appsettings` (`Eq:ServerActions`, `Eq:Photon`)
   ([Arquitetura de pacotes](PackageArchitecture-pt-BR#o-sdk-fixa-os-irmãos-na-própria-versão)).
@@ -355,6 +359,27 @@ public void PressBegins() { }   // novo: um clique na grade começa
 o seu próprio componente `AnimatedBuilder` encontra uma ambiguidade (CS0121) onde o chama depois de atualizar: renomeie
 o componente do app, ou chame-o como `MyApp.AnimatedBuilder(...)`. `IVisualNodeVisitor` ganha um membro para o novo
 nó; um app que implementa o visitor o adiciona. (#1559)
+
+### Os extremos de um loop são `from` e `to`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="float phase = 0" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+LoopMotion(bar, LoopEffect.SlideX, from: -0.35f, to: 1.05f, durationMs: 1200, hideAtRest: true);
+// era: new LoopMotion(bar, LoopEffect.SlideX, fromX: -0.35f, toX: 1.05f, durationMs: 1200) { HideAtRest = true }
+```
+
+Os extremos de um loop estão agora na unidade do seu efeito, uma fração da largura, um fator ou uma opacidade, então
+`fromX` e `toX` passam a `from` e `to`: uma chamada que os nomeava encontra CS1739, e um código que lia `FromX` ou `ToX`
+encontra CS1061. Todo ajuste do `LoopMotion` é só de leitura e o construtor recebe todos, então um inicializador que
+definia `HideAtRest`, `Effect` ou `DurationMs` encontra CS0200: passe `hideAtRest:` como argumento. Um loop criado com
+`repeat: AnimationRepeat.None`, ou com uma `phase` fora de 0 até 1, lança uma exceção ao ser criado. (#713)
+
+Um loop toma as medidas do seu filho nos dois alvos. O navegador lhe dava a largura da coluna, então um filho com largura
+própria deslizava por uma fração da coluna: agora desliza por uma fração de si mesmo, e um filho mais largo, ou um
+extremo mais distante, traz de volta a distância antiga. Um texto ou uma linha que se ajusta ao conteúdo dentro de um
+`OpacityMask` toma agora a largura da sua coluna no navegador, como faz sozinho e como o Photon o desenha, então o
+gradiente corre por essa largura: dê ao filho uma largura própria para manter o gradiente sobre as palavras. (#713)
 
 ### Uma passada do RHI é `IDisposable`
 

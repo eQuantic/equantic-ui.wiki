@@ -233,7 +233,7 @@ matches are marked while the editor's own bar is closed or its field empty.
 
 ### Find by pattern, and replace
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
 
 Three choices stand beside the field, as in VS Code: match case, whole word and regular expression. A
 whole word is a match that cuts no word at either edge, in plain text and in a pattern alike. `⌥⌘F`
@@ -1255,7 +1255,7 @@ and a history across documents, which an IDE that holds several owns.
 
 ## Where a name stands, and renaming it
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class CodeRename" src="src/eQuantic.UI.Code" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeRename" src="src/eQuantic.UI.Code" -->
 
 Rest the caret on a name and every other place it stands in the document is washed, the places that write it in
 another colour than the ones that read it. `F2` renames it: a field opens under the name with the name selected
@@ -1410,8 +1410,8 @@ VS Code's default, since the vocabulary has no hover that reaches a column's chi
 | Going to a line and a symbol, and the jump list (`CodeGoTo`, `CodeJumpList`) | ✅ since 0.2.0-preview.66 |
 | Definitions and references: F12, ⌘F12, ⇧F12, ⌘ and a click, F4 (`CodeDefinitions`) | ✅ since 0.2.0-preview.66 |
 | Folding: the chevrons, the `⋯`, seven keys, a fold that never hides what is worked on (`CodeFolding`) | ✅ since 0.2.0-preview.66 |
-| Find by pattern, whole word and case, and replace one or all (`CodeFind`, `CodeSearch`) | ✅ since 0.3.0-preview.2 |
-| Where a name stands, and renaming it: the washes, F2 (`CodeOccurrences`, `CodeRename`) | ✅ since 0.3.0-preview.2 |
+| Find by pattern, whole word and case, and replace one or all (`CodeFind`, `CodeSearch`) | ✅ since 0.3.0-preview.3 |
+| Where a name stands, and renaming it: the washes, F2 (`CodeOccurrences`, `CodeRename`) | ✅ since 0.3.0-preview.3 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,

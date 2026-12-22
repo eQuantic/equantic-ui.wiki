@@ -13,6 +13,40 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.3
+
+**O que ficou mais simples.**
+- **O editor de código busca por padrão e substitui:** a barra de busca aceita diferenciar maiúsculas, palavra inteira
+  e uma expressão regular na sintaxe do .NET, o ⌥⌘F (Ctrl+H) a abre com um campo de substituição, e substituir todos é
+  um passo só de desfazer, na web e no Photon ([Editor de código](CodeEditor-pt-BR#buscar-por-padrão-e-substituir)). Um
+  app que desenha um `CodeEditor` não escreve nada para isso. (#1120)
+- **O editor de código mostra onde um nome está, e o renomeia:** os lugares do nome no cursor ficam destacados quando
+  ele para, e F2 o renomeia com o que o seu serviço de linguagem responde, num passo só de desfazer, na web e no Photon
+  ([Editor de código](CodeEditor-pt-BR#onde-um-nome-está-e-como-renomeá-lo)). Um app que desenha um `CodeEditor` recebe
+  os destaques do texto sem escrever nada, e os desliga com `HighlightOccurrences = false`. (#1121)
+
+### O `Search` do editor de código é um `CodeSearch`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+
+O que um app procura num `CodeEditor` diz como deve ser lido, então é um valor só: o texto, `MatchCase`, `WholeWord` e
+`IsRegex`. O `CodeEditor.Search` é um `CodeSearch?`, o `SearchMatchCase` saiu, e o `FindAll` e o `FindNext` do
+controlador recebem um `CodeSearch` onde recebiam o texto e as maiúsculas:
+
+```csharp
+new CodeEditor(source, "csharp") { Search = new CodeSearch("total", MatchCase: true) }
+// era: new CodeEditor(source, "csharp") { Search = "total", SearchMatchCase = true }
+
+editor.FindAll(new CodeSearch("total", MatchCase: true));
+// era: editor.FindAll("total", matchCase: true)
+
+editor.FindNext(new CodeSearch("total"), backward: true);
+// era: editor.FindNext("total", backward: true)
+```
+
+O ⌘F, o ⌥⌘F e as outras combinações da busca agora são comandos do mapa de teclas, então um app que guardava uma delas
+para si dentro do editor a liga a `CodeCommand.None` em `KeyBindings`. (#1120)
+
 ## Para 0.3.0-preview.2
 
 **O que ficou mais simples.**
@@ -57,14 +91,6 @@ se valeu a pena atualizar.
   o lê: `\w` aceita `é` e `$` para só no line feed em todos os alvos. Um padrão que o navegador não consegue casar como
   o .NET lança `NotSupportedException` quando é construído
   ([Recursos suportados](SupportedFeatures-pt-BR)). (#1131)
-- **O editor de código busca por padrão e substitui:** a barra de busca aceita diferenciar maiúsculas, palavra inteira
-  e uma expressão regular na sintaxe do .NET, o ⌥⌘F (Ctrl+H) a abre com um campo de substituição, e substituir todos é
-  um passo só de desfazer, na web e no Photon ([Editor de código](CodeEditor-pt-BR#buscar-por-padrão-e-substituir)). Um
-  app que desenha um `CodeEditor` não escreve nada para isso. (#1120)
-- **O editor de código mostra onde um nome está, e o renomeia:** os lugares do nome no cursor ficam destacados quando
-  ele para, e F2 o renomeia com o que o seu serviço de linguagem responde, num passo só de desfazer, na web e no Photon
-  ([Editor de código](CodeEditor-pt-BR#onde-um-nome-está-e-como-renomeá-lo)). Um app que desenha um `CodeEditor` recebe
-  os destaques do texto sem escrever nada, e os desliga com `HighlightOccurrences = false`. (#1121)
 - **Os títulos de um list-detail recebem o seu próprio conteúdo:** `ListDetail(list, detail, listTitle: () => "Inbox")` recebe os títulos como builders, como os seus painéis, então um glifo ao lado das palavras ou uma contagem também é um título ([Os títulos do ListDetail](Components-pt-BR#os-títulos-do-listdetail-recebem-o-seu-próprio-conteúdo)). (#2086)
 - **O foco se move por direção:** `FocusInDirection(TraversalDirection.Down)` leva o teclado à parada mais próxima abaixo da que o tem, decidida a partir de onde cada parada é desenhada, e mover para cima logo depois refaz o mesmo caminho, na web e no Photon igualmente; o `directionalTraversalEdgeBehavior` de um `FocusScope` diz o que esse movimento faz na sua borda ([Mover por direção](Interaction-pt-BR#mover-por-direção)). (#1898)
 
@@ -529,28 +555,6 @@ Um app no `MaterialTheme` vê quatro cores claras mudarem: `on-primary-container
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 O `EqJson` escrevia todo `ColorToken` com `MoreLight` e `MoreDark`, iguais às pernas Standard quando o token não declarava nenhuma, e o navegador lia a presença delas como um token que muda no nível de contraste elevado, então um token que uma Server Action devolvia se hidratava numa classe que o servidor nunca escreveu. Um token agora cruza com essas pernas só quando `DiffersAtMore`; código que comparava o JSON de um token com as pernas presentes compara o novo formato.
-
-### O `Search` do editor de código é um `CodeSearch`
-
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
-
-O que um app procura num `CodeEditor` diz como deve ser lido, então é um valor só: o texto, `MatchCase`, `WholeWord` e
-`IsRegex`. O `CodeEditor.Search` é um `CodeSearch?`, o `SearchMatchCase` saiu, e o `FindAll` e o `FindNext` do
-controlador recebem um `CodeSearch` onde recebiam o texto e as maiúsculas:
-
-```csharp
-new CodeEditor(source, "csharp") { Search = new CodeSearch("total", MatchCase: true) }
-// era: new CodeEditor(source, "csharp") { Search = "total", SearchMatchCase = true }
-
-editor.FindAll(new CodeSearch("total", MatchCase: true));
-// era: editor.FindAll("total", matchCase: true)
-
-editor.FindNext(new CodeSearch("total"), backward: true);
-// era: editor.FindNext("total", backward: true)
-```
-
-O ⌘F, o ⌥⌘F e as outras combinações da busca agora são comandos do mapa de teclas, então um app que guardava uma delas
-para si dentro do editor a liga a `CodeCommand.None` em `KeyBindings`. (#1120)
 
 ### Os títulos de `ListDetail` são builders, no seu construtor
 

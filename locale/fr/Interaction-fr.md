@@ -256,7 +256,7 @@ dans l'éditeur aussi, et le retour d'Android ferme le dialogue quoi que l'édit
 
 #### Un accord qui est l'un sur un Mac et l'autre ailleurs
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
 
 Une commande dont l'accord est l'un sur un Mac et l'autre partout ailleurs, ce sont deux raccourcis, chacun nommant
 sa tradition avec `convention:`. Sur un hôte de l'autre, l'accord ne lie rien et la touche continue vers ce qui la

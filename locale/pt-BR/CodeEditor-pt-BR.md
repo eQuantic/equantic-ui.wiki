@@ -236,7 +236,7 @@ campo vazio.
 
 ### Buscar por padrão, e substituir
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
 
 Três opções ficam ao lado do campo, como no VS Code: diferenciar maiúsculas, palavra inteira e expressão
 regular. Uma palavra inteira é um resultado que não corta palavra em nenhuma das pontas, em texto simples e
@@ -1278,7 +1278,7 @@ clique); e um histórico entre documentos, que é de um IDE que guarda vários.
 
 ## Onde um nome está, e como renomeá-lo
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class CodeRename" src="src/eQuantic.UI.Code" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeRename" src="src/eQuantic.UI.Code" -->
 
 Deixe o cursor parado num nome e todos os outros lugares em que ele está no documento ficam destacados, os que o
 escrevem numa cor diferente dos que o leem. `F2` o renomeia: um campo abre embaixo do nome, com o nome selecionado
@@ -1436,8 +1436,8 @@ padrão do VS Code, já que o vocabulário não tem um hover que alcance os filh
 | Ir para uma linha e um símbolo, e a lista de saltos (`CodeGoTo`, `CodeJumpList`) | ✅ desde 0.2.0-preview.66 |
 | Definições e referências: F12, ⌘F12, ⇧F12, ⌘ e um clique, F4 (`CodeDefinitions`) | ✅ desde 0.2.0-preview.66 |
 | Dobrar o código: as setas, o `⋯`, sete teclas, uma dobra que nunca esconde aquilo em que se trabalha (`CodeFolding`) | ✅ desde 0.2.0-preview.66 |
-| Buscar por padrão, palavra inteira e maiúsculas, e substituir um ou todos (`CodeFind`, `CodeSearch`) | ✅ desde 0.3.0-preview.2 |
-| Onde um nome está, e como renomeá-lo: os destaques, F2 (`CodeOccurrences`, `CodeRename`) | ✅ desde 0.3.0-preview.2 |
+| Buscar por padrão, palavra inteira e maiúsculas, e substituir um ou todos (`CodeFind`, `CodeSearch`) | ✅ desde 0.3.0-preview.3 |
+| Onde um nome está, e como renomeá-lo: os destaques, F2 (`CodeOccurrences`, `CodeRename`) | ✅ desde 0.3.0-preview.3 |
 
 O modelo, a superfície e os comportamentos de acabamento estão cobertos em
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,

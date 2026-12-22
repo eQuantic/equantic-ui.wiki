@@ -241,7 +241,7 @@ whatever the editor holds.
 
 #### A chord that is one on a Mac and another elsewhere
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
 
 A command whose chord is one on a Mac and another everywhere else is two shortcuts, each naming its tradition
 with `convention:`. On a host of the other one the chord binds nothing and the key goes on to whatever else would

@@ -243,7 +243,7 @@ son champ vide.
 
 ### Chercher par motif, et remplacer
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
 
 Trois choix se tiennent à côté du champ, comme dans VS Code : respecter la casse, mot entier et expression
 régulière. Un mot entier est une correspondance qui ne coupe aucun mot à ses extrémités, en texte simple comme
@@ -1318,7 +1318,7 @@ l'éditeur lui-même ; le code de la définition dans une carte tant que `⌘` e
 
 ## Où se trouve un nom, et comment le renommer
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class CodeRename" src="src/eQuantic.UI.Code" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeRename" src="src/eQuantic.UI.Code" -->
 
 Laissez le caret sur un nom et tous les autres endroits où il se trouve dans le document sont surlignés, ceux qui
 l'écrivent dans une autre couleur que ceux qui le lisent. `F2` le renomme : un champ s'ouvre sous le nom, avec le nom
@@ -1480,8 +1480,8 @@ qui atteigne les enfants d'une colonne.
 | Aller à une ligne et à un symbole, et la liste des sauts (`CodeGoTo`, `CodeJumpList`) | ✅ depuis 0.2.0-preview.66 |
 | Définitions et références : F12, ⌘F12, ⇧F12, ⌘ et un clic, F4 (`CodeDefinitions`) | ✅ depuis 0.2.0-preview.66 |
 | Replier le code : les chevrons, le `⋯`, sept touches, un repli qui ne cache jamais ce sur quoi on travaille (`CodeFolding`) | ✅ depuis 0.2.0-preview.66 |
-| Chercher par motif, mot entier et casse, et remplacer une ou toutes (`CodeFind`, `CodeSearch`) | ✅ depuis 0.3.0-preview.2 |
-| Où se trouve un nom, et comment le renommer : les surlignages, F2 (`CodeOccurrences`, `CodeRename`) | ✅ depuis 0.3.0-preview.2 |
+| Chercher par motif, mot entier et casse, et remplacer une ou toutes (`CodeFind`, `CodeSearch`) | ✅ depuis 0.3.0-preview.3 |
+| Où se trouve un nom, et comment le renommer : les surlignages, F2 (`CodeOccurrences`, `CodeRename`) | ✅ depuis 0.3.0-preview.3 |
 
 Le modèle, la surface et les comportements de finition sont couverts dans
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,

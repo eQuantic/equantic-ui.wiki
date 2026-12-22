@@ -400,6 +400,15 @@ Array.Clear(held);
 
 **Migration:** clear it by a variable of the array's own type, `Array.Clear(numbers)`. (#2651)
 
+### `Array.Clear` keeps the array's length, and `Array.Resize` leaves the old array
+
+`Array.Clear(numbers)` emptied the array and leaves it as long as it was now, each element its type's default, as .NET
+does. `Array.Resize(ref numbers, 5)` changed the length of the array itself, for every other name of it, and gives
+`numbers` another array now, with the type's default for the new elements.
+
+**Migration:** code that read `numbers.Length` as 0 after a clear reads the length it had. Empty a `List<T>` with its
+`Clear()`, or assign `numbers = []`. (#2666, #2693)
+
 ---
 
 ## To 0.3.0-preview.1

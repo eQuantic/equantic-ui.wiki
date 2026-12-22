@@ -402,6 +402,15 @@ Array.Clear(held);
 
 **Migração:** limpe por uma variável do próprio tipo do array, `Array.Clear(numbers)`. (#2651)
 
+### `Array.Clear` mantém o comprimento do array, e `Array.Resize` deixa o array antigo como estava
+
+`Array.Clear(numbers)` esvaziava o array, e agora mantém o comprimento, com cada elemento no valor padrão do seu tipo,
+como o .NET faz. `Array.Resize(ref numbers, 5)` mudava o comprimento do próprio array, para todos os outros nomes dele, e
+agora dá a `numbers` outro array, com o valor padrão do tipo nos elementos novos.
+
+**Migração:** código que lia `numbers.Length` como 0 depois de limpar lê o comprimento que ele tinha. Esvazie uma
+`List<T>` com o `Clear()` dela, ou atribua `numbers = []`. (#2666, #2693)
+
 ---
 
 ## Para 0.3.0-preview.1

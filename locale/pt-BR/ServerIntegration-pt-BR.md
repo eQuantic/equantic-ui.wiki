@@ -806,11 +806,12 @@ public sealed class StockList : StatefulComponent
 
 - **Uma key leva os dados junto com o componente.** Inverta a lista e cada linha mantém a sua
   contagem. Remova a primeira linha e a contagem dela sai junto.
-- **Sem key, os dados ficam no lugar**, como acontece com um `State` do Flutter. Inverta a lista e a
-  primeira linha mostra o nome do item novo ao lado da contagem do item antigo.
+- **Sem key, um componente stateless é reconhecido pelos argumentos.** As linhas acima ainda mostrariam
+  as próprias contagens, mas uma linha que o servidor nunca viu mostraria a contagem que o lugar dela
+  guardava. Um componente stateful fica no lugar com o que carregou, como um `State` do Flutter.
 - **Um argumento é sempre do pai.** Quando a página entrega um valor novo a um componente, ele mostra
   esse valor e mantém o resto do que carregou.
-- **Um componente que o servidor nunca desenhou mostra os seus valores padrão**, porque o browser não
+- **Um componente com uma key que o servidor nunca viu mostra os seus valores padrão**, porque o browser não
   consegue rodar o prefetch dele. Carregue os dados com uma Server Action e entregue-os como argumento.
 - **Um componente que sai e volta** com a mesma key e os mesmos argumentos mostra o que o servidor
   carregou para ele.

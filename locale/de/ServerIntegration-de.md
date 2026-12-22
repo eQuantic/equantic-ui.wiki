@@ -847,11 +847,13 @@ public sealed class StockList : StatefulComponent
 
 - **Ein Key nimmt die Daten mit seiner Komponente mit.** Kehre die Liste um, und jede Zeile behält ihre
   eigene Zahl. Entferne die erste Zeile, und ihre Zahl geht mit ihr.
-- **Ohne Key bleiben die Daten an ihrem Platz**, wie bei einem `State` in Flutter. Kehre die Liste um,
-  und die erste Zeile zeigt den Namen des neuen Artikels neben der Zahl des alten.
+- **Ohne Key wird eine Stateless-Komponente an ihren Argumenten erkannt.** Die Zeilen oben zeigten
+  weiterhin ihre eigenen Zahlen, aber eine Zeile, die der Server nie gesehen hat, zeigte die Zahl, die ihr
+  Platz hielt. Eine Stateful-Komponente bleibt mit dem, was sie geladen hat, an ihrem Platz, wie ein
+  `State` in Flutter.
 - **Ein Argument gehört immer dem Elternteil.** Übergibt die Seite einer Komponente einen neuen Wert,
   zeigt sie ihn und behält den Rest dessen, was sie geladen hat.
-- **Eine Komponente, die der Server nie gezeichnet hat, zeigt ihre Standardwerte**, weil der Browser
+- **Eine Komponente mit einem Key, den der Server nie gesehen hat, zeigt ihre Standardwerte**, weil der Browser
   ihren Prefetch nicht ausführen kann. Lade ihre Daten mit einer Server Action und übergib sie als
   Argument.
 - **Eine Komponente, die geht und zurückkommt**, mit demselben Key und denselben Argumenten, zeigt, was

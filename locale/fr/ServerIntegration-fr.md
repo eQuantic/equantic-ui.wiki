@@ -835,11 +835,13 @@ public sealed class StockList : StatefulComponent
 
 - **Une key déplace les données avec leur composant.** Inversez la liste et chaque ligne garde son
   propre compte. Retirez la première ligne et son compte part avec elle.
-- **Sans key, les données restent à leur place**, comme le fait un `State` de Flutter. Inversez la liste
-  et la première ligne montre le nom du nouvel article à côté du compte de l'ancien.
+- **Sans key, un composant stateless est reconnu à ses arguments.** Les lignes ci-dessus montreraient
+  encore leurs propres comptes, mais une ligne que le serveur n'a jamais vue montrerait le compte que
+  gardait sa place. Un composant stateful reste à sa place avec ce qu'il a chargé, comme un `State` de
+  Flutter.
 - **Un argument appartient toujours au parent.** Quand la page passe une nouvelle valeur à un composant,
   il la montre et garde le reste de ce qu'il a chargé.
-- **Un composant que le serveur n'a jamais dessiné montre ses valeurs par défaut**, car le navigateur ne
+- **Un composant dont le serveur n'a jamais vu la key montre ses valeurs par défaut**, car le navigateur ne
   peut pas exécuter son prefetch. Chargez ses données avec une Server Action et passez-les en argument.
 - **Un composant qui part et revient** avec la même key et les mêmes arguments montre ce que le serveur a
   chargé pour lui.

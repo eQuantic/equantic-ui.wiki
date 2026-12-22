@@ -792,11 +792,12 @@ public sealed class StockList : StatefulComponent
 
 - **A key moves the data with its component.** Reverse the list and each row keeps its own count.
   Remove the first row and its count goes with it.
-- **Without a key, the data stays in its place**, as a Flutter `State` does. Reverse the list and the
-  first row shows the new item's name beside the old item's count.
+- **Without a key, a stateless component is known by its arguments.** The rows above would still show
+  their own counts, but a row the server never saw would show the count its place held. A stateful
+  component stays in its place with what it loaded, as a Flutter `State` does.
 - **An argument is always the parent's.** When the page hands a component a new value, the component
   shows it, and keeps the rest of what it loaded.
-- **A component the server never drew shows its defaults**, because the browser cannot run its
+- **A component with a key the server never saw shows its defaults**, because the browser cannot run its
   prefetch. Load its data with a Server Action and hand it in as an argument.
 - **A component that leaves and comes back** with the same key and arguments shows what the server
   loaded for it.

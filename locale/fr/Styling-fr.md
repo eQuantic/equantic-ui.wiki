@@ -27,7 +27,7 @@ font tous partie du vocabulaire, sans le moindre JavaScript.
 
 ### Une classe dessine une déclaration
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="uint HashState(" src="src/eQuantic.UI.Web" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="uint HashState(" src="src/eQuantic.UI.Web" -->
 
 Une classe atomique est nommée par un hash de sa déclaration, et un hash est court : deux déclarations peuvent se
 voir proposer le même nom. La page retient à quelle déclaration chaque nom a été donné, et un nom pris n'est

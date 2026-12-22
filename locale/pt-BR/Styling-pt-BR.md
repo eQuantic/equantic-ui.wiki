@@ -25,7 +25,7 @@ envolvido.
 
 ### Uma classe desenha uma declaração
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="uint HashState(" src="src/eQuantic.UI.Web" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="uint HashState(" src="src/eQuantic.UI.Web" -->
 
 Uma classe atômica é nomeada por um hash da sua declaração, e um hash é curto, então duas declarações podem
 receber a proposta do mesmo nome. A página guarda a qual declaração cada nome foi dado, e um nome ocupado nunca

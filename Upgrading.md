@@ -13,6 +13,25 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.3
+
+**What got simpler.**
+- **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
+
+### `GradientSink.Add` answers the id a gradient is declared under
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public string Add(VectorPaint paint)" src="src/eQuantic.UI.Web" -->
+
+For a realizer of the app's own. `GradientSink.Add` takes the paint and answers the id, where it took an id the caller
+had made. `WebRealizer.GradientId` is no longer public: the page's sink owns the ids, so an id always names one
+gradient. (#1947)
+
+```csharp
+var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
+```
+
+---
+
 ## To 0.3.0-preview.2
 
 **What got simpler.**
@@ -532,18 +551,6 @@ ListDetail(list, detail, back, listTitle: () => "Inbox", title: () => open?.Titl
 the constructor and the factory take them after `onBack`, so a `style` passed by position is now passed by name. The
 wide shape shows the detail's pane with nothing chosen too, so the detail's builder also runs then, and answers for
 it: `() => open?.Title`. A builder that returns nothing draws no bar, as a null title did. (#2086)
-
-### `GradientSink.Add` answers the id a gradient is declared under
-
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="public string Add(VectorPaint paint)" src="src/eQuantic.UI.Web" -->
-
-For a realizer of the app's own. `GradientSink.Add` takes the paint and answers the id, where it took an id the caller
-had made. `WebRealizer.GradientId` is no longer public: the page's sink owns the ids, so an id always names one
-gradient. (#1947)
-
-```csharp
-var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
-```
 
 ---
 

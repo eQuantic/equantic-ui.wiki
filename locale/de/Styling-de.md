@@ -27,7 +27,7 @@ Vokabulars, ohne jedes JavaScript.
 
 ### Eine Klasse zeichnet eine Deklaration
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="uint HashState(" src="src/eQuantic.UI.Web" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="uint HashState(" src="src/eQuantic.UI.Web" -->
 
 Eine atomare Klasse wird nach einem Hash ihrer Deklaration benannt, und ein Hash ist kurz, also kann zwei
 Deklarationen derselbe Name angeboten werden. Die Seite hält fest, welcher Deklaration jeder Name gegeben wurde,

@@ -364,8 +364,9 @@ ThemeColor none = ThemeColor.None;                                   // no colou
 `ColorRole` a un membre pour chaque couleur de `IAppTheme` et pour chaque membre des couleurs d'une variante (`Base`,
 `OnBase`, `Pressed`, `Subtle`, `OnSubtle`, `Hover`), sous le même nom. La couleur est lue dans le thème en vigueur là
 où le composant se construit, donc un thème qui recolore un rôle recolore toute apparence qui le nomme, y compris un
-`Theme` autour d'une partie d'écran. `ThemeColor.None` retire ce qu'une apparence du dessous déclare au repos ou
-désactivée. Dans un diff `Hover`, `Focus` ou `Pressed`, il ne change rien à l'écran.
+`Theme` autour d'une partie d'écran. `ThemeColor.None` retire ce qu'une apparence du dessous déclare au repos ou désactivée,
+et `BorderColor = ThemeColor.None` efface le contour : sa largeur passe à 0. Dans le diff d'un `Hover`, d'un `Focus` ou
+d'un `Pressed`, `None` laisse l'apparence au repos.
 
 #### Les sortes d'un bouton sont des recettes
 
@@ -383,10 +384,13 @@ variante. `ButtonTheme.Default` déclare les dix sortes du SDK en rôles, et `Ph
 Le slot d'un thème et le `style:` d'un bouton se posent sur `ButtonTheme.Default`, membre par membre. Un thème qui ne
 répond pas au slot `Button` dessine ces recettes avec ses propres couleurs. L'échelle des contrôles donne la hauteur,
 le padding, l'écart, la taille d'icône et le rayon, et une recette qui déclare un padding, une taille d'icône ou une forme l'emporte sur ceux de l'échelle. Le libellé est composé
-avec le `Type` de la recette à la taille de l'échelle. Une recette qui déclare un `Role` sans `Type` compose le libellé
-dans ce rôle, à la taille du rôle.
+avec le `Type` de la recette à la taille de l'échelle. Une recette qui déclare un `Role` sans `Type` prend la graisse et l'interlettrage du rôle et la taille de l'échelle.
 
-`All` est posé sous le membre de chaque variante, donc ce qu'une variante déclare l'emporte sur `All` :
+Une couche plus proche l'emporte sur une plus lointaine, son `All` compris. L'ordre est le `style:` du bouton (le
+membre de la variante, puis son `All`), puis le slot du thème (le membre de la variante, puis `All`), puis
+`ButtonTheme.Default` (le membre de la variante, puis `All`). Ainsi, `style: new ButtonTheme { Container = new() { All = new() { Background = brand } } }`
+recolore un bouton rempli, et un thème posé avec `With(button: …)` sur `MaterialTheme` qui déclare `All` l'emporte sur
+les recettes de Material. Dans une même table, le membre propre à la variante l'emporte sur le `All` de cette table :
 
 ```csharp
 builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new ButtonTheme

@@ -360,8 +360,9 @@ ThemeColor none = ThemeColor.None;                                   // no colou
 `ColorRole` tiene un miembro por cada color de `IAppTheme` y por cada miembro de los colores de una variante (`Base`,
 `OnBase`, `Pressed`, `Subtle`, `OnSubtle`, `Hover`), con el mismo nombre. El color se lee del tema vigente donde se
 construye el componente, así que un tema que cambia el color de un rol cambia todo aspecto que lo nombra, incluido un
-`Theme` alrededor de parte de una pantalla. `ThemeColor.None` quita lo que un aspecto de debajo declara en reposo o
-deshabilitado. En un diff de `Hover`, `Focus` o `Pressed` no cambia nada en pantalla.
+`Theme` alrededor de parte de una pantalla. `ThemeColor.None` quita lo que un aspecto de debajo declara en reposo o deshabilitado,
+y `BorderColor = ThemeColor.None` borra el contorno: su anchura pasa a 0. Dentro del diff de un `Hover`, un `Focus` o
+un `Pressed`, `None` deja el aspecto de reposo.
 
 #### Los tipos de un botón son recetas
 
@@ -379,10 +380,13 @@ variante. `ButtonTheme.Default` declara los diez tipos del SDK en roles, y `Phot
 El slot de un tema y el `style:` de un botón quedan sobre `ButtonTheme.Default`, miembro a miembro. Un tema que no
 responde el slot `Button` dibuja estas recetas con sus propios colores. La escalera de controles da la altura, el
 padding, la separación, el tamaño de icono y el radio, y una receta que declara un padding, un tamaño de icono o una forma gana a los de la escalera. La etiqueta se
-escribe con el `Type` de la receta en el tamaño de la escalera. Una receta que declara un `Role` y ningún `Type`
-escribe la etiqueta en ese rol, en el tamaño del rol.
+escribe con el `Type` de la receta en el tamaño de la escalera. Una receta que declara un `Role` y ningún `Type` toma el peso y el espaciado entre letras del rol y el tamaño de la escalera.
 
-`All` queda debajo del miembro de cada variante, así que lo que una variante declara gana a `All`:
+Una capa más cercana gana a una más lejana, incluido su `All`. El orden es el `style:` del botón (el miembro de la
+variante y luego su `All`), después el slot del tema (el miembro de la variante y luego `All`) y después
+`ButtonTheme.Default` (el miembro de la variante y luego `All`). Así, `style: new ButtonTheme { Container = new() { All = new() { Background = brand } } }`
+cambia el color de un botón relleno, y un tema puesto con `With(button: …)` sobre `MaterialTheme` que declara `All`
+gana a las recetas de Material. Dentro de una misma tabla, el miembro propio de la variante gana al `All` de esa tabla:
 
 ```csharp
 builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new ButtonTheme

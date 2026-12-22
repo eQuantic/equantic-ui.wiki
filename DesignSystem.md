@@ -352,8 +352,9 @@ ThemeColor none = ThemeColor.None;                                   // no colou
 `ColorRole` has a member for each colour of `IAppTheme` and for each member of a variant's colours (`Base`,
 `OnBase`, `Pressed`, `Subtle`, `OnSubtle`, `Hover`), under the same name. The colour is read from the theme in
 effect where the component builds, so a theme that recolours a role recolours every look that names it, a `Theme`
-around part of a screen included. `ThemeColor.None` takes away what a look under it states at rest or disabled. In
-a `Hover`, `Focus` or `Pressed` diff it changes nothing on screen.
+around part of a screen included. `ThemeColor.None` takes away what a look under it states at rest or disabled,
+and `BorderColor = ThemeColor.None` erases the outline: its width becomes 0. Inside the diff of a `Hover`, a `Focus` or
+a `Pressed`, `None` leaves the look at rest.
 
 #### A button's kinds are recipes
 
@@ -371,9 +372,13 @@ itself. `ButtonTheme.Default` states the SDK's ten kinds in roles, and `PhotonTh
 A theme's slot and a button's `style:` lie over `ButtonTheme.Default`, member by member. A theme that answers no
 `Button` slot draws these recipes with its own colours. The control ladder gives the height, padding, gap, icon size
 and radius, and a recipe that states a padding, an icon size or a shape wins over the ladder's. The label is set in the recipe's `Type` at the ladder's size.
-A recipe that states a `Role` and no `Type` sets the label in that role, at the role's size.
+A recipe that states a `Role` and no `Type` takes the weight and tracking from the role and the size from the ladder.
 
-`All` lies under each variant's own member, so what a variant states wins over `All`:
+A nearer layer wins over a farther one, its `All` included. The order is the button's `style:` (its variant's member,
+then its `All`), then the theme's slot (the variant's member, then `All`), then `ButtonTheme.Default` (the variant's
+member, then `All`). So `style: new ButtonTheme { Container = new() { All = new() { Background = brand } } }` recolours a filled
+button, and a theme laid with `With(button: …)` over `MaterialTheme` that states `All` wins over Material's recipes.
+Within one table, a variant's own member wins over that table's `All`:
 
 ```csharp
 builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new ButtonTheme

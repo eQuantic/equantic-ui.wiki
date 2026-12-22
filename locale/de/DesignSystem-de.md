@@ -364,8 +364,8 @@ ThemeColor none = ThemeColor.None;                                   // no colou
 `OnBase`, `Pressed`, `Subtle`, `OnSubtle`, `Hover`), unter demselben Namen. Die Farbe wird aus dem Theme gelesen, das
 dort gilt, wo die Komponente gebaut wird. Ein Theme, das eine Rolle umfärbt, färbt also jedes Aussehen um, das sie
 nennt, auch ein `Theme` um einen Teil eines Bildschirms. `ThemeColor.None` nimmt weg, was ein darunterliegendes
-Aussehen in Ruhe oder deaktiviert festlegt. In einem Diff für `Hover`, `Focus` oder `Pressed` ändert es nichts auf
-dem Bildschirm.
+Aussehen in Ruhe oder deaktiviert festlegt, und `BorderColor = ThemeColor.None` löscht den Umriss: Seine Breite wird 0.
+Im Diff eines `Hover`, `Focus` oder `Pressed` lässt `None` das Aussehen in Ruhe stehen.
 
 #### Die Arten eines Buttons sind Rezepte
 
@@ -384,10 +384,14 @@ antwortet damit:
 Der Slot eines Themes und das `style:` eines Buttons liegen Member für Member über `ButtonTheme.Default`. Ein Theme,
 das den Slot `Button` nicht beantwortet, zeichnet diese Rezepte mit seinen eigenen Farben. Die Leiter der Controls
 gibt Höhe, Padding, Abstand, Icon-Größe und Radius vor, und ein Rezept, das ein Padding, eine Icon-Größe oder eine Form festlegt, gewinnt gegen die Leiter. Die
-Beschriftung wird im `Type` des Rezepts in der Größe der Leiter gesetzt. Ein Rezept, das eine `Role` und keinen `Type`
-festlegt, setzt die Beschriftung in dieser Rolle, in der Größe der Rolle.
+Beschriftung wird im `Type` des Rezepts in der Größe der Leiter gesetzt. Ein Rezept, das eine `Role` und keinen `Type` festlegt, nimmt Schriftstärke und Laufweite von der Rolle und die Größe von der Leiter.
 
-`All` liegt unter dem Member jeder Variante. Was eine Variante festlegt, gewinnt also gegen `All`:
+Eine nähere Schicht gewinnt gegen eine fernere, ihr `All` eingeschlossen. Die Reihenfolge ist das `style:` des Buttons
+(das Member der Variante, dann sein `All`), dann der Slot des Themes (das Member der Variante, dann `All`), dann
+`ButtonTheme.Default` (das Member der Variante, dann `All`). So färbt `style: new ButtonTheme { Container = new() { All = new() { Background = brand } } }`
+einen gefüllten Button um, und ein mit `With(button: …)` über `MaterialTheme` gelegtes Theme, das `All` festlegt,
+gewinnt gegen die Rezepte von Material. Innerhalb einer Tabelle gewinnt das eigene Member der Variante gegen das `All`
+dieser Tabelle:
 
 ```csharp
 builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new ButtonTheme

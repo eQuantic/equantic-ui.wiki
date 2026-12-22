@@ -443,7 +443,7 @@ règle de syntaxe ne verrait.
 
 #### Un texte ajouté à un texte nul
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
 
 Un `+=` sur un texte nul part du texte vide, comme en .NET, quelle que soit la cible : une variable, un champ, une
 propriété, un élément, une entrée de dictionnaire, un paramètre `ref`, un membre derrière `?.` ou un `object`. La cible est

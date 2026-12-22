@@ -453,7 +453,7 @@ eingeschlossen, was keine Syntaxregel sähe.
 
 #### Ein Text, der an einen Null-Text angehängt wird
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
 
 Ein `+=` auf einen Text, der null ist, beginnt beim leeren Text, wie in .NET, was auch immer das Ziel ist: eine Variable, ein
 Feld, eine Eigenschaft, ein Element, ein Wörterbucheintrag, ein `ref`-Parameter, ein Mitglied hinter `?.` oder ein `object`.

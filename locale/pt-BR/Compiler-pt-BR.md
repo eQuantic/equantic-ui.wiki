@@ -428,7 +428,7 @@ como "True", um enum pelo nome do membro — `s += flag` incluído, que nenhuma 
 
 #### Um texto somado a um que é nulo
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
 
 O `+=` sobre um texto nulo parte do texto vazio, como no .NET, seja qual for o alvo: uma variável, um campo, uma
 propriedade, um elemento, uma entrada de dicionário, um parâmetro `ref`, um membro atrás de `?.` ou um `object`. O alvo é

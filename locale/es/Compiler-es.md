@@ -440,7 +440,7 @@ sintaxis vería.
 
 #### Un texto sumado a uno que es nulo
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
 
 Un `+=` sobre un texto nulo parte del texto vacío, como en .NET, sea cual sea el destino: una variable, un campo, una
 propiedad, un elemento, una entrada de diccionario, un parámetro `ref`, un miembro tras `?.` o un `object`. El destino se lee

@@ -419,7 +419,7 @@ as "True", an enum by its member name — `s += flag` included, which no syntax 
 
 #### A text added to one that is null
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
 
 `+=` over a text that is null starts from the empty text, as in .NET, whatever the target is: a variable, a field, a
 property, an element, a dictionary's entry, a `ref` parameter, a member behind `?.` or an `object`. The target is read and

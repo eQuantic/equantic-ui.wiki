@@ -273,6 +273,14 @@ biblioteca são dela, e os do app são do app. Um tipo interno que a biblioteca 
 o app pelo nome que o projeto dele avalia, então um app cujo arquivo de projeto define `<AssemblyName>`
 diferente do próprio nome é o amigo que a biblioteca citou.
 
+### Os ícones dela
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsInlinedGlyph" src="src/eQuantic.UI.Compiler" -->
+
+Um componente da biblioteca pode desenhar um glifo de um pacote de ícones, e o bundle leva os dados desse glifo
+onde a biblioteca o cita, como nas páginas do próprio app. Vale tanto se o app referencia o pacote quanto se só a
+biblioteca o referencia.
+
 ### As strings dela
 
 Um componente da biblioteca lê as suas strings do `.resx` da própria biblioteca. Os catálogos do app

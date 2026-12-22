@@ -274,6 +274,14 @@ la app, y la compilación conoce la app por el nombre al que su proyecto evalúa
 archivo de proyecto pone un `<AssemblyName>` distinto de su propio nombre es el amigo que la
 biblioteca nombró.
 
+### Sus iconos
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsInlinedGlyph" src="src/eQuantic.UI.Compiler" -->
+
+Un componente de la biblioteca puede dibujar un glifo de un paquete de iconos, y el bundle lleva los datos de ese
+glifo donde la biblioteca lo nombra, como en las páginas de la propia app. Es así tanto si la app referencia el
+paquete como si solo lo hace la biblioteca.
+
 ### Sus cadenas
 
 Un componente de la biblioteca lee sus cadenas del `.resx` propio de la biblioteca. Los catálogos de

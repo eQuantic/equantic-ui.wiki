@@ -179,6 +179,8 @@ return new AdaptiveNode(
 
 #### Les mêmes destinations pour toute largeur de fenêtre
 
+*Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
+
 La barre et le rail sont les mêmes destinations pour deux largeurs de fenêtre : donnez une liste de
 `NavItem` aux deux dans un `AdaptiveNode`, comme ci-dessus, et le shell suit la fenêtre, la barre en
 bas sur un téléphone et le rail le long du bord de début sur une tablette, sans listener et sans
@@ -187,21 +189,19 @@ second état. La barre prend 3 à 5 destinations et le rail 3 à 7 ; au-delà, l
 destination, sont des nœuds à vous, ni des chaînes ni des glyphes du catalogue ([La navigation
 reçoit votre propre contenu](FieldsAndStyles-fr#la-navigation-reçoit-votre-propre-contenu)).
 
-*Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
-
 #### Où se placent les destinations du rail
+
+*Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
 
 Les destinations du rail se placent là où le dit son `Alignment` : en haut par défaut, là où
 Material les met, ou au centre sous un en-tête.
 
-*Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
-
 #### ListDetail : une liste à côté d'un détail
+
+*Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
 `ListDetail` est la troisième forme, et le premier composant du catalogue qui est lui-même ADAPTATIF :
 une liste à côté d'un détail sur une fenêtre large, un volet à la fois sur un téléphone.
-
-*Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
 L'application possède les DONNÉES : un builder pour la liste, et un autre pour le détail une fois
 quelque chose choisi. Le composant possède la RÈGLE, qui est la part que chaque application était sur
@@ -294,13 +294,13 @@ suite d'arrêts de Tab séparés, et non un seul arrêt avec ↑/↓ et Espace. 
 
 #### La hauteur d'une ligne et son séparateur
 
+*Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
+
 Une ligne mesure 52, 68 ou 88 de haut pour une, deux et trois lignes (`SubtitleLines = 2` demande la
 troisième, pour qu'un sous-titre de réglage puisse tenir une deuxième phrase), et la `List` décale
 chaque séparateur jusqu'à l'endroit où la ligne du dessus commence son texte, pour que le filet ne
 coupe jamais une icône. Elle le lit dans l'emplacement : une `Icon` porte sa taille et un `Avatar` son
 palier, et seul un emplacement que l'app a construit elle-même déclare un `LeadingWidth`.
-
-*Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
 
 ### Tactile
 

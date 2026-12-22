@@ -16,6 +16,8 @@ The core's size is a budget that `ServedRuntimeBudgetTests` enforces (see [Build
 
 ### Packaging & Deployment
 
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 The runtime ships inside the package that serves it, **eQuantic.UI.Server**: the Server embeds the set and answers it
 under `/_equantic/runtime/<set hash>/`, where the page's import map names the core as `@equantic/runtime`, and it
 carries the same files at `tools/runtime/`, with `runtime.modules.json`, the manifest that says which module exports
@@ -43,8 +45,6 @@ Consumer's wwwroot/_equantic/runtime/ (the same files)
 - ✅ **The Copy Is the Served Runtime**: what an app finds in `wwwroot/_equantic/runtime/` is byte for byte what the server answers under `/_equantic/runtime/<set hash>/`
 - ✅ **No Duplication**: one copy of each module, so each module has one state
 - ✅ **Zero Dependencies**: Consumers get the runtime automatically without Node.js/npm
-
-*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 ## ⏱️ When a state change reaches the screen
 

@@ -223,10 +223,6 @@ Paket unter `tools/net10.0/` ausgeliefert hat.
 **Zweck**: ein optionales Paket, dessen C# MIT jeder App kompiliert wird, sodass eine App, die es nicht referenziert,
 nichts dafür zahlt. [`eQuantic.UI.Sheet.Formulas`](Formulas-de) ist das erste; jeder Paketautor kann ein weiteres schreiben.
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
-
-**Das Paket einer Designsprache.** [`eQuantic.UI.Material`](DesignSystem-de#die-eigenen-records-eines-themes) trägt seine Quellen auf dieselbe Weise, mit einer `EqSourceLibrary.marker` neben seiner Projektdatei, sodass eine Seite, die seine Records liest (`context.Theme.Value<MaterialColorRoles>()`) oder sein Theme baut (`MaterialTheme.FromSeed(seed)`), den Zwilling genau dessen erhält, was sie erreicht. Das Lesen eines Records eines Pakets, das keine Quellen trägt, ist ein Build-Fehler, der das Paket nennt (EQ2020). **Noch nicht für ein Paket, das außerhalb dieses Repositorys geschrieben wurde:** der Schritt, der die Marker-Datei schreibt und die Quellen packt, gehört diesem Repository, sodass `dotnet pack` ihn für das Paket eines anderen Autors nicht ausführt, bis der Pack-Schritt jedes Projekt erreicht, das das Vokabular referenziert (#2551).
-
 **Enthält:**
 
 - Die `.cs`-Dateien des Pakets unter `tools/source`, wie `Components`, `Charts` und `Spreadsheets` ihre schon liefern
@@ -254,6 +250,12 @@ aus einer `runtime.js` importiert, die sie nicht hat.
 
 **Ändert sich NICHT:** die ausgelieferte `runtime.js`, Byte für Byte, mit dem Paket und ohne es; und eine App, die das
 Paket nicht referenziert, hat keines seiner Module.
+
+#### Das Paket einer Designsprache
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+[`eQuantic.UI.Material`](DesignSystem-de#die-eigenen-records-eines-themes) trägt seine Quellen auf dieselbe Weise, mit einer `EqSourceLibrary.marker` neben seiner Projektdatei, sodass eine Seite, die seine Records liest (`context.Theme.Value<MaterialColorRoles>()`) oder sein Theme baut (`MaterialTheme.FromSeed(seed)`), den Zwilling genau dessen erhält, was sie erreicht. Das Lesen eines Records eines Pakets, das keine Quellen trägt, ist ein Build-Fehler, der das Paket nennt (EQ2020). **Noch nicht für ein Paket, das außerhalb dieses Repositorys geschrieben wurde:** der Schritt, der die Marker-Datei schreibt und die Quellen packt, gehört diesem Repository, sodass `dotnet pack` ihn für das Paket eines anderen Autors nicht ausführt, bis der Pack-Schritt jedes Projekt erreicht, das das Vokabular referenziert (#2551).
 
 ### eQuantic.UI.Lucide / Heroicons / ...
 
@@ -357,7 +359,7 @@ So nennt der Konsument die Version EINMAL, im `msbuild-sdks`-Eintrag der `global
 Vorlage einstempelt, und die Geschwister folgen. Das native SDK macht dasselbe mit einem
 `*-*`-Rückfall, damit ein Preview-SDK seine eigenen Preview-Geschwister wiederherstellen kann.
 
-**Eine zweite Version lässt den Build scheitern.**
+#### Eine zweite Version lässt den Build scheitern
 
 *Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticRequireOneVersion" src="src/eQuantic.UI.Sdk" -->
 

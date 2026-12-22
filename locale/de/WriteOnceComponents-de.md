@@ -27,9 +27,11 @@ Dazu die Wertetypen (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `Corn
 
 **Styling hat keine CSS-Ebene.** Siehe die atomare Style-Engine in [DesignSystem](DesignSystem-de): Jede Style-Deklaration wird zu einer deduplizierten atomaren Klasse, byte-identisch zwischen SSR (C#) und Hydration (TS).
 
-Layout-Parität ist ein Kontrakt: Die Flex-Engine in C# (Native) und das CSS-Flex (Web) implementieren dieselbe Spezifikation: `Flexible` verteilt den Rest nach Gewicht, der Abschneidekontrakt (Text schrumpft bis zur Ellipse, bevor er Geschwister schiebt), Stretch füllt nur Automatisches.
+### Layout-Parität
 
 *Seit **0.2.0-preview.6***  <!-- eq:since 0.2.0-preview.6 symbol="?" note="layout parity predates the first tag; no single symbol pins it" -->
+
+Layout-Parität ist ein Kontrakt: Die Flex-Engine in C# (Native) und das CSS-Flex (Web) implementieren dieselbe Spezifikation: `Flexible` verteilt den Rest nach Gewicht, der Abschneidekontrakt (Text schrumpft bis zur Ellipse, bevor er Geschwister schiebt), Stretch füllt nur Automatisches.
 
 ### Responsive Bereiche: `Flexible` mit einer Basis
 
@@ -218,6 +220,13 @@ anderswohin.
 Nichts wird erinnert. Eine Komponente, die aufhört zu werfen (ein erneuter Versuch, neue Props, ein
 Hot Reload), baut im nächsten Durchgang einfach wieder.
 
+Der eigene KONTRAKT einer Komponente ist kein Fehler zur Renderzeit und gehört nicht hierher:
+Formulieren Sie ihn dort, wo der Fehler geschrieben wird (`init => field = value.Count > 3 ? throw …
+: value`), damit die Autorin eine Ausnahme an der Zeile bekommt, die falsch war, statt einmal pro
+Frame ein rotes Panel.
+
+### Eine Komponente, die sich selbst baut
+
 *Seit **0.2.0-preview.55***  <!-- eq:since 0.2.0-preview.55 symbol="ExpandContained" src="src/eQuantic.UI.Primitives/Contracts/ComponentBoundary.cs" -->
 
 Eine Komponente, deren `Build` sie selbst zurückgibt, oder zwei, die einander zurückgeben, wird
@@ -234,11 +243,6 @@ der Browser für jedes Rendern: Eine Komponente, die sich selbst baut oder eine 
 kostet auch dort nur ihren eigenen Teilbaum und wird einmal gemeldet: das Zeichnen folgt den
 Positionen, die der Baum gebaut hat, auf dem Server und im Browser wie in einem Fenster, also reißt
 eine solche Seite weder den Prozess des Servers mit, noch lässt sie den Tab des Browsers einfrieren.
-
-Der eigene KONTRAKT einer Komponente ist kein Fehler zur Renderzeit und gehört nicht hierher:
-Formulieren Sie ihn dort, wo der Fehler geschrieben wird (`init => field = value.Count > 3 ? throw …
-: value`), damit die Autorin eine Ausnahme an der Zeile bekommt, die falsch war, statt einmal pro
-Frame ein rotes Panel.
 
 ## Die Bibliothek wird von der Runtime bereitgestellt
 

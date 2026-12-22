@@ -220,10 +220,6 @@ under `tools/net10.0/`.
 **Purpose**: an opt-in package whose C# is compiled WITH each app, so an app that does not reference it pays nothing
 for it. [`eQuantic.UI.Sheet.Formulas`](Formulas) is the first; any package author can write another.
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
-
-**A design language's package.** [`eQuantic.UI.Material`](DesignSystem#a-themes-own-records) carries its sources the same way, with an `EqSourceLibrary.marker` beside its project file, so a page that reads its records (`context.Theme.Value<MaterialColorRoles>()`) or builds its theme (`MaterialTheme.FromSeed(seed)`) gets the twin of exactly what it reaches. A read of a record of a package that carries no sources is a build error that names the package (EQ2020). **Not yet for a package written outside this repository:** the step that writes the marker and packs the sources is this repository's own, so `dotnet pack` does not do it for another author's package until the pack step ships to every project that references the vocabulary (#2551).
-
 **Contains:**
 
 - The package's `.cs` files under `tools/source`, as `Components`, `Charts` and `Spreadsheets` already ship theirs
@@ -250,6 +246,12 @@ starts like the engine's `eQuantic.UI.Sheet`, and a namespace alone would have i
 
 **Does NOT change:** the served `runtime.js`, byte for byte, with the package and without it; and an app that does
 not reference the package has none of its modules.
+
+#### A design language's package
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+[`eQuantic.UI.Material`](DesignSystem#a-themes-own-records) carries its sources the same way, with an `EqSourceLibrary.marker` beside its project file, so a page that reads its records (`context.Theme.Value<MaterialColorRoles>()`) or builds its theme (`MaterialTheme.FromSeed(seed)`) gets the twin of exactly what it reaches. A read of a record of a package that carries no sources is a build error that names the package (EQ2020). **Not yet for a package written outside this repository:** the step that writes the marker and packs the sources is this repository's own, so `dotnet pack` does not do it for another author's package until the pack step ships to every project that references the vocabulary (#2551).
 
 ### eQuantic.UI.Lucide / Heroicons / ...
 
@@ -352,7 +354,7 @@ So the consumer states the version ONCE, in the `msbuild-sdks` entry in `global.
 template stamps, and the siblings follow. The native SDK does the same with a `*-*` fallback, so a
 preview SDK can restore its own preview siblings.
 
-**A second version fails the build.**
+#### A second version fails the build
 
 *Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticRequireOneVersion" src="src/eQuantic.UI.Sdk" -->
 

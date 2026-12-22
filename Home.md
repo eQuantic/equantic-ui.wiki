@@ -107,12 +107,19 @@ not unique, and `note` replaces `symbol` when no single symbol pins the answer.
 Where the mark sits is what it covers:
 
 - **Under a heading**, it covers that section, down to the next heading of the same or higher level.
+  It is the first thing under the heading, and the only mark there.
 - **Before any heading**, it covers the whole page, which is how a page that did not exist in an
   older release says so. `Storage`, `Analytics`, `Markdown` and `Mermaid` do that today.
 - **`<!-- eq:releases -->` before any heading** makes each `## <version>` heading the mark of its own
   section, with no italic line, since the heading already names the release. Only the
   [Changelog](Changelog) uses it, and a test fails the build when the Changelog has no entry for the
   release the site is built from.
+
+What a later release adds to a section is a subsection of its own, with its own heading and its own
+mark, and the older text stays over it as it was. The site gives a whole section to the last mark in
+it, wherever that mark sits, so a mark halfway down tells a reader on an older release that the text
+over it is not in theirs. A test reads every page in every language, and fails the build naming each
+mark that sits anywhere else.
 
 The site reads these; a test fails the build when the comment and the italic line disagree. Marks
 written inside a sentence or in a table cell are prose only, and nothing filters on them yet.

@@ -115,11 +115,7 @@ nombra.
     "Uploads": {
       "Folder": "uploads",
       "Expiry": "1.00:00:00",
-      "MaxUnfinished": 5,
-      "MaxUploadsPerOwner": 100,
-      "MaxBytesPerOwner": 1073741824,
-      "MaxTotalUploads": 10000,
-      "MaxTotalBytes": 10737418240
+      "MaxUnfinished": 5
     }
   }
 }
@@ -134,7 +130,22 @@ HttpOnly (`eq-uploads`). Nadie más lo continúa, lee su offset, lo borra o lo r
 página de otro sitio se rechaza, por la misma regla y el mismo `EQuantic:ServerActions:AllowedOrigins`
 que las Server Actions.
 
+### Los límites, y el tipo y el nombre de un archivo
+
 *Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->
+
+```json
+{
+  "EQuantic": {
+    "Uploads": {
+      "MaxUploadsPerOwner": 100,
+      "MaxBytesPerOwner": 1073741824,
+      "MaxTotalUploads": 10000,
+      "MaxTotalBytes": 10737418240
+    }
+  }
+}
+```
 
 Lo que el servidor guarda tiene límite, el de cada persona y el de todos juntos, y una subida terminada
 cuenta hasta que caduca: `MaxUploadsPerOwner` (100) y `MaxBytesPerOwner` (1 GiB) para una persona,
@@ -190,6 +201,8 @@ en el mismo instante a instancias distintas pueden ocupar cada una el último lu
 
 ## Dibujar el tuyo
 
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IUploads" src="src/eQuantic.UI.Primitives" -->
+
 `FileUpload` se dibuja sobre la [capability](Capabilities-es) `IUploads`, que una página recibe para
 dibujar otra cosa: una foto como avatar, un progreso en una barra de herramientas.
 
@@ -226,8 +239,6 @@ public sealed class ModelButton(IFilePicker? picker, IUploads? uploads) : Statef
 falló y `Result` el `UploadedFile` cuando terminó. `Subscribe` escucha cada cambio y responde un
 `IDisposable`, como [`INetworkStatus`](Capabilities-es), para que el componente lo termine donde él
 mismo termina.
-
-*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IUploads" src="src/eQuantic.UI.Primitives" -->
 
 **Donde no existe.** El renderizado en el servidor no tiene navegador desde el que enviar, y los shells
 nativos aún no tienen transporte: allí `IsAvailable` es falso, `FileUpload` dibuja la misma área

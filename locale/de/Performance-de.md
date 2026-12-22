@@ -61,6 +61,8 @@ und die Hydration nichts umschreibt.
 
 ### Was eine Seite herunterlädt, gemessen
 
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 Gemessen am 2026-12-12 auf `main` bei `b0bda507e`. Die Runtime, die eine Seite zuerst lädt, ist ihr Kern, `runtime.js`
 und die Chunks, die es statisch importiert; jede Datei wird einzeln gemessen und die Größen addiert (roh, `gzip -9`,
 `brotli -q 11`):
@@ -138,5 +140,3 @@ Die Dokumente der Benchmark-App auf der Leitung, in Production auf Kestrel ausge
 Ein angemeldeter Besucher erhält weiter die erste Spalte. Brotli wird mit Qualität 4 geschrieben: Mit Qualität 1, in den
 Stücken von etwa 4 KB gefüttert, die die Antwortkompression von ASP.NET Core schreibt, ging `/` mit 21,147 Bytes hinaus
 und `/grid` mit 209,987, mehr als mit gzip, und jeder Browser nimmt Brotli zuerst.
-
-*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

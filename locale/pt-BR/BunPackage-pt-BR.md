@@ -34,9 +34,9 @@ dotnet build
     │       ├── Roda: bun add <pacote>@<versão>
     │       └── Symlink: node_modules → obj/eQuantic/npm/node_modules/
     │
-    ├── 3. CompileEQuanticUI       ← C# → TypeScript → JavaScript
+    ├── 3. EqCompile       ← C# → TypeScript → JavaScript
     │
-    ├── 4. CopyEQuanticRuntime     ← Copia o runtime.js
+    ├── 4. EqCopyRuntime     ← Copia o runtime.js
     │
 ```
 
@@ -96,7 +96,7 @@ O target `InstallBunPackages` vive no `Sdk.targets`:
 ```xml
 <Target Name="InstallBunPackages"
     AfterTargets="ResolveBunPath"
-    BeforeTargets="CompileEQuanticUI"
+    BeforeTargets="EqCompile"
     Condition="'@(BunPackage)' != '' And '$(BunPath)' != ''">
 ```
 

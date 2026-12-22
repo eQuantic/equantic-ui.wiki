@@ -39,9 +39,14 @@ se valeu a pena atualizar.
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
   um contador, na web e no Photon, sem controller a criar nem a descartar
   ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
+- **Um pacote opcional dispensa a versão:** `<PackageReference Include="eQuantic.UI.Lucide" />` restaura na versão do
+  próprio SDK, e todo nome que um app define é `Eq…`, com uma raiz só no `appsettings` (`Eq:ServerActions`, `Eq:Photon`)
+  ([Arquitetura de pacotes](PackageArchitecture-pt-BR#o-sdk-fixa-os-irmãos-na-própria-versão)).
+- **Uma grade constrói só as linhas à vista:** `SliverGrid(count, gridDelegate, itemBuilder)` dispõe ladrilhos de um só tamanho num `CustomScrollView` ao lado de outros slivers, com os dois delegates do Flutter, uma quantidade fixa de colunas e uma largura máxima de ladrilho, e constrói só as linhas à vista e no cache em volta delas, na web e no Photon ([Listas e dados](ListsAndData-pt-BR#slivergrid-uma-grade-que-constrói-só-as-linhas-à-vista)). (#2066)
 - **Um nó com chave sem `new`:** toda fábrica recebe a `key` do nó como a sua última cauda, as do SDK e as geradas
   para os seus componentes, e uma lista com a chave do que mostra mantém o elemento de cada item, o seu foco e o seu
   estado quando uma reconstrução a reordena, na web e no Photon ([Toda fábrica recebe uma chave](DeclarativeSurface-pt-BR#toda-fábrica-recebe-uma-chave)). (#2500)
+- **O servidor precisa de uma chamada:** o `app.MapUI()` responde também aos Server Actions, onde quer que o app tenha posto o seu próprio middleware, e o `AddUI` pode ser chamado por uma biblioteca além do app, com uma configuração só para os dois ([O endpoint dos Server Actions](ServerIntegration-pt-BR#o-endpoint-dos-server-actions), [O AddUI pode ser chamado mais de uma vez](ServerIntegration-pt-BR#o-adddui-pode-ser-chamado-mais-de-uma-vez)).
 - **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
@@ -55,6 +60,11 @@ se valeu a pena atualizar.
 - **Uma capacidade que o build não consegue ler é apontada onde foi declarada:** a que está numa constante do app pede a
   permissão como o membro pede, e a que é escolhida em tempo de execução, que não pedia nada, ou tem a razão em branco, que
   parava o app na partida, falha no build com [`EQ3003`](Diagnostics-pt-BR). (#2708)
+- **Uma expressão regular responde como a do .NET:** `Regex`, seus matches, grupos, substituições e `Split` atravessam
+  para o navegador, onde um padrão era recusado pelo build ou, em `Regex.IsMatch(texto, padrão)`, lido como o JavaScript
+  o lê: `\w` aceita `é` e `$` para só no line feed em todos os alvos. Um padrão que o navegador não consegue casar como
+  o .NET lança `NotSupportedException` quando é construído
+  ([Recursos suportados](SupportedFeatures-pt-BR)). (#1131)
 
 ### Os `children` de um contêiner passados por posição chegam a `key`
 
@@ -346,6 +356,111 @@ então um frame que lança no meio de uma passada deixa o dispositivo pronto par
 ```csharp
 public void Dispose() { if (!_submitted) Abandon(); }   // uma passada que lançou é largada, nunca deixada aberta
 ```
+
+### Os nomes do SDK são `Eq…`, e um pacote opcional leva a versão do SDK
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="EQ4011" src="src/eQuantic.UI.Sdk/Sdk" -->
+
+Tudo o que um app escreve fora do C# passa de `EQuantic…` para `Eq…`, e um build ou uma partida que ainda usa um
+nome antigo para, dizendo o que escrever no lugar: o SDK lê um nome antigo só para recusá-lo, nunca como configuração.
+
+- **Propriedades.** Renomeie cada propriedade `EQuantic…` do seu csproj, do seu `Directory.Build.props`, da sua linha
+  de comando e do ambiente do seu CI para `Eq…` (`EQuanticSourceMaps` vira `EqSourceMaps`, `EQuanticSigningIdentity`
+  vira `EqSigningIdentity`, `EQuanticBundleId` vira `EqBundleId`, `EnableEQuanticUICompilation` vira
+  `EqEnableCompilation`), e o metadado `EQuanticFont="true"` num `EmbeddedResource` para `EqFont="true"`. Apague
+  `IsEQuanticDevMode`, que agora é do próprio SDK. `EQuanticUIVersion` não tem nome novo: o SDK não a lê mais, e todo
+  pacote `eQuantic.UI` leva a versão do SDK. Um projeto fora do SDK que a lê (um `Directory.Build.props` que alimenta um
+  `PackageVersion` central, por exemplo) precisa de uma propriedade com um nome seu. Um build que ainda nomeia uma delas
+  falha com [EQ4011](Diagnostics-pt-BR), listando cada nome antigo com o novo. Um pacote de ícones seu declarado com
+  `EQuanticIconPack.marker` agora é `EqIconPack.marker`, e a referência a um pacote feito com o antigo falha com EQ4011
+  nomeando o pacote.
+- **Targets.** `CompileEQuanticUI` vira `EqCompile` e `CopyEQuanticRuntime` vira `EqCopyRuntime`; todo outro target
+  `EQuantic…` vira `Eq…`. **Aja sobre este:** o MSBuild aceita um gancho num target que não existe, então
+  um target seu ordenado com `BeforeTargets` ou `AfterTargets` `CompileEQuanticUI`, `CopyEQuanticRuntime` ou
+  `EQuanticVectors` deixa de rodar sem erro nenhum. Procure os nomes antigos nos seus projetos e escreva `EqCompile`,
+  `EqCopyRuntime` e `EqVectors`.
+- **Configuração.** Uma raiz só, `Eq`: mova a seção `"EQuantic"` do `appsettings.json` para `"Eq"`
+  (`EQuantic:ServerActions` vira `Eq:ServerActions`, e assim `Eq:ContentSecurityPolicy`, `Eq:FrameHost`,
+  `Eq:ServerEvents` e `Eq:Uploads`), e a seção `"Photon"` para dentro dela como `Eq:Photon`. No ambiente
+  `EQuantic__X` vira `Eq__X` e `Photon__X` vira `Eq__Photon__X`; numa linha de comando `--Photon:MaxFrames 120` vira
+  `--Eq:Photon:MaxFrames 120`. Um app que ainda tem uma seção que o SDK lia sob a raiz antiga não parte: o
+  servidor para na partida e um app Photon antes de abrir a janela, cada um nomeando a chave antiga e a nova. Uma seção
+  sua sob `EQuantic` ou `Photon` (um `"Photon": { "AppId": … }` de uma biblioteca de rede, por exemplo) nunca foi do SDK
+  e fica como está.
+- **Versões.** Tire o `Version` de toda referência `eQuantic.UI.*`, com ou sem Central Package Management:
+  `<PackageReference Include="eQuantic.UI.Lucide" />` leva a versão do SDK, e `Version="$(EQuanticUIVersion)"` continua
+  funcionando até você tirá-lo, desde que nada defina a propriedade: sem valor ela é vazia, e a referência fica sem versão. Uma versão de outro número, num `Version`, num `VersionOverride` ou num `PackageVersion`
+  central, falha com [EQ4010](Diagnostics-pt-BR). Ao lado da árvore de código-fonte do próprio repositório um pacote é
+  um projeto: uma referência sem versão falha com [EQ4012](Diagnostics-pt-BR), que manda escrever o `ProjectReference`.
+
+Os nomes antigos são recusados nas linhas 0.x e 1.x e saem no primeiro preview do 2.0.
+
+### `ScrollView.OnViewportChanged` informa o `Size` da viewport
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OnViewportChanged.get -> System.Action<eQuantic.UI.Primitives.Size>?" src="src/eQuantic.UI.Primitives" -->
+
+Uma área de rolagem informa o tamanho da sua viewport, as duas extensões do espaço dentro do rolador, onde informava um só número, a extensão ao longo do seu eixo. `ScrollView.OnViewportChanged` é `Action<Size>?`, e a forma `Action<float>?` saiu, sem nada mantido ao lado. Um handler que um app escreveu encontra erro de compilação onde usa o número (CS0029 onde o guarda, CS0123 onde é um grupo de métodos):
+
+```csharp
+OnViewportChanged = viewport => _height = viewport.Height   // was h => _height = h
+```
+
+**Migração:** leia `viewport.Height` onde o handler lia o número numa área vertical, e `viewport.Width` numa horizontal. `viewport.Width` numa área vertical é a extensão através do eixo, de onde um `SliverGrid` conta as suas colunas. O `OnViewportChanged` próprio de um `CodeBlock` mantém o seu `Action<float>?`. (#2066)
+
+### `SliverConstraints` recebe `CrossAxisExtent`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverConstraints.CrossAxisExtent.get -> float" src="src/eQuantic.UI.Components" -->
+
+`SliverConstraints` ganhou `CrossAxisExtent`, o `crossAxisExtent` do Flutter, como último parâmetro do construtor, sem valor padrão, então um sliver que monta as constraints de outros (um grupo próprio) não consegue esquecer de repassá-lo. Onde um app monta uma, encontra CS7036:
+
+```csharp
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent, crossAxisExtent)   // was without crossAxisExtent, the last argument
+```
+
+**Migração:** repasse a extensão que o seu sliver recebeu (`constraints.CrossAxisExtent`) aos slivers que ele guarda. O construtor da entrada do protocolo de slivers acima também a recebe, depois dos seis argumentos que ela mostra. Um `Deconstruct` das constraints lista o membro novo por último. (#2066)
+
+### O `app.UseServerActions()` acabou: o `MapUI` mapeia as actions
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ServerActionsEndpoint" src="src/eQuantic.UI.Server" -->
+
+Um app que chama `UseServerActions` encontra CS1061 (`UseServerActions` e o `ServerActionsMiddleware` público foram removidos): apague a linha. O `MapUI` mapeia `POST /api/_equantic/actions`, anônimo para o middleware de autorização do ASP.NET Core e decidido pela regra do próprio SDK, e o endpoint roda depois de todo o pipeline do app.
+
+```csharp
+app.UseAuthentication();
+app.UseAuthorization();
+// app.UseServerActions();   // apague
+app.MapUI();
+```
+
+O que responde diferente:
+
+- **O middleware escrito depois da chamada antiga agora roda antes de toda action.** Uma checagem em todo pedido `/api/*` ou uma página de código de status que estava depois do `UseServerActions` roda agora antes de uma action.
+- **Sob uma fallback policy, uma action `[AllowAnonymous]` está aberta.** Ela era respondida com 401 pela ordem documentada, porque o middleware do ASP.NET Core desafiava o endpoint de fallback do shell antes de o middleware das actions rodar. Uma action que não nomeia nenhum requisito continua respondida com 401, pela regra do SDK.
+- **Um chamador autenticado é lido onde quer que o app tenha escrito o `UseAuthentication`.** Um app que escrevia o `UseServerActions` antes dele respondia 401 a um chamador autenticado de uma action `[Authorize]`.
+- **A categoria de log é `eQuantic.UI.Server.ServerActionsEndpoint`.** Uma entrada `Logging:LogLevel` para `eQuantic.UI.Server.ServerActionsMiddleware` é ignorada sem aviso: renomeie.
+- **Todo app agora responde `POST /api/_equantic/actions`: leia isto.** Um app que deixou de fora o `UseServerActions` de propósito, ou cujas actions nunca eram alcançáveis, agora expõe toda `[ServerAction]` dos assemblies que escaneia, inclusive uma biblioteca escaneada só pelas páginas. Ponha o `[Authorize]` da própria action em toda action que não deve ficar aberta, ou defina uma fallback policy (`SetFallbackPolicy(...RequireAuthenticatedUser())`), sob a qual uma action que não nomeia requisito é respondida 401.
+- **O caminho é do SDK.** Uma rota do app em `/api/_equantic/actions` agora é ambígua com ele. E o `MapUI` em um `RouteGroupBuilder` pega o prefixo do grupo para as páginas, enquanto o navegador continua postando no caminho fixo: chame o `MapUI` no aplicativo, não em um grupo.
+- **Um `IAuthorizationHandler` que tem sucesso quando o endpoint é anônimo agora libera toda action `[Authorize(Policy = …)]`: confira o seu.** O endpoint carrega `AllowAnonymous`, como os de uploads e de eventos do servidor, e uma policy é avaliada com o `HttpContext` como recurso. Um handler escrito como contorno de um requisito global, que tem sucesso para um endpoint com `IAllowAnonymous`, responde também pelas actions; faça-o checar o requisito da própria action, ou deixe as actions de fora.
+- **Um container ou o otimizador de imagens nomeado por duas chamadas de `AddUI` diz o mesmo nas duas.** `UseGtm("GTM-X")` e `UseImageOptimization(...)` chamados por uma biblioteca e pelo app valem uma vez quando as configurações são iguais, e são recusados na partida, nomeando a configuração, quando diferem: o gate de consentimento ou a qualidade da primeira chamada nunca vence em silêncio.
+- **O result handler de autorização do próprio app deixa de ver as actions.** Uma action recusada é respondida com o 401 ou 403 JSON do SDK, que o runtime lê; páginas e navegações continuam passando pelo handler.
+
+### `SsrCacheDuration`, `MapScriptJs` e `MapPages` acabaram
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ServerActionsEndpoint" src="src/eQuantic.UI.Server" -->
+
+Três membros que nada lia saem, e cada um encontra um erro de compilação onde era chamado.
+
+```csharp
+[Page("/pricing")]                                  // era [Page("/pricing", SsrCacheDuration = 60)]
+app.MapGet("/theme.js", () => Results.Text(js, "text/javascript"));   // era app.MapScriptJs("/theme.js", () => js)
+app.MapUI();                                        // era app.MapPages(); app.MapUI();
+```
+
+- `PageAttribute.SsrCacheDuration`: apague o argumento nomeado. Toda página é respondida com `Cache-Control: no-store`, e o documento de uma página leva um nonce e estado por usuário, então nunca foi guardado em cache.
+- `ScriptEndpointExtensions` e as duas sobrecargas de `MapScriptJs`: escreva `MapGet` com o mesmo caminho, que é tudo o que o método fazia.
+- `UIExtensions.MapPages`: apague a chamada. O `MapUI` mapeia toda página, e um app que chamava os dois mapeava cada página duas vezes.
+
+Os membros removidos, para quem procura nos erros do build: `ScriptEndpointExtensions` e as duas `MapScriptJs`, `UIExtensions.MapPages`, `ServerActionsMiddleware` (o construtor e o `InvokeAsync`), `ServerActionRequest`, `UIExtensions.UseServerActions` e `PageAttribute.SsrCacheDuration`.
 
 ### `With` recebe os records a pôr sobre o tema
 

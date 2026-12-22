@@ -42,6 +42,10 @@ whether the upgrade was worth taking.
   generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
   when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
+- **A sheet computes 113 functions, named in the page's language:** `FormulaCatalog.Standard` adds statistics with
+  conditions (`SUMIFS`, `COUNTIF`), text, dates (`EDATE`, `NETWORKDAYS`) and lookups (`VLOOKUP`, `XLOOKUP`, `INDEX`) to
+  the first 42, and a person in Brazil types and reads `=SOMA(1,5;2)` where the cell holds `=SUM(1.5,2)`, on the web and
+  on Photon ([Formulas](Formulas#the-other-tiers)). A sheet with `new FormulaCalculator()` writes nothing for it. (#989)
 
 ### A container's `children` passed by position reaches `key`
 
@@ -360,6 +364,59 @@ An app on `MaterialTheme` sees four light colours change: `on-primary-container`
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 `EqJson` wrote every `ColorToken` with both `MoreLight` and `MoreDark`, equal to the Standard legs when the token stated none, and the browser read their presence as a token that switches at the raised contrast level, so a token a Server Action returned hydrated to a class the server never wrote. A token now crosses with those legs only when `DiffersAtMore`; code that compared the JSON of a token with the legs present compares the new shape.
+
+### A calculator of your own computes a step in `Recalculate`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`ISheetCalculator.Dependents` and `ISheetCalculator.Evaluate` are gone, and `Recalculate(SheetRecalculation step)` takes
+their place: the calculator walks what the step wrote and hands each value over as it computes it, so a cell whose
+references are computed can wait for the cells it reads. An app that passes `new FormulaCalculator()` changes nothing.
+
+```csharp
+public void Recalculate(SheetRecalculation step)
+{
+    foreach (var cell in Following(step.Written))      // was: Dependents(changed)
+        step.Hold(cell, Compute(cell, step.Document)); // was: Evaluate(cell, document) => …
+}
+```
+
+`step.Owed(cell)` says a written cell holds no value yet, and `step.Now` is the step's moment. (#2212)
+
+### The sheet's clock is the document's
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="SheetDocument.Now.set" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Now` is gone, and one clock answers the chord that types the date and the formulas `TODAY` and `NOW`:
+
+```csharp
+sheet.Document.Now = () => moment; // was: sheet.Now = () => moment
+```
+
+(#2212)
+
+### A function of your own answers a `FormulaOperand`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaOperand" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`FormulaFunction.Evaluate` answers a `FormulaOperand`, a value or a reference. A lambda that answers a `SheetValue` stays
+as it is, since a value converts. A method handed over by its name changes its return type (CS0407):
+
+```csharp
+static FormulaOperand Commission(FormulaArguments args) => SheetValue.FromNumber(args.Number(0) * 0.05);
+// was: static SheetValue Commission(FormulaArguments args) => …
+```
+
+A parameter that reads a range as many values says so, `new FormulaParameter("numbers", Reading: FormulaReading.Values)`:
+without it a range is the one cell of it on the formula's own row or column. (#2212)
+
+### A date before 1 March 1900 holds Excel's serial
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? Excel's 1900 calendar in SheetValue" -->
+
+A cell's date is Excel's serial over its whole calendar, in which 1 January 1900 is 1, so a date from January or February
+1900 holds one less than it did, and every later date holds what it held. A date before 1900, which Excel has no serial
+for, stays the text that was typed. (#2212)
 
 ---
 

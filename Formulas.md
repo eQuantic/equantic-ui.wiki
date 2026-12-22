@@ -79,8 +79,56 @@ A formula's value is what Excel computes for it.
 
 `ROUND`, `ROUNDUP`, `ROUNDDOWN` and `TRUNC` round the number as Excel shows it, its fifteen significant digits, so
 `=ROUND(2.675,2)` is 2.68 and `=ROUND(1.005,2)` is 1.01. `MOD` takes the divisor's sign (`=MOD(-3,2)` is 1). A
-function whose answer is infinite gives `#NUM!`, and a negative zero is 0. The functions the later tiers bring
-(statistics with conditions, dates, lookups, the names in each culture) are listed under [What comes next](#what-comes-next).
+function whose answer is infinite gives `#NUM!`, and a negative zero is 0. Statistics with conditions, dates and lookups
+are in [the other tiers](#the-other-tiers).
+
+## The other tiers
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SumIfsFunction" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`FormulaCatalog.Standard` holds 113 functions: the 42 of the first tier and these 71. An app writes nothing for them.
+
+| category | functions |
+|---|---|
+| Conditions | `SUMIF`, `SUMIFS`, `COUNTIF`, `COUNTIFS`, `AVERAGEIF`, `AVERAGEIFS`, `MAXIFS`, `MINIFS` |
+| Statistics | `MEDIAN`, `MODE.SNGL`, `STDEV.S`, `STDEV.P`, `VAR.S`, `VAR.P`, `LARGE`, `SMALL`, `RANK.EQ` |
+| Math | `SUMPRODUCT`, `CEILING.MATH`, `FLOOR.MATH`, `EXP`, `LN`, `LOG`, `LOG10`, `RAND`, `RANDBETWEEN` |
+| Logic | `IFS`, `SWITCH`, `XOR` |
+| Text | `FIND`, `SEARCH`, `SUBSTITUTE`, `REPLACE`, `REPT`, `EXACT`, `VALUE`, `TEXTJOIN`, `PROPER` |
+| Dates | `DATE`, `TIME`, `YEAR`, `MONTH`, `DAY`, `HOUR`, `MINUTE`, `SECOND`, `TODAY`, `NOW`, `WEEKDAY`, `WEEKNUM`, `EDATE`, `EOMONTH`, `DATEDIF`, `DAYS`, `NETWORKDAYS`, `WORKDAY`, `DATEVALUE`, `TIMEVALUE` |
+| Lookup and reference | `VLOOKUP`, `HLOOKUP`, `XLOOKUP`, `MATCH`, `XMATCH`, `INDEX`, `CHOOSE`, `ROW`, `COLUMN`, `ROWS`, `COLUMNS`, `OFFSET`, `INDIRECT` |
+
+Each answers what Excel answers. A workbook that Excel for the web calculated and saved is a fixture of the engine's
+tests, and the few rows where the engine differs are listed there with the reason.
+
+**Conditions.** A criterion is written as in Excel: a value (`"pending"`, `10`), a comparison (`">=10"`, `"<>"&A1`) or a
+pattern, where `?` is one character, `*` any run of them and `~` takes the next one as it is. Text is compared without
+regard to case.
+
+**Dates.** A date is Excel's serial, the days since the start of 1900, so `=DATE(2024,1,31)+1` is the next day and
+`=DATE(2024,3,1)-DATE(2024,1,31)` is 30. Excel counts a 29 February 1900 that never was, and so does the sheet, which
+keeps every serial equal to the workbook's. A date before 1900 is text, as it is in Excel.
+
+**Dice and the clock.** `TODAY`, `NOW`, `RAND`, `RANDBETWEEN`, `OFFSET` and `INDIRECT` are volatile: every step
+recalculates the cells that call them, and what follows those cells. The time is read once a step, so two cells holding
+`=NOW()` always agree.
+
+**Lookups and references.** `OFFSET`, `INDEX` and `INDIRECT` answer a reference, so a range may end in one:
+`=SUM(C1:INDEX(C1:F1,3))` adds three cells. `INDIRECT` reads its text in Excel's own form, in every language. A cell that
+computes the reference it reads waits, inside a step, for the cells of that reference, so no cell ever holds a value
+computed from one the same step changed afterwards.
+
+**Many values at once.** Where a function reads many values, an operator or a function of one value over a range is
+computed for each cell of it, with nothing to confirm by a special key:
+
+| With A1:A3 at `a`, `b`, `a` and B1:B3 at 1, 2, 3 | holds |
+|---|---|
+| `=SUMPRODUCT((A1:A3="a")*B1:B3)` | 4 |
+| `=SUM((A1:A3="a")*B1:B3)` | 4 |
+| `=SUMPRODUCT(1/COUNTIF(A1:A3,A1:A3))`, how many different values | 2 |
+
+Nothing spills: a formula writes its own cell and no other. Anywhere else a range stands for the cell of it on the
+formula's own row or column, so `=LEN(A1:A3)` in D2 is the length of A2.
 
 ## An app's own function
 
@@ -108,6 +156,40 @@ A delegate that throws makes the cell `#VALUE!`, as a user-defined function that
 delegate reading it. Your delegate is write-once C#, so it must stay inside what the browser can run
 ([Supported C# Features](SupportedFeatures)).
 
+### A function over ranges, or one that answers a reference
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="enum FormulaReading" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+A parameter says how its argument is read. `FormulaReading.Value`, the default, is one value, and a range is the cell on
+the formula's own row or column. `Values` is as many as the argument holds, computed cell by cell where it is an
+expression over a range. `Reference` is where the cells are and never what they hold.
+
+```csharp
+var catalog = FormulaCatalog.Standard
+    .With(new FormulaFunction("SPREAD",
+        [new FormulaParameter("numbers", Reading: FormulaReading.Values)],
+        args =>
+        {
+            var numbers = args.Numbers(0);
+            return SheetValue.FromNumber(numbers.Count == 0 ? 0 : numbers.Max() - numbers.Min());
+        }))
+    .With(new FormulaFunction("LASTOF",
+        [new FormulaParameter("cells", Reading: FormulaReading.Reference)],
+        args => args.Reference(0) is { } cells
+            ? FormulaOperand.FromReference(new SheetRange(new CellRef(cells.BottomRow, cells.RightCol)))
+            : SheetValue.FromError(SheetError.Value)));
+```
+
+`=SPREAD(B2:B41)` is the distance between the largest and the smallest, `=SPREAD(B2:B41*2)` twice that, and
+`=SUM(LASTOF(C1:E1),10)` reads E1 and follows it. A function answers a `SheetValue`, which converts, or a reference from
+`FormulaOperand.FromReference`. A function that is not `Volatile` may only answer cells one of its arguments names:
+nothing would recalculate any other, so its cell holds `#REF!`.
+
+Several parameters that repeat at the end repeat together, in turn, as the pairs of `SUMIFS` do. An argument is evaluated
+when your delegate first reads it, and never when it does not, so a function that chooses, as `IF` does, computes only
+what it chose. `args.Now` is the step's moment and `args.NextRandom()` the calculator's dice, for a function you declare
+`Volatile: true`.
+
 ## Stored in Excel's form, shown in the culture's
 
 A cell holds a formula in Excel's own form: `.` as the decimal separator, `,` between arguments, `TRUE` and `FALSE`,
@@ -117,16 +199,41 @@ formula typed in that form is stored in Excel's:
 | the culture | typed and shown | stored |
 |---|---|---|
 | `en-US` | `=SUM(1.5,2)` | `=SUM(1.5,2)` |
-| `pt-BR` | `=SUM(1,5;2)` | `=SUM(1.5,2)` |
-| `de-DE` | `=IF(WAHR;1,5;0)` | `=IF(TRUE,1.5,0)` |
+| `pt-BR` | `=MOD(7,5;2)` | `=MOD(7.5,2)` |
+| `de-DE` | `=MAX(WAHR;1,5)` | `=MAX(TRUE,1.5)` |
 | `en-PT` | `=SUM(1,5;2)` | `=SUM(1.5,2)` |
 
 The decimal separator and the separator between arguments are the culture's own (the list separator of its
 `TextInfo`, which crosses to the browser with the rest of the culture's data), and the words for true and false are
 the ones the sheet already reads. So a sheet holds the same formulas and computes the same values whatever culture
-reads it, and a value never changes meaning when the page's culture does. The function names stay in English for now.
+reads it, and a value never changes meaning when the page's culture does.
 
 Where a culture's list separator is its own decimal separator (.NET's `en-PT` writes a comma for both), the arguments are separated by a semicolon, as Excel does where the two would collide: `=SUM(1,5;2)`. When the sheet's words for true and false change (the component hands the app's language once it builds), every formula is recalculated, since a formula writes a boolean as text, and reads one from text, in those words.
+
+### The functions' names in the page's language
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaNames" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+The functions are named as Excel names them in Brazilian Portuguese, Spanish, French and German, in the cell's editor, in
+the formula bar, in the list of names and in the argument hint. The cell keeps the English name.
+
+| the page's language | typed and shown | stored |
+|---|---|---|
+| `pt-BR` | `=SOMA(1,5;2)` | `=SUM(1.5,2)` |
+| `es-ES` | `=SUMA(1,5;2)` | `=SUM(1.5,2)` |
+| `fr-FR` | `=SOMME(1,5;2)` | `=SUM(1.5,2)` |
+| `de-DE` | `=WENN(WAHR;1,5;0)` | `=IF(TRUE,1.5,0)` |
+| `en-US`, and every other language | `=SUM(1.5,2)` | `=SUM(1.5,2)` |
+
+- An English name is read in every language and shown in the page's, so a formula copied from a page in English works:
+  `=SUM(1;2)` typed in pt-BR is shown as `=SOMA(1;2)`.
+- The language is the page's (`CurrentUICulture`), and the separators are its number format's (`CurrentCulture`), as
+  .NET keeps them apart.
+- An app's own function keeps the name you gave it, in every language. Where that name is what a language calls a
+  built-in, yours keeps it: with an app's `SOMA` in the catalogue, `=SUM(1,2)` is shown as `=SUM(1;2)` in pt-BR.
+- What your code writes (`SetCell`) is Excel's own form, English names included, in every language: `=SOMA(1,2)` written
+  that way is `#NAME?`.
+- The error codes stay in English, and a page in European Portuguese shows the English names.
 
 ## Errors and cycles
 
@@ -151,6 +258,18 @@ recalculates in 62 ms in .NET and 215 ms in the browser, held by tests that fail
 
 A formula your loading code writes with the value it is given (`SetValue`, a workbook's cached result) is followed
 by later changes as one that was computed.
+
+### The sheet's clock and dice
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetRecalculation" src="src/eQuantic.UI.Sheet" -->
+
+`TODAY` and `NOW` read the document's clock, the same one the chord that types today's date reads, and `RAND` and
+`RANDBETWEEN` the calculator's dice. Both are yours to replace, in a test or in a sheet that must show a past day:
+
+```csharp
+var ledger = new SheetController(calculator: new FormulaCalculator(random: () => 0.5));
+ledger.Document.Now = () => new DateTime(2024, 1, 31, 12, 0, 0);
+```
 
 ## References that follow the grid
 
@@ -272,17 +391,10 @@ in the change's design.
 
 ## What comes next
 
-This page describes the first release of the engine. The rest of slice 7 of the
-[spreadsheet's plan](https://github.com/eQuantic/equantic-ui/blob/main/docs/SPREADSHEET-PLAN.md) follows in later
-releases, and this page grows with each:
-
-- **More functions (7e and 7f):** statistics, logic and text with conditions (`SUMIFS`, `COUNTIF`, `TEXTJOIN`), then
-  dates, lookups and references (`VLOOKUP`, `EDATE`, `OFFSET`). Until then, a name the catalogue does not hold is
-  `#NAME?`, and the `DATE` functions are among them.
-- **Names in the culture (7g):** `=SOMA(1,5;2)` in pt-BR, stored as `=SUM(1.5,2)`.
-
-Several sheets, named ranges, number formats and the XLSX file are other slices; the formulas of one sheet are what
-this page covers.
+A name the catalogue does not hold is `#NAME?`: arrays that spill over their neighbours (`FILTER`, `UNIQUE`) are not
+computed. Several sheets, named ranges, number formats and the XLSX file are other slices of the
+[spreadsheet's plan](https://github.com/eQuantic/equantic-ui/blob/main/docs/SPREADSHEET-PLAN.md). This page covers the
+formulas of one sheet.
 
 ## Related
 

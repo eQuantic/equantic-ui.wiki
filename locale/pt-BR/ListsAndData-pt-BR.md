@@ -103,14 +103,14 @@ public sealed class Banner : Sliver
 - `SliverGeometry Layout(SliverConstraints, SliverContext)` declara a extensão do sliver e o que ele constrói.
 - `VisualNode Build(SliverConstraints, SliverContext)` o constrói.
 - `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` é o que a área entrega. `Overlap` é quanto do início da viewport os cabeçalhos fixados antes do sliver mantêm coberto: um cabeçalho próprio que se fixa fica sob eles ao se fixar nesse valor.
-- `SliverContext(Theme)` é entregue junto das constraints a todo `Layout` e `Build`, o mesmo para todo sliver da área: o tema em que a área constrói, do qual a extensão de um sliver pode depender, como a altura da toolbar de uma barra é a do tema. Um sliver que guarda outros chama os deles com o contexto que recebeu.
+- `SliverContext(Theme)` é entregue junto das constraints a todo `Layout` e `Build`, o mesmo para todo sliver da área: o tema em que a área constrói, do qual a extensão de um sliver pode depender, como a altura da toolbar de uma barra é a do tema. Um sliver que guarda outro chama os dele com o contexto que recebeu, e um que guarda vários entrega a cada um o seu próprio contexto ([abaixo](#um-sliver-seu-que-guarda-vários)).
 - `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt, MaxScrollObstructionExtent, Inner)` é o que o sliver responde. `MaxScrollObstructionExtent` é quanto do início da viewport o sliver mantém coberto por mais que a área role (um cabeçalho fixado responde o seu `minExtent`), e a área o soma ao `Overlap` dos slivers seguintes. `Inner` são as geometrias dos slivers que um grupo posicionou. Os três últimos têm valor padrão, então um sliver que não tem nenhum deles não diz nada.
 
 A área só constrói de novo quando a faixa construída de um sliver se move, a de um dentro de um grupo inclusive.
 
 `ListView` é um `CustomScrollView` de um só `SliverList`.
 
-A diferença do Flutter: o protocolo roda na passagem de build da área de rolagem, a partir do deslocamento e da viewport que o frame realizado informa, não no layout. Uma lista cujos itens se medem sozinhos não é suportada. Caixas vêm a seguir.
+A diferença do Flutter: o protocolo roda na passagem de build da área de rolagem, a partir do deslocamento e da viewport que o frame realizado informa, não no layout. Uma lista cujos itens se medem sozinhos não é suportada. Uma caixa que se mede sozinha, uma por vez entre as listas, é um [`SliverToBoxAdapter`](#slivertoboxadapter-uma-caixa-da-altura-do-seu-conteúdo).
 
 ### A largura que um sliver recebe
 
@@ -181,6 +181,56 @@ public sealed class ByBreakpoint : SliverGridDelegate
 
 As diferenças do Flutter. O delegate de extensão máxima conta `ceil((W + s) / (M + s))` colunas, onde o Flutter 3.50.3 conta `ceil(W / (M + s))` e não limita nada: no último espaçamento abaixo de cada múltiplo de `M + s`, o múltiplo incluído, o Flutter desenha ladrilhos mais largos que o máximo que o nome declara, e no caso de 630 pontos acima desenha três colunas de 203,33. Sem espaçamento as duas contagens são uma só. E, como em todo sliver, a janela é encontrada na passagem de build da área de rolagem, não no layout.
 
+## SliverToBoxAdapter: uma caixa da altura do seu conteúdo
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverToBoxAdapter" src="src/eQuantic.UI.Components" -->
+
+`SliverToBoxAdapter(child)` põe qualquer caixa entre os slivers de um `CustomScrollView`: um campo de busca, uma nota, uma imagem com a sua legenda. A caixa ocupa a largura toda da área e tem a altura do que contém, e você não declara altura nenhuma. Os slivers depois dela começam onde ela termina, e a acompanham quando ela muda de tamanho: uma imagem que carrega, uma seção que se abre, uma janela que se estreita.
+
+```csharp
+// Uma nota entre duas listas. Ninguém diz que altura ela tem.
+CustomScrollView(
+    slivers:
+    [
+        new SliverList(count: waypoints.Count, itemBuilder: i => WaypointRow(waypoints[i]), itemExtent: 56),
+        new SliverToBoxAdapter(Column(gap: Space.S3, children: [Text(note.Title, TypeRole.Title), Text(note.Body)])),
+        new SliverList(count: sightings.Count, itemBuilder: i => SightingRow(sightings[i]), itemExtent: 40),
+    ],
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)
+```
+
+**O que está sendo lido fica no lugar.** Quando muda de tamanho uma caixa que está inteira acima do deslocamento da área, o deslocamento muda junto, então a linha no topo da área continua no topo. Quando a caixa está à vista, o deslocamento fica onde está, então o que foi pressionado continua sob o ponteiro. Na web nenhum frame mostra o conteúdo deslocado. O Photon desenha um frame com ele deslocado e o repõe no seguinte.
+
+**Ela continua construída.** A caixa é construída sempre que o seu pai é, onde quer que a rolagem esteja, então o que foi digitado nela está lá na volta. Um `SliverMainAxisGroup` fora da área e do seu cache não constrói nada, nem as suas caixas, e ainda conta a última altura delas. Para muitos itens use um `SliverList`, que constrói só os que estão à vista.
+
+**O primeiro build.** Uma altura é conhecida depois que a caixa passou pelo layout, e até lá conta como 0. Uma página servida antes de o navegador medir qualquer coisa contém a caixa inteira e constrói os slivers depois dela como se ela não estivesse ali, o que dá algumas linhas a mais do que as que aparecem e nunca a menos, e o cliente corrige isso no primeiro frame.
+
+**A sua key.** Onde slivers são inseridos ou removidos antes de uma caixa, dê uma `key` à caixa. A altura e o estado dela seguem a key, e sem key seguem a posição da caixa entre os slivers.
+
+### Um sliver seu que guarda vários
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverContext.At(int index" src="src/eQuantic.UI.Components" -->
+
+Um sliver do próprio app que guarda mais de um entrega a cada um o seu próprio contexto, `context.At(index, sliver)`, no `Layout` e no `Build`. É ali que a área guarda a altura de uma caixa, então duas caixas com o mesmo contexto dividiriam um só número, e a área recusa isso com uma exceção que nomeia a chamada. O `SliverMainAxisGroup` já faz isso.
+
+```csharp
+// Um sliver que mostra um dos dois que guarda: cada um no seu lugar, então cada caixa mantém a sua altura.
+public sealed class Either(bool first, Sliver one, Sliver other) : Sliver
+{
+    private Sliver Shown => first ? one : other;
+    private int Index => first ? 0 : 1;
+
+    public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context) =>
+        Shown.Layout(constraints, context.At(Index, Shown));
+
+    public override VisualNode Build(SliverConstraints constraints, SliverContext context) =>
+        Shown.Build(constraints, context.At(Index, Shown));
+}
+```
+
+As diferenças do Flutter. Quando uma caixa muda de tamanho acima do deslocamento, o adapter do Flutter deixa o que está sendo lido saltar pela diferença, e aqui fica no lugar. Uma largura que a caixa declara vale, onde o Flutter estica a caixa por cima dela. E, como a janela de todo sliver é encontrada na passagem de build da área de rolagem, uma altura chega um build depois do primeiro layout da caixa.
+
 ## SliverPersistentHeader, SliverMainAxisGroup e SliverAppBar: cabeçalhos que se fixam e se recolhem
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
@@ -232,7 +282,7 @@ new SliverPersistentHeader(
     maxExtent: 96, minExtent: 48, pinned: true)
 ```
 
-O sliver próprio de um app recebe o `SliverContext` da área junto das constraints, e o repassa aos slivers que guarda:
+O sliver próprio de um app recebe o `SliverContext` da área junto das constraints, e o repassa ao sliver que guarda, ou a [vários](#um-sliver-seu-que-guarda-vários) com um lugar para cada um:
 
 ```csharp
 // A sliver that wraps another: the context it was given goes down with the constraints.

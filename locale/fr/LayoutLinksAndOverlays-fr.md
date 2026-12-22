@@ -129,6 +129,45 @@ Sur le web, tout cela ne rapporte quelque chose que grâce à deux choses :
   hydratée porterait chaque nœud marqué sans observer jusqu'à un re-rendu ultérieur, ce qui, sur une
   page où rien d'autre ne change jamais, est jamais.
 
+## Savoir à quelle taille quelque chose a été disposé
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class Measured" src="src/eQuantic.UI.Primitives" -->
+
+Un composant est construit avant tout layout, donc la hauteur d'un paragraphe réparti sur plusieurs lignes ou d'un formulaire est un nombre qu'il devrait inventer. `Measured(child, onChanged)` le lui dit : la `Size` à laquelle l'enfant a été disposé, dès qu'elle est connue et de nouveau à chaque changement de sa largeur ou de sa hauteur.
+
+```csharp
+Column(gap: Space.S2, children:
+[
+    Text(_long ? "A long read" : "A short read", TypeRole.Label),
+    Measured(Text(article.Body), size => SetState(() => _long = size.Height > 1200)),
+])
+```
+
+- La taille est celle du layout, fractions comprises, et une transformation autour de l'enfant ne la change pas.
+- Rien n'est rapporté tant que l'enfant ne passe pas par le layout : dans une page rendue sur le serveur, ou dans une partie de la page qui n'est pas affichée.
+- Transparent au layout : il ne prend pas de place et ne dessine rien.
+- Une taille arrive après le layout qui l'a produite, donc ce que le callback change apparaît dans un frame ultérieur, et il ne doit pas changer la taille qu'on lui a dite, sinon chaque rapport en demande un autre. Un layout qui doit être juste dans le même frame relève d'un layout sur mesure.
+
+Dans un `CustomScrollView`, [`SliverToBoxAdapter`](ListsAndData-fr#slivertoboxadapter--une-boîte-aussi-haute-que-son-contenu) mesure pour vous une boîte entre les listes.
+
+### Garder en place ce qu'on lit pendant que quelque chose grandit au-dessus
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float" src="src/eQuantic.UI.Primitives" -->
+
+Une messagerie qui charge d'anciens messages au-dessus de ceux en vue ne doit pas les pousser vers le bas. `ScrollView` reçoit `offsetCorrection`, de combien le contenu au-dessus a grandi jusqu'ici, sous forme de total cumulé : la vue déplace son décalage de chaque changement de ce total, une fois, dans le frame qui dessine le changement. La valeur avec laquelle la vue est dessinée la première fois ne déplace rien, et un défilement en cours continue vers le même contenu.
+
+```csharp
+// D'anciens messages arrivent au-dessus : le décalage change de leur hauteur, et ce qu'on lit reste où il est.
+ScrollView(
+    Column(children:
+    [
+        Measured(Column(children: [.. older.Select(Bubble)]), size => SetState(() => _above = size.Height)),
+        Column(children: [.. recent.Select(Bubble)]),
+    ]),
+    height: SizeValue.Fill,
+    offsetCorrection: _above)
+```
+
 ## Où un lien laisse le lecteur
 
 *Depuis **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->

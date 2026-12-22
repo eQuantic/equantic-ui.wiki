@@ -102,14 +102,14 @@ public sealed class Banner : Sliver
 - `SliverGeometry Layout(SliverConstraints, SliverContext)` states the sliver's extent and what it builds.
 - `VisualNode Build(SliverConstraints, SliverContext)` builds it.
 - `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` is what the view hands in. `Overlap` is how much of the viewport's start the pinned headers before the sliver keep covered: a header of your own that pins stays under them by pinning at it.
-- `SliverContext(Theme)` is handed beside the constraints to every `Layout` and `Build`, the same for every sliver of the view: the theme the view builds in, which a sliver's extent may depend on, as a bar's toolbar height is the theme's. A sliver that holds others calls theirs with the context it was given.
+- `SliverContext(Theme)` is handed beside the constraints to every `Layout` and `Build`, the same for every sliver of the view: the theme the view builds in, which a sliver's extent may depend on, as a bar's toolbar height is the theme's. A sliver that holds another calls its with the context it was given, and one that holds several hands each a context of its own ([below](#a-sliver-of-your-own-that-holds-several)).
 - `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt, MaxScrollObstructionExtent, Inner)` is what the sliver answers. `MaxScrollObstructionExtent` is how much of the viewport's start the sliver keeps covered however far the view scrolls (a pinned header answers its `minExtent`), and the view adds it to the `Overlap` of the slivers after it. `Inner` is the geometries of the slivers a group laid out. The last three default, so a sliver that has none of them says nothing.
 
 The view builds again only when a sliver's built range moves, one inside a group included.
 
 `ListView` is a `CustomScrollView` of one `SliverList`.
 
-The difference from Flutter: the protocol runs in the scroll view's build pass, from the offset and viewport the realized frame reports, not in layout. A list whose items measure themselves is not supported. Boxes come next.
+The difference from Flutter: the protocol runs in the scroll view's build pass, from the offset and viewport the realized frame reports, not in layout. A list whose items measure themselves is not supported. A box that measures itself, one at a time between the lists, is a [`SliverToBoxAdapter`](#slivertoboxadapter-a-box-as-tall-as-its-content).
 
 ### The width a sliver is handed
 
@@ -180,6 +180,56 @@ public sealed class ByBreakpoint : SliverGridDelegate
 
 The differences from Flutter. The maximum-extent delegate counts `ceil((W + s) / (M + s))` columns, where Flutter 3.50.3 counts `ceil(W / (M + s))` and clamps nothing: in the last spacing below each multiple of `M + s`, the multiple included, Flutter draws tiles wider than the maximum its name states, and in the 630-point case above it draws three columns of 203.33. With no spacing the two counts are one. And, as for every sliver, the window is found in the scroll view's build pass, not in layout.
 
+## SliverToBoxAdapter: a box as tall as its content
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverToBoxAdapter" src="src/eQuantic.UI.Components" -->
+
+`SliverToBoxAdapter(child)` puts any box between the slivers of a `CustomScrollView`: a search field, a note, a picture with its caption. The box lies across the whole width of the view and is as tall as what it holds, and you state no height. The slivers after it start where it ends, and follow it when it resizes: an image that loads, a section that opens, a window made narrower.
+
+```csharp
+// A note between two lists. Nobody says how tall it is.
+CustomScrollView(
+    slivers:
+    [
+        new SliverList(count: waypoints.Count, itemBuilder: i => WaypointRow(waypoints[i]), itemExtent: 56),
+        new SliverToBoxAdapter(Column(gap: Space.S3, children: [Text(note.Title, TypeRole.Title), Text(note.Body)])),
+        new SliverList(count: sightings.Count, itemBuilder: i => SightingRow(sightings[i]), itemExtent: 40),
+    ],
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)
+```
+
+**What is being read stays put.** When a box that lies wholly above the view's offset resizes, the offset moves with it, so the row at the top of the view stays at the top. When the box is in view, the offset stays where it is, so what was pressed stays under the pointer. On the web no frame shows the content moved. Photon draws one frame with it moved and puts it back in the next.
+
+**It stays built.** The box is built whenever its parent builds, wherever the view has scrolled to, so what was typed in it is there on the way back. A `SliverMainAxisGroup` out of the view and its cache builds nothing, its boxes included, and still counts their last height. For many items take a `SliverList`, which builds only the ones in view.
+
+**The first build.** A height is known once the box has been laid out, and until then it counts as 0. A page served before the browser measured anything holds the box whole and builds the slivers after it as if it were not there, which is a few more rows than show and never fewer, and the client corrects it on its first frame.
+
+**Its key.** Where slivers are inserted or removed before a box, give the box a `key`. Its height and its state follow the key, and with no key they follow the box's position among the slivers.
+
+### A sliver of your own that holds several
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverContext.At(int index" src="src/eQuantic.UI.Components" -->
+
+A sliver of the app's own that holds more than one hands each its own context, `context.At(index, sliver)`, to `Layout` and to `Build`. It is where the view keeps the height of a box, so two boxes handed the same context would share one number, and the view refuses that with an exception that names the call. `SliverMainAxisGroup` already does it.
+
+```csharp
+// A sliver that shows one of the two it holds: each at a place of its own, so each box keeps its own height.
+public sealed class Either(bool first, Sliver one, Sliver other) : Sliver
+{
+    private Sliver Shown => first ? one : other;
+    private int Index => first ? 0 : 1;
+
+    public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context) =>
+        Shown.Layout(constraints, context.At(Index, Shown));
+
+    public override VisualNode Build(SliverConstraints constraints, SliverContext context) =>
+        Shown.Build(constraints, context.At(Index, Shown));
+}
+```
+
+The differences from Flutter. When a box resizes above the offset, Flutter's adapter lets what is being read jump by the difference, and here it stays. A width the box states stands, where Flutter stretches the box over it. And, as the window of every sliver is found in the scroll view's build pass, a height arrives one build after the box is first laid out.
+
 ## SliverPersistentHeader, SliverMainAxisGroup and SliverAppBar: headers that pin and collapse
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
@@ -231,7 +281,7 @@ new SliverPersistentHeader(
     maxExtent: 96, minExtent: 48, pinned: true)
 ```
 
-An app's own sliver receives the view's `SliverContext` beside its constraints, and passes it on to the slivers it holds:
+An app's own sliver receives the view's `SliverContext` beside its constraints, and passes it on to the sliver it holds, or to [several](#a-sliver-of-your-own-that-holds-several) with a place for each:
 
 ```csharp
 // A sliver that wraps another: the context it was given goes down with the constraints.

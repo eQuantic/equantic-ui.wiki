@@ -132,6 +132,45 @@ Im Web sorgen zwei Dinge dafür, dass irgendetwas davon überhaupt etwas meldet:
   frisch hydrierte Seite trüge jeden markierten Knoten ohne Observer bis zu einem späteren
   Neurendern, was auf einer Seite, auf der sich sonst nie etwas ändert, nie ist.
 
+## Wissen, wie groß etwas angeordnet wurde
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class Measured" src="src/eQuantic.UI.Primitives" -->
+
+Eine Komponente baut, bevor irgendetwas angeordnet ist, also ist die Höhe eines umbrochenen Absatzes oder eines Formulars eine Zahl, die sie erfinden müsste. `Measured(child, onChanged)` sagt sie ihr: die `Size`, in der das Kind angeordnet wurde, sobald sie bekannt ist und erneut bei jeder Änderung seiner Breite oder Höhe.
+
+```csharp
+Column(gap: Space.S2, children:
+[
+    Text(_long ? "A long read" : "A short read", TypeRole.Label),
+    Measured(Text(article.Body), size => SetState(() => _long = size.Height > 1200)),
+])
+```
+
+- Die Größe ist die des Layouts, mit Nachkommastellen, und eine Transformation um das Kind ändert sie nicht.
+- Nichts wird gemeldet, solange das Kind nicht angeordnet ist: auf einer Seite, die auf dem Server gerendert wird, oder in einem Teil der Seite, der nicht angezeigt wird.
+- Layout-transparent: Es nimmt keinen Platz ein und zeichnet nichts.
+- Eine Größe kommt nach dem Layout an, das sie erzeugt hat, also erscheint, was der Callback ändert, in einem späteren Frame, und er darf die gemeldete Größe nicht ändern, sonst verlangt jede Meldung eine weitere. Ein Layout, das im selben Frame stimmen muss, ist Sache eines eigenen Layouts.
+
+In einem `CustomScrollView` misst [`SliverToBoxAdapter`](ListsAndData-de#slivertoboxadapter-eine-box-so-hoch-wie-ihr-inhalt) eine Box zwischen den Listen für Sie.
+
+### Das Gelesene halten, während darüber etwas wächst
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float" src="src/eQuantic.UI.Primitives" -->
+
+Ein Chat, der ältere Nachrichten über den sichtbaren lädt, darf diese nicht nach unten schieben. `ScrollView` nimmt `offsetCorrection`, um wie viel der Inhalt darüber bisher gewachsen ist, als laufende Summe: Die Ansicht verschiebt ihren Versatz um jede Änderung dieser Summe, einmal, in dem Frame, der die Änderung zeichnet. Der Wert, mit dem die Ansicht zum ersten Mal gezeichnet wird, verschiebt nichts, und ein laufendes Scrollen geht zum selben Inhalt weiter.
+
+```csharp
+// Ältere Nachrichten kommen darüber an: Der Versatz ändert sich um ihre Höhe, und was gelesen wird, bleibt, wo es ist.
+ScrollView(
+    Column(children:
+    [
+        Measured(Column(children: [.. older.Select(Bubble)]), size => SetState(() => _above = size.Height)),
+        Column(children: [.. recent.Select(Bubble)]),
+    ]),
+    height: SizeValue.Fill,
+    offsetCorrection: _above)
+```
+
 ## Wo ein Link die Leserin zurücklässt
 
 *Seit **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->

@@ -106,14 +106,14 @@ public sealed class Banner : Sliver
 - `SliverGeometry Layout(SliverConstraints, SliverContext)` déclare l'étendue du sliver et ce qu'il construit.
 - `VisualNode Build(SliverConstraints, SliverContext)` le construit.
 - `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` est ce que la vue remet. `Overlap` est la part du début du viewport que les en-têtes épinglés avant le sliver gardent couverte : un en-tête à soi qui s'épingle reste sous eux en s'épinglant à cette valeur.
-- `SliverContext(Theme)` est remis à tout `Layout` et `Build` avec les constraints, le même pour tous les slivers de la vue : le thème dans lequel la vue construit, dont l'étendue d'un sliver peut dépendre, comme la hauteur de la toolbar d'une barre est celle du thème. Un sliver qui en contient d'autres appelle les leurs avec le contexte qu'il a reçu.
+- `SliverContext(Theme)` est remis à tout `Layout` et `Build` avec les constraints, le même pour tous les slivers de la vue : le thème dans lequel la vue construit, dont l'étendue d'un sliver peut dépendre, comme la hauteur de la toolbar d'une barre est celle du thème. Un sliver qui en contient un autre appelle les siens avec le contexte qu'il a reçu, et un sliver qui en contient plusieurs donne à chacun un contexte propre ([plus bas](#un-sliver-à-vous-qui-en-contient-plusieurs)).
 - `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt, MaxScrollObstructionExtent, Inner)` est ce que le sliver répond. `MaxScrollObstructionExtent` est la part du début du viewport que le sliver garde couverte, aussi loin que la vue défile (un en-tête épinglé répond son `minExtent`), et la vue l'ajoute à l'`Overlap` des slivers suivants. `Inner` est la géométrie des slivers qu'un groupe a disposés. Les trois derniers ont une valeur par défaut : un sliver qui n'en a aucun n'en dit rien.
 
 La vue ne reconstruit que lorsque la plage construite d'un sliver bouge, celle d'un sliver dans un groupe comprise.
 
 `ListView` est un `CustomScrollView` d'un seul `SliverList`.
 
-La différence avec Flutter : le protocole s'exécute dans la passe de build de la vue de défilement, à partir du décalage et du viewport que rapporte le frame réalisé, pas dans le layout. Une liste dont les éléments se mesurent eux-mêmes n'est pas prise en charge. Les boîtes viennent ensuite.
+La différence avec Flutter : le protocole s'exécute dans la passe de build de la vue de défilement, à partir du décalage et du viewport que rapporte le frame réalisé, pas dans le layout. Une liste dont les éléments se mesurent eux-mêmes n'est pas prise en charge. Une boîte qui se mesure elle-même, une à la fois entre les listes, est un [`SliverToBoxAdapter`](#slivertoboxadapter--une-boîte-aussi-haute-que-son-contenu).
 
 ### La largeur que reçoit un sliver
 
@@ -184,6 +184,56 @@ public sealed class ByBreakpoint : SliverGridDelegate
 
 Les différences avec Flutter. Le delegate d'étendue maximale compte `ceil((W + s) / (M + s))` colonnes, là où Flutter 3.50.3 compte `ceil(W / (M + s))` et ne borne rien : dans le dernier espacement sous chaque multiple de `M + s`, le multiple compris, Flutter dessine des carreaux plus larges que le maximum que son nom déclare, et dans le cas de 630 points ci-dessus il dessine trois colonnes de 203,33. Sans espacement, les deux comptes n'en font qu'un. Et, comme pour tout sliver, la fenêtre se trouve dans la passe de build de la vue de défilement, pas dans le layout.
 
+## SliverToBoxAdapter : une boîte aussi haute que son contenu
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverToBoxAdapter" src="src/eQuantic.UI.Components" -->
+
+`SliverToBoxAdapter(child)` place n'importe quelle boîte entre les slivers d'un `CustomScrollView` : un champ de recherche, une note, une image et sa légende. La boîte occupe toute la largeur de la vue et a la hauteur de ce qu'elle contient, et vous n'indiquez aucune hauteur. Les slivers qui la suivent commencent là où elle finit, et la suivent quand elle change de taille : une image qui se charge, une section qui s'ouvre, une fenêtre rétrécie.
+
+```csharp
+// Une note entre deux listes. Personne ne dit quelle hauteur elle a.
+CustomScrollView(
+    slivers:
+    [
+        new SliverList(count: waypoints.Count, itemBuilder: i => WaypointRow(waypoints[i]), itemExtent: 56),
+        new SliverToBoxAdapter(Column(gap: Space.S3, children: [Text(note.Title, TypeRole.Title), Text(note.Body)])),
+        new SliverList(count: sightings.Count, itemBuilder: i => SightingRow(sightings[i]), itemExtent: 40),
+    ],
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)
+```
+
+**Ce qu'on lit reste en place.** Quand une boîte située entièrement au-dessus du décalage de la vue change de taille, le décalage change avec elle, donc la ligne en haut de la vue reste en haut. Quand la boîte est en vue, le décalage reste où il est, donc ce qui a été pressé reste sous le pointeur. Sur le web, aucun frame ne montre le contenu déplacé. Photon dessine un frame où il est déplacé et le remet en place au suivant.
+
+**Elle reste construite.** La boîte est construite chaque fois que son parent l'est, où que soit le défilement, donc ce qu'on y a tapé est là au retour. Un `SliverMainAxisGroup` hors de la vue et de son cache ne construit rien, pas même ses boîtes, et compte toujours leur dernière hauteur. Pour de nombreux éléments, prenez un `SliverList`, qui ne construit que ceux en vue.
+
+**Le premier build.** Une hauteur est connue une fois la boîte passée par le layout, et jusque-là elle compte pour 0. Une page servie avant que le navigateur ait rien mesuré contient la boîte entière et construit les slivers qui la suivent comme si elle n'était pas là, ce qui fait quelques lignes de plus que celles qu'on voit et jamais moins, et le client corrige cela à son premier frame.
+
+**Sa key.** Là où des slivers sont insérés ou retirés avant une boîte, donnez une `key` à la boîte. Sa hauteur et son état suivent la key, et sans key ils suivent la position de la boîte parmi les slivers.
+
+### Un sliver à vous qui en contient plusieurs
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverContext.At(int index" src="src/eQuantic.UI.Components" -->
+
+Un sliver propre à l'app qui en contient plus d'un donne à chacun son propre contexte, `context.At(index, sliver)`, dans `Layout` et dans `Build`. C'est là que la vue garde la hauteur d'une boîte, donc deux boîtes au même contexte partageraient un seul nombre, et la vue le refuse avec une exception qui nomme l'appel. `SliverMainAxisGroup` le fait déjà.
+
+```csharp
+// Un sliver qui montre l'un des deux qu'il contient : chacun à sa propre place, donc chaque boîte garde sa hauteur.
+public sealed class Either(bool first, Sliver one, Sliver other) : Sliver
+{
+    private Sliver Shown => first ? one : other;
+    private int Index => first ? 0 : 1;
+
+    public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context) =>
+        Shown.Layout(constraints, context.At(Index, Shown));
+
+    public override VisualNode Build(SliverConstraints constraints, SliverContext context) =>
+        Shown.Build(constraints, context.At(Index, Shown));
+}
+```
+
+Les différences avec Flutter. Quand une boîte change de taille au-dessus du décalage, l'adapter de Flutter laisse ce qu'on lit sauter de la différence, et ici cela reste en place. Une largeur que la boîte indique tient, là où Flutter étire la boîte par-dessus. Et, comme la fenêtre de tout sliver se trouve dans la passe de build de la vue de défilement, une hauteur arrive un build après le premier layout de la boîte.
+
 ## SliverPersistentHeader, SliverMainAxisGroup et SliverAppBar : des en-têtes qui s'épinglent et se réduisent
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
@@ -235,7 +285,7 @@ new SliverPersistentHeader(
     maxExtent: 96, minExtent: 48, pinned: true)
 ```
 
-Le sliver propre d'une app reçoit le `SliverContext` de la vue avec ses constraints, et le transmet aux slivers qu'il contient :
+Le sliver propre d'une app reçoit le `SliverContext` de la vue avec ses constraints, et le transmet au sliver qu'il contient, ou à [plusieurs](#un-sliver-à-vous-qui-en-contient-plusieurs) avec une place pour chacun :
 
 ```csharp
 // A sliver that wraps another: the context it was given goes down with the constraints.

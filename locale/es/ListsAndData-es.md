@@ -105,14 +105,14 @@ public sealed class Banner : Sliver
 - `SliverGeometry Layout(SliverConstraints, SliverContext)` declara la extensión del sliver y lo que construye.
 - `VisualNode Build(SliverConstraints, SliverContext)` lo construye.
 - `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` es lo que la vista entrega. `Overlap` es cuánto del inicio del viewport mantienen cubierto las cabeceras fijadas antes del sliver: una cabecera propia que se fija queda debajo de ellas al fijarse en ese valor.
-- `SliverContext(Theme)` se entrega junto a las constraints a todo `Layout` y `Build`, el mismo para todos los slivers de la vista: el tema en el que la vista construye, del que la extensión de un sliver puede depender, como la altura de la toolbar de una barra es la del tema. Un sliver que contiene otros llama a los suyos con el contexto que recibió.
+- `SliverContext(Theme)` se entrega junto a las constraints a todo `Layout` y `Build`, el mismo para todos los slivers de la vista: el tema en el que la vista construye, del que la extensión de un sliver puede depender, como la altura de la toolbar de una barra es la del tema. Un sliver que contiene otro llama a los suyos con el contexto que recibió, y uno que contiene varios entrega a cada uno un contexto propio ([abajo](#un-sliver-propio-que-contiene-varios)).
 - `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt, MaxScrollObstructionExtent, Inner)` es lo que el sliver responde. `MaxScrollObstructionExtent` es cuánto del inicio del viewport mantiene cubierto el sliver por mucho que la vista se desplace (una cabecera fijada responde su `minExtent`), y la vista lo suma al `Overlap` de los slivers siguientes. `Inner` son las geometrías de los slivers que un grupo colocó. Los tres últimos tienen valor por defecto, así que un sliver que no tiene ninguno no dice nada.
 
 La vista solo construye de nuevo cuando el rango construido de un sliver se mueve, también el de uno dentro de un grupo.
 
 `ListView` es un `CustomScrollView` de un solo `SliverList`.
 
-La diferencia con Flutter: el protocolo corre en la pasada de build de la vista de desplazamiento, a partir del desplazamiento y del viewport que informa el frame realizado, no en el layout. Una lista cuyos elementos se miden solos no está soportada. Las cajas vienen después.
+La diferencia con Flutter: el protocolo corre en la pasada de build de la vista de desplazamiento, a partir del desplazamiento y del viewport que informa el frame realizado, no en el layout. Una lista cuyos elementos se miden solos no está soportada. Una caja que se mide sola, de una en una entre las listas, es un [`SliverToBoxAdapter`](#slivertoboxadapter-una-caja-tan-alta-como-su-contenido).
 
 ### El ancho que recibe un sliver
 
@@ -183,6 +183,56 @@ public sealed class ByBreakpoint : SliverGridDelegate
 
 Las diferencias con Flutter. El delegate de extensión máxima cuenta `ceil((W + s) / (M + s))` columnas, donde Flutter 3.50.3 cuenta `ceil(W / (M + s))` y no limita nada: en el último espaciado por debajo de cada múltiplo de `M + s`, el múltiplo incluido, Flutter dibuja baldosas más anchas que el máximo que su nombre declara, y en el caso de 630 puntos de arriba dibuja tres columnas de 203,33. Sin espaciado las dos cuentas son una. Y, como en todo sliver, la ventana se halla en la pasada de build de la vista de desplazamiento, no en el layout.
 
+## SliverToBoxAdapter: una caja tan alta como su contenido
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverToBoxAdapter" src="src/eQuantic.UI.Components" -->
+
+`SliverToBoxAdapter(child)` pone cualquier caja entre los slivers de un `CustomScrollView`: un campo de búsqueda, una nota, una imagen con su leyenda. La caja ocupa todo el ancho de la vista y es tan alta como lo que contiene, y usted no declara ningún alto. Los slivers que la siguen empiezan donde ella termina, y la acompañan cuando cambia de tamaño: una imagen que carga, una sección que se abre, una ventana que se estrecha.
+
+```csharp
+// Una nota entre dos listas. Nadie dice cuánto mide de alto.
+CustomScrollView(
+    slivers:
+    [
+        new SliverList(count: waypoints.Count, itemBuilder: i => WaypointRow(waypoints[i]), itemExtent: 56),
+        new SliverToBoxAdapter(Column(gap: Space.S3, children: [Text(note.Title, TypeRole.Title), Text(note.Body)])),
+        new SliverList(count: sightings.Count, itemBuilder: i => SightingRow(sightings[i]), itemExtent: 40),
+    ],
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)
+```
+
+**Lo que se está leyendo no se mueve.** Cuando cambia de tamaño una caja que está entera por encima del desplazamiento de la vista, el desplazamiento cambia con ella, así que la fila de arriba de la vista sigue arriba. Cuando la caja está a la vista, el desplazamiento se queda donde está, así que lo que se pulsó sigue bajo el puntero. En la web ningún frame muestra el contenido movido. Photon dibuja un frame con el contenido movido y lo repone en el siguiente.
+
+**Sigue construida.** La caja se construye siempre que se construye su padre, esté donde esté el desplazamiento, así que lo que se escribió en ella está ahí a la vuelta. Un `SliverMainAxisGroup` fuera de la vista y de su caché no construye nada, tampoco sus cajas, y sigue contando su último alto. Para muchos elementos use un `SliverList`, que construye solo los que están a la vista.
+
+**El primer build.** Un alto se conoce cuando la caja ya pasó por el layout, y hasta entonces cuenta como 0. Una página servida antes de que el navegador midiera nada contiene la caja entera y construye los slivers que la siguen como si ella no estuviera, lo que da algunas filas más de las que se ven y nunca menos, y el cliente lo corrige en su primer frame.
+
+**Su key.** Donde se insertan o se quitan slivers antes de una caja, dele una `key` a la caja. Su alto y su estado siguen a la key, y sin key siguen la posición de la caja entre los slivers.
+
+### Un sliver propio que contiene varios
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverContext.At(int index" src="src/eQuantic.UI.Components" -->
+
+Un sliver propio de la app que contiene más de uno entrega a cada uno su propio contexto, `context.At(index, sliver)`, en `Layout` y en `Build`. Ahí guarda la vista el alto de una caja, así que dos cajas con el mismo contexto compartirían un solo número, y la vista lo rechaza con una excepción que nombra la llamada. `SliverMainAxisGroup` ya lo hace.
+
+```csharp
+// Un sliver que muestra uno de los dos que contiene: cada uno en su propio lugar, así que cada caja conserva su alto.
+public sealed class Either(bool first, Sliver one, Sliver other) : Sliver
+{
+    private Sliver Shown => first ? one : other;
+    private int Index => first ? 0 : 1;
+
+    public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context) =>
+        Shown.Layout(constraints, context.At(Index, Shown));
+
+    public override VisualNode Build(SliverConstraints constraints, SliverContext context) =>
+        Shown.Build(constraints, context.At(Index, Shown));
+}
+```
+
+Las diferencias con Flutter. Cuando una caja cambia de tamaño por encima del desplazamiento, el adapter de Flutter deja que lo que se está leyendo salte por la diferencia, y aquí no se mueve. Un ancho que la caja declara vale, donde Flutter estira la caja por encima de él. Y, como la ventana de todo sliver se halla en la pasada de build de la vista de desplazamiento, un alto llega un build después del primer layout de la caja.
+
 ## SliverPersistentHeader, SliverMainAxisGroup y SliverAppBar: cabeceras que se fijan y se contraen
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
@@ -234,7 +284,7 @@ new SliverPersistentHeader(
     maxExtent: 96, minExtent: 48, pinned: true)
 ```
 
-El sliver propio de una app recibe el `SliverContext` de la vista junto a sus constraints, y lo pasa a los slivers que contiene:
+El sliver propio de una app recibe el `SliverContext` de la vista junto a sus constraints, y lo pasa al sliver que contiene, o a [varios](#un-sliver-propio-que-contiene-varios) con un lugar para cada uno:
 
 ```csharp
 // A sliver that wraps another: the context it was given goes down with the constraints.

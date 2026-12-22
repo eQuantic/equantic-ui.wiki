@@ -123,6 +123,45 @@ On the web, two things make any of it report at all:
   attached there would find none, and a freshly hydrated page would carry every marked node with no
   observer until a later re-render, which on a page where nothing else ever changes is never.
 
+## Knowing how big something was laid out
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class Measured" src="src/eQuantic.UI.Primitives" -->
+
+A component builds before anything is laid out, so the height of a wrapped paragraph or of a form is a number it would have to invent. `Measured(child, onChanged)` tells it: the `Size` the child was laid out at, once it is first known and again each time its width or its height changes.
+
+```csharp
+Column(gap: Space.S2, children:
+[
+    Text(_long ? "A long read" : "A short read", TypeRole.Label),
+    Measured(Text(article.Body), size => SetState(() => _long = size.Height > 1200)),
+])
+```
+
+- The size is the one laid out, fractions included, and a transform around the child does not change it.
+- Nothing is reported while the child is not laid out: in a page rendered on the server, or in a part of the page that is not displayed.
+- Layout-transparent: it takes no space and draws nothing.
+- A size arrives after the layout that produced it, so what the callback changes shows in a later frame, and it must not change the size it was told, or every report asks for another. A layout that has to be right in the same frame is a custom layout's.
+
+In a `CustomScrollView`, [`SliverToBoxAdapter`](ListsAndData#slivertoboxadapter-a-box-as-tall-as-its-content) measures a box between the lists for you.
+
+### Holding what is read while something above it grows
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float" src="src/eQuantic.UI.Primitives" -->
+
+A chat that loads older messages above the ones in view must not push them down. `ScrollView` takes `offsetCorrection`, how much the content above has grown so far, as a running total: the view moves its offset by each change of it, once, in the frame that draws the change. The value the view is first drawn with moves nothing, and a scroll in flight goes on to the same content.
+
+```csharp
+// Older messages arrive above: the offset moves by their height, and what is being read stays where it is.
+ScrollView(
+    Column(children:
+    [
+        Measured(Column(children: [.. older.Select(Bubble)]), size => SetState(() => _above = size.Height)),
+        Column(children: [.. recent.Select(Bubble)]),
+    ]),
+    height: SizeValue.Fill,
+    offsetCorrection: _above)
+```
+
 ## Where a link leaves the reader
 
 *Since **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->

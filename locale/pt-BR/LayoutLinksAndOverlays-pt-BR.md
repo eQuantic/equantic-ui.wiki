@@ -123,6 +123,45 @@ No web, isto só reporta algo graças a duas coisas:
   observadores anexados ali não achariam nenhum, e uma página recém-hidratada carregaria todo nó marcado
   sem observador até um re-render posterior, o que numa página onde mais nada muda é nunca.
 
+## Saber com que tamanho algo ficou
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class Measured" src="src/eQuantic.UI.Primitives" -->
+
+Um componente é construído antes de qualquer layout, então a altura de um parágrafo quebrado em linhas ou de um formulário é um número que ele teria de inventar. `Measured(child, onChanged)` diz qual é: o `Size` com que o filho ficou no layout, quando é conhecido pela primeira vez e de novo a cada mudança da largura ou da altura.
+
+```csharp
+Column(gap: Space.S2, children:
+[
+    Text(_long ? "A long read" : "A short read", TypeRole.Label),
+    Measured(Text(article.Body), size => SetState(() => _long = size.Height > 1200)),
+])
+```
+
+- O tamanho é o do layout, com as frações, e uma transformação em volta do filho não o muda.
+- Nada é informado enquanto o filho não passa pelo layout: numa página renderizada no servidor, ou numa parte da página que não é exibida.
+- Transparente ao layout: não ocupa espaço e não desenha nada.
+- Um tamanho chega depois do layout que o produziu, então o que o callback muda aparece num frame seguinte, e não pode mudar o tamanho que lhe foi dito, ou cada aviso pede outro. Um layout que precisa estar certo no mesmo frame é o de um layout próprio.
+
+Num `CustomScrollView`, o [`SliverToBoxAdapter`](ListsAndData-pt-BR#slivertoboxadapter-uma-caixa-da-altura-do-seu-conteúdo) mede por você uma caixa entre as listas.
+
+### Manter no lugar o que se lê enquanto algo acima cresce
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float" src="src/eQuantic.UI.Primitives" -->
+
+Um chat que carrega mensagens antigas acima das que estão à vista não pode empurrá-las para baixo. O `ScrollView` recebe `offsetCorrection`, quanto o conteúdo acima já cresceu, como um total acumulado: a área muda o seu deslocamento por cada mudança dele, uma vez, no frame que desenha a mudança. O valor com que a área é desenhada pela primeira vez não move nada, e uma rolagem em andamento segue para o mesmo conteúdo.
+
+```csharp
+// Mensagens antigas chegam acima: o deslocamento muda pela altura delas, e o que está sendo lido fica onde está.
+ScrollView(
+    Column(children:
+    [
+        Measured(Column(children: [.. older.Select(Bubble)]), size => SetState(() => _above = size.Height)),
+        Column(children: [.. recent.Select(Bubble)]),
+    ]),
+    height: SizeValue.Fill,
+    offsetCorrection: _above)
+```
+
 ## Onde um link deixa o leitor
 
 *Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->

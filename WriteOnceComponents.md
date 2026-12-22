@@ -128,6 +128,36 @@ It is Flutter's `TweenAnimationBuilder` under the name a Flutter developer looks
 
 `Simulation` (`X`, `Dx` and `IsDone` at a time in seconds) and `CurveSimulation` (a duration on a `Curve`, with its repeat) are public, written once in C# and the same on both targets, so an app can run one itself.
 
+### Bringing a child to life in a loop: `LoopMotion`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="float phase = 0" src="src/eQuantic.UI.Primitives" -->
+
+A live dot that pulses, the dots of a typing indicator, a shimmer: the child moves for as long as it is on screen, and nothing has to start or stop it. `LoopMotion(child, effect, from, to, durationMs)` loops its child by one `LoopEffect`: `SlideX` translates it by a fraction of its own width, `Scale` scales it about its centre, and `Fade` sets the opacity of the whole subtree, composited as one group. `from` and `to` are in the effect's unit: `-0.35f` is 35% of the width to the left, `1` is the child at its size, `0` is transparent.
+
+```csharp
+// A ring that grows and fades around a live dot: two effects are two loops, one inside the other.
+Stack(align: Alignment.Center, children: [
+    LoopMotion(LoopMotion(Ring(), LoopEffect.Scale, 1, 2.2f, 1600, Curve.Decelerate, hideAtRest: true),
+        LoopEffect.Fade, 0.6f, 0, 1600, Curve.Decelerate, hideAtRest: true),
+    Dot(),
+])
+
+// Three dots that fade in turn, a third of a period apart.
+Row(gap: Space.S1, children: [
+    LoopMotion(Dot(), LoopEffect.Fade, 0.3f, 1, 900, repeat: AnimationRepeat.Reverse),
+    LoopMotion(Dot(), LoopEffect.Fade, 0.3f, 1, 900, repeat: AnimationRepeat.Reverse, phase: 1f / 3),
+    LoopMotion(Dot(), LoopEffect.Fade, 0.3f, 1, 900, repeat: AnimationRepeat.Reverse, phase: 2f / 3),
+])
+```
+
+`curve:` is the `Curve` each period moves on, linear when none is given. `repeat:` is `AnimationRepeat.Restart`, which starts each period again from `from`, or `Reverse`, which comes back; a loop never stops, so `None` is refused. `phase:` puts siblings in turn: it is how far into its period a loop is ahead, at least 0 and below 1. Two effects at once are two loops, one inside the other.
+
+With Reduce Motion on, a loop draws its child unmoved, unscaled and opaque, or not at all where `hideAtRest: true` is set, so the ring above disappears and the dot stays.
+
+Photon reads the loop's value from the `CurveSimulation` an `AnimatedBuilder` runs, at the frame's time. The web lowers it to CSS keyframes that the browser runs off the main thread, with the curve's own control points as `cubic-bezier()`, the phase as a negative delay and `Reverse` as `alternate`, so both targets draw the same curve. Loops drawn in one pass start together on the web, and one added later starts its own clock there, as any CSS animation does, while Photon runs every loop on one clock.
+
+It is what Flutter builds from `ScaleTransition` and `FadeTransition` on a repeating `AnimationController`, with an `Interval` for a stagger, and there is no controller to create or dispose.
+
 ### Laying out children with your own layout: `CustomMultiChildLayout` and `CustomSingleChildLayout`
 
 A layout the other nodes do not have, a masonry grid, a radial menu, a timeline whose cards avoid each other, is a `CustomMultiChildLayout`. Each child is a `LayoutId(id, child)`, and the layout is a `MultiChildLayoutDelegate` you write in C#, with Flutter's steps and names:

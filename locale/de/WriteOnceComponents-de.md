@@ -131,6 +131,36 @@ Es ist Flutters `TweenAnimationBuilder` unter dem Namen, den ein Flutter-Entwick
 
 `Simulation` (`X`, `Dx` und `IsDone` zu einem Zeitpunkt in Sekunden) und `CurveSimulation` (eine Dauer auf einer `Curve`, mit ihrer Wiederholung) sind öffentlich, einmal in C# geschrieben und auf beiden Zielen gleich, sodass eine App selbst eine ausführen kann.
 
+### Ein Kind in einer Schleife bewegen: `LoopMotion`
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="float phase = 0" src="src/eQuantic.UI.Primitives" -->
+
+Ein Live-Punkt, der pulsiert, die Punkte einer Tipp-Anzeige, ein Schimmer: Das Kind bewegt sich, solange es auf dem Bildschirm ist, und nichts muss es starten oder anhalten. `LoopMotion(child, effect, from, to, durationMs)` lässt sein Kind mit einem `LoopEffect` in einer Schleife laufen: `SlideX` verschiebt es um einen Bruchteil seiner eigenen Breite, `Scale` skaliert es um seine Mitte, und `Fade` setzt die Deckkraft des ganzen Teilbaums, als eine Gruppe zusammengesetzt. `from` und `to` sind in der Einheit des Effekts: `-0.35f` sind 35 % der Breite nach links, `1` ist das Kind in seiner Größe, `0` ist durchsichtig.
+
+```csharp
+// Ein Ring, der um einen Live-Punkt wächst und verblasst: zwei Effekte sind zwei Schleifen, eine in der anderen.
+Stack(align: Alignment.Center, children: [
+    LoopMotion(LoopMotion(Ring(), LoopEffect.Scale, 1, 2.2f, 1600, Curve.Decelerate, hideAtRest: true),
+        LoopEffect.Fade, 0.6f, 0, 1600, Curve.Decelerate, hideAtRest: true),
+    Dot(),
+])
+
+// Drei Punkte, die nacheinander verblassen, eine Drittelperiode auseinander.
+Row(gap: Space.S1, children: [
+    LoopMotion(Dot(), LoopEffect.Fade, 0.3f, 1, 900, repeat: AnimationRepeat.Reverse),
+    LoopMotion(Dot(), LoopEffect.Fade, 0.3f, 1, 900, repeat: AnimationRepeat.Reverse, phase: 1f / 3),
+    LoopMotion(Dot(), LoopEffect.Fade, 0.3f, 1, 900, repeat: AnimationRepeat.Reverse, phase: 2f / 3),
+])
+```
+
+`curve:` ist die `Curve`, auf der sich jede Periode bewegt, linear, wenn keine angegeben ist. `repeat:` ist `AnimationRepeat.Restart`, das jede Periode wieder bei `from` beginnt, oder `Reverse`, das zurückläuft; eine Schleife hört nie auf, daher wird `None` abgelehnt. `phase:` lässt Geschwister nacheinander laufen: Es ist der Vorsprung einer Schleife in ihrer Periode, mindestens 0 und unter 1. Zwei Effekte zugleich sind zwei Schleifen, eine in der anderen.
+
+Mit aktivierter Option „Bewegung reduzieren“ zeichnet eine Schleife ihr Kind unverschoben, unskaliert und deckend, oder gar nicht, wo `hideAtRest: true` gesetzt ist, sodass der Ring oben verschwindet und der Punkt bleibt.
+
+Photon liest den Wert der Schleife aus der `CurveSimulation`, die ein `AnimatedBuilder` ausführt, zur Zeit des Frames. Das Web übersetzt sie in CSS-Keyframes, die der Browser außerhalb des Haupt-Threads ausführt, mit den Kontrollpunkten der Kurve als `cubic-bezier()`, der Phase als negativer Verzögerung und `Reverse` als `alternate`, sodass beide Ziele dieselbe Kurve zeichnen. Schleifen, die in einem Durchgang gezeichnet werden, beginnen im Web zusammen, und eine später hinzugefügte startet dort ihre eigene Uhr, wie jede CSS-Animation, während Photon alle Schleifen auf einer Uhr laufen lässt.
+
+Es ist das, was Flutter aus `ScaleTransition` und `FadeTransition` auf einem sich wiederholenden `AnimationController` baut, mit einem `Interval` für die Staffelung, und es gibt keinen Controller, der erzeugt oder freigegeben werden muss.
+
 ### Kinder mit dem eigenen Layout anordnen: `CustomMultiChildLayout` und `CustomSingleChildLayout`
 
 Ein Layout, das die anderen Knoten nicht haben, ein Masonry-Raster, ein Radialmenü, eine Zeitleiste, deren Karten einander ausweichen, ist ein `CustomMultiChildLayout`. Jedes Kind ist ein `LayoutId(id, child)`, und das Layout ist ein `MultiChildLayoutDelegate`, den Sie in C# schreiben, mit den Schritten und Namen von Flutter:

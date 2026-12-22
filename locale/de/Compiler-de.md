@@ -173,6 +173,7 @@ Derzeit unterstützt der Compiler eine breite Spanne von C#-Konstrukten:
   - **Typfilterung**:
     - `Cast<T>()` → Durchlass (JavaScript ist dynamisch typisiert)
     - `OfType<T>()` → `filter(($x) => typeof $x === 'type')` für Primitive, `filter(($x) => $x instanceof Type)` für Objekte
+      - seit 0.3.0-preview.2 ist der Test der, den `x is T` schreibt, und `Cast<T>()` konvertiert, was ein Cast konvertiert (siehe `OfType<T>()` fragt, was `is T` fragt, weiter unten)
 - **Async/Await**: Abbildung von `Task` auf `Promise` und native Unterstützung von `await`.
 - **Moderne C#-Operatoren**: Unterstützung moderner Operatoren und Schlüsselwörter von C#
   - **Zuweisung mit Null-Zusammenführung**: `x ??= value` → `x ?? (x = value)` - Weist nur zu, wenn null oder undefined
@@ -899,6 +900,39 @@ filterByType() {
     const booleans = primitives.filter(x => typeof x === 'boolean'); // [true]
 }
 ```
+
+#### `OfType<T>()` fragt, was `is T` fragt
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="TypeCheck(ExpressionSyntax typeSyntax, ITypeSymbol? input" src="src/eQuantic.UI.Compiler" -->
+
+`OfType<T>()` behält die Elemente, die `x is T` akzeptiert, über denselben Typtest, was auch immer `T` ist: ein `long`,
+ein `decimal`, ein `char`, ein Enum, eine Ausnahme, ein Interface oder ein Nullable-Typ. `Cast<T>()` liest jedes Element
+so, wie es der Cast `(T)(object)x` liest, und lehnt es mit einer `InvalidCastException` ab, wo dieser Cast es ablehnt.
+Beide laufen, wenn die Abfrage durchlaufen wird, ein Element nach dem anderen.
+
+```csharp
+public enum Tone { Warm, Cool }
+
+private void ReadByType()
+{
+    object[] mixed = { 1L, 2, "x", Tone.Cool, new InvalidOperationException("late") };
+
+    var longs = mixed.OfType<long>().ToList();                      // 1
+    var tones = mixed.OfType<Tone>().ToList();                      // Cool
+    var late = mixed.OfType<InvalidOperationException>().ToList();  // the exception
+    var numbers = Enum.GetValues<Tone>().Cast<int>().ToList();      // 0, 1
+}
+```
+
+```typescript
+const longs = $eq.linq.toArray($eq.query.where(mixed, ($x) => typeof $x === 'bigint'));
+```
+
+Ein `int` und ein `double` mit demselben ganzzahligen Wert sind im Browser eine einzige Zahl. Über einem `object[]`, das
+beide enthält, behält `OfType<double>()` deshalb auch die Ints, wie `is double`. Über einer `List<int>` ist das Ergebnis
+leer, weil die Liste sagt, was sie enthält. `OfType` eines Enums oder eines `float` über einer Sequenz ohne Elementtyp
+wie `IEnumerable` oder `Array` ist ein Build-Fehler (EQ1004): Verwenden Sie eine typisierte, etwa
+`Enum.GetValues<Tone>()`.
 
 ### Moderne C#-Operatoren
 

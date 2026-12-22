@@ -81,6 +81,19 @@ direcional não ocupa nenhuma. Uma sílaba do Hangul escrita em jamos conjugáve
 da consoante: a vogal e a final fazem parte do elemento dela. Uma vogal ou uma final sem consoante
 antes mantém uma célula, porque a fonte a desenha sozinha.
 
+### O que se diz dentro de uma linha
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeInlayHints" src="src/eQuantic.UI.Code" -->
+
+Uma [dica dentro da linha](CodeEditor-pt-BR#o-que-o-código-não-diz) são células entre duas colunas desse mapa. Uma coluna
+com uma dica tem três células onde tinha uma: onde o texto antes dela termina (`EndOf`), onde o texto depois dela começa
+(`StartOf`) e onde o cursor fica entre os dois (`CellOf`). A faixa de uma seleção e uma marca vão de um `StartOf` a um
+`EndOf`, então a caixa em volta de um parêntese não se estica sobre o nome ao lado.
+
+As colunas do documento não mudam, então as edições, o histórico, a busca e a área de transferência não sabem de dica
+nenhuma. Uma tabulação depois de uma mantém a largura que tinha, já que as paradas são as do texto, e `WithoutHints` é a
+linha em que se contam um recuo e uma coluna que uma pessoa digita.
+
 ## Um espaço de coordenadas
 
 *Desde **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="bool Standalone" src="src/eQuantic.UI.Components" -->

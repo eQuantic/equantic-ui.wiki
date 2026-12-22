@@ -78,6 +78,19 @@ syllable written in conjoining jamo takes the two cells of its consonant: the vo
 are part of its element. A vowel or a final with no consonant before it keeps one cell, since a font
 draws it standing alone.
 
+### What is said inside a line
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeInlayHints" src="src/eQuantic.UI.Code" -->
+
+An [inlay hint](CodeEditor#what-the-code-leaves-unsaid) is cells between two columns of that map. A column with one has
+three cells where it had one: where the text before it ends (`EndOf`), where the text after it begins (`StartOf`), and
+where the caret stands between them (`CellOf`). A selection's band and a mark run from a `StartOf` to an `EndOf`, so the
+box around a bracket is not stretched over the name beside it.
+
+The document's columns do not change, so the edits, the history, the search and the clipboard know nothing of a hint. A
+tab after one keeps the width it had, since the stops are the text's, and `WithoutHints` is the line that an indent and a
+column a person types are counted on.
+
 ## One coordinate space
 
 *Since **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="bool Standalone" src="src/eQuantic.UI.Components" -->

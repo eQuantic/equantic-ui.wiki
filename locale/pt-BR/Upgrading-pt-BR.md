@@ -33,6 +33,10 @@ se valeu a pena atualizar.
   ([Editor de código](CodeEditor-pt-BR#um-nome-na-cor-do-que-ele-é)). Um app entrega o serviço em
   `SemanticTokenProviders`. Uma função no código tem cor própria no `PhotonTheme`, onde tinha a de um tipo, e um tema que
   responde `Code` ele mesmo diz mais um tipo, `Parameter`. (#1123)
+- **O editor de código diz o que o código não diz:** o nome de um parâmetro antes do argumento e um tipo inferido ficam
+  dentro da linha, como o seu serviço de linguagem responde, e o cursor, a seleção e a área de transferência passam por
+  eles, na web e no Photon ([Editor de código](CodeEditor-pt-BR#o-que-o-código-não-diz)). Um app entrega o serviço em
+  `InlayHintProviders`, e os esconde com `ShowInlayHints = false`. (#1124)
 
 ### O `Search` do editor de código é um `CodeSearch`
 

@@ -1568,6 +1568,65 @@ public ColorToken Code(CodeTokenKind kind) => kind switch
 };
 ```
 
+## Ce que le code ne dit pas
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeInlayHints" src="src/eQuantic.UI.Code" -->
+
+`Add(1, true)` ne dit pas ce que sont le 1 et le true, et `var total = Sum(lines)` ne dit pas ce qu'est un total. Un
+service de langage sait les deux. Donnez-lui le vôtre, et l'éditeur les dit dans la ligne, sur le web et sur Photon.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    InlayHintProviders = [_hints],   // kept in a field, as every provider is
+};
+```
+
+Un fournisseur répond quoi dire et où, pour les lignes sur lesquelles il est interrogé, comme le `textDocument/inlayHint`
+de LSP :
+
+```csharp
+public sealed class Hints : ICodeInlayHintProvider
+{
+    public async Task<IReadOnlyList<CodeInlayHint>?> HintsAsync(CodeDocument document, CodeRange range,
+        CancellationToken cancellation)
+    {
+        var hints = new List<CodeInlayHint>();
+        foreach (var hint in await InlayHintsAsync(document.Text, range, cancellation))   // what your language server answers
+            hints.Add(new CodeInlayHint(new CodePosition(hint.Line, hint.Character), hint.Label,
+                hint.Kind == 1 ? CodeInlayHintKind.Type : CodeInlayHintKind.Parameter)
+            {
+                SpaceBefore = hint.PaddingLeft,
+                SpaceAfter = hint.PaddingRight,
+            });
+        return hints;
+    }
+}
+```
+
+- **Une indication n'est pas du texte.** Les flèches passent par-dessus, un clic dessus place le curseur à côté, et ce que
+  l'on copie, cherche et entend lu à voix haute est votre document seul.
+- **Le curseur se tient près du texte dont parle l'indication.** Après le nom d'un paramètre, donc ce que vous y tapez est
+  l'argument, et avant un type dit après un nom. Un type dit avant un nom, comme dans une lambda C#, a le curseur après lui.
+- **Vous êtes interrogé sur les lignes visibles et une page de chaque côté** : à l'ouverture d'un document, quand un
+  défilement quitte ces lignes et 300 ms après la dernière modification. Une indication hors des lignes demandées n'est pas
+  dessinée.
+- **Les indications suivent le texte pendant la frappe**, jusqu'à votre prochaine réponse.
+- **Tous les fournisseurs sont interrogés, et leurs indications sont réunies**, dans l'ordre des fournisseurs quand deux se
+  tiennent au même endroit. Un fournisseur qui lève une exception compte comme n'ayant rien à dire, et
+  `editor.InlayHints.Failed` le signale.
+- **Une étiquette est une ligne de 43 caractères au plus.** Une plus longue finit par des points de suspension.
+
+`ShowInlayHints = false` les cache et n'interroge personne, pour qu'un réglage ou une touche de votre application les active
+et les désactive.
+
+Un éditeur à vous sur un `CodeEditorController` ajoute ses fournisseurs à `editor.InlayHints.Providers` et met
+`editor.InlayHints.Enabled = true`. Un `CodeBlock` dessine les indications quand le contrôleur dit où tombent ses lignes :
+
+```csharp
+new CodeBlock("") { Document = editor.Document, LineCells = editor.CellsOf };
+```
+
 ## Replier le code
 
 *Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
@@ -1671,11 +1730,12 @@ qui atteigne les enfants d'une colonne.
 | Ce que l'on peut faire au caret : l'ampoule, ⌘. et sa liste (`CodeActions`) | ✅ depuis 0.3.0-preview.3 |
 | Formater le document et la sélection : ⇧⌥F, ⌘K ⌘F (`CodeFormatting`) | ✅ depuis 0.3.0-preview.3 |
 | Ce que signifie un nom, dans sa couleur : un type, une méthode, une propriété, un paramètre (`CodeSemanticTokens`) | ✅ depuis 0.3.0-preview.3 |
+| Ce que le code ne dit pas, dit dans la ligne : le nom d'un paramètre, un type (`CodeInlayHints`) | ✅ depuis 0.3.0-preview.3 |
 
 Le modèle, la surface et les comportements de finition sont couverts dans
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`), et la table des largeurs des deux côtés dans `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`, `CodeInlayHintsTests`, `CodeInlayHintsViewTests`), et la table des largeurs des deux côtés dans `CellWidthOracleTests`.
 Chaque comportement ci-dessus y est affirmé, et c'est aussi le meilleur endroit pour lire ce que
 l'éditeur promet.
 

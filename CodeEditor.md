@@ -1497,6 +1497,61 @@ public ColorToken Code(CodeTokenKind kind) => kind switch
 };
 ```
 
+## What the code leaves unsaid
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeInlayHints" src="src/eQuantic.UI.Code" -->
+
+`Add(1, true)` does not say what the 1 and the true are, and `var total = Sum(lines)` does not say what a total is. A
+language service knows both. Hand it in, and the editor says them inside the line, on the web and on Photon.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    InlayHintProviders = [_hints],   // kept in a field, as every provider is
+};
+```
+
+A provider answers what to say and where, for the lines it is asked about, as LSP's `textDocument/inlayHint` does:
+
+```csharp
+public sealed class Hints : ICodeInlayHintProvider
+{
+    public async Task<IReadOnlyList<CodeInlayHint>?> HintsAsync(CodeDocument document, CodeRange range,
+        CancellationToken cancellation)
+    {
+        var hints = new List<CodeInlayHint>();
+        foreach (var hint in await InlayHintsAsync(document.Text, range, cancellation))   // what your language server answers
+            hints.Add(new CodeInlayHint(new CodePosition(hint.Line, hint.Character), hint.Label,
+                hint.Kind == 1 ? CodeInlayHintKind.Type : CodeInlayHintKind.Parameter)
+            {
+                SpaceBefore = hint.PaddingLeft,
+                SpaceAfter = hint.PaddingRight,
+            });
+        return hints;
+    }
+}
+```
+
+- **A hint is no text.** The arrows step over it, a press on it puts the caret beside it, and what is copied, found and
+  read aloud is your document alone.
+- **The caret stands by the text the hint is about.** After a parameter's name, so what you type there is the argument,
+  and before a type said after a name. A type said before a name, as in a C# lambda, has the caret after it.
+- **You are asked about the lines in view and a page on each side**: when a document opens, when a scroll leaves those
+  lines, and 300 ms after the last edit. A hint outside the lines you were asked about is not drawn.
+- **The hints move with the text while the person types**, until your next answer.
+- **Every provider is asked, and their hints are joined**, in the providers' order where two stand at one place. One that
+  throws counts as having nothing to say, and `editor.InlayHints.Failed` tells you.
+- **A label is one line of at most 43 characters.** A longer one ends in an ellipsis.
+
+`ShowInlayHints = false` hides them and asks nothing, for a setting or a key of your app to turn them on and off.
+
+An editor of your own over a `CodeEditorController` adds its providers to `editor.InlayHints.Providers` and sets
+`editor.InlayHints.Enabled = true`. A `CodeBlock` draws the hints when the controller says where its lines land:
+
+```csharp
+new CodeBlock("") { Document = editor.Document, LineCells = editor.CellsOf };
+```
+
 ## Folding
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
@@ -1594,11 +1649,12 @@ VS Code's default, since the vocabulary has no hover that reaches a column's chi
 | What can be done at the caret: the bulb, ⌘. and its list (`CodeActions`) | ✅ since 0.3.0-preview.3 |
 | Formatting the document and the selection: ⇧⌥F, ⌘K ⌘F (`CodeFormatting`) | ✅ since 0.3.0-preview.3 |
 | What a name means, in its colour: a type, a method, a property, a parameter (`CodeSemanticTokens`) | ✅ since 0.3.0-preview.3 |
+| What the code leaves unsaid, said inside the line: a parameter's name, a type (`CodeInlayHints`) | ✅ since 0.3.0-preview.3 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,
 `CodeViewModelTests`, `CodeEditorComponentTests`, `CodeEditorPerfTests`, `CodeDiagnosticsTests`,
-`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`), and the width table on
+`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`, `CodeInlayHintsTests`, `CodeInlayHintsViewTests`), and the width table on
 both sides in `CellWidthOracleTests`.
 Every behaviour above is asserted there, which is also the best place to read what the editor
 promises.

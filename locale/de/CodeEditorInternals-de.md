@@ -85,6 +85,19 @@ ihres Konsonanten: der Vokal und der Schlusskonsonant sind Teil ihres Elements. 
 Schlusskonsonant ohne Konsonanten davor behält eine Zelle, da eine Schrift ihn allein stehend
 zeichnet.
 
+### Was in einer Zeile gesagt wird
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeInlayHints" src="src/eQuantic.UI.Code" -->
+
+Ein [Hinweis in der Zeile](CodeEditor-de#was-der-code-nicht-sagt) besteht aus Zellen zwischen zwei Spalten dieser Zuordnung.
+Eine Spalte mit einem Hinweis hat drei Zellen, wo sie eine hatte: wo der Text davor endet (`EndOf`), wo der Text danach
+beginnt (`StartOf`) und wo das Caret dazwischen steht (`CellOf`). Das Band einer Auswahl und eine Markierung reichen von
+einem `StartOf` zu einem `EndOf`, also dehnt sich der Rahmen um eine Klammer nicht über den Namen daneben aus.
+
+Die Spalten des Dokuments ändern sich nicht. Änderungen, Verlauf, Suche und Zwischenablage wissen daher nichts von einem
+Hinweis. Ein Tabulator dahinter behält seine Breite, denn die Stopps sind die des Textes, und auf `WithoutHints` werden eine
+Einrückung und eine getippte Spalte gezählt.
+
 ## Ein Koordinatenraum
 
 *Seit **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="bool Standalone" src="src/eQuantic.UI.Components" -->

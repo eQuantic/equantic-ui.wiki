@@ -1588,6 +1588,66 @@ public ColorToken Code(CodeTokenKind kind) => kind switch
 };
 ```
 
+## Was der Code nicht sagt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeInlayHints" src="src/eQuantic.UI.Code" -->
+
+`Add(1, true)` sagt nicht, was die 1 und das true sind, und `var total = Sum(lines)` sagt nicht, was ein total ist. Ein
+Sprachdienst weiß beides. Geben Sie Ihren hinein, und der Editor sagt es in der Zeile, im Web und auf Photon.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    InlayHintProviders = [_hints],   // kept in a field, as every provider is
+};
+```
+
+Ein Anbieter antwortet, was wo zu sagen ist, für die Zeilen, nach denen er gefragt wird, wie `textDocument/inlayHint` von
+LSP:
+
+```csharp
+public sealed class Hints : ICodeInlayHintProvider
+{
+    public async Task<IReadOnlyList<CodeInlayHint>?> HintsAsync(CodeDocument document, CodeRange range,
+        CancellationToken cancellation)
+    {
+        var hints = new List<CodeInlayHint>();
+        foreach (var hint in await InlayHintsAsync(document.Text, range, cancellation))   // what your language server answers
+            hints.Add(new CodeInlayHint(new CodePosition(hint.Line, hint.Character), hint.Label,
+                hint.Kind == 1 ? CodeInlayHintKind.Type : CodeInlayHintKind.Parameter)
+            {
+                SpaceBefore = hint.PaddingLeft,
+                SpaceAfter = hint.PaddingRight,
+            });
+        return hints;
+    }
+}
+```
+
+- **Ein Hinweis ist kein Text.** Die Pfeiltasten gehen über ihn hinweg, ein Klick darauf setzt das Caret daneben, und was
+  kopiert, gesucht und vorgelesen wird, ist allein Ihr Dokument.
+- **Das Caret steht bei dem Text, von dem der Hinweis spricht.** Nach dem Namen eines Parameters, also ist das, was Sie dort
+  tippen, das Argument, und vor einem Typ, der nach einem Namen steht. Bei einem Typ vor einem Namen, wie in einem
+  C#-Lambda, steht das Caret danach.
+- **Sie werden nach den sichtbaren Zeilen und einer Seite auf jeder Seite gefragt**: wenn ein Dokument aufgeht, wenn beim
+  Scrollen diese Zeilen verlassen werden und 300 ms nach der letzten Änderung. Ein Hinweis außerhalb der erfragten Zeilen
+  wird nicht gezeichnet.
+- **Die Hinweise gehen mit dem Text, während jemand tippt**, bis zu Ihrer nächsten Antwort.
+- **Alle Anbieter werden gefragt, und ihre Hinweise kommen zusammen**, in der Reihenfolge der Anbieter, wo zwei an einer
+  Stelle stehen. Einer, der eine Ausnahme wirft, zählt als einer, der nichts zu sagen hat, und `editor.InlayHints.Failed`
+  meldet es.
+- **Eine Beschriftung ist eine Zeile von höchstens 43 Zeichen.** Eine längere endet mit Auslassungspunkten.
+
+`ShowInlayHints = false` blendet sie aus und fragt niemanden, damit eine Einstellung oder eine Taste Ihrer App sie ein- und
+ausschaltet.
+
+Ein eigener Editor über einem `CodeEditorController` fügt seine Anbieter zu `editor.InlayHints.Providers` hinzu und setzt
+`editor.InlayHints.Enabled = true`. Ein `CodeBlock` zeichnet die Hinweise, wenn der Controller sagt, wo seine Zeilen landen:
+
+```csharp
+new CodeBlock("") { Document = editor.Document, LineCells = editor.CellsOf };
+```
+
 ## Code falten
 
 *Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
@@ -1691,11 +1751,12 @@ hat, das die Kinder einer Spalte erreicht.
 | Was sich am Caret tun lässt: die Glühbirne, ⌘. und ihre Liste (`CodeActions`) | ✅ seit 0.3.0-preview.3 |
 | Dokument und Auswahl formatieren: ⇧⌥F, ⌘K ⌘F (`CodeFormatting`) | ✅ seit 0.3.0-preview.3 |
 | Was ein Name bedeutet, in seiner Farbe: ein Typ, eine Methode, eine Eigenschaft, ein Parameter (`CodeSemanticTokens`) | ✅ seit 0.3.0-preview.3 |
+| Was der Code nicht sagt, in der Zeile gesagt: der Name eines Parameters, ein Typ (`CodeInlayHints`) | ✅ seit 0.3.0-preview.3 |
 
 Das Modell, die Oberfläche und die abschließenden Verhalten sind in
 `eQuantic.UI.Native.Engine.Tests` abgedeckt (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`), und die Breitentabelle auf beiden Seiten in `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`, `CodeInlayHintsTests`, `CodeInlayHintsViewTests`), und die Breitentabelle auf beiden Seiten in `CellWidthOracleTests`.
 Jedes Verhalten von oben wird dort behauptet, und das ist auch der beste Ort, um zu lesen, was der
 Editor verspricht.
 

@@ -83,6 +83,19 @@ direccional no toma ninguna. Una sílaba Hangul escrita en jamo conjunto toma la
 consonante: la vocal y la final son parte de su elemento. Una vocal o una final sin consonante delante
 conserva una celda, ya que una fuente la dibuja sola.
 
+### Lo que se dice dentro de una línea
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeInlayHints" src="src/eQuantic.UI.Code" -->
+
+Una [pista dentro de la línea](CodeEditor-es#lo-que-el-código-no-dice) son celdas entre dos columnas de ese mapa. Una
+columna con una pista tiene tres celdas donde tenía una: donde termina el texto anterior (`EndOf`), donde empieza el texto
+siguiente (`StartOf`) y donde está el caret entre los dos (`CellOf`). La franja de una selección y una marca van de un
+`StartOf` a un `EndOf`, así que el recuadro de un paréntesis no se estira sobre el nombre de al lado.
+
+Las columnas del documento no cambian, así que las ediciones, el historial, la búsqueda y el portapapeles no saben de
+ninguna pista. Una tabulación después de una conserva el ancho que tenía, porque las paradas son las del texto, y
+`WithoutHints` es la línea en la que se cuentan una sangría y una columna que una persona escribe.
+
 ## Un solo espacio de coordenadas
 
 *Desde **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="bool Standalone" src="src/eQuantic.UI.Components" -->

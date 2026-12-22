@@ -84,6 +84,19 @@ isolat directionnel n'en prend aucune. Une syllabe hangul écrite en jamo conjoi
 cellules de sa consonne : la voyelle et la finale font partie de son élément. Une voyelle ou une finale
 sans consonne devant garde une cellule, puisqu'une police la dessine seule.
 
+### Ce qui est dit dans une ligne
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeInlayHints" src="src/eQuantic.UI.Code" -->
+
+Une [indication dans la ligne](CodeEditor-fr#ce-que-le-code-ne-dit-pas) est faite de cellules entre deux colonnes de cette
+correspondance. Une colonne qui en a une a trois cellules au lieu d'une : là où finit le texte d'avant (`EndOf`), là où
+commence le texte d'après (`StartOf`), et là où se tient le caret entre les deux (`CellOf`). La bande d'une sélection et une
+marque vont d'un `StartOf` à un `EndOf`, donc le cadre d'une parenthèse ne s'étire pas sur le nom à côté.
+
+Les colonnes du document ne changent pas : les modifications, l'historique, la recherche et le presse-papiers ne savent rien
+d'une indication. Une tabulation placée après elle garde sa largeur, puisque les arrêts sont ceux du texte, et
+`WithoutHints` est la ligne sur laquelle se comptent un retrait et une colonne qu'une personne tape.
+
 ## Un seul espace de coordonnées
 
 *Depuis **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="bool Standalone" src="src/eQuantic.UI.Components" -->

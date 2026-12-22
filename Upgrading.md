@@ -33,6 +33,10 @@ whether the upgrade was worth taking.
   ([Code Editor](CodeEditor#a-name-in-the-colour-of-what-it-is)). An app hands the service in as
   `SemanticTokenProviders`. A function in code has a colour of its own in `PhotonTheme`, where it had a type's, and a
   theme that answers `Code` itself says one more kind, `Parameter`. (#1123)
+- **The code editor says what the code leaves unsaid:** a parameter's name before its argument and an inferred type stand
+  inside the line, as your language service answers them, and the caret, the selection and the clipboard pass them by, on
+  the web and on Photon ([Code Editor](CodeEditor#what-the-code-leaves-unsaid)). An app hands the service in as
+  `InlayHintProviders`, and hides them with `ShowInlayHints = false`. (#1124)
 
 ### The code editor's `Search` is a `CodeSearch`
 

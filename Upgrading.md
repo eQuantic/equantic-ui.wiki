@@ -16,7 +16,7 @@ whether the upgrade was worth taking.
 ## To 0.3.0-preview.3
 
 **What got simpler.**
-- **A box between the lists, as tall as its content:** `SliverToBoxAdapter(child)` puts any box in a `CustomScrollView` and you state no height: the slivers after it follow what it measured, and a box that resizes above what is being read moves nothing on the screen ([Lists and Data](ListsAndData#slivertoboxadapter-a-box-as-tall-as-its-content)). `Measured(child, onChanged)` tells you the size anything was laid out at, and `ScrollView` takes an `offsetCorrection` ([Layout](LayoutLinksAndOverlays#knowing-how-big-something-was-laid-out)). (#2067)
+- **A box between the lists, as tall as its content:** `SliverToBoxAdapter(child)` puts any box in a `CustomScrollView` and you state no height: the slivers after it follow what it measured, and a box that resizes above what is being read moves nothing on the screen ([Lists and Data](ListsAndData#slivertoboxadapter-a-box-as-tall-as-its-content)). `Measured(child, onChanged)` tells you the size anything was laid out at, and `ScrollView` takes an `offsetCorrection` ([Layout](LayoutLinksAndOverlays#knowing-how-big-something-was-laid-out)). `key` is still its last parameter, so a `key` you passed by position is now written `key:`. (#2067)
 
 ---
 

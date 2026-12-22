@@ -16,7 +16,7 @@ se valeu a pena atualizar.
 ## Para 0.3.0-preview.3
 
 **O que ficou mais simples.**
-- **Uma caixa entre as listas, da altura do seu conteúdo:** `SliverToBoxAdapter(child)` põe qualquer caixa num `CustomScrollView` e você não declara altura nenhuma: os slivers depois dela seguem o que ela mediu, e uma caixa que muda de tamanho acima do que está sendo lido não move nada na tela ([Listas e Dados](ListsAndData-pt-BR#slivertoboxadapter-uma-caixa-da-altura-do-seu-conteúdo)). `Measured(child, onChanged)` diz com que tamanho qualquer coisa ficou no layout, e o `ScrollView` recebe um `offsetCorrection` ([Layout](LayoutLinksAndOverlays-pt-BR#saber-com-que-tamanho-algo-ficou)). (#2067)
+- **Uma caixa entre as listas, da altura do seu conteúdo:** `SliverToBoxAdapter(child)` põe qualquer caixa num `CustomScrollView` e você não declara altura nenhuma: os slivers depois dela seguem o que ela mediu, e uma caixa que muda de tamanho acima do que está sendo lido não move nada na tela ([Listas e Dados](ListsAndData-pt-BR#slivertoboxadapter-uma-caixa-da-altura-do-seu-conteúdo)). `Measured(child, onChanged)` diz com que tamanho qualquer coisa ficou no layout, e o `ScrollView` recebe um `offsetCorrection` ([Layout](LayoutLinksAndOverlays-pt-BR#saber-com-que-tamanho-algo-ficou)). `key` continua a ser o seu último parâmetro, então uma `key` que você passava por posição passa a ser escrita `key:`. (#2067)
 
 ---
 

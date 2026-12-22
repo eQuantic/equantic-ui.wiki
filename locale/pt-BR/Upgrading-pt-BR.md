@@ -46,7 +46,7 @@ se valeu a pena atualizar.
 - **Uma planilha calcula 113 funções, com os nomes na língua da página:** o `FormulaCatalog.Standard` soma às 42 primeiras
   as estatísticas com condições (`SUMIFS`, `COUNTIF`), texto, datas (`EDATE`, `NETWORKDAYS`) e buscas (`VLOOKUP`,
   `XLOOKUP`, `INDEX`), e quem está no Brasil digita e lê `=SOMA(1,5;2)` onde a célula guarda `=SUM(1.5,2)`, na web e no
-  Photon ([Fórmulas](Formulas-pt-BR#as-outras-camadas)). Uma planilha com `new FormulaCalculator()` não escreve nada para
+  Photon ([Fórmulas](Formulas-pt-BR#os-outros-níveis)). Uma planilha com `new FormulaCalculator()` não escreve nada para
   isso. (#989)
 
 ### Os `children` de um contêiner passados por posição chegam a `key`

@@ -235,6 +235,18 @@ control leaves the tree is let go, as a browser's is. Each position carries an i
 moment it mounts for as long as it lives (`Element.Id`), and that id is what `PhotonHost.FocusedId`
 and the accessibility bridges name a node by.
 
+## The person's text size is a value
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+The host lays out and draws at one `TypeScale`, which its `SystemSettings` carry. `LayoutContext`, `ITextMeasurer.Measure`, `ITextRasterizer.Rasterize` and the raster cache's key take it where they took a number, so no call can size a text and forget the platform's function: it is inside the value the call already passes.
+
+- `TypeStyle.ScaledSize`, `ScaledLineHeight` and `ScaledTracking` are the one resolution. A text service calls them and keeps no rule of its own.
+- A size that follows the window is resolved first, by `TypeStyle.AtWindow(windowWidth, typeScale)`, which answers a style whose scaling is `Fixed`, so the service does not grow it a second time.
+- A run is sized by its paragraph's scaling.
+- No size is rounded to a step: there is no glyph atlas of sizes to bound, and a half-dp step would draw Android's 18.8 at 19.
+- Two type scales are equal when their factor and their function are, so a shell keeps its function in a field, and a read that changes nothing asks for no frame.
+
 ## Shaders: ONE normative Slang source
 
 `Sdf.slang` (transliterating `Sdf.cs`) compiles offline via the pinned slangc toolchain into

@@ -248,6 +248,18 @@ tests qui mesurent dessus. Dans xUnit, c'est une ligne dans le projet de tests :
 
 Un testeur pompé depuis un second thread pendant qu'un autre est monté échoue, et dit pourquoi.
 
+### Une taille de texte que la plateforme fixe par sa propre fonction
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="platformTypeSize" src="src/eQuantic.UI.Native.Testing" -->
+
+```csharp
+// Android's answers at a font scale of 1.3, for Material's 14 and 45.
+var tester = new PhotonTester(MaterialTheme.Instance, typeScale: 1.3f,
+    platformTypeSize: size => size switch { 14 => 18.8f, 45 => 45, _ => size * 1.3f });
+```
+
+`typeScale` seul fait grandir toute taille de ce facteur. `platformTypeSize` déclare la taille que la plateforme elle-même donne à un texte d'une taille donnée, un test exécute ainsi la courbe d'une plateforme sur n'importe quelle machine : un style qui grandit par `TypeScaling.Platform` est mis à cette réponse, et un style `Linear` ou `Stops` lit le facteur. La propriété `TypeScale` du tester est le `TypeScale` construit à partir des deux.
+
 ## Une page qui s'hydrate
 
 *Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class HydrationAssert" src="src/eQuantic.UI.Testing" -->

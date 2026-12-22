@@ -43,6 +43,7 @@ se valeu a pena atualizar.
   para os seus componentes, e uma lista com a chave do que mostra mantém o elemento de cada item, o seu foco e o seu
   estado quando uma reconstrução a reordena, na web e no Photon ([Toda fábrica recebe uma chave](DeclarativeSurface-pt-BR#toda-fábrica-recebe-uma-chave)). (#2500)
 - **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
+- **O texto segue o tamanho da pessoa como cada linguagem de design declara:** um papel diz como cresce (`TypeScaling`: a curva da própria plataforma, um crescimento com teto ou uma tabela de tamanhos), e a web segue o tamanho de texto do browser sem script ([Como um papel cresce](DesignSystem-pt-BR#como-um-papel-cresce-com-o-tamanho-de-texto-da-pessoa)). Um app sem estilos próprios não escreve nada. (#343)
 
 ### Os `children` de um contêiner passados por posição chegam a `key`
 
@@ -362,6 +363,32 @@ Um app no `MaterialTheme` vê quatro cores claras mudarem: `on-primary-container
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 O `EqJson` escrevia todo `ColorToken` com `MoreLight` e `MoreDark`, iguais às pernas Standard quando o token não declarava nenhuma, e o navegador lia a presença delas como um token que muda no nível de contraste elevado, então um token que uma Server Action devolvia se hidratava numa classe que o servidor nunca escreveu. Um token agora cruza com essas pernas só quando `DiffersAtMore`; código que comparava o JSON de um token com as pernas presentes compara o novo formato.
+
+### Um estilo de texto declara como cresce, e a escala de texto é um valor
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
+
+`TypeStyle.MaxScale` não existe mais, e `context.TypeScale` e `SystemSettings.TypeScale` são um `TypeScale`, não mais um número. Você encontra CS0117, CS1061 ou CS1739 para `MaxScale`, e CS1503, CS0029 ou CS0019 onde um número está no lugar de uma escala de texto.
+
+```csharp
+new TypeStyle(13, 18, FontWeight.SemiBold, 0, TypeScaling.Linear(1, 1.3f))   // was …, 0, 1.3f)
+TypeStyle.OfSize(13, FontWeight.SemiBold, scaling: TypeScaling.Linear(1, 1.3f)) // was maxScale: 1.3f
+style.Scaling.Ceiling                                  // was style.MaxScale; a float?, null for none
+
+context.TypeScale.Factor * x                           // was context.TypeScale * x
+style.ScaledSize(context.TypeScale)                    // the size the text is drawn at
+style.ScaledSize(TypeScale.Proportional(1.3f))         // was style.ScaledSize(1.3f)
+style.AtWindow(width, TypeScale.None)                  // was style.AtWindow(width)
+
+new SystemSettings { …, TypeScale = TypeScale.Proportional(1.3f) }   // was TypeScale = 1.3f
+new ComponentContext(theme, TypeScale.Proportional(1.3f))            // was (theme, 1.3f)
+new MarkupHost(theme, TypeScale.Proportional(1.3f))                  // was (theme, 1.3f)
+WebRealizer.Lower(node, theme, TypeScale.Proportional(1.3f))         // was (node, theme, 1.3f)
+```
+
+Num host montado à mão, o padrão da plataforma é `TypeScale.None`, então o `TypeScale = 1` das configurações acima é `TypeScale = TypeScale.None`. O argumento `typeScale:` do `PhotonTester` continua um número; a sua propriedade `TypeScale` é um `TypeScale`. Um serviço de texto da trilha nativa recebe um `TypeScale` em `Measure` e `Rasterize`.
+
+**O que responde diferente.** O texto na web agora cresce com o tamanho de fonte do browser, e com o do sistema no Chrome a partir do 146 e no Safari do iOS. Um estilo que não declara scaling, `TypeStyle.OfSize` incluído, cresce pela plataforma e não para mais em 1,3. Os papéis do `MaterialTheme` não têm teto. Os papéis do `PhotonTheme` crescem pelo par do handoff, então um Display agora cresce 0,3 do fator até 1,15. Nenhum tamanho é arredondado a meio dp. No iOS o body assume o estilo Body da Apple, então um texto sem tamanho próprio tem 17px lá. Um layout que não cabe num tamanho de texto grande transborda até o #2479.
 
 ---
 

@@ -325,7 +325,22 @@ Every shell states all four settings of [`SystemSettings`](DesignSystem#the-pers
 - **macOS** states all four when its window opens. Following them while the app runs is #1382.
 - **The web** asks the browser for `prefers-reduced-motion` once and follows its change event ([A component asks for less motion](DesignSystem#a-component-asks-for-less-motion)).
 
-Every text role grows by the type scale up to the ceiling its theme states, so a larger text size never grows a role past what its theme allows. A component reads the setting it needs as `context.ReducedMotion` and `context.TypeScale`.
+Every text role grows as its theme states ([How a role grows](DesignSystem#how-a-role-grows-with-the-persons-text-size)), so a role with a ceiling never grows past it. A component reads the setting it needs as `context.ReducedMotion` and `context.TypeScale`.
+
+### The function the platform sizes type by
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+The text size a shell hands its host is a `TypeScale`: the factor, and the size the platform itself sets a text of a given size at (`SizeOf`). A style that grows by `TypeScaling.Platform` is set at that answer, so the platform's own curve is the one in effect.
+
+| Shell | Factor | The size of a text |
+|---|---|---|
+| **iOS** | Body's size at the screen's traits over Body's at the default text size | what `UIFontMetrics.default` scales the size to |
+| **Android** | the configuration's font scale | what `TypedValue.applyDimension` answers for that many scaled pixels |
+| **Windows** | the text size setting | the size times the factor |
+| **macOS** | 1 | the size itself |
+
+Android 14 stopped scaling type by one number: at a font scale of 1.3 a text of 14dp is set at 18.8 and one of 45dp stays at 45. Below Android 14 the answer is the size times the scale. A change of the text size reaches the next frame as a new `TypeScale`, with no restart. A shell built by hand states `TypeScale.Proportional(factor)` or `TypeScale.OfPlatform(factor, size)`, keeping `size` in a field so that two reads at the same text size are equal.
 
 ## Motion that means what it says
 

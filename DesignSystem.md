@@ -40,9 +40,9 @@ The cookie holds a display fact about the device and goes when the browser close
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
 
-A person tells their system four things an app must honour, and the vocabulary holds them as one record, `SystemSettings`: `Mode` (light or dark), `Contrast` (a `ContrastLevel`), `ReducedMotion` and `TypeScale` (the factor the platform's body text grows by, 1 at its default, never 0 or less). Every member is `required`, so a shell or a tool that builds a host and leaves one out does not compile, and there is no default record. The names are the vocabulary's, never a platform's: `ReducedMotion` is Reduce Motion on Apple's systems, "Remove animations" on Android, animation effects on Windows and `prefers-reduced-motion` in a browser.
+A person tells their system four things an app must honour, and the vocabulary holds them as one record, `SystemSettings`: `Mode` (light or dark), `Contrast` (a `ContrastLevel`), `ReducedMotion` and `TypeScale` (the person's text size: the factor the platform's body text grows by, 1 at its default, never 0 or less, and the size the platform itself sets a text at). Every member is `required`, so a shell or a tool that builds a host and leaves one out does not compile, and there is no default record. The names are the vocabulary's, never a platform's: `ReducedMotion` is Reduce Motion on Apple's systems, "Remove animations" on Android, animation effects on Windows and `prefers-reduced-motion` in a browser.
 
-An app writes nothing for them. A colour token resolves with the mode and the contrast when the frame paints, every text role grows by the type scale up to its own ceiling (`TypeStyle.MaxScale`), and the SDK's own transitions and loops rest under less motion. What each Photon shell reads from its platform is in [Photon](Photon#what-a-photon-app-follows-from-the-system).
+An app writes nothing for them. A colour token resolves with the mode and the contrast when the frame paints, every text role grows as its style states ([How a role grows](#how-a-role-grows-with-the-persons-text-size)), and the SDK's own transitions and loops rest under less motion. What each Photon shell reads from its platform is in [Photon](Photon#what-a-photon-app-follows-from-the-system).
 
 ### A component asks for less motion
 
@@ -60,6 +60,62 @@ public override VisualNode Build(ComponentContext context)
 It is `false` on the server, which cannot know the person's setting, the browser's answer on the web once the page has hydrated, and the system's on Photon. A page hydrates with motion as the server wrote it and then settles to the browser's answer in one render, as it does for the density. When the answer changes, every component that read it is built again (a stateful one hears `OnDependenciesChanged` first) and a component that read nothing is not. A change of the mode or the contrast builds no component, since no build reads either: a colour is a token, resolved when the frame paints.
 
 The web asks the browser once: the runtime keeps one query and follows its change event, so the person who turns the setting on while a page is open sees it rest at once.
+
+### How a role grows with the person's text size
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
+
+A `TypeStyle` states how it grows, in `Scaling`, so a role, a component slot's style and a style written where it is used each grow as their author said. It takes the place of the single ceiling, `TypeStyle.MaxScale`. There are three ways, and a fourth name for the case that does not grow:
+
+| `TypeScaling` | What the size is at the person's text size |
+|---|---|
+| `Platform` | What the platform itself sets a text of that size at, with the line box and the tracking kept at the style's ratio. It is what a style has when it states nothing. |
+| `Linear(growth, ceiling)` | `size × min(ceiling, 1 + growth × (s − 1))`, where `s` is the factor of the person's text size, never read under 0.5. The line box grows with it and the tracking does not change. Without a ceiling there is none. |
+| `Stops(…)` | A size and a line box at each factor of a table, a straight line between two, and the end values past them. The tracking keeps its ratio. |
+| `Fixed` | `Linear(0, 1)`: the style's own size at every text size. |
+
+```csharp
+// Grows a third as fast as the text size, and stops at 1.15 times its size.
+var hero = new TypeStyle(34, 40, FontWeight.ExtraBold, -0.4f, TypeScaling.Linear(0.3f, 1.15f));
+Text("R$ 1.240", styleOverride: hero);
+
+// Set at 11dp at every text size.
+var legal = TypeStyle.OfSize(11, FontWeight.Regular, scaling: TypeScaling.Fixed);
+```
+
+`PhotonTheme` states a growth and a ceiling for each role: Display 0.3 and 1.15, Heading 0.5 and 1.4, Title and TitleSmall 0.8 and 1.6, BodyL, BodyM, Label, Caption and LabelSmall 1 and 2, Overline 0.6 and 1.4. `MaterialTheme` states `Platform` for every role, since Material states its type in scaled pixels and each platform grows them its own way.
+
+**A table of stops** is how Apple states a style: a size and a leading at each of twelve text sizes, and the leading is not the size's ratio. This is Apple's Body as a role:
+
+```csharp
+public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
+{
+    private static readonly TypeStyle Body = TypeStyle.OfSize(17, FontWeight.Regular).WithStops(
+        new(14f / 17, 14, 19), new(15f / 17, 15, 20), new(16f / 17, 16, 21), new(1, 17, 22),
+        new(19f / 17, 19, 24), new(21f / 17, 21, 26), new(23f / 17, 23, 29), new(28f / 17, 28, 34),
+        new(33f / 17, 33, 40), new(40f / 17, 40, 48), new(47f / 17, 47, 56), new(53f / 17, 53, 62));
+
+    public TypeStyle Type(TypeRole role) => role == TypeRole.BodyL ? Body : inner.Type(role);
+    // …the rest delegates to inner
+}
+```
+
+`WithStops` takes the style's size and line box from the stop at a factor of 1, and a table with no such stop is refused. So is one whose factors do not strictly ascend, or whose sizes or line boxes get smaller. `WithSize` scales the table with the size, and `WithFluidSize` refuses a style that grows by stops. A role that has to be Apple's Body states the table: on an iPhone at the largest accessibility size, `Platform` sets a text of 17 at 48, where Apple's Body is 53.
+
+`ScaledSize`, `ScaledLineHeight` and `ScaledTracking` take the frame's `TypeScale` and are the one resolution every target sets type by. They compute in single precision and round to no step. A size that follows the window grows at its two ends, each as the style's scaling grows a size of that many dp, and its middle follows the window (`AtWindow(windowWidth, typeScale)`). Photon's text services do not draw tracking yet (#2584).
+
+### The page follows the browser's text size
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="struct TypeCss" src="src/eQuantic.UI.Web" -->
+
+The web writes every size a style sets as a function of one length, `var(--eq-rem)`, which the theme's stylesheet declares as `1rem`: a product for `Platform`, a `clamp()` for `Linear` and a sum of ramps for `Stops`. The line box grows with it, the browser computes it with no script, and an app writes nothing.
+
+- **The browser's own font size** moves every text, in every browser.
+- **The system's text size** reaches the page where the browser offers it. The served document carries `<meta name="text-scale" content="scale">`, which Chrome reads from 146. An older Chrome on Android ignores it.
+- **Safari on iOS** takes the unit from the system's Body style: under a rule that holds on iOS alone, the body is set in `font: -apple-system-body` and the root stays at 16px. So on an iPhone a text that states no size of its own is 17px at the default text size, and `em` follows it, while `rem` does not move.
+- **Firefox and desktop Safari** offer no way to read the system's text size, so the page follows the browser's font size alone.
+
+A component that computes geometry from a style (a code block's row) reads the text size in the browser once the page has hydrated: the server built the page at 1. An email writes each size in `px`, as a message has no text size to read. A layout that cannot fit at a large text size overflows until rows can stack (#2479).
 
 ## Spec fidelity is tested, not aspired to
 

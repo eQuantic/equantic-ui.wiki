@@ -108,7 +108,7 @@ O protocolo é o tus 1.0, falado pelo runtime do navegador e pelo servidor; nenh
 
 ```json
 {
-  "EQuantic": {
+  "Eq": {
     "Uploads": {
       "Folder": "uploads",
       "Expiry": "1.00:00:00",
@@ -128,7 +128,7 @@ servidor usa uma pasta sua dentro da pasta temporária do sistema, e registra qu
 
 Um upload pertence a quem o começou: a pessoa que entrou na conta, ou o navegador, por um cookie
 HttpOnly (`eq-uploads`). Ninguém mais o continua, lê o seu offset, o apaga ou o recebe numa action. Uma
-página de outro site é recusada, pela mesma regra e pelo mesmo `EQuantic:ServerActions:AllowedOrigins`
+página de outro site é recusada, pela mesma regra e pelo mesmo `Eq:ServerActions:AllowedOrigins`
 das Server Actions.
 
 *Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->

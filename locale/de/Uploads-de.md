@@ -113,7 +113,7 @@ es.
 
 ```json
 {
-  "EQuantic": {
+  "Eq": {
     "Uploads": {
       "Folder": "uploads",
       "Expiry": "1.00:00:00",
@@ -135,7 +135,7 @@ welchen.
 Ein Upload gehört dem, der ihn begonnen hat: der angemeldeten Person oder dem Browser, über ein
 HttpOnly-Cookie (`eq-uploads`). Niemand sonst setzt ihn fort, liest seinen Offset, löscht ihn oder
 erhält ihn in einer Action. Eine Seite einer anderen Website wird abgelehnt, nach derselben Regel und
-demselben `EQuantic:ServerActions:AllowedOrigins` wie die Server Actions.
+demselben `Eq:ServerActions:AllowedOrigins` wie die Server Actions.
 
 *Seit **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->
 

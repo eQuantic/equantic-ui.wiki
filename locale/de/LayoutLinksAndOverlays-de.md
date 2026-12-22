@@ -201,6 +201,26 @@ ignoriert. Auf Photon übergibt ein gedrückter Link sein Ziel an das
 `NavigationRequested` der App, und ein `IUrlLauncher` öffnet nur, was die `OpenUrlPolicy` der App
 erlaubt.
 
+## Ein offenes Panel steht, wo Platz ist
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
+
+Ein Menü, die Liste eines Selects, ein Popover, das Panel eines Pickers, eine Vorschlagsliste und ein Hinweis öffnen neben
+dem Bedienelement, zu dem sie gehören, und das SDK stellt jedes dorthin, wo das Fenster Platz dafür hat, im Browser und
+auf Photon. Es gibt nichts zu deklarieren:
+
+- Es öffnet auf der Seite, die sein `placement` nennt, wenn es dort passt, und auf der anderen Seite des Bedienelements,
+  wenn es nur dort passt. Eine Liste unter einem Feld nahe am unteren Fensterrand öffnet über dem Feld.
+- Passt es auf keine der beiden Seiten, nimmt es die mit mehr Platz und ist so hoch wie dieser Platz. Es behält Rahmen
+  und Ecken und scrollt seinen Inhalt. Die letzte Option ist also immer erreichbar, und das Bedienelement bleibt zu
+  sehen.
+- Ein offenes Menü oder eine offene Liste zeigt die Option, auf der die Tastatur steht, beim Öffnen und mit jeder
+  Pfeiltaste.
+- Es folgt seinem Bedienelement, wenn die Seite scrollt, und bleibt 8 dp von den Fensterrändern entfernt.
+
+`placement` ist also die Seite, die ein Panel nimmt, wenn auf beiden Platz ist. Eine Liste, die niedriger als ihr Platz
+sein soll, sagt das in ihrer eigenen Box, mit `MaxHeight`.
+
 ## Ein Overlay zeigen, das nichts geöffnet hat
 
 *Seit **0.2.0-preview.16***  <!-- eq:since 0.2.0-preview.16 symbol="class InFlow" -->

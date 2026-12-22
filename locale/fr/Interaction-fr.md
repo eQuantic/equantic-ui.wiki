@@ -654,8 +654,7 @@ Dans un composite qui garde le focus sur son unique arrêt et nomme son élémen
 touche de menu et Maj+F10 atteignent la cible autour de cet élément : un `ContextTarget` par ligne donne à chaque
 ligne d'un arbre son propre menu.
 
-Portée : l'action « afficher le menu » d'un lecteur d'écran n'est pas encore offerte, et un panneau ne se retourne
-pas au bord de la fenêtre.
+Portée : l'action « afficher le menu » d'un lecteur d'écran n'est pas encore offerte.
 
 ## Listener : le pointeur brut sur n'importe quel sous-arbre
 

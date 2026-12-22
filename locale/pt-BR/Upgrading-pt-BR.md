@@ -58,6 +58,7 @@ se valeu a pena atualizar.
   o .NET lança `NotSupportedException` quando é construído
   ([Recursos suportados](SupportedFeatures-pt-BR)). (#1131)
 - **Os títulos de um list-detail recebem o seu próprio conteúdo:** `ListDetail(list, detail, listTitle: () => "Inbox")` recebe os títulos como builders, como os seus painéis, então um glifo ao lado das palavras ou uma contagem também é um título ([Os títulos do ListDetail](Components-pt-BR#os-títulos-do-listdetail-recebem-o-seu-próprio-conteúdo)). (#2086)
+- **O foco se move por direção:** `FocusInDirection(TraversalDirection.Down)` leva o teclado à parada mais próxima abaixo da que o tem, decidida a partir de onde cada parada é desenhada, e mover para cima logo depois refaz o mesmo caminho, na web e no Photon igualmente; o `directionalTraversalEdgeBehavior` de um `FocusScope` diz o que esse movimento faz na sua borda ([Mover por direção](Interaction-pt-BR#mover-por-direção)). (#1898)
 
 ### Os `children` de um contêiner passados por posição chegam a `key`
 

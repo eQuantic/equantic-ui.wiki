@@ -40,7 +40,7 @@ whether the upgrade was worth taking.
   ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
 - **A draggable, an adjustable, a stepper or a picker is one call:** `Draggable(sheet, axis: DragAxis.Horizontal, min: -96)`,
   `Stepper(count, Set, min: 1, max: 9)` and `DatePicker(day, Pick, disabled: true)`, where a screen wrote an
-  initializer.
+  initializer. (#2144, #2149)
 - **A grid builds only the rows in view:** `SliverGrid(count, gridDelegate, itemBuilder)` lays tiles of one size in a `CustomScrollView` beside other slivers, with Flutter's two delegates, a fixed count of columns and a maximum width of a tile, and builds only the rows in view and in the cache around them, on the web and on Photon ([Lists and Data](ListsAndData#slivergrid-a-grid-that-builds-only-the-rows-in-view)). (#2066)
 - **A node keyed without `new`:** every factory takes the node's `key` as its last tail, the SDK's and the ones
   generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
@@ -338,6 +338,8 @@ public void Dispose() { if (!_submitted) Abandon(); }   // a pass that threw is 
 ```
 
 ### A draggable's, an adjustable's, a stepper's and a picker's knobs are arguments
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="DragAxis axis = DragAxis.Vertical" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
 Draggable(sheet, Settle, axis: DragAxis.Horizontal, min: -96, max: 0)

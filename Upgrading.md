@@ -386,6 +386,19 @@ An app on `MaterialTheme` sees four light colours change: `on-primary-container`
 
 `EqJson` wrote every `ColorToken` with both `MoreLight` and `MoreDark`, equal to the Standard legs when the token stated none, and the browser read their presence as a token that switches at the raised contrast level, so a token a Server Action returned hydrated to a class the server never wrote. A token now crosses with those legs only when `DiffersAtMore`; code that compared the JSON of a token with the legs present compares the new shape.
 
+### A type test of an array fails the build
+
+`o is int[]`, `o as string[]` and an array type in a pattern build no more. The test was true of any value that is not
+null, a text included, because the browser's array says nothing of its elements' type.
+
+```csharp
+if (value is int[] numbers) Show(numbers);
+// error EQ2004: A type test of 'int[]' has no JavaScript translation
+```
+
+**Migration:** keep the value in a member of its own type, or wrap the array in a record of your own and test for that:
+`if (value is Numbers { Items: var numbers }) Show(numbers);`. (#2651)
+
 ---
 
 ## To 0.3.0-preview.1

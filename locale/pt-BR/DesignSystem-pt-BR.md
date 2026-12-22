@@ -353,26 +353,26 @@ Calendar com as especificações do Material 3: uma barra de navegação de 80dp
 
 *Desde a **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
 
-Um `Space` é uma distância que é um **passo** da escala do tema ou um número **literal**: `Gap(12)` é o literal 12dp, e um passo é um degrau dos dez que o tema nomeia, `S1` a `S16`, cada um com o seu valor em dp. `IAppTheme.Spacing` devolve essa `SpaceScale`; um tema que não declara nenhuma recebe `SpaceScale.Default`, a grade de 4dp, e `SpaceScale.OnGrid(unit)` cria a escala de outra grade: cada degrau é o número do seu passo vezes a unidade. As dez constantes `Space.S1` a `Space.S16` e `Space.Gutter` mantêm nomes e valores, então nenhuma tela se mexe; os membros que recebem um espaçamento passam a receber passos nas mudanças seguintes.
+Um `Space` é uma distância que é um **passo** da escala do tema ou um número **literal**: `Gap(12)` é o literal 12dp, e um passo é um degrau dos dez que o tema nomeia, `S1` a `S16`, cada um com o seu valor em dp. `IAppTheme.Spacing` devolve essa `SpaceScale`; um tema que não declara nenhuma recebe `SpaceScale.Default`, a grade de 4dp, e `SpaceScale.OnGrid(unit)` cria a escala de outra grade: cada degrau é o número do seu passo vezes a unidade. As dez constantes `Space.S1` a `Space.S16` e `Space.Gutter` mantêm nomes e valores, então nenhuma tela se mexe.
 
 ```csharp
-// The whole app on a 6dp grid: the theme's S4 rung is 24dp and its S8 rung is 48dp.
+// The app's scale on a 6dp grid: its S4 rung is 24dp and its S8 rung is 48dp.
 builder.Services.AddUI(ui => ui.UseTheme(
     PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(6))));
 
-// One section on another grid, under the app's own.
+// The scale of one section, under the app's own.
 new Theme(PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(8)), child)
 ```
 
-`With(spacing:)` coloca a escala sobre o tema que envolve, como `With` faz com cada slot. Um passo resolve contra o tema **mais próximo**: uma subárvore sob um `Theme` com outra escala espaça por essa escala, e o resto da página mantém a do app.
+`With(spacing:)` coloca a escala sobre o tema que envolve, como `With` faz com cada slot. Um passo resolve contra o tema **mais próximo**: uma subárvore sob um `Theme` com outra escala resolve por essa escala, e o resto da página mantém a do app.
 
-O que cada alvo tem por enquanto:
+O que cada alvo faz com uma escala:
 
-- **Web**: as dez variáveis `--eq-space-*` são declaradas em `:root` a partir do tema do app, e de novo no elemento próprio da seção (a classe `eq-space-scope`) onde a escala de um `Theme` difere da que vale. Um passo é escrito como `var(--eq-space-s4)`, então a cascata o resolverá ali.
+- **Web**: as dez variáveis `--eq-space-*` são declaradas em `:root` a partir do tema do app, e de novo no elemento próprio da seção (a classe `eq-space-scope`) onde a escala de um `Theme` difere da que vale. Um passo é escrito como `var(--eq-space-s4)`, então a cascata o resolve ali.
 - **Photon**: a medição guarda a escala do tema em vigor onde o nó está, e tem o resolvedor de um passo.
 - **E-mail**: o percurso tem o resolvedor também, em pixels, já que um e-mail não tem variáveis.
 
-Ainda não: nenhum membro recebe um `Space`, então nenhuma tela desenha um passo. `EdgeInsets`, os espaços entre elementos e os espaçamentos internos dos componentes ainda são números, e `Space.S4` ainda é a constante 16; uma escala declara suas variáveis e responde a `Resolve` onde lhe perguntam, e nada do que uma tela desenha se mexe com ela. Isso vem com os membros que recebem um passo.
+Nenhum membro recebe um `Space`: `EdgeInsets`, os espaços entre elementos e os espaçamentos internos dos componentes são números, e `Space.S4` é a constante 16. Então uma escala declara suas variáveis e responde a `Resolve` onde lhe perguntam, e nada do que uma tela desenha se mexe com ela.
 
 ### Os records próprios de um tema
 

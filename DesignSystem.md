@@ -262,26 +262,26 @@ specifications: an 80dp navigation bar of 64 by 32 indicators, a 64dp top app ba
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
 
-A `Space` is a distance that is either a **step** of the theme's scale or a **literal** number: `Gap(12)` is the literal 12dp, and a step is a rung of the ten the theme names, `S1` to `S16`, each with its value in dp. `IAppTheme.Spacing` returns that `SpaceScale`; a theme that states none gets `SpaceScale.Default`, the 4dp grid, and `SpaceScale.OnGrid(unit)` makes the scale of another grid: each rung is its step number times the unit. The ten constants `Space.S1` to `Space.S16` and `Space.Gutter` keep their names and their values, so no screen moves; the members that take a spacing start receiving steps in the changes that follow.
+A `Space` is a distance that is either a **step** of the theme's scale or a **literal** number: `Gap(12)` is the literal 12dp, and a step is a rung of the ten the theme names, `S1` to `S16`, each with its value in dp. `IAppTheme.Spacing` returns that `SpaceScale`; a theme that states none gets `SpaceScale.Default`, the 4dp grid, and `SpaceScale.OnGrid(unit)` makes the scale of another grid: each rung is its step number times the unit. The ten constants `Space.S1` to `Space.S16` and `Space.Gutter` keep their names and their values, so no screen moves.
 
 ```csharp
-// The whole app on a 6dp grid: the theme's S4 rung is 24dp and its S8 rung is 48dp.
+// The app's scale on a 6dp grid: its S4 rung is 24dp and its S8 rung is 48dp.
 builder.Services.AddUI(ui => ui.UseTheme(
     PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(6))));
 
-// One section on another grid, under the app's own.
+// The scale of one section, under the app's own.
 new Theme(PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(8)), child)
 ```
 
-`With(spacing:)` lays the scale over the theme it wraps, as `With` does for every slot. A step resolves against the **nearest** theme: a subtree under a `Theme` with another scale spaces by that scale, and the rest of the page keeps the app's.
+`With(spacing:)` lays the scale over the theme it wraps, as `With` does for every slot. A step resolves against the **nearest** theme: a subtree under a `Theme` with another scale resolves by that scale, and the rest of the page keeps the app's.
 
-What each target has so far:
+What each target does with a scale:
 
-- **Web**: the ten `--eq-space-*` variables are declared at `:root` from the app's theme, and declared again on the section's own element (the class `eq-space-scope`) where a `Theme`'s scale differs from the one in effect. A step is written as `var(--eq-space-s4)`, so the cascade will resolve it there.
+- **Web**: the ten `--eq-space-*` variables are declared at `:root` from the app's theme, and declared again on the section's own element (the class `eq-space-scope`) where a `Theme`'s scale differs from the one in effect. A step is written as `var(--eq-space-s4)`, so the cascade resolves it there.
 - **Photon**: the measure holds the scale of the theme in effect where the node stands, and has the resolver for a step.
 - **Email**: the walk has the resolver too, to pixels, since an email has no variables.
 
-Not yet: no member takes a `Space`, so no screen draws a step. `EdgeInsets`, the gaps and the components' paddings are still numbers, and `Space.S4` is still the constant 16, so a scale declares its variables and answers `Resolve` where asked, and nothing a screen draws moves with it. That comes with the members that take a step.
+No member takes a `Space`: `EdgeInsets`, the gaps and the components' paddings are numbers, and `Space.S4` is the constant 16. So a scale declares its variables and answers `Resolve` where it is asked, and nothing a screen draws moves with it.
 
 ### A theme's own records
 

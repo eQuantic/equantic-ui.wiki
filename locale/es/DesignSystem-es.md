@@ -268,26 +268,26 @@ barra superior de 64dp, elementos de lista de 56dp, un badge pequeño de 6dp y d
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
 
-Un `Space` es una distancia que es un **paso** de la escala del tema o un número **literal**: `Gap(12)` es el literal 12dp, y un paso es un peldaño de los diez que nombra el tema, `S1` a `S16`, cada uno con su valor en dp. `IAppTheme.Spacing` devuelve esa `SpaceScale`; un tema que no declara ninguna recibe `SpaceScale.Default`, la cuadrícula de 4dp, y `SpaceScale.OnGrid(unit)` crea la escala de otra cuadrícula: cada peldaño es el número de su paso por la unidad. Las diez constantes `Space.S1` a `Space.S16` y `Space.Gutter` conservan nombres y valores, así que ninguna pantalla se mueve; los miembros que toman un espaciado empiezan a recibir pasos en los cambios siguientes.
+Un `Space` es una distancia que es un **paso** de la escala del tema o un número **literal**: `Gap(12)` es el literal 12dp, y un paso es un peldaño de los diez que nombra el tema, `S1` a `S16`, cada uno con su valor en dp. `IAppTheme.Spacing` devuelve esa `SpaceScale`; un tema que no declara ninguna recibe `SpaceScale.Default`, la cuadrícula de 4dp, y `SpaceScale.OnGrid(unit)` crea la escala de otra cuadrícula: cada peldaño es el número de su paso por la unidad. Las diez constantes `Space.S1` a `Space.S16` y `Space.Gutter` conservan nombres y valores, así que ninguna pantalla se mueve.
 
 ```csharp
-// The whole app on a 6dp grid: the theme's S4 rung is 24dp and its S8 rung is 48dp.
+// The app's scale on a 6dp grid: its S4 rung is 24dp and its S8 rung is 48dp.
 builder.Services.AddUI(ui => ui.UseTheme(
     PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(6))));
 
-// One section on another grid, under the app's own.
+// The scale of one section, under the app's own.
 new Theme(PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(8)), child)
 ```
 
-`With(spacing:)` coloca la escala sobre el tema que envuelve, como `With` hace con cada slot. Un paso se resuelve contra el tema **más cercano**: un subárbol bajo un `Theme` con otra escala espacia por esa escala, y el resto de la página conserva la de la app.
+`With(spacing:)` coloca la escala sobre el tema que envuelve, como `With` hace con cada slot. Un paso se resuelve contra el tema **más cercano**: un subárbol bajo un `Theme` con otra escala se resuelve por esa escala, y el resto de la página conserva la de la app.
 
-Lo que tiene cada destino por ahora:
+Lo que hace cada destino con una escala:
 
-- **Web**: las diez variables `--eq-space-*` se declaran en `:root` a partir del tema de la app, y de nuevo en el elemento propio de la sección (la clase `eq-space-scope`) donde la escala de un `Theme` difiere de la vigente. Un paso se escribe como `var(--eq-space-s4)`, así que la cascada lo resolverá allí.
+- **Web**: las diez variables `--eq-space-*` se declaran en `:root` a partir del tema de la app, y de nuevo en el elemento propio de la sección (la clase `eq-space-scope`) donde la escala de un `Theme` difiere de la vigente. Un paso se escribe como `var(--eq-space-s4)`, así que la cascada lo resuelve allí.
 - **Photon**: la medición guarda la escala del tema vigente donde está el nodo, y tiene el resolvedor de un paso.
 - **Correo**: el recorrido tiene también el resolvedor, en píxeles, porque un correo no tiene variables.
 
-Todavía no: ningún miembro toma un `Space`, así que ninguna pantalla dibuja un paso. `EdgeInsets`, los espacios entre elementos y los espaciados internos de los componentes siguen siendo números, y `Space.S4` sigue siendo la constante 16; una escala declara sus variables y responde a `Resolve` donde se le pregunta, y nada de lo que dibuja una pantalla se mueve con ella. Eso llega con los miembros que toman un paso.
+Ningún miembro toma un `Space`: `EdgeInsets`, los espacios entre elementos y los espaciados internos de los componentes son números, y `Space.S4` es la constante 16. Así que una escala declara sus variables y responde a `Resolve` donde se le pregunta, y nada de lo que dibuja una pantalla se mueve con ella.
 
 ### Los records propios de un tema
 

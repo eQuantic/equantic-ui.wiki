@@ -41,7 +41,7 @@ paquete de npm, en UN mapa desde el JavaScript que el navegador ejecuta hasta el
 `debugId` de bun. Los dos mapas pasan por un solo escritor de mapas, y ese escritor, como todo archivo
 JSON que la compilación escribe, por un solo escritor de JSON cuyo escape es el de System.Text.Json,
 así que un archivo de C# que contiene un carácter de control todavía tiene mapa. Lo que lleva un mapa
-(`EQuanticSourceMaps`: `full` en Debug, `none` en lo demás, `external` a pedido) está en
+(`EqSourceMaps`: `full` en Debug, `none` en lo demás, `external` a pedido) está en
 [Depuración](Debug-es).
 
 ### 4. Primero los símbolos, los nombres solo donde es honesto

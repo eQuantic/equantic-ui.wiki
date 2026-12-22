@@ -111,7 +111,7 @@ nombra.
 
 ```json
 {
-  "EQuantic": {
+  "Eq": {
     "Uploads": {
       "Folder": "uploads",
       "Expiry": "1.00:00:00",
@@ -131,7 +131,7 @@ una carpeta propia dentro de la carpeta temporal del sistema, y registra cuál e
 
 Un upload pertenece a quien lo empezó: la persona que inició sesión, o el navegador, por una cookie
 HttpOnly (`eq-uploads`). Nadie más lo continúa, lee su offset, lo borra o lo recibe en una action. Una
-página de otro sitio se rechaza, por la misma regla y el mismo `EQuantic:ServerActions:AllowedOrigins`
+página de otro sitio se rechaza, por la misma regla y el mismo `Eq:ServerActions:AllowedOrigins`
 que las Server Actions.
 
 *Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->

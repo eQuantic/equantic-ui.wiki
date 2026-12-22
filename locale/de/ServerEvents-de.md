@@ -217,7 +217,7 @@ sie verlangt. Eine Bindung, die weiterhin eine andere Instanz erreicht, wird nac
 
 ## Grenzen
 
-Aus `EQuantic:ServerEvents` in der `appsettings.json` gebunden, oder mit `Configure(…)` am Builder
+Aus `Eq:ServerEvents` in der `appsettings.json` gebunden, oder mit `Configure(…)` am Builder
 gesetzt:
 
 | Schlüssel | Vorgabe | Was er begrenzt |
@@ -231,7 +231,7 @@ gesetzt:
 
 ```json
 {
-  "EQuantic": {
+  "Eq": {
     "ServerEvents": {
       "MaxTopicsPerConnection": 16
     }
@@ -244,7 +244,7 @@ eine Grenze unter eins, hält die App vom Starten ab, und der Fehler benennt den
 Wert, den er bekam.
 
 Ein Stream, eine Bindung und eine Freigabe werden nur von den eigenen Seiten der App und von den
-Origins angenommen, die sie in `EQuantic:ServerActions:AllowedOrigins` erlaubt, die Regel, die die Server
+Origins angenommen, die sie in `Eq:ServerActions:AllowedOrigins` erlaubt, die Regel, die die Server
 Actions und die Uploads anwenden. Eine Grenze pro Client setzt die App selbst, mit dem Rate Limiter von
 ASP.NET Core: `ConfigureEndpoints(…)` am Builder fügt den drei Endpoints `RequireRateLimiting`,
 `RequireCors` oder jede andere Konvention hinzu. Was ein Backplane liefert, wird nur dann an eine Seite

@@ -40,7 +40,7 @@ the C# itself inside only when the map is `full`. Bun then maps the JavaScript t
 the browser runs to the C#, keeping bun's `debugId`. Both maps go through one map writer, and that
 writer, like every JSON file the build writes, through one JSON writer whose escape is
 System.Text.Json's, so a C# file holding a control character still has a map. What a map carries
-(`EQuanticSourceMaps`: `full` in Debug, `none` elsewhere, `external` on request) is on [Debug](Debug).
+(`EqSourceMaps`: `full` in Debug, `none` elsewhere, `external` on request) is on [Debug](Debug).
 
 ### 4. Symbols first, names only where honest
 

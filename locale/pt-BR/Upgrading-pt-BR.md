@@ -17,6 +17,7 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **As configurações da pessoa chegam a todo frame:** um app Photon segue o tamanho do texto, o menos movimento e o contraste do sistema no iOS, no Android e no Windows, e um componente lê `context.ReducedMotion` onde lê a densidade, na web e no Photon ([as configurações da pessoa](DesignSystem-pt-BR#as-configurações-da-pessoa-modo-contraste-menos-movimento-e-tamanho-do-texto)). Um app feito com o SDK não escreve nada para isso. (#499)
+- **Um app no Mac acompanha o sistema enquanto roda:** a janela do macOS aplica uma mudança de claro ou escuro, de Aumentar Contraste ou de Reduzir Movimento no momento em que a pessoa a faz, sem reiniciar. Um app feito com o SDK não escreve nada para isso. (#1382)
 - **Uma seção com a sua própria tipografia:** um `Theme` em volta de parte de uma tela, cujo `TextFamily` ou `MonoFamily` difere do app, define as fontes de todo texto abaixo dele, o código e os componentes montados lá dentro incluídos, na web, no Photon e num email; uma família que traz arquivos é declarada pela página que a usa ([Uma seção com as suas próprias fontes](WriteOnceComponents-pt-BR#uma-seção-com-as-suas-próprias-fontes)). Nada muda onde a seção nomeia as fontes do próprio app. (#2300)
 - **O ícone de um botão, de um campo ou de uma ação:** o ícone à frente de um botão, o ícone de um botão de ícone, o
   ícone à frente de um campo, o ícone do seletor de cultura e o ícone de uma ação revelada são cada um um nó, um ícone
@@ -39,6 +40,12 @@ se valeu a pena atualizar.
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
   um contador, na web e no Photon, sem controller a criar nem a descartar
   ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
+- **Um pacote opcional dispensa a versão:** `<PackageReference Include="eQuantic.UI.Lucide" />` restaura na versão do
+  próprio SDK, e todo nome que um app define é `Eq…`, com uma raiz só no `appsettings` (`Eq:ServerActions`, `Eq:Photon`)
+  ([Arquitetura de pacotes](PackageArchitecture-pt-BR#o-sdk-fixa-os-irmãos-na-própria-versão)).
+- **Um arrastável, um ajustável, um stepper ou um seletor é uma chamada:** `Draggable(sheet, axis: DragAxis.Horizontal, min: -96)`,
+  `Stepper(count, Set, min: 1, max: 9)` e `DatePicker(day, Pick, disabled: true)`, onde uma tela escrevia um
+  inicializador. (#2144, #2149)
 - **Uma grade constrói só as linhas à vista:** `SliverGrid(count, gridDelegate, itemBuilder)` dispõe ladrilhos de um só tamanho num `CustomScrollView` ao lado de outros slivers, com os dois delegates do Flutter, uma quantidade fixa de colunas e uma largura máxima de ladrilho, e constrói só as linhas à vista e no cache em volta delas, na web e no Photon ([Listas e dados](ListsAndData-pt-BR#slivergrid-uma-grade-que-constrói-só-as-linhas-à-vista)). (#2066)
 - **Um nó com chave sem `new`:** toda fábrica recebe a `key` do nó como a sua última cauda, as do SDK e as geradas
   para os seus componentes, e uma lista com a chave do que mostra mantém o elemento de cada item, o seu foco e o seu
@@ -48,6 +55,13 @@ se valeu a pena atualizar.
 - **Um app Photon aberto há dias se move como quando abriu:** o tempo de um frame mantém a precisão, então um
   deslizar, um laço e uma rolagem que assenta são tão regulares depois de uma semana quanto no primeiro minuto
   ([o relógio de frames](Capabilities-pt-BR#o-relógio-de-frames)). (#2674)
+- **Uma expressão regular responde como a do .NET:** `Regex`, seus matches, grupos, substituições e `Split` atravessam
+  para o navegador, onde um padrão era recusado pelo build ou, em `Regex.IsMatch(texto, padrão)`, lido como o JavaScript
+  o lê: `\w` aceita `é` e `$` para só no line feed em todos os alvos. Um padrão que o navegador não consegue casar como
+  o .NET lança `NotSupportedException` quando é construído
+  ([Recursos suportados](SupportedFeatures-pt-BR)). (#1131)
+- **Os títulos de um list-detail recebem o seu próprio conteúdo:** `ListDetail(list, detail, listTitle: () => "Inbox")` recebe os títulos como builders, como os seus painéis, então um glifo ao lado das palavras ou uma contagem também é um título ([Os títulos do ListDetail](Components-pt-BR#os-títulos-do-listdetail-recebem-o-seu-próprio-conteúdo)). (#2086)
+- **O foco se move por direção:** `FocusInDirection(TraversalDirection.Down)` leva o teclado à parada mais próxima abaixo da que o tem, decidida a partir de onde cada parada é desenhada, e mover para cima logo depois refaz o mesmo caminho, na web e no Photon igualmente; o `directionalTraversalEdgeBehavior` de um `FocusScope` diz o que esse movimento faz na sua borda ([Mover por direção](Interaction-pt-BR#mover-por-direção)). (#1898)
 
 ### Os `children` de um contêiner passados por posição chegam a `key`
 
@@ -106,6 +120,20 @@ window.Run(root, theme, ThemeMode.Dark)   // inalterado
 ```
 
 `PhotonTester` e `ComponentTester` ganham `reducedMotion` (e `PhotonTester` `contrast`), de modo que um teste declara a configuração que um componente sob teste lê ([Testes](Testing-pt-BR)).
+
+### Uma janela Photon num Mac declara se segue o modo do sistema
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ThemeMode? mode, int maxFrames = 0" src="src/eQuantic.UI.Native.Shell.MacOS" -->
+
+Um app feito com o SDK não muda nada: é o runner dele que chama a janela. No macOS, `PhotonWindow.Run` recebe um `ThemeMode?` sem valor padrão onde recebia `ThemeMode mode = ThemeMode.Light`: null segue o claro ou escuro do sistema enquanto a janela está aberta, um modo o fixa. Código que roda a janela por conta própria e não passava um modo encontra CS7036.
+
+```csharp
+window.Run(root, theme, ThemeMode.Light)   // era window.Run(root, theme): a janela continua clara
+window.Run(root, theme, mode: null)        // segue o claro ou escuro do sistema
+window.Run(root, theme, ThemeMode.Dark)    // inalterado
+```
+
+Aumentar Contraste e Reduzir Movimento são seguidos qualquer que seja o modo. (#1382)
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 
@@ -340,6 +368,68 @@ então um frame que lança no meio de uma passada deixa o dispositivo pronto par
 public void Dispose() { if (!_submitted) Abandon(); }   // uma passada que lançou é largada, nunca deixada aberta
 ```
 
+### Os nomes do SDK são `Eq…`, e um pacote opcional leva a versão do SDK
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="EQ4011" src="src/eQuantic.UI.Sdk/Sdk" -->
+
+Tudo o que um app escreve fora do C# passa de `EQuantic…` para `Eq…`, e um build ou uma partida que ainda usa um
+nome antigo para, dizendo o que escrever no lugar: o SDK lê um nome antigo só para recusá-lo, nunca como configuração.
+
+- **Propriedades.** Renomeie cada propriedade `EQuantic…` do seu csproj, do seu `Directory.Build.props`, da sua linha
+  de comando e do ambiente do seu CI para `Eq…` (`EQuanticSourceMaps` vira `EqSourceMaps`, `EQuanticSigningIdentity`
+  vira `EqSigningIdentity`, `EQuanticBundleId` vira `EqBundleId`, `EnableEQuanticUICompilation` vira
+  `EqEnableCompilation`), e o metadado `EQuanticFont="true"` num `EmbeddedResource` para `EqFont="true"`. Apague
+  `IsEQuanticDevMode`, que agora é do próprio SDK. `EQuanticUIVersion` não tem nome novo: o SDK não a lê mais, e todo
+  pacote `eQuantic.UI` leva a versão do SDK. Um projeto fora do SDK que a lê (um `Directory.Build.props` que alimenta um
+  `PackageVersion` central, por exemplo) precisa de uma propriedade com um nome seu. Um build que ainda nomeia uma delas
+  falha com [EQ4011](Diagnostics-pt-BR), listando cada nome antigo com o novo. Um pacote de ícones seu declarado com
+  `EQuanticIconPack.marker` agora é `EqIconPack.marker`, e a referência a um pacote feito com o antigo falha com EQ4011
+  nomeando o pacote.
+- **Targets.** `CompileEQuanticUI` vira `EqCompile` e `CopyEQuanticRuntime` vira `EqCopyRuntime`; todo outro target
+  `EQuantic…` vira `Eq…`. **Aja sobre este:** o MSBuild aceita um gancho num target que não existe, então
+  um target seu ordenado com `BeforeTargets` ou `AfterTargets` `CompileEQuanticUI`, `CopyEQuanticRuntime` ou
+  `EQuanticVectors` deixa de rodar sem erro nenhum. Procure os nomes antigos nos seus projetos e escreva `EqCompile`,
+  `EqCopyRuntime` e `EqVectors`.
+- **Configuração.** Uma raiz só, `Eq`: mova a seção `"EQuantic"` do `appsettings.json` para `"Eq"`
+  (`EQuantic:ServerActions` vira `Eq:ServerActions`, e assim `Eq:ContentSecurityPolicy`, `Eq:FrameHost`,
+  `Eq:ServerEvents` e `Eq:Uploads`), e a seção `"Photon"` para dentro dela como `Eq:Photon`. No ambiente
+  `EQuantic__X` vira `Eq__X` e `Photon__X` vira `Eq__Photon__X`; numa linha de comando `--Photon:MaxFrames 120` vira
+  `--Eq:Photon:MaxFrames 120`. Um app que ainda tem uma seção que o SDK lia sob a raiz antiga não parte: o
+  servidor para na partida e um app Photon antes de abrir a janela, cada um nomeando a chave antiga e a nova. Uma seção
+  sua sob `EQuantic` ou `Photon` (um `"Photon": { "AppId": … }` de uma biblioteca de rede, por exemplo) nunca foi do SDK
+  e fica como está.
+- **Versões.** Tire o `Version` de toda referência `eQuantic.UI.*`, com ou sem Central Package Management:
+  `<PackageReference Include="eQuantic.UI.Lucide" />` leva a versão do SDK, e `Version="$(EQuanticUIVersion)"` continua
+  funcionando até você tirá-lo, desde que nada defina a propriedade: sem valor ela é vazia, e a referência fica sem versão. Uma versão de outro número, num `Version`, num `VersionOverride` ou num `PackageVersion`
+  central, falha com [EQ4010](Diagnostics-pt-BR). Ao lado da árvore de código-fonte do próprio repositório um pacote é
+  um projeto: uma referência sem versão falha com [EQ4012](Diagnostics-pt-BR), que manda escrever o `ProjectReference`.
+
+Os nomes antigos são recusados nas linhas 0.x e 1.x e saem no primeiro preview do 2.0.
+
+### Os ajustes de um arrastável, de um ajustável, de um stepper e de um seletor são argumentos
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="DragAxis axis = DragAxis.Vertical" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Draggable(sheet, Settle, axis: DragAxis.Horizontal, min: -96, max: 0)
+// era: new Draggable(sheet, Settle) { Axis = DragAxis.Horizontal, Min = -96, Max = 0 }
+Adjustable(handle, Resize, role: AdjustableRole.Separator, label: "Panel width")
+// era: new Adjustable(handle, Resize) { Role = AdjustableRole.Separator, Label = "Panel width" }
+Stepper(count, Set, min: 1, max: 9, suffix: " guests")   // era: new Stepper(count, Set) { Min = 1, Max = 9, Suffix = " guests" }
+Calendar(day, Pick, label: "Check-in")                    // era: new Calendar(day, Pick) { Label = "Check-in" }
+DatePicker(day, Pick, disabled: saving)                   // era: new DatePicker(day, Pick) { Disabled = saving }
+```
+
+Os sete ajustes de `Draggable` (`Axis`, `Min`, `Max`, `RestOffset`, `OnMoved`, `Normalized` e `Follows`), os cinco de
+`Adjustable` (`Value`, `Role`, `ValueText`, `Axis` e `Label`), os sete de `Stepper` (`Min`, `Max`, `Step`, `Size`,
+`Disabled`, `Suffix` e `Label`), `Calendar.Label`, o `Disabled` de `DatePicker`, `DateTimePicker`, `TimePicker` e
+`Select`, e o `TitleHidden` de `DatePicker`, `DateTimePicker` e `Select` são somente leitura. Cada construtor os
+recebe como parâmetros opcionais depois dos que já tinha, e a sua fábrica os espelha, então uma chamada posicional
+compila sem mudança. `Draggable.OnReleased` e `Adjustable.OnAdjust`, que já eram parâmetros do construtor, também são
+somente leitura. Um inicializador que definia um deles não compila mais, com CS0200 para `Draggable`, `Adjustable` e
+`Stepper` e CS0272 para o calendário e os seletores, cujos setters continuam privados: passe-o pelo nome.
+(#2144, #2149)
+
 ### `ScrollView.OnViewportChanged` informa o `Size` da viewport
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OnViewportChanged.get -> System.Action<eQuantic.UI.Primitives.Size>?" src="src/eQuantic.UI.Primitives" -->
@@ -447,6 +537,20 @@ var elapsed = (float)(tick.TimeMs - _startedAtMs);    // era: tick.TimeMs - _sta
 ```
 
 O `DeltaMs` continua um `float`. O `LayoutContext.TimeMs` também é um `double`, e os métodos do Photon que recebem o tempo de um frame recebem um `double`, ao qual um `float` ainda chega. (#2674)
+
+### Os títulos de `ListDetail` são builders, no seu construtor
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
+
+```csharp
+ListDetail(list, detail, back, listTitle: () => "Inbox", title: () => open?.Title)   // era ListDetail(list, detail, back) { ListTitle = "Inbox", Title = open?.Title }
+```
+
+**Migração:** `ListTitle` e `Title` são `Func<VisualNode?>?`, chamados uma vez por formato que mostra o painel, e o
+construtor e a fábrica os recebem depois de `onBack`, então um `style` passado por posição passa a ser passado pelo
+nome. O formato largo mostra o painel do detalhe também sem nada escolhido, então o builder do detalhe roda nesse caso
+e responde por ele: `() => open?.Title`. Um builder que não devolve nada não desenha barra, como um título nulo.
+(#2086)
 
 ---
 

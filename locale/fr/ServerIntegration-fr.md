@@ -264,7 +264,7 @@ Google) et vers ce que vous déclarez ici. Aucune méthode ne prend une chaîne 
 Ce qui varie selon l'environnement est lu dans la configuration :
 
 ```json
-"EQuantic": {
+"Eq": {
   "ContentSecurityPolicy": {
     "ReportOnly": true,
     "ReportUri": "/csp-reports",

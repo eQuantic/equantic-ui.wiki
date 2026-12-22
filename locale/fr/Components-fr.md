@@ -257,6 +257,31 @@ une remise en page : le focus clavier reste où il était plutôt que de passer 
 arrivé (le vocabulaire n'a pas encore de "donne le focus à ce sous-arbre" neutre vis-à-vis de la
 cible).
 
+#### Les titres de ListDetail reçoivent votre propre contenu
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
+
+Le titre de la liste et celui du détail sont des builders comme les volets, `Func<VisualNode?>?`, parce que chacun est
+dessiné dans les deux formes. Ce sont des arguments après `onBack`, à la place des chaînes `ListTitle` et `Title` de
+l'appel ci-dessus. Une chaîne se lit à travers la lambda, et tout nœud de l'application elle-même, un glyphe à côté des
+mots ou un compteur, est le titre de la barre et l'en-tête de l'écran :
+
+```csharp
+new ListDetail(
+    list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
+    detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
+    onBack: () => SetState(() => _selected = null),
+    listTitle: () => Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]),
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null)
+{
+    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."),
+}
+```
+
+Le builder du détail s'exécute aussi quand rien n'est choisi, pour le volet large qui montre le placeholder, il répond
+donc aussi de ce cas, et un builder qui ne renvoie rien ne dessine aucune barre.
+
 ### Overlays
 
 | Composant | À quoi il sert |

@@ -98,7 +98,7 @@ Para prevenir ataques de inyección y el consumo excesivo de recursos:
 
 ```json
 {
-  "EQuantic": {
+  "Eq": {
     "ServerActions": {
       "MaxRequestBodySize": 4194304
     }
@@ -132,7 +132,7 @@ Una página servida desde otro dominio que sus acciones lista ese origen, en `ap
 
 ```json
 {
-  "EQuantic": {
+  "Eq": {
     "ServerActions": {
       "AllowedOrigins": [ "https://admin.example.com" ]
     }

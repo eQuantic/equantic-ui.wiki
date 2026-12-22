@@ -134,6 +134,10 @@ plage est calculé pour chacune de ses cellules, sans touche spéciale pour vali
 Rien ne déborde : une formule écrit sa propre cellule et aucune autre. Partout ailleurs, une plage vaut pour sa cellule sur la
 ligne ou la colonne de la formule elle-même, donc `=LEN(A1:A3)` en D2 est la longueur de A2.
 
+**Limites.** Un texte plus long que les 32 767 caractères que contient une cellule est `#VALUE!`, quoi qui l'ait assemblé, et une
+date qu'une formule mène au-delà du 31 décembre 9999, ou avant le premier jour du calendrier, s'affiche `####`, comme dans Excel.
+Un argument calculé cellule par cellule sur plus de 4 194 304 cellules est `#NUM!`.
+
 ## La fonction propre d'une app
 
 Une fonction est un nom, ses paramètres et un délégué des arguments vers une valeur. Ajoutez-la au catalogue et donnez le

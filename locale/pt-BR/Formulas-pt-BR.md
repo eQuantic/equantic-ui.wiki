@@ -130,6 +130,10 @@ calculado para cada célula dele, sem nenhuma tecla especial para confirmar:
 Nada transborda: uma fórmula escreve a sua própria célula e nenhuma outra. Em qualquer outro lugar um intervalo vale pela
 célula dele na linha ou na coluna da própria fórmula, então `=LEN(A1:A3)` em D2 é o comprimento de A2.
 
+**Limites.** Um texto maior que os 32 767 caracteres que uma célula guarda é `#VALUE!`, seja o que for que o juntou, e uma data
+que uma fórmula leva para além de 31 de dezembro de 9999, ou para antes do primeiro dia do calendário, aparece como `####`, como
+no Excel. Um argumento calculado célula por célula sobre mais de 4 194 304 células é `#NUM!`.
+
 ## A função própria de um app
 
 Uma função é um nome, seus parâmetros e um delegate dos argumentos a um valor. Acrescente-a ao catálogo e entregue o

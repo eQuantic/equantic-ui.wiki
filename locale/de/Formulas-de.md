@@ -133,6 +133,10 @@ Bereich für jede seiner Zellen berechnet, ohne eine besondere Taste zum Bestät
 Nichts läuft über: Eine Formel schreibt ihre eigene Zelle und keine andere. Überall sonst steht ein Bereich für seine Zelle in
 der Zeile oder Spalte der Formel selbst, also ist `=LEN(A1:A3)` in D2 die Länge von A2.
 
+**Grenzen.** Ein Text, der länger ist als die 32 767 Zeichen, die eine Zelle hält, ist `#VALUE!`, was auch immer ihn verkettet
+hat, und ein Datum, das eine Formel über den 31. Dezember 9999 hinaus oder vor den ersten Tag des Kalenders bringt, wird wie in
+Excel als `####` angezeigt. Ein Argument, das Zelle für Zelle über mehr als 4 194 304 Zellen berechnet wird, ist `#NUM!`.
+
 ## Die eigene Funktion einer App
 
 Eine Funktion ist ein Name, ihre Parameter und ein Delegat von den Argumenten zu einem Wert. Fügen Sie sie dem Katalog

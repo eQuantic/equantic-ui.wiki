@@ -130,6 +130,10 @@ computed for each cell of it, with nothing to confirm by a special key:
 Nothing spills: a formula writes its own cell and no other. Anywhere else a range stands for the cell of it on the
 formula's own row or column, so `=LEN(A1:A3)` in D2 is the length of A2.
 
+**Limits.** A text longer than the 32 767 characters a cell holds is `#VALUE!`, whatever joined it, and a date a formula
+takes past 31 December 9999, or before the calendar's first day, is shown as `####`, as in Excel. An argument computed
+cell by cell over more than 4 194 304 cells is `#NUM!`.
+
 ## An app's own function
 
 A function is a name, its parameters and a delegate from its arguments to a value. Add it to the catalogue and

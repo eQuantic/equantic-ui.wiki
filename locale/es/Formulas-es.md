@@ -132,6 +132,10 @@ calcula para cada celda de él, sin ninguna tecla especial para confirmar:
 Nada se desborda: una fórmula escribe su propia celda y ninguna otra. En cualquier otro sitio un rango vale por la celda de
 él en la fila o la columna de la propia fórmula, así que `=LEN(A1:A3)` en D2 es la longitud de A2.
 
+**Límites.** Un texto más largo que los 32 767 caracteres que guarda una celda es `#VALUE!`, lo haya unido lo que lo haya unido,
+y una fecha que una fórmula lleva más allá del 31 de diciembre de 9999, o antes del primer día del calendario, se muestra como
+`####`, igual que en Excel. Un argumento calculado celda por celda sobre más de 4 194 304 celdas es `#NUM!`.
+
 ## La función propia de una app
 
 Una función es un nombre, sus parámetros y un delegado de los argumentos a un valor. Añádela al catálogo y entrega el

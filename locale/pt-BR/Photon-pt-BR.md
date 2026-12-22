@@ -335,7 +335,7 @@ Todo papel de texto cresce como o seu tema declara ([Como um papel cresce](Desig
 
 ### A função pela qual a plataforma dimensiona o texto
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
 
 O tamanho de texto que um shell entrega ao seu host é um `TypeScale`: o fator, e o tamanho que a própria plataforma dá a um texto de um tamanho dado (`SizeOf`). Um estilo que cresce por `TypeScaling.Platform` é posto nessa resposta, então a curva da própria plataforma é a que vale.
 

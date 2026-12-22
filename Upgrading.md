@@ -13,6 +13,44 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.3
+
+**What got simpler.**
+- **Text follows the person's size as each design language states it:** a role says how it grows (`TypeScaling`: the platform's own curve, a growth with a ceiling, or a table of sizes), and the web follows the browser's text size with no script ([How a role grows](DesignSystem#how-a-role-grows-with-the-persons-text-size)). An app that states no style of its own writes nothing. (#343)
+
+### A type style states how it grows, and the type scale is a value
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
+
+`TypeStyle.MaxScale` is gone, and `context.TypeScale` and `SystemSettings.TypeScale` are a `TypeScale`, no longer a number. You meet CS0117, CS1061 or CS1739 for `MaxScale`, CS7036 for a `TypeStyle.OfSize` that states no `scaling`, and CS1503, CS0029 or CS0019 where a number stands for a type scale.
+
+```csharp
+new TypeStyle(13, 18, FontWeight.SemiBold, 0, TypeScaling.Linear(1, 1.3f))   // was …, 0, 1.3f)
+TypeStyle.OfSize(13, FontWeight.SemiBold, tracking: 0, scaling: TypeScaling.Linear(1, 1.3f)) // was maxScale: 1.3f, or left out
+style.Scaling.Ceiling                                  // was style.MaxScale; a float?, null for none
+
+context.TypeScale.Factor * x                           // was context.TypeScale * x
+style.ScaledSize(context.TypeScale)                    // the size the text is drawn at
+style.ScaledSize(TypeScale.Proportional(1.3f))         // was style.ScaledSize(1.3f)
+style.AtWindow(width, TypeScale.None)                  // was style.AtWindow(width)
+
+new SystemSettings { …, TypeScale = TypeScale.Proportional(1.3f) }   // was TypeScale = 1.3f
+new ComponentContext(theme, TypeScale.Proportional(1.3f))            // was (theme, 1.3f)
+new MarkupHost(theme, TypeScale.Proportional(1.3f))                  // was (theme, 1.3f)
+WebRealizer.Lower(node, theme, TypeScale.Proportional(1.3f))         // was (node, theme, 1.3f)
+MarkupHost.ForPage(theme, TypeScale.Proportional(1.3f))              // was (theme, 1.3f)
+MarkupHost.Structural(theme, TypeScale.Proportional(1.3f))           // was (theme, 1.3f)
+new VisualNodeComponent(node, theme, TypeScale.Proportional(1.3f))   // was (node, theme, 1.3f)
+```
+
+In a host built by hand, the platform's default is `TypeScale.None`, so `TypeScale = 1` of the settings above is `TypeScale = TypeScale.None`. `PhotonTester`'s `typeScale:` argument is still a number; its `TypeScale` property is a `TypeScale`. A text service of the native track takes a `TypeScale` in `Measure` and `Rasterize`.
+
+**What answers differently.** Web text now grows with the browser's font size, and with the system's on Chrome from 146 and on Safari on iOS. `TypeStyle.OfSize` stopped at 1.3 when a call said nothing, and now takes its `scaling` with no default: write `TypeScaling.Linear(1, 1.3f)` to keep it. `MaterialTheme`'s roles have no ceiling. `PhotonTheme`'s roles grow by the handoff's pair, so a Display now grows 0.3 of the factor up to 1.15. No size is rounded to half a dp. On iOS the body takes Apple's Body style, so text with no size of its own is 17px there. A layout that cannot fit at a large text size overflows until #2479.
+
+**Leave the root's font size alone.** The web writes type in `rem`, so an app whose own CSS sets `html { font-size: 62.5% }`, or any size other than the browser's, has all of the SDK's text follow it (every browser but Safari on iOS, which takes the unit from the body). Remove that rule, and size the app's own hand-written CSS in `rem` of the browser's size.
+
+---
+
 ## To 0.3.0-preview.2
 
 **What got simpler.**
@@ -51,7 +89,6 @@ whether the upgrade was worth taking.
   when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
 - **The server needs one call:** `app.MapUI()` answers the Server Actions too, wherever the app put its own middleware, and `AddUI` may be called by a library as well as by the app, one configuration for both ([The Server Actions endpoint](ServerIntegration#the-server-actions-endpoint), [AddUI may be called more than once](ServerIntegration#adddui-may-be-called-more-than-once)).
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
-- **Text follows the person's size as each design language states it:** a role says how it grows (`TypeScaling`: the platform's own curve, a growth with a ceiling, or a table of sizes), and the web follows the browser's text size with no script ([How a role grows](DesignSystem#how-a-role-grows-with-the-persons-text-size)). An app that states no style of its own writes nothing. (#343)
 - **A regular expression answers as .NET's:** `Regex`, its matches, groups, replacements and `Split` cross to the
   browser, where a pattern used to be refused by the build or, in `Regex.IsMatch(text, pattern)`, read as JavaScript
   reads one: `\w` takes `é` and `$` stops at a line feed alone on every target. A pattern the browser cannot match as
@@ -520,37 +557,6 @@ An app on `MaterialTheme` sees four light colours change: `on-primary-container`
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 `EqJson` wrote every `ColorToken` with both `MoreLight` and `MoreDark`, equal to the Standard legs when the token stated none, and the browser read their presence as a token that switches at the raised contrast level, so a token a Server Action returned hydrated to a class the server never wrote. A token now crosses with those legs only when `DiffersAtMore`; code that compared the JSON of a token with the legs present compares the new shape.
-
-### A type style states how it grows, and the type scale is a value
-
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
-
-`TypeStyle.MaxScale` is gone, and `context.TypeScale` and `SystemSettings.TypeScale` are a `TypeScale`, no longer a number. You meet CS0117, CS1061 or CS1739 for `MaxScale`, CS7036 for a `TypeStyle.OfSize` that states no `scaling`, and CS1503, CS0029 or CS0019 where a number stands for a type scale.
-
-```csharp
-new TypeStyle(13, 18, FontWeight.SemiBold, 0, TypeScaling.Linear(1, 1.3f))   // was …, 0, 1.3f)
-TypeStyle.OfSize(13, FontWeight.SemiBold, tracking: 0, scaling: TypeScaling.Linear(1, 1.3f)) // was maxScale: 1.3f, or left out
-style.Scaling.Ceiling                                  // was style.MaxScale; a float?, null for none
-
-context.TypeScale.Factor * x                           // was context.TypeScale * x
-style.ScaledSize(context.TypeScale)                    // the size the text is drawn at
-style.ScaledSize(TypeScale.Proportional(1.3f))         // was style.ScaledSize(1.3f)
-style.AtWindow(width, TypeScale.None)                  // was style.AtWindow(width)
-
-new SystemSettings { …, TypeScale = TypeScale.Proportional(1.3f) }   // was TypeScale = 1.3f
-new ComponentContext(theme, TypeScale.Proportional(1.3f))            // was (theme, 1.3f)
-new MarkupHost(theme, TypeScale.Proportional(1.3f))                  // was (theme, 1.3f)
-WebRealizer.Lower(node, theme, TypeScale.Proportional(1.3f))         // was (node, theme, 1.3f)
-MarkupHost.ForPage(theme, TypeScale.Proportional(1.3f))              // was (theme, 1.3f)
-MarkupHost.Structural(theme, TypeScale.Proportional(1.3f))           // was (theme, 1.3f)
-new VisualNodeComponent(node, theme, TypeScale.Proportional(1.3f))   // was (node, theme, 1.3f)
-```
-
-In a host built by hand, the platform's default is `TypeScale.None`, so `TypeScale = 1` of the settings above is `TypeScale = TypeScale.None`. `PhotonTester`'s `typeScale:` argument is still a number; its `TypeScale` property is a `TypeScale`. A text service of the native track takes a `TypeScale` in `Measure` and `Rasterize`.
-
-**What answers differently.** Web text now grows with the browser's font size, and with the system's on Chrome from 146 and on Safari on iOS. `TypeStyle.OfSize` stopped at 1.3 when a call said nothing, and now takes its `scaling` with no default: write `TypeScaling.Linear(1, 1.3f)` to keep it. `MaterialTheme`'s roles have no ceiling. `PhotonTheme`'s roles grow by the handoff's pair, so a Display now grows 0.3 of the factor up to 1.15. No size is rounded to half a dp. On iOS the body takes Apple's Body style, so text with no size of its own is 17px there. A layout that cannot fit at a large text size overflows until #2479.
-
-**Leave the root's font size alone.** The web writes type in `rem`, so an app whose own CSS sets `html { font-size: 62.5% }`, or any size other than the browser's, has all of the SDK's text follow it (every browser but Safari on iOS, which takes the unit from the body). Remove that rule, and size the app's own hand-written CSS in `rem` of the browser's size.
 
 ### `ListDetail`'s titles are builders, in its constructor
 

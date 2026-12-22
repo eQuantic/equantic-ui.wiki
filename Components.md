@@ -39,7 +39,7 @@ delegates; the same handler runs on both targets.
 
 ### A component reads the person's text size
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
 
 `context.TypeScale` is the person's text size as the frame states it, a `TypeScale`. `context.TypeScale.Factor` is the factor body text grows by, 1 at the platform's default. A size a component computes from a style comes from `TypeStyle.ScaledSize` or `ScaledLineHeight` at that value, so it is the size the text is drawn at; multiplying by the factor misses a role's ceiling, its table and the platform's own curve.
 

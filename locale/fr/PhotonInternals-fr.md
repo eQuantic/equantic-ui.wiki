@@ -247,7 +247,7 @@ cet id que `PhotonHost.FocusedId` et les ponts d'accessibilité nomment un nœud
 
 ## La taille de texte de la personne est une valeur
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
 
 L'hôte met en page et dessine à un seul `TypeScale`, que portent ses `SystemSettings`. `LayoutContext`, `ITextMeasurer.Measure`, `ITextRasterizer.Rasterize` et la clé du cache de rasters le prennent là où ils prenaient un nombre, si bien qu'aucun appel ne peut dimensionner un texte en oubliant la fonction de la plateforme : elle est dans la valeur que l'appel passe déjà.
 

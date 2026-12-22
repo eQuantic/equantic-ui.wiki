@@ -244,7 +244,7 @@ ihrem Einhängen an und solange sie lebt (`Element.Id`), und über diese Id bene
 
 ## Die Textgröße der Person ist ein Wert
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
 
 Der Host legt aus und zeichnet bei einem einzigen `TypeScale`, den seine `SystemSettings` tragen. `LayoutContext`, `ITextMeasurer.Measure`, `ITextRasterizer.Rasterize` und der Schlüssel des Raster-Caches nehmen ihn, wo sie eine Zahl nahmen, sodass kein Aufruf einen Text bemessen und die Funktion der Plattform vergessen kann: sie steckt in dem Wert, den der Aufruf ohnehin übergibt.
 

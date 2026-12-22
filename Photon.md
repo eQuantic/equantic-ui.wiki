@@ -329,7 +329,7 @@ Every text role grows as its theme states ([How a role grows](DesignSystem#how-a
 
 ### The function the platform sizes type by
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
 
 The text size a shell hands its host is a `TypeScale`: the factor, and the size the platform itself sets a text of a given size at (`SizeOf`). A style that grows by `TypeScaling.Platform` is set at that answer, so the platform's own curve is the one in effect.
 

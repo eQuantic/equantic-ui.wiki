@@ -253,7 +253,7 @@ und sagt, warum.
 
 ### Eine Textgröße, die die Plattform mit ihrer eigenen Funktion setzt
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="platformTypeSize" src="src/eQuantic.UI.Native.Testing" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="platformTypeSize" src="src/eQuantic.UI.Native.Testing" -->
 
 ```csharp
 // Android's answers at a font scale of 1.3, for Material's 14 and 45.

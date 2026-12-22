@@ -351,7 +351,7 @@ Chaque rôle de texte grandit comme son thème le déclare ([Comment un rôle gr
 
 ### La fonction par laquelle la plateforme dimensionne le texte
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
 
 La taille de texte qu'un shell remet à son hôte est un `TypeScale` : le facteur, et la taille que la plateforme elle-même donne à un texte d'une taille donnée (`SizeOf`). Un style qui grandit par `TypeScaling.Platform` est mis à cette réponse, c'est donc la courbe de la plateforme qui s'applique.
 

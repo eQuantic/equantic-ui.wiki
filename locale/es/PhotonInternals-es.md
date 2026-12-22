@@ -245,7 +245,7 @@ y los puentes de accesibilidad nombran un nodo.
 
 ## El tamaño de texto de la persona es un valor
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
 
 El host hace el layout y dibuja con un único `TypeScale`, que llevan sus `SystemSettings`. `LayoutContext`, `ITextMeasurer.Measure`, `ITextRasterizer.Rasterize` y la clave de la caché de rasters lo reciben donde recibían un número, así que ninguna llamada puede dimensionar un texto y olvidar la función de la plataforma: está dentro del valor que la llamada ya pasa.
 

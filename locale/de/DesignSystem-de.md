@@ -63,7 +63,7 @@ Das Web fragt den Browser nur einmal: Die Runtime hält eine einzige Abfrage und
 
 ### Wie eine Rolle mit der Textgröße der Person wächst
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
 
 Ein `TypeStyle` nennt in `Scaling`, wie er wächst, sodass eine Rolle, der Stil eines Komponenten-Slots und ein dort geschriebener Stil, wo er gebraucht wird, jeweils so wachsen, wie ihr Autor es gesagt hat. Es tritt an die Stelle der einzelnen Obergrenze, `TypeStyle.MaxScale`. Es gibt drei Arten und einen vierten Namen für den Fall, der nicht wächst:
 
@@ -106,7 +106,7 @@ public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
 
 ### Die Seite folgt der Textgröße des Browsers
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="struct TypeCss" src="src/eQuantic.UI.Web" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeCss" src="src/eQuantic.UI.Web" -->
 
 Das Web schreibt jede Größe, die ein Stil setzt, als Funktion einer einzigen Länge, `var(--eq-rem)`, die das Stylesheet des Themes als `1rem` deklariert: ein Produkt für `Platform`, ein `clamp()` für `Linear` und eine Summe von Rampen für `Stops`. Die Zeilenbox wächst mit, der Browser rechnet ohne Skript, und die App schreibt nichts.
 

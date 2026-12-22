@@ -42,7 +42,7 @@ C#-Delegates tragen; derselbe Handler läuft auf beiden Zielen.
 
 ### Eine Komponente liest die Textgröße der Person
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
 
 `context.TypeScale` ist die Textgröße der Person, wie der Frame sie angibt, ein `TypeScale`. `context.TypeScale.Factor` ist der Faktor, um den der Fließtext wächst, 1 im Standard der Plattform. Eine Größe, die eine Komponente aus einem Stil berechnet, kommt aus `TypeStyle.ScaledSize` oder `ScaledLineHeight` bei diesem Wert und ist damit die Größe, in der der Text gezeichnet wird; mit dem Faktor zu multiplizieren verfehlt die Obergrenze einer Rolle, ihre Tabelle und die Kurve der Plattform.
 

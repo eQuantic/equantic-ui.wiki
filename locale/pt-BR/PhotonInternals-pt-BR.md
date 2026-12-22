@@ -237,7 +237,7 @@ acessibilidade nomeiam um nó.
 
 ## O tamanho de texto da pessoa é um valor
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
 
 O host faz o layout e desenha num único `TypeScale`, que o seu `SystemSettings` carrega. `LayoutContext`, `ITextMeasurer.Measure`, `ITextRasterizer.Rasterize` e a chave do cache de rasters o recebem onde recebiam um número, então nenhuma chamada consegue dimensionar um texto e esquecer a função da plataforma: ela está dentro do valor que a chamada já passa.
 

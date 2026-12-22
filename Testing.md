@@ -246,7 +246,7 @@ A tester pumped from a second thread while another one is mounted fails, and say
 
 ### A text size the platform sets by its own function
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="platformTypeSize" src="src/eQuantic.UI.Native.Testing" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="platformTypeSize" src="src/eQuantic.UI.Native.Testing" -->
 
 ```csharp
 // Android's answers at a font scale of 1.3, for Material's 14 and 45.

@@ -237,7 +237,7 @@ and the accessibility bridges name a node by.
 
 ## The person's text size is a value
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
 
 The host lays out and draws at one `TypeScale`, which its `SystemSettings` carry. `LayoutContext`, `ITextMeasurer.Measure`, `ITextRasterizer.Rasterize` and the raster cache's key take it where they took a number, so no call can size a text and forget the platform's function: it is inside the value the call already passes.
 

@@ -354,7 +354,7 @@ Jede Textrolle wächst so, wie ihr Theme es angibt ([Wie eine Rolle wächst](Des
 
 ### Die Funktion, mit der die Plattform Schrift bemisst
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
 
 Die Textgröße, die eine Shell ihrem Host übergibt, ist ein `TypeScale`: der Faktor und die Größe, die die Plattform selbst einem Text gegebener Größe gibt (`SizeOf`). Ein Stil, der nach `TypeScaling.Platform` wächst, wird auf diese Antwort gesetzt, es gilt also die Kurve der Plattform selbst.
 

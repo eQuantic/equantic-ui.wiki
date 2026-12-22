@@ -42,7 +42,7 @@ portent des délégués C# ; le même gestionnaire tourne sur les deux cibles.
 
 ### Un composant lit la taille de texte de la personne
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
 
 `context.TypeScale` est la taille de texte de la personne telle que le frame la déclare, un `TypeScale`. `context.TypeScale.Factor` est le facteur dont grandit le texte de corps, 1 au réglage par défaut de la plateforme. Une taille qu'un composant calcule à partir d'un style vient de `TypeStyle.ScaledSize` ou `ScaledLineHeight` à cette valeur, c'est donc la taille à laquelle le texte est dessiné ; multiplier par le facteur ignore le plafond d'un rôle, sa table et la courbe de la plateforme.
 

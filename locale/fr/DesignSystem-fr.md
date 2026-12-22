@@ -63,7 +63,7 @@ Le web interroge le navigateur une seule fois : le runtime garde une seule requ�
 
 ### Comment un rôle grandit avec la taille de texte de la personne
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
 
 Un `TypeStyle` déclare comment il grandit, dans `Scaling`, si bien qu'un rôle, le style d'un slot de composant et un style écrit là où il sert grandissent chacun comme son auteur l'a dit. Il prend la place du plafond unique, `TypeStyle.MaxScale`. Il y a trois façons, et un quatrième nom pour le cas qui ne grandit pas :
 
@@ -106,7 +106,7 @@ public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
 
 ### La page suit la taille de texte du navigateur
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="struct TypeCss" src="src/eQuantic.UI.Web" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeCss" src="src/eQuantic.UI.Web" -->
 
 Le web écrit chaque taille qu'un style fixe comme une fonction d'une seule longueur, `var(--eq-rem)`, que la feuille de style du thème déclare à `1rem` : un produit pour `Platform`, un `clamp()` pour `Linear` et une somme de rampes pour `Stops`. La boîte de ligne grandit avec elle, le navigateur le calcule sans script, et l'app n'écrit rien.
 

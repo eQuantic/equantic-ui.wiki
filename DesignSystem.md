@@ -63,7 +63,7 @@ The web asks the browser once: the runtime keeps one query and follows its chang
 
 ### How a role grows with the person's text size
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
 
 A `TypeStyle` states how it grows, in `Scaling`, so a role, a component slot's style and a style written where it is used each grow as their author said. It takes the place of the single ceiling, `TypeStyle.MaxScale`. There are three ways, and a fourth name for the case that does not grow:
 
@@ -106,7 +106,7 @@ public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
 
 ### The page follows the browser's text size
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="struct TypeCss" src="src/eQuantic.UI.Web" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeCss" src="src/eQuantic.UI.Web" -->
 
 The web writes every size a style sets as a function of one length, `var(--eq-rem)`, which the theme's stylesheet declares as `1rem`: a product for `Platform`, a `clamp()` for `Linear` and a sum of ramps for `Stops`. The line box grows with it, the browser computes it with no script, and an app writes nothing.
 

@@ -272,8 +272,13 @@ Ein Schritt (eine Übernahme, ein Einfügen, ein Ausfüllen, ein Löschen, Strg+
 Schreiben der App) berechnet, einmal und nach allem, was jede Zelle liest, nur die Zellen neu, die dem folgen, was er
 geändert hat. Das Einfügen von tausend Zahlen unter `=SUM(A1:A1000)` wertet die Summe einmal aus. Ein Bereich wird als
 Fläche gehalten, also sind ein Verweis auf `A1:A100000` nicht 100 000 Kanten, und der Durchlauf hat keine Rekursion, also
-ist die Tiefe einer Kette keine Grenze: eine Kette von 100 000 Zellen, deren Kopf sich ändert, wird in 62 ms unter .NET
-und 215 ms im Browser neu berechnet, gehalten von Tests, die über 100 ms und 400 ms fehlschlagen.
+ist die Tiefe einer Kette keine Grenze: eine Kette von 100 000 Zellen, deren Kopf sich ändert, wird in 35 ms unter .NET
+und 274 ms im Browser neu berechnet, und ein Test schlägt bei einem zehnmal langsameren Lauf fehl.
+
+Eine Suche und eine bedingte Summe lesen ihren Bereich von Anfang an, ohne Index nach Wert. Eine Spalte mit `n` davon
+über `n` Zeilen liest also `n` × `n` Zellen, wenn die Tabelle lädt und wenn sich eine Zelle des Bereichs ändert. 5 000
+`VLOOKUP` (`SVERWEIS`) und 5 000 `SUMIF` (`SUMMEWENN`) über 5 000 Zeilen brauchen 3,1 s unter .NET und 7,4 s im Browser. Bei viel
+mehr Zeilen berechnen Sie sie auf dem Server und schreiben jede Formel mit ihrem Wert, wie unten.
 
 Eine Formel, die Ihr Ladecode mit dem Wert schreibt, den er erhält (`SetValue`, das zwischengespeicherte Ergebnis einer
 Arbeitsmappe), folgen spätere Änderungen wie einer, die berechnet wurde.

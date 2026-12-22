@@ -267,7 +267,12 @@ A step (a commit, a paste, a fill, a clear, Ctrl+Enter, an undo, a redo, an app'
 everything each cell reads, only the cells that follow what it changed. A paste of a thousand numbers under
 `=SUM(A1:A1000)` evaluates the sum once. A range is held as an area, so a reference to `A1:A100000` is not 100 000
 edges, and the walk has no recursion, so the depth of a chain is no limit: a chain of 100 000 cells whose head changes
-recalculates in 62 ms in .NET and 215 ms in the browser, held by tests that fail above 100 ms and 400 ms.
+recalculates in 35 ms in .NET and 274 ms in the browser, and a test fails on a run ten times slower than those.
+
+A lookup and a conditional sum read their range from its start, with no index by value, so a column of `n` of them over
+`n` rows reads `n` × `n` cells, when the sheet loads and when a cell of the range changes. 5 000 `VLOOKUP` and 5 000
+`SUMIF` over 5 000 rows take 3.1 s in .NET and 7.4 s in the browser. Over many more rows, compute them on the server and
+write each formula with its value, as below.
 
 A formula your loading code writes with the value it is given (`SetValue`, a workbook's cached result) is followed
 by later changes as one that was computed.

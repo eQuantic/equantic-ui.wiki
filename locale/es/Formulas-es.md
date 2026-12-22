@@ -269,8 +269,13 @@ Un paso (una confirmación, un pegado, un relleno, un borrado, Ctrl+Enter, un de
 app) recalcula, una vez y después de todo lo que cada celda lee, solo las celdas que siguen a lo que cambió. Un pegado de
 mil números bajo `=SUM(A1:A1000)` evalúa la suma una vez. Un rango se guarda como un área, así que una referencia a
 `A1:A100000` no son 100 000 aristas, y el recorrido no tiene recursión, así que la profundidad de una cadena no es un
-límite: una cadena de 100 000 celdas cuya cabeza cambia se recalcula en 62 ms en .NET y 215 ms en el navegador,
-garantizado por pruebas que fallan por encima de 100 ms y 400 ms.
+límite: una cadena de 100 000 celdas cuya cabeza cambia se recalcula en 35 ms en .NET y 274 ms en el navegador,
+y una prueba falla en una ejecución diez veces más lenta que esas.
+
+Una búsqueda y una suma condicional leen su rango desde el principio, sin índice por valor, así que una columna de `n` de
+ellas sobre `n` filas lee `n` × `n` celdas, cuando la hoja se carga y cuando cambia una celda del rango. 5 000 `VLOOKUP`
+(`BUSCARV`) y 5 000 `SUMIF` (`SUMAR.SI`) sobre 5 000 filas tardan 3,1 s en .NET y 7,4 s en el navegador. Con muchas más
+filas, calcúlalas en el servidor y escribe cada fórmula con su valor, como abajo.
 
 Una fórmula que tu código de carga escribe con el valor que recibe (`SetValue`, el resultado en caché de un libro) la
 siguen los cambios posteriores como una que se calculó.

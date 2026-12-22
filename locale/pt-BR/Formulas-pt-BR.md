@@ -266,8 +266,13 @@ Um passo (uma confirmação, uma colagem, um preenchimento, uma limpeza, Ctrl+En
 app) recalcula, uma vez e depois de tudo o que cada célula lê, só as células que seguem o que ele mudou. Uma colagem de mil
 números sob `=SUM(A1:A1000)` avalia a soma uma vez. Um intervalo é guardado como uma área, então uma referência a
 `A1:A100000` não são 100 000 arestas, e o percurso não tem recursão, então a profundidade de uma cadeia não é limite: uma
-cadeia de 100 000 células cuja cabeça muda recalcula em 62 ms no .NET e 215 ms no navegador, garantido por testes que
-falham acima de 100 ms e 400 ms.
+cadeia de 100 000 células cuja cabeça muda recalcula em 35 ms no .NET e 274 ms no navegador, e um teste falha numa
+execução dez vezes mais lenta que essas.
+
+Uma busca e uma soma condicional leem o intervalo desde o início, sem índice por valor, então uma coluna de `n` delas
+sobre `n` linhas lê `n` × `n` células, quando a planilha carrega e quando uma célula do intervalo muda. 5 000 `VLOOKUP`
+(`PROCV`) e 5 000 `SUMIF` (`SOMASE`) sobre 5 000 linhas levam 3,1 s no .NET e 7,4 s no navegador. Com muito mais linhas,
+calcule-as no servidor e escreva cada fórmula com o seu valor, como abaixo.
 
 Uma fórmula que o seu código de carga escreve com o valor que recebe (`SetValue`, o resultado em cache de uma pasta de
 trabalho) é seguida pelas mudanças posteriores como uma que foi calculada.

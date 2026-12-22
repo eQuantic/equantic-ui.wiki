@@ -274,8 +274,14 @@ Une étape (une validation, un collage, une recopie, un effacement, Ctrl+Entrée
 écriture de l'app) recalcule, une fois et après tout ce que chaque cellule lit, seulement les cellules qui suivent ce
 qu'elle a changé. Le collage de mille nombres sous `=SUM(A1:A1000)` évalue la somme une fois. Une plage est tenue comme
 une aire, donc une référence à `A1:A100000` ne fait pas 100 000 arêtes, et le parcours n'a pas de récursion, donc la
-profondeur d'une chaîne n'est pas une limite : une chaîne de 100 000 cellules dont la tête change se recalcule en 62 ms
-sous .NET et 215 ms dans le navigateur, garanti par des tests qui échouent au-delà de 100 ms et 400 ms.
+profondeur d'une chaîne n'est pas une limite : une chaîne de 100 000 cellules dont la tête change se recalcule en 35 ms
+sous .NET et 274 ms dans le navigateur, et un test échoue sur une exécution dix fois plus lente que celles-là.
+
+Une recherche et une somme conditionnelle lisent leur plage depuis son début, sans index par valeur : une colonne de `n`
+d'entre elles sur `n` lignes lit donc `n` × `n` cellules, quand la feuille se charge et quand une cellule de la plage
+change. 5 000 `VLOOKUP` (`RECHERCHEV`) et 5 000 `SUMIF` (`SOMME.SI`) sur 5 000 lignes prennent 3,1 s sous .NET et 7,4 s
+dans le navigateur. Au-delà, sur bien plus de lignes, calculez-les sur le serveur et écrivez chaque formule avec sa
+valeur, comme ci-dessous.
 
 Une formule que votre code de chargement écrit avec la valeur qu'il reçoit (`SetValue`, le résultat en cache d'un
 classeur) est suivie par les changements ultérieurs comme une formule qui a été calculée.

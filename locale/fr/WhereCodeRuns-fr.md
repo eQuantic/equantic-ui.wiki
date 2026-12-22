@@ -107,8 +107,7 @@ public sealed class NotesPage(NoteStore store) : StatefulComponent
   des fichiers, `HttpClient`, la configuration, des secrets.
 - **Seul ce que vous marquez peut être appelé.** Le serveur répond à une méthode marquée
   `[ServerAction]` et à rien d'autre, et un `[Authorize]` sur l'action ou sur sa page est vérifié
-  avant qu'elle ne s'exécute ([Sécurité](Security-fr)). C'est `app.UseServerActions()` dans
-  `Program.cs`, que le modèle contient déjà, qui répond aux appels.
+  avant qu'elle ne s'exécute ([Sécurité](Security-fr)). C'est `app.MapUI()` dans `Program.cs` qui répond aux appels, et le modèle n'a pas d'autre ligne pour eux.
 - **Chaque appel est un aller-retour**, donc une action sert à ce qui a besoin du serveur. Trier une
   liste que la page a déjà, ou vérifier qu'un champ est rempli, a sa place dans le navigateur.
 

@@ -378,12 +378,13 @@ API. Um app cujo próprio código de plataforma usa uma delas declara a permiss�
 
 ### Um fato que só um Mac lê é nomeado num app de telefone
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/eQuantic.UI.Native.Build" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/Shared" -->
 
 `Category`, `MinimumSystemVersion` e `Agent` de `builder.Bundle` passam a trazer o `CA1416` do .NET num build de iOS ou
 Android, que nunca os leu. Onde um só `Program.cs` serve também um Mac, ponha a chamada sob
-`if (OperatingSystem.IsMacOS())`: o Info.plist do Mac continua a tê-la. Um build que trata avisos como erros falha na
-linha até então. (#878)
+`if (OperatingSystem.IsMacOS())`: o Info.plist do Mac continua a tê-la. Uma chave declarada pelo nome que um iPhone deixa
+de fora, uma do Mac ou uma que o arquivo do projeto define, traz o [`EQ3009`](Diagnostics-pt-BR) no build de um iPhone, e
+a mesma guarda o resolve. Um build que trata avisos como erros falha na linha até então. (#878)
 
 ---
 

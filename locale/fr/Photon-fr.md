@@ -540,7 +540,7 @@ de préversion .NET n'en fait pas, donc un bundle qui la porte est refusé par l
 
 ### Ce qu'un iPhone en lit
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/eQuantic.UI.Native.Build" -->
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/Shared" -->
 
 Les mêmes faits atteignent l'Info.plist d'un iPhone, y compris ceux déclarés par leur nom :
 `builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` répond à la question qu'Apple pose sur le chiffrement
@@ -557,7 +557,8 @@ if (OperatingSystem.IsMacOS()) builder.Bundle.Agent();
 
 Trois clés viennent du fichier du projet et restent dehors quand elles sont déclarées par leur nom :
 `CFBundleIdentifier` (`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) et `CFBundleExecutable`
-(`AssemblyName`). Le build nomme chaque fait qu'il laisse dehors.
+(`AssemblyName`). Une ligne qui déclare par son nom l'une d'elles, ou une clé que seul un Mac lit, est un avertissement
+dans le build d'un iPhone ([`EQ3009`](Diagnostics-fr)), que la même garde résout.
 
 ### La notarisation et une image disque
 

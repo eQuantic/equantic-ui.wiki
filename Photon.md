@@ -508,7 +508,7 @@ becomes `0.2.0`, and the build says so once.
 
 ### What an iPhone reads of it
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/eQuantic.UI.Native.Build" -->
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/Shared" -->
 
 The same facts reach an iPhone's Info.plist, the ones stated by name included:
 `builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` answers the question Apple asks about an app's
@@ -524,8 +524,9 @@ if (OperatingSystem.IsMacOS()) builder.Bundle.Agent();
 ```
 
 Three keys come from the project's file and are left out when stated by name: `CFBundleIdentifier` (`ApplicationId`),
-`MinimumOSVersion` (`SupportedOSPlatformVersion`) and `CFBundleExecutable` (`AssemblyName`). The build names every fact
-it leaves out.
+`MinimumOSVersion` (`SupportedOSPlatformVersion`) and `CFBundleExecutable` (`AssemblyName`). A line that states one of
+them, or a key only a Mac reads, by its name is a warning in an iPhone's build ([`EQ3009`](Diagnostics)), which the
+same guard answers.
 
 ### Notarization and a disk image
 

@@ -518,7 +518,7 @@ pré-lançamento do .NET não é, então um bundle que a leve é recusado pela n
 
 ### O que um iPhone lê disso
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/eQuantic.UI.Native.Build" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/Shared" -->
 
 Os mesmos fatos chegam ao Info.plist de um iPhone, inclusive os declarados pelo nome:
 `builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` responde à pergunta que a Apple faz sobre a
@@ -535,8 +535,9 @@ if (OperatingSystem.IsMacOS()) builder.Bundle.Agent();
 ```
 
 Três chaves vêm do arquivo do projeto e ficam de fora quando declaradas pelo nome: `CFBundleIdentifier`
-(`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) e `CFBundleExecutable` (`AssemblyName`). O build
-nomeia cada fato que deixa de fora.
+(`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) e `CFBundleExecutable` (`AssemblyName`). Uma linha
+que declara pelo nome uma delas, ou uma chave que só um Mac lê, é um aviso no build de um iPhone
+([`EQ3009`](Diagnostics-pt-BR)), que a mesma guarda resolve.
 
 ### Notarização e uma imagem de disco
 

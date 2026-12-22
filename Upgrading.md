@@ -376,11 +376,13 @@ whose own platform code uses one states the permission itself, as
 
 ### A fact only a Mac reads is named in a phone app
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/eQuantic.UI.Native.Build" -->
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/Shared" -->
 
 `Category`, `MinimumSystemVersion` and `Agent` of `builder.Bundle` now bring .NET's `CA1416` in an iOS or Android build,
 which never read them. Where one `Program.cs` serves a Mac too, put the call under `if (OperatingSystem.IsMacOS())`: the
-Mac's Info.plist still has it. A build that treats warnings as errors fails on the line until then. (#878)
+Mac's Info.plist still has it. A key stated by name that an iPhone leaves out, one of the Mac's or one the project's file
+settles, brings [`EQ3009`](Diagnostics) in an iPhone's build, and the same guard answers it. A build that treats warnings
+as errors fails on the line until then. (#878)
 
 ---
 

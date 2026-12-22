@@ -546,7 +546,7 @@ Zahlen, und eine .NET-Vorabversion nicht, also lehnt die Notarisierung ein Bundl
 
 ### Was ein iPhone davon liest
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/eQuantic.UI.Native.Build" -->
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/Shared" -->
 
 Dieselben Fakten erreichen die Info.plist eines iPhones, auch die mit ihrem Namen deklarierten:
 `builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` beantwortet die Frage, die Apple zur Verschlüsselung
@@ -564,7 +564,8 @@ if (OperatingSystem.IsMacOS()) builder.Bundle.Agent();
 
 Drei Schlüssel kommen aus der Projektdatei und bleiben draußen, wenn sie mit ihrem Namen deklariert werden:
 `CFBundleIdentifier` (`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) und `CFBundleExecutable`
-(`AssemblyName`). Der Build nennt jeden Fakt, den er auslässt.
+(`AssemblyName`). Eine Zeile, die einen davon oder einen Schlüssel, den nur ein Mac liest, mit seinem Namen deklariert,
+ist im Build eines iPhones eine Warnung ([`EQ3009`](Diagnostics-de)), die dieselbe Abfrage löst.
 
 ### Notarisierung und ein Datenträgerabbild
 

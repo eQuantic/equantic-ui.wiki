@@ -152,9 +152,9 @@ Dans un `CustomScrollView`, [`SliverToBoxAdapter`](ListsAndData-fr#slivertoboxad
 
 ### Garder en place ce qu'on lit pendant que quelque chose grandit au-dessus
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float?" src="src/eQuantic.UI.Primitives" -->
 
-Une messagerie qui charge d'anciens messages au-dessus de ceux en vue ne doit pas les pousser vers le bas. `ScrollView` reçoit `offsetCorrection`, de combien le contenu au-dessus a grandi jusqu'ici, sous forme de total cumulé : la vue déplace son décalage de chaque changement de ce total, une fois, dans le frame qui dessine le changement. La valeur avec laquelle la vue est dessinée la première fois ne déplace rien, et un défilement en cours continue vers le même contenu.
+Une messagerie qui charge d'anciens messages au-dessus de ceux en vue ne doit pas les pousser vers le bas. `ScrollView` reçoit `offsetCorrection`, de combien le contenu au-dessus a grandi jusqu'ici, sous forme de total cumulé : la vue déplace son décalage de chaque changement de ce total, une fois, dans le frame qui dessine le changement. La première valeur qu'elle reçoit ne déplace rien, commencez donc à 0, et un défilement en cours continue vers le même contenu.
 
 ```csharp
 // D'anciens messages arrivent au-dessus : le décalage change de leur hauteur, et ce qu'on lit reste où il est.

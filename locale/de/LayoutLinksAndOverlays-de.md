@@ -155,9 +155,9 @@ In einem `CustomScrollView` misst [`SliverToBoxAdapter`](ListsAndData-de#slivert
 
 ### Das Gelesene halten, während darüber etwas wächst
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float?" src="src/eQuantic.UI.Primitives" -->
 
-Ein Chat, der ältere Nachrichten über den sichtbaren lädt, darf diese nicht nach unten schieben. `ScrollView` nimmt `offsetCorrection`, um wie viel der Inhalt darüber bisher gewachsen ist, als laufende Summe: Die Ansicht verschiebt ihren Versatz um jede Änderung dieser Summe, einmal, in dem Frame, der die Änderung zeichnet. Der Wert, mit dem die Ansicht zum ersten Mal gezeichnet wird, verschiebt nichts, und ein laufendes Scrollen geht zum selben Inhalt weiter.
+Ein Chat, der ältere Nachrichten über den sichtbaren lädt, darf diese nicht nach unten schieben. `ScrollView` nimmt `offsetCorrection`, um wie viel der Inhalt darüber bisher gewachsen ist, als laufende Summe: Die Ansicht verschiebt ihren Versatz um jede Änderung dieser Summe, einmal, in dem Frame, der die Änderung zeichnet. Der erste Wert, den sie erhält, verschiebt nichts, beginnen Sie also bei 0, und ein laufendes Scrollen geht zum selben Inhalt weiter.
 
 ```csharp
 // Ältere Nachrichten kommen darüber an: Der Versatz ändert sich um ihre Höhe, und was gelesen wird, bleibt, wo es ist.

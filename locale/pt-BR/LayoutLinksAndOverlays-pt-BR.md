@@ -146,9 +146,9 @@ Num `CustomScrollView`, o [`SliverToBoxAdapter`](ListsAndData-pt-BR#slivertoboxa
 
 ### Manter no lugar o que se lê enquanto algo acima cresce
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float?" src="src/eQuantic.UI.Primitives" -->
 
-Um chat que carrega mensagens antigas acima das que estão à vista não pode empurrá-las para baixo. O `ScrollView` recebe `offsetCorrection`, quanto o conteúdo acima já cresceu, como um total acumulado: a área muda o seu deslocamento por cada mudança dele, uma vez, no frame que desenha a mudança. O valor com que a área é desenhada pela primeira vez não move nada, e uma rolagem em andamento segue para o mesmo conteúdo.
+Um chat que carrega mensagens antigas acima das que estão à vista não pode empurrá-las para baixo. O `ScrollView` recebe `offsetCorrection`, quanto o conteúdo acima já cresceu, como um total acumulado: a área muda o seu deslocamento por cada mudança dele, uma vez, no frame que desenha a mudança. O primeiro valor que ela recebe não move nada, por isso comece em 0, e uma rolagem em andamento segue para o mesmo conteúdo.
 
 ```csharp
 // Mensagens antigas chegam acima: o deslocamento muda pela altura delas, e o que está sendo lido fica onde está.

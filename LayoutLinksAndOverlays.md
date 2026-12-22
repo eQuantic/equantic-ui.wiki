@@ -146,9 +146,9 @@ In a `CustomScrollView`, [`SliverToBoxAdapter`](ListsAndData#slivertoboxadapter-
 
 ### Holding what is read while something above it grows
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float?" src="src/eQuantic.UI.Primitives" -->
 
-A chat that loads older messages above the ones in view must not push them down. `ScrollView` takes `offsetCorrection`, how much the content above has grown so far, as a running total: the view moves its offset by each change of it, once, in the frame that draws the change. The value the view is first drawn with moves nothing, and a scroll in flight goes on to the same content.
+A chat that loads older messages above the ones in view must not push them down. `ScrollView` takes `offsetCorrection`, how much the content above has grown so far, as a running total: the view moves its offset by each change of it, once, in the frame that draws the change. The first value it states moves nothing, so start at 0, and a scroll in flight goes on to the same content.
 
 ```csharp
 // Older messages arrive above: the offset moves by their height, and what is being read stays where it is.

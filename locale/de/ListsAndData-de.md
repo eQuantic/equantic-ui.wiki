@@ -113,7 +113,76 @@ Die Ansicht baut nur neu, wenn sich der gebaute Bereich eines Slivers verschiebt
 
 `ListView` ist ein `CustomScrollView` aus einer einzigen `SliverList`.
 
-Der Unterschied zu Flutter: Das Protokoll läuft im Build-Durchlauf der Scrollansicht, aus dem Versatz und dem Viewport, die der realisierte Frame meldet, nicht im Layout. Eine Liste, deren Elemente sich selbst messen, wird nicht unterstützt. Raster und Boxen folgen.
+Der Unterschied zu Flutter: Das Protokoll läuft im Build-Durchlauf der Scrollansicht, aus dem Versatz und dem Viewport, die der realisierte Frame meldet, nicht im Layout. Eine Liste, deren Elemente sich selbst messen, wird nicht unterstützt. Boxen folgen.
+
+### Die Breite, die ein Sliver erhält
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverConstraints.CrossAxisExtent.get -> float" src="src/eQuantic.UI.Components" -->
+
+`SliverConstraints` trägt `CrossAxisExtent` als letztes Mitglied: die Breite quer zur Scrollachse, in der die Ansicht Inhalt anordnet, also der Platz im Scroller, ohne die Bildlaufleiste, die Platz einnimmt. Ein Sliver, der andere enthält, reicht ihnen seine weiter, `constraints.CrossAxisExtent`.
+
+## SliverGrid: ein Raster, das nur die Zeilen im Blick baut
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverGrid" src="src/eQuantic.UI.Components" -->
+
+`SliverGrid(count, gridDelegate, itemBuilder)` ist ein Raster aus `count` Kacheln einer einzigen Größe in einem `CustomScrollView`, neben anderen Slivern. Es baut nur die Zeilen im Blick und im Cache um sie herum, sodass zehntausend Kacheln die Zeilen kosten, die ein Mensch sehen kann, wo ein `Grid` für jede Kachel, die es erhält, einen Knoten hält. Der Delegate sagt, wie viele Spalten es gibt und wie groß eine Kachel ist. Der Builder erzeugt die Kachel eines Index und wird nur nach den Indizes der Zeilen gefragt, die gebaut werden. Es wird mit `new` geschrieben, wie die anderen Sliver.
+
+```csharp
+// A list, then a grid of photos: each builds only what is in view.
+CustomScrollView(
+    slivers:
+    [
+        new SliverList(count: recent.Count, itemBuilder: i => RecentRow(recent[i]), itemExtent: 56),
+        new SliverGrid(photos.Count,
+            new SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 200, mainAxisSpacing: 8,
+                crossAxisSpacing: 8, childAspectRatio: 4f / 3),
+            i => PhotoTile(photos[i])),
+    ],
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)
+```
+
+Zwei Delegates, so benannt wie die von Flutter, beantworten die Spalten:
+
+| Delegate | Spalten |
+|---|---|
+| `SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount, …)` | so viele, die sich die Breite teilen |
+| `SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent, …)` | die wenigsten, bei denen jede Kachel nicht breiter als das Maximum ist, und mindestens eine |
+
+```csharp
+// Three columns sharing the width, square tiles, 8 points between them.
+new SliverGrid(icons.Count,
+    new SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 8, crossAxisSpacing: 8),
+    i => IconTile(icons[i]))
+```
+
+Beide nehmen nach dem ersten Argument `mainAxisSpacing` und `crossAxisSpacing` (die Punkte zwischen zwei Zeilen und zwischen zwei Spalten, standardmäßig 0), `childAspectRatio` (die Breite einer Kachel über ihrer Höhe, standardmäßig 1) und `mainAxisExtent` (die Höhe einer Kachel, die das Seitenverhältnis schlägt, wenn sie angegeben ist, standardmäßig `null`). Eine Anzahl unter eins, ein Abstand, der negativ oder nicht endlich ist, ein Seitenverhältnis bei oder unter null, eine negative Ausdehnung und ein Maximum bei oder unter null werfen dort eine Ausnahme, wo sie geschrieben stehen, und ein negatives `count` ebenso.
+
+**Die Kachel.** Die Spalten teilen sich, was die Abstände von der Breite übrig lassen. Bei `n` Spalten, `W` Punkten Breite und `s` Punkten zwischen zwei Spalten ist eine Kachel `(W − (n − 1)s) / n` breit und so hoch wie `mainAxisExtent` oder wie ihre Breite über `childAspectRatio`. Der Delegate mit maximaler Ausdehnung nimmt `n = max(1, ceil((W + s) / (M + s)))`, mit `M` als Maximum, die wenigsten Spalten, deren Kachel nicht breiter als `M` ist: Über 630 Punkte, mit einem Maximum von 200 und 10 Punkten zwischen zwei Spalten, zeichnet er vier Spalten zu 150. Jede Kachel hat genau diese Größe, was auch immer der Builder liefert.
+
+**Das Fenster.** Ein Fenster besteht aus ganzen Zeilen, von der ersten Kachel der ersten Zeile in Reichweite bis zur letzten der letzten, sodass ein Scrollen nie eine Kachel in eine andere Spalte verschiebt. Die Scrollausdehnung des Rasters ist die aller Zeilen, die Bildlaufleiste misst also das ganze Raster, und die Ansicht baut nur neu, wenn sich die Zeilen ändern, die sie baut.
+
+**Die Breite.** Spalten zu zählen braucht die Breite, in der die Ansicht sie anordnet, `SliverConstraints.CrossAxisExtent`. Die Ansicht meldet die Größe ihres Viewports, sobald sie bekannt ist, und bis dahin ist die Ausdehnung die feste `Width` der Ansicht, sonst 800 Punkte: Das erste Fenster wird dagegen gebaut, auch auf einer Seite, die ausgeliefert wurde, bevor der Browser etwas gemessen hat, und der Client korrigiert die Anzahl in seinem ersten Frame.
+
+**Ein eigener Delegate.** Leiten Sie von `SliverGridDelegate` ab und antworten Sie mit einem `SliverGridLayout` aus den Constraints und dem Kontext. Er wird bei jedem Layout des Rasters gefragt und läuft auf jedem Ziel wie die beiden oben. Ein Layout ohne Spalte oder mit einem Schritt kürzer als die Kachel wird mit der Antwort des Delegates abgelehnt, also zählen Sie mindestens eine Spalte, so schmal die Ansicht auch ist:
+
+```csharp
+// A delegate of its own: two columns on a narrow view, four on a wide one.
+public sealed class ByBreakpoint : SliverGridDelegate
+{
+    public override SliverGridLayout GetLayout(SliverConstraints constraints, SliverContext context)
+    {
+        var columns = constraints.CrossAxisExtent < 600 ? 2 : 4;
+        var tile = Math.Max(0, constraints.CrossAxisExtent - 8 * (columns - 1)) / columns;
+        return new SliverGridLayout(columns, MainAxisStride: tile + 8, CrossAxisStride: tile + 8,
+            ChildMainAxisExtent: tile, ChildCrossAxisExtent: tile);
+    }
+}
+```
+
+**Von rechts nach links.** Das Web beginnt eine Zeile am Leseanfang. Photon zeichnet jede Zeile von links, wie sein gesamtes Layout bis [#197](https://github.com/eQuantic/equantic-ui/issues/197).
+
+Die Unterschiede zu Flutter. Der Delegate mit maximaler Ausdehnung zählt `ceil((W + s) / (M + s))` Spalten, wo Flutter 3.50.3 `ceil(W / (M + s))` zählt und nichts begrenzt: Im letzten Abstand unter jedem Vielfachen von `M + s`, das Vielfache eingeschlossen, zeichnet Flutter Kacheln, die breiter sind als das Maximum, das sein Name nennt, und im 630-Punkte-Fall oben drei Spalten zu 203,33. Ohne Abstand sind die beiden Zählungen eins. Und wie bei jedem Sliver wird das Fenster im Build-Durchlauf der Scrollansicht gefunden, nicht im Layout.
 
 ## SliverPersistentHeader, SliverMainAxisGroup und SliverAppBar: Header, die sich anheften und einklappen
 

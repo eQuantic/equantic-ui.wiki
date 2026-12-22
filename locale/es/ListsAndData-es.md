@@ -112,7 +112,76 @@ La vista solo construye de nuevo cuando el rango construido de un sliver se muev
 
 `ListView` es un `CustomScrollView` de un solo `SliverList`.
 
-La diferencia con Flutter: el protocolo corre en la pasada de build de la vista de desplazamiento, a partir del desplazamiento y del viewport que informa el frame realizado, no en el layout. Una lista cuyos elementos se miden solos no está soportada. Las cuadrículas y las cajas vienen después.
+La diferencia con Flutter: el protocolo corre en la pasada de build de la vista de desplazamiento, a partir del desplazamiento y del viewport que informa el frame realizado, no en el layout. Una lista cuyos elementos se miden solos no está soportada. Las cajas vienen después.
+
+### El ancho que recibe un sliver
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverConstraints.CrossAxisExtent.get -> float" src="src/eQuantic.UI.Components" -->
+
+`SliverConstraints` lleva `CrossAxisExtent` como último miembro: el ancho, a través del eje de desplazamiento, en que la vista dispone el contenido, que es el espacio dentro del scroller, sin la barra de desplazamiento que ocupa espacio. Un sliver que contiene otros les pasa el suyo, `constraints.CrossAxisExtent`.
+
+## SliverGrid: una cuadrícula que construye solo las filas a la vista
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverGrid" src="src/eQuantic.UI.Components" -->
+
+`SliverGrid(count, gridDelegate, itemBuilder)` es una cuadrícula de `count` baldosas de un solo tamaño en un `CustomScrollView`, junto a otros slivers. Construye solo las filas a la vista y en el caché que las rodea, así que diez mil baldosas cuestan las filas que una persona puede ver, donde un `Grid` guarda un nodo por cada baldosa que recibe. El delegate dice cuántas columnas hay y de qué tamaño es una baldosa. El builder crea la baldosa de un índice y solo se le pide por los índices de las filas que se construyen. Se escribe con `new`, como los demás slivers.
+
+```csharp
+// A list, then a grid of photos: each builds only what is in view.
+CustomScrollView(
+    slivers:
+    [
+        new SliverList(count: recent.Count, itemBuilder: i => RecentRow(recent[i]), itemExtent: 56),
+        new SliverGrid(photos.Count,
+            new SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 200, mainAxisSpacing: 8,
+                crossAxisSpacing: 8, childAspectRatio: 4f / 3),
+            i => PhotoTile(photos[i])),
+    ],
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)
+```
+
+Dos delegates, con los nombres que tienen los de Flutter, responden las columnas:
+
+| Delegate | Columnas |
+|---|---|
+| `SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount, …)` | esa cantidad, repartiéndose el ancho |
+| `SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent, …)` | las menos que mantienen toda baldosa no más ancha que el máximo, y al menos una |
+
+```csharp
+// Three columns sharing the width, square tiles, 8 points between them.
+new SliverGrid(icons.Count,
+    new SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 8, crossAxisSpacing: 8),
+    i => IconTile(icons[i]))
+```
+
+Ambos reciben, tras el primer argumento, `mainAxisSpacing` y `crossAxisSpacing` (los puntos entre dos filas y entre dos columnas, 0 por defecto), `childAspectRatio` (el ancho de una baldosa sobre su alto, 1 por defecto) y `mainAxisExtent` (el alto de una baldosa, que gana a la proporción cuando se da, `null` por defecto). Una cuenta menor que uno, un espaciado negativo o no finito, una proporción igual o menor que cero, una extensión negativa y un máximo igual o menor que cero lanzan una excepción donde se escriben, y un `count` negativo también.
+
+**La baldosa.** Las columnas se reparten lo que los espaciados dejan del ancho. Con `n` columnas, `W` puntos de ancho y `s` puntos entre dos columnas, una baldosa mide `(W − (n − 1)s) / n` de ancho, y tanto de alto como `mainAxisExtent`, o como su ancho sobre `childAspectRatio`. El delegate de extensión máxima toma `n = max(1, ceil((W + s) / (M + s)))`, con `M` el máximo, las menos columnas cuya baldosa no es más ancha que `M`: en 630 puntos, con un máximo de 200 y 10 puntos entre dos columnas, dibuja cuatro columnas de 150. Cada baldosa mide exactamente eso, devuelva lo que devuelva el builder.
+
+**La ventana.** Una ventana son filas enteras, desde la primera baldosa de la primera fila al alcance hasta la última de la última, así que un desplazamiento nunca mueve una baldosa a otra columna. La extensión de desplazamiento de la cuadrícula es la de todas las filas, así que la barra mide la cuadrícula entera, y la vista solo construye de nuevo cuando cambian las filas que construye.
+
+**El ancho.** Contar columnas exige el ancho en que la vista las dispone, `SliverConstraints.CrossAxisExtent`. La vista informa el tamaño de su viewport cuando se conoce, y hasta entonces la extensión es el `Width` fijo de la vista, o si no 800 puntos: la primera ventana se construye contra eso, también en una página servida antes de que el navegador midiera nada, y el cliente corrige la cuenta en su primer frame.
+
+**Un delegate propio.** Derive de `SliverGridDelegate` y responda un `SliverGridLayout` a partir de las constraints y del contexto. Se le consulta cada vez que la cuadrícula hace layout, y corre en todo destino como los dos anteriores. Un layout sin ninguna columna, o con un paso menor que la baldosa, se rechaza diciendo lo que respondió el delegate, así que cuente al menos una columna por estrecha que sea la vista:
+
+```csharp
+// A delegate of its own: two columns on a narrow view, four on a wide one.
+public sealed class ByBreakpoint : SliverGridDelegate
+{
+    public override SliverGridLayout GetLayout(SliverConstraints constraints, SliverContext context)
+    {
+        var columns = constraints.CrossAxisExtent < 600 ? 2 : 4;
+        var tile = Math.Max(0, constraints.CrossAxisExtent - 8 * (columns - 1)) / columns;
+        return new SliverGridLayout(columns, MainAxisStride: tile + 8, CrossAxisStride: tile + 8,
+            ChildMainAxisExtent: tile, ChildCrossAxisExtent: tile);
+    }
+}
+```
+
+**De derecha a izquierda.** La web empieza una fila en el inicio de la lectura. Photon dibuja toda fila desde la izquierda, como todo su layout hasta la [#197](https://github.com/eQuantic/equantic-ui/issues/197).
+
+Las diferencias con Flutter. El delegate de extensión máxima cuenta `ceil((W + s) / (M + s))` columnas, donde Flutter 3.50.3 cuenta `ceil(W / (M + s))` y no limita nada: en el último espaciado por debajo de cada múltiplo de `M + s`, el múltiplo incluido, Flutter dibuja baldosas más anchas que el máximo que su nombre declara, y en el caso de 630 puntos de arriba dibuja tres columnas de 203,33. Sin espaciado las dos cuentas son una. Y, como en todo sliver, la ventana se halla en la pasada de build de la vista de desplazamiento, no en el layout.
 
 ## SliverPersistentHeader, SliverMainAxisGroup y SliverAppBar: cabeceras que se fijan y se contraen
 

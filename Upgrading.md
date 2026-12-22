@@ -42,6 +42,9 @@ whether the upgrade was worth taking.
   generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
   when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
+- **A list, a tree or a table's cell is one factory call:** `ListItem(name, address, leading: Avatar(name))`,
+  `ListView(count, 44, RowFor, overscan: 5)` and `TreeView(roots, width: SizeValue.Fixed(240))`, where a screen wrote an
+  initializer. (#2145)
 - **A list-detail's titles take your own content:** `ListDetail(list, detail, listTitle: () => "Inbox")` takes its titles as builders, like its panes, so a glyph beside the words or a count is a title too ([ListDetail's titles](Components#listdetails-titles-take-your-own-content)). (#2086)
 
 ### A container's `children` passed by position reaches `key`
@@ -361,6 +364,28 @@ An app on `MaterialTheme` sees four light colours change: `on-primary-container`
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 `EqJson` wrote every `ColorToken` with both `MoreLight` and `MoreDark`, equal to the Standard legs when the token stated none, and the browser read their presence as a token that switches at the raised contrast level, so a token a Server Action returned hydrated to a class the server never wrote. A token now crosses with those legs only when `DiffersAtMore`; code that compared the JSON of a token with the legs present compares the new shape.
+
+### A list's, a tree's and a table cell's knobs are arguments
+
+```csharp
+ListItem(name, address, onPressed: Open, leading: Avatar(name), trailing: Badge(3), selected: isOpen)
+// was: new ListItem(name, address, onPressed: Open) { Leading = Avatar(name), Trailing = Badge(3), Selected = isOpen }
+ListView(count, 44, RowFor, height: SizeValue.Fill, overscan: 5)
+// was: new ListView(count, 44, RowFor) { Height = SizeValue.Fill, Overscan = 5 }
+ListDetail(list, detail, onBack: Back, placeholder: nothing, listWidth: 320)
+// was: new ListDetail(list, detail, Back) { Placeholder = nothing, ListWidth = 320 }
+TreeView(roots, openKey, Open, loadChildren: Load, label: "Files", width: SizeValue.Fixed(240))
+// was: new TreeView(roots, openKey, Open) { LoadChildren = Load, Label = "Files", Width = SizeValue.Fixed(240) }
+```
+
+`ListItem`'s six knobs (`Leading`, `Trailing`, `LeadingWidth`, `SubtitleLines`, `Selected` and `Disabled`), `ListView`'s
+`Width`, `Height` and `Overscan`, `ListDetail`'s `Placeholder`, `ListWidth` and `TwoPaneFrom`, `Navigable`'s `Label`,
+`Role`, `HasHeaderRow`, `ActiveCell` and `OnTextSearch`, `TableViewCell`'s `Rows`, `Columns`, `Role`, `Selected`,
+`Current` and `Glide`, and everything `TreeView` took after its style are read-only. Each constructor takes them as
+optional parameters after the ones it had, and its factory mirrors them, so a positional call compiles unchanged. The
+properties that were already constructor parameters, `ListItem.OnPressed` or `Navigable.Rows`, are read-only too. An
+initializer that set one no longer compiles, with CS0200 for five of them and CS0272 for `TreeView`, whose setters stay
+private: pass it by name instead. (#2145)
 
 ### `ListDetail`'s titles are builders, in its constructor
 

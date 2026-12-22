@@ -209,16 +209,14 @@ escribir otra vez, y habría escrito dos veces, porque los dos anchos parecen do
 y no lo son:
 
 ```csharp
-new ListDetail(
+ListDetail(
     list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
-    onBack: () => SetState(() => _selected = null))
-{
-    ListTitle = "Inbox",
-    Title = _selected is { } open ? Inbox.Items[open].Title : null,
-    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
-        "Choose one on the left and it opens here."),
-}
+    onBack: () => SetState(() => _selected = null),
+    listTitle: () => "Inbox",
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null,
+    placeholder: EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."))
 ```
 
 Un solo campo responde a las dos formas. En un teléfono que `Detail` sea null es un LUGAR: la lista
@@ -244,21 +242,18 @@ vocabulario todavía no tiene un "enfoca este subárbol" neutral respecto al des
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
 
 El título de la lista y el del detalle son builders como los paneles, `Func<VisualNode?>?`, porque cada uno se dibuja
-en las dos formas. Son argumentos después de `onBack`, en lugar de las cadenas `ListTitle` y `Title` de la llamada de
-arriba. Una cadena se lee a través de la lambda, y cualquier nodo de la propia aplicación, un glifo junto a las
+en las dos formas. Son argumentos después de `onBack`. Una cadena se lee a través de la lambda, y cualquier nodo de la propia aplicación, un glifo junto a las
 palabras o un contador, es el título de la barra y el encabezado de la pantalla:
 
 ```csharp
-new ListDetail(
+ListDetail(
     list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
     onBack: () => SetState(() => _selected = null),
     listTitle: () => Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]),
-    title: () => _selected is { } open ? Inbox.Items[open].Title : null)
-{
-    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
-        "Choose one on the left and it opens here."),
-}
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null,
+    placeholder: EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."))
 ```
 
 El builder del detalle también se ejecuta sin nada elegido, para el panel ancho que muestra el placeholder, así que
@@ -301,14 +296,10 @@ _confirming
 | [`Spreadsheet`](ListsAndData-es#spreadsheet-la-cuadrícula-editable) | Una cuadrícula de celdas editable, con fórmulas. |
 
 ```csharp
-new ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
-    new ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i))
-    {
-        Leading = new Avatar(_messages[i].From),
-    })
-{
-    Height = SizeValue.Fill,
-}
+ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
+    ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i),
+        leading: Avatar(_messages[i].From)),
+    height: SizeValue.Fill)
 ```
 
 Un límite, nombrado porque es una carencia y no una elección: una lista seleccionable sigue siendo
@@ -318,7 +309,7 @@ en un `listbox`, que necesitaría la parada única que `List` todavía no da.
 
 #### La altura de una fila y su divisor
 
-Una fila mide 52, 68 u 88 de alto para una, dos y tres líneas (`SubtitleLines = 2` pide la tercera,
+Una fila mide 52, 68 u 88 de alto para una, dos y tres líneas (`subtitleLines: 2` pide la tercera,
 para que un subtítulo de ajustes pueda ocupar una segunda frase), y la `List` sangra cada divisor
 hasta donde la fila de arriba empieza su texto, para que la línea nunca cruce un icono. Lo lee del
 hueco: un `Icon` lleva su tamaño y un `Avatar` su escalón, y solo un hueco que la app construyó por

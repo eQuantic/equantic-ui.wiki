@@ -209,16 +209,14 @@ le point d'écrire à nouveau, et aurait écrite deux fois, parce que les deux l
 écrans différents et n'en sont pas :
 
 ```csharp
-new ListDetail(
+ListDetail(
     list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
-    onBack: () => SetState(() => _selected = null))
-{
-    ListTitle = "Inbox",
-    Title = _selected is { } open ? Inbox.Items[open].Title : null,
-    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
-        "Choose one on the left and it opens here."),
-}
+    onBack: () => SetState(() => _selected = null),
+    listTitle: () => "Inbox",
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null,
+    placeholder: EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."))
 ```
 
 Un seul champ répond aux deux formes. Sur un téléphone, `Detail` à null est un LIEU : la liste est
@@ -245,21 +243,18 @@ cible).
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
 
 Le titre de la liste et celui du détail sont des builders comme les volets, `Func<VisualNode?>?`, parce que chacun est
-dessiné dans les deux formes. Ce sont des arguments après `onBack`, à la place des chaînes `ListTitle` et `Title` de
-l'appel ci-dessus. Une chaîne se lit à travers la lambda, et tout nœud de l'application elle-même, un glyphe à côté des
+dessiné dans les deux formes. Ce sont des arguments après `onBack`. Une chaîne se lit à travers la lambda, et tout nœud de l'application elle-même, un glyphe à côté des
 mots ou un compteur, est le titre de la barre et l'en-tête de l'écran :
 
 ```csharp
-new ListDetail(
+ListDetail(
     list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
     onBack: () => SetState(() => _selected = null),
     listTitle: () => Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]),
-    title: () => _selected is { } open ? Inbox.Items[open].Title : null)
-{
-    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
-        "Choose one on the left and it opens here."),
-}
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null,
+    placeholder: EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."))
 ```
 
 Le builder du détail s'exécute aussi quand rien n'est choisi, pour le volet large qui montre le placeholder, il répond
@@ -302,14 +297,10 @@ _confirming
 | [`Spreadsheet`](ListsAndData-fr#spreadsheet--la-grille-éditable) | Une grille de cellules modifiable, avec des formules. |
 
 ```csharp
-new ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
-    new ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i))
-    {
-        Leading = new Avatar(_messages[i].From),
-    })
-{
-    Height = SizeValue.Fill,
-}
+ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
+    ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i),
+        leading: Avatar(_messages[i].From)),
+    height: SizeValue.Fill)
 ```
 
 Une limite, nommée parce que c'est un manque et non un choix : une liste sélectionnable reste une
@@ -319,7 +310,7 @@ suite d'arrêts de Tab séparés, et non un seul arrêt avec ↑/↓ et Espace. 
 
 #### La hauteur d'une ligne et son séparateur
 
-Une ligne mesure 52, 68 ou 88 de haut pour une, deux et trois lignes (`SubtitleLines = 2` demande la
+Une ligne mesure 52, 68 ou 88 de haut pour une, deux et trois lignes (`subtitleLines: 2` demande la
 troisième, pour qu'un sous-titre de réglage puisse tenir une deuxième phrase), et la `List` décale
 chaque séparateur jusqu'à l'endroit où la ligne du dessus commence son texte, pour que le filet ne
 coupe jamais une icône. Elle le lit dans l'emplacement : une `Icon` porte sa taille et un `Avatar` son

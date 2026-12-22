@@ -15,11 +15,9 @@ list is two spacers, so layout (and the scrollbar) see the true content height w
 rows cost what a screenful costs. Write-once: the same C# runs on Photon and on the web.
 
 ```csharp
-new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
-{
-    Width = SizeValue.Fill,
-    Height = SizeValue.Fill,   // the list is a WINDOW, give it one
-}
+ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i),
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)   // the list is a WINDOW, give it one
 ```
 
 The window converges rather than blocks: the first frame builds against a viewport guess, the
@@ -291,7 +289,7 @@ TreeView(
   over it.
 
 The vocabulary under it is there for a composite of your own: a `Navigable` with
-`Role = NavigableRole.Tree`, whose rows hold `Pressable`s with `Role = PressableRole.TreeItem` and a
+`role: NavigableRole.Tree`, whose rows hold `Pressable`s with `Role = PressableRole.TreeItem` and a
 `TreePlace` (`Level`, `PositionInSet` and `SizeOfSet`, all from one, .NET's own names), and
 `Navigable.OnTextSearch` for type-ahead. A key typed into a field inside a `Navigable` is the field's, and
 a `FocusNode` the component holds, handed to a `Focus` around the composite, gives it the keyboard back with

@@ -176,6 +176,9 @@ zur Null hin abgeschnitten und außerhalb des Bereichs des Typs mit den Worten v
 `Math.Clamp` über jede andere Zahl sowie `Clamp` und `ClampNative` jedes Zahlentyps lehnen ein Minimum über dem Maximum
 mit der `ArgumentException` von .NET ab, die Werte in der aktuellen Kultur geschrieben, und vergleichen in der Reihenfolge
 von .NET, sodass eine NaN-Grenze übergangen wird und eine negative Null ihr Vorzeichen behält (*Seit 0.2.0-preview.73*).
+`Math.Pow` mit einer ganzen Zahl von 3 bis 1000 als Exponent ist in jeder Engine das double, das der Potenz am nächsten
+liegt, wo die von Safari bei jedem Schritt rundet, und `Math.ScaleB` antwortet wie .NET auch dort, wo seine Zweierpotenz
+allein über das hinausgeht, was ein double fasst (*Seit 0.3.0-preview.2*).
 
 ### Primitive
 

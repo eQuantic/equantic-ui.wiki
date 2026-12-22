@@ -53,6 +53,7 @@ se valeu a pena atualizar.
   o lê: `\w` aceita `é` e `$` para só no line feed em todos os alvos. Um padrão que o navegador não consegue casar como
   o .NET lança `NotSupportedException` quando é construído
   ([Recursos suportados](SupportedFeatures-pt-BR)). (#1131)
+- **Os títulos de um list-detail recebem o seu próprio conteúdo:** `ListDetail(list, detail, listTitle: () => "Inbox")` recebe os títulos como builders, como os seus painéis, então um glifo ao lado das palavras ou uma contagem também é um título ([Os títulos do ListDetail](Components-pt-BR#os-títulos-do-listdetail-recebem-o-seu-próprio-conteúdo)). (#2086)
 
 ### Os `children` de um contêiner passados por posição chegam a `key`
 
@@ -477,6 +478,20 @@ Um app no `MaterialTheme` vê quatro cores claras mudarem: `on-primary-container
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 O `EqJson` escrevia todo `ColorToken` com `MoreLight` e `MoreDark`, iguais às pernas Standard quando o token não declarava nenhuma, e o navegador lia a presença delas como um token que muda no nível de contraste elevado, então um token que uma Server Action devolvia se hidratava numa classe que o servidor nunca escreveu. Um token agora cruza com essas pernas só quando `DiffersAtMore`; código que comparava o JSON de um token com as pernas presentes compara o novo formato.
+
+### Os títulos de `ListDetail` são builders, no seu construtor
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
+
+```csharp
+ListDetail(list, detail, back, listTitle: () => "Inbox", title: () => open?.Title)   // era ListDetail(list, detail, back) { ListTitle = "Inbox", Title = open?.Title }
+```
+
+**Migração:** `ListTitle` e `Title` são `Func<VisualNode?>?`, chamados uma vez por formato que mostra o painel, e o
+construtor e a fábrica os recebem depois de `onBack`, então um `style` passado por posição passa a ser passado pelo
+nome. O formato largo mostra o painel do detalhe também sem nada escolhido, então o builder do detalhe roda nesse caso
+e responde por ele: `() => open?.Title`. Um builder que não devolve nada não desenha barra, como um título nulo.
+(#2086)
 
 ---
 

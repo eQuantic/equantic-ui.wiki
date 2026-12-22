@@ -52,6 +52,7 @@ whether the upgrade was worth taking.
   reads one: `\w` takes `é` and `$` stops at a line feed alone on every target. A pattern the browser cannot match as
   .NET does throws `NotSupportedException` when it is built
   ([Supported Features](SupportedFeatures#other-utilities)). (#1131)
+- **A list-detail's titles take your own content:** `ListDetail(list, detail, listTitle: () => "Inbox")` takes its titles as builders, like its panes, so a glyph beside the words or a count is a title too ([ListDetail's titles](Components#listdetails-titles-take-your-own-content)). (#2086)
 
 ### A container's `children` passed by position reaches `key`
 
@@ -476,6 +477,19 @@ An app on `MaterialTheme` sees four light colours change: `on-primary-container`
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 `EqJson` wrote every `ColorToken` with both `MoreLight` and `MoreDark`, equal to the Standard legs when the token stated none, and the browser read their presence as a token that switches at the raised contrast level, so a token a Server Action returned hydrated to a class the server never wrote. A token now crosses with those legs only when `DiffersAtMore`; code that compared the JSON of a token with the legs present compares the new shape.
+
+### `ListDetail`'s titles are builders, in its constructor
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
+
+```csharp
+ListDetail(list, detail, back, listTitle: () => "Inbox", title: () => open?.Title)   // was ListDetail(list, detail, back) { ListTitle = "Inbox", Title = open?.Title }
+```
+
+**Migration:** `ListTitle` and `Title` are `Func<VisualNode?>?`, called once for each shape that shows the pane, and
+the constructor and the factory take them after `onBack`, so a `style` passed by position is now passed by name. The
+wide shape shows the detail's pane with nothing chosen too, so the detail's builder also runs then, and answers for
+it: `() => open?.Title`. A builder that returns nothing draws no bar, as a null title did. (#2086)
 
 ---
 

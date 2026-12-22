@@ -45,6 +45,9 @@ se valeu a pena atualizar.
   estado quando uma reconstrução a reordena, na web e no Photon ([Toda fábrica recebe uma chave](DeclarativeSurface-pt-BR#toda-fábrica-recebe-uma-chave)). (#2500)
 - **O servidor precisa de uma chamada:** o `app.MapUI()` responde também aos Server Actions, onde quer que o app tenha posto o seu próprio middleware, e o `AddUI` pode ser chamado por uma biblioteca além do app, com uma configuração só para os dois ([O endpoint dos Server Actions](ServerIntegration-pt-BR#o-endpoint-dos-server-actions), [O AddUI pode ser chamado mais de uma vez](ServerIntegration-pt-BR#o-adddui-pode-ser-chamado-mais-de-uma-vez)).
 - **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
+- **Um app Photon aberto há dias se move como quando abriu:** o tempo de um frame mantém a precisão, então um
+  deslizar, um laço e uma rolagem que assenta são tão regulares depois de uma semana quanto no primeiro minuto
+  ([o relógio de frames](Capabilities-pt-BR#o-relógio-de-frames)). (#2674)
 
 ### Os `children` de um contêiner passados por posição chegam a `key`
 
@@ -431,6 +434,19 @@ Um app no `MaterialTheme` vê quatro cores claras mudarem: `on-primary-container
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 O `EqJson` escrevia todo `ColorToken` com `MoreLight` e `MoreDark`, iguais às pernas Standard quando o token não declarava nenhuma, e o navegador lia a presença delas como um token que muda no nível de contraste elevado, então um token que uma Server Action devolvia se hidratava numa classe que o servidor nunca escreveu. Um token agora cruza com essas pernas só quando `DiffersAtMore`; código que comparava o JSON de um token com as pernas presentes compara o novo formato.
+
+### `FrameTick.TimeMs` é um `double`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? FrameTick.TimeMs is a double" -->
+
+O tempo de um frame era um `float` de milissegundos, cujos passos chegam a 2 ms depois de 4 horas e 40 minutos, então o movimento ficava irregular num app que continuava aberto. Agora ele é um `double`, e código que o guarda num `float` encontra o CS0266. Guarde o tempo como `double` e estreite a diferença:
+
+```csharp
+private double _startedAtMs;                          // era: private float _startedAtMs;
+var elapsed = (float)(tick.TimeMs - _startedAtMs);    // era: tick.TimeMs - _startedAtMs
+```
+
+O `DeltaMs` continua um `float`. O `LayoutContext.TimeMs` também é um `double`, e os métodos do Photon que recebem o tempo de um frame recebem um `double`, ao qual um `float` ainda chega. (#2674)
 
 ---
 

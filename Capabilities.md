@@ -92,6 +92,10 @@ protected override void OnMount() =>
 protected override void OnUnmount() => _ticking?.Dispose();
 ```
 
+`tick.TimeMs` is the host's frame clock, a `double` of milliseconds, as precise after days as in the first minute. Each
+host starts it at a moment of its own, so a component reads the difference between two ticks: keep the time as a `double`
+and narrow the difference.
+
 A subscription KEEPS FRAMES FLOWING, which is the point and also the cost: dispose when the motion
 stops. On a server there are no frames, so subscribing succeeds and never fires.
 

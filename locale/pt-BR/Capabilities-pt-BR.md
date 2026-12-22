@@ -93,6 +93,10 @@ protected override void OnMount() =>
 protected override void OnUnmount() => _ticking?.Dispose();
 ```
 
+O `tick.TimeMs` é o relógio de frames do host, um `double` de milissegundos, tão preciso depois de dias quanto no
+primeiro minuto. Cada host o começa num momento seu, então um componente lê a diferença entre dois ticks: guarde o tempo
+como `double` e estreite a diferença.
+
 Uma assinatura MANTÉM OS FRAMES A CORRER, que é o objetivo e também o custo: descarte quando o
 movimento parar. Num servidor não há frames, então assinar funciona e nunca dispara.
 

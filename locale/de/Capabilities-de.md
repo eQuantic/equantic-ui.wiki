@@ -98,6 +98,10 @@ protected override void OnMount() =>
 protected override void OnUnmount() => _ticking?.Dispose();
 ```
 
+`tick.TimeMs` ist die Frame-Uhr des Hosts, ein `double` in Millisekunden, nach Tagen so genau wie in der ersten Minute.
+Jeder Host startet sie zu einem eigenen Zeitpunkt, eine Komponente liest also die Differenz zweier Ticks: Behalten Sie
+die Zeit als `double` und verengen Sie die Differenz.
+
 Ein Abonnement HÄLT DIE FRAMES AM LAUFEN, was der Zweck ist und auch der Preis: Geben Sie es frei,
 wenn die Bewegung aufhört. Auf einem Server gibt es keine Frames, das Abonnieren gelingt also und
 feuert nie.

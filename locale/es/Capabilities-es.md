@@ -96,6 +96,10 @@ protected override void OnMount() =>
 protected override void OnUnmount() => _ticking?.Dispose();
 ```
 
+`tick.TimeMs` es el reloj de frames del host, un `double` de milisegundos, tan preciso después de días como en el primer
+minuto. Cada host lo inicia en un momento propio, así que un componente lee la diferencia entre dos ticks: guarde el
+tiempo como `double` y reduzca la diferencia.
+
 Una suscripción MANTIENE LOS FRAMES FLUYENDO, que es el propósito y también el coste: libérala
 cuando el movimiento se detenga. En un servidor no hay frames, así que suscribirse funciona y nunca
 se dispara.

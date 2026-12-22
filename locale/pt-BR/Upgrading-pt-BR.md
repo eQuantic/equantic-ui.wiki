@@ -61,7 +61,7 @@ sheet.Document.Now = () => moment; // antes: sheet.Now = () => moment
 
 ### Uma função sua responde um `FormulaOperand`
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FormulaOperand" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public sealed class FormulaOperand" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 `FormulaFunction.Evaluate` responde um `FormulaOperand`, um valor ou uma referência. Um lambda que responde um `SheetValue`
 fica como está, já que um valor se converte. Um método entregue pelo nome muda o seu tipo de retorno (CS0407):

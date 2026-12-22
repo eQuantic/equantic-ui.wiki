@@ -87,7 +87,7 @@ linguagem em que a app foi escrita: cada frame da pilha de chamadas é C#, ou é
   e uma que um método assíncrono lançou sem que nada a aguardasse diz isso abaixo da mensagem.
 - **Um frame da sua app é o C# dela**: o arquivo e a linha a que o mapa do módulo leva, com o C# em
   volta do primeiro como contexto do código. Um módulo construído sem mapa (uma configuração que não
-  é Debug, ou `EQuanticSourceMaps` igual a `none`) é nomeado pelo tipo C#, sem linha.
+  é Debug, ou `EqSourceMaps` igual a `none`) é nomeado pelo tipo C#, sem linha.
 - **Um frame dentro do SDK é nomeado como do SDK**: pelo arquivo e pela linha do C# do próprio SDK
   onde o C# do SDK foi transpilado para o runtime (`eQuantic.UI.Sheet/Editing/SheetController.cs:412`),
   e pelo módulo do runtime no resto (`eQuantic.UI runtime › shared/lowering`). Esses frames aparecem
@@ -146,10 +146,10 @@ o módulo veio, então o depurador do browser mostra o próprio C#.
 
 ### Source maps
 
-O que o mapa de um módulo carrega é a propriedade `EQuanticSourceMaps`, e o padrão dela segue a
+O que o mapa de um módulo carrega é a propriedade `EqSourceMaps`, e o padrão dela segue a
 configuração:
 
-| `EQuanticSourceMaps` | Padrão em | O que o build escreve |
+| `EqSourceMaps` | Padrão em | O que o build escreve |
 | --- | --- | --- |
 | `full` | Debug | um mapa ao lado de cada módulo, linkado a partir dele, com o C# dentro, para o depurador do browser |
 | `external` | (opcional) | um mapa sem o C# e sem o link, para um serviço de erros que envia os mapas por conta própria; o `debugId` do bun é mantido |
@@ -162,7 +162,7 @@ escreva-os sem o C#:
 
 ```xml
 <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-  <EQuanticSourceMaps>external</EQuanticSourceMaps>
+  <EqSourceMaps>external</EqSourceMaps>
 </PropertyGroup>
 ```
 
@@ -333,7 +333,7 @@ dotnet build -v:detailed
 
 Procure por:
 
-- A duração do target `CompileEQuanticUI`
+- A duração do target `EqCompile`
 - O número de componentes compilados
 - O tempo de geração do TypeScript
 - O tempo de empacotamento do Bun
@@ -344,7 +344,7 @@ Procure por:
 
 **Sintoma**: o `boot()` nunca executa, `GET /_equantic/runtime.js` devolve 404
 
-**Solução**: quem responde o browser é o Server, não o arquivo em `wwwroot/_equantic/`: o `app.MapUI()` mapeia `/_equantic/runtime.js` para o bundle que o assembly **eQuantic.UI.Server** embarca. Um 404 vem ou desse endpoint, e aí a resposta lista os recursos que o assembly carrega, ou de endpoint nenhum, então confira que o `app.MapUI()` roda. A cópia do próprio build, `wwwroot/_equantic/runtime.js`, tem os mesmos bytes, para as ferramentas que carregam os módulos fora de um servidor; o target `CopyEQuanticRuntime` a tira do pacote Server, e o build falha com "the served runtime was not found" quando não consegue (veja [Arquitetura de pacotes](PackageArchitecture-pt-BR))
+**Solução**: quem responde o browser é o Server, não o arquivo em `wwwroot/_equantic/`: o `app.MapUI()` mapeia `/_equantic/runtime.js` para o bundle que o assembly **eQuantic.UI.Server** embarca. Um 404 vem ou desse endpoint, e aí a resposta lista os recursos que o assembly carrega, ou de endpoint nenhum, então confira que o `app.MapUI()` roda. A cópia do próprio build, `wwwroot/_equantic/runtime.js`, tem os mesmos bytes, para as ferramentas que carregam os módulos fora de um servidor; o target `EqCopyRuntime` a tira do pacote Server, e o build falha com "the served runtime was not found" quando não consegue (veja [Arquitetura de pacotes](PackageArchitecture-pt-BR))
 
 ```bash
 # A cópia vem do pacote Server (não do SDK)
@@ -373,7 +373,7 @@ dotnet build -v:n
 
 **Solução**:
 
-1. Construa em Debug, ou defina `EQuanticSourceMaps` como `full`: um build em qualquer outra configuração não escreve mapa, e um mapa `external` não é linkado a partir do módulo, então o browser não o encontra sozinho
+1. Construa em Debug, ou defina `EqSourceMaps` como `full`: um build em qualquer outra configuração não escreve mapa, e um mapa `external` não é linkado a partir do módulo, então o browser não o encontra sozinho
 2. Confira se os arquivos `.map` existem em `wwwroot/_equantic/`
 3. Ligue os source maps nas configurações do DevTools do browser
 4. Limpe o cache do browser e reconstrua
@@ -387,7 +387,7 @@ dotnet build -v:n
 
 1. A app está rodando em Development? A página registra `[eQuantic.UI] Running in DEVELOPMENT mode` no console quando está.
 2. É o aviso `ResizeObserver loop` do browser? O overlay o ignora de propósito: não é erro da app nem do SDK.
-3. A pilha de chamadas nomeia seus módulos mas nenhuma linha de C#: construa em Debug, ou defina `EQuanticSourceMaps` como `full`.
+3. A pilha de chamadas nomeia seus módulos mas nenhuma linha de C#: construa em Debug, ou defina `EqSourceMaps` como `full`.
 
 ## 🎯 Boas práticas
 
@@ -396,7 +396,7 @@ dotnet build -v:n
 1. **Use o logger à vontade**: adicione logs de depuração durante o desenvolvimento, eles são de graça em produção
 2. **Teste os dois modos**: sempre teste com o ambiente `Development` e `Production`
 3. **Monitore a rede**: deixe a aba Network do DevTools aberta para pegar Server Actions que falharam
-4. **Os source maps vêm com o Debug**: um build Debug os escreve (lá o `EQuanticSourceMaps` é `full`), então não há nada para ligar
+4. **Os source maps vêm com o Debug**: um build Debug os escreve (lá o `EqSourceMaps` é `full`), então não há nada para ligar
 5. **Use o overlay de erro**: não suprima os erros, deixe o overlay mostrá-los
 
 ### Depuração em produção
@@ -406,7 +406,7 @@ Para problemas em produção:
 1. **Logs do servidor**: confira os logs do ASP.NET Core para erros de Server Action
 2. **Console do browser**: só os logs de `warn` e `error` aparecem
 3. **Sentry/AppInsights**: integre serviços de rastreamento de erros
-4. **Source maps**: um publish não leva nenhum. Construa com `EQuanticSourceMaps=external` e envie os mapas que ele escreve em `wwwroot/_equantic/` para o seu serviço de rastreamento de erros; nunca sirva um mapa `full` a partir de uma raiz web, porque ele é o código do componente
+4. **Source maps**: um publish não leva nenhum. Construa com `EqSourceMaps=external` e envie os mapas que ele escreve em `wwwroot/_equantic/` para o seu serviço de rastreamento de erros; nunca sirva um mapa `full` a partir de uma raiz web, porque ele é o código do componente
 
 ### Checklist de depuração
 

@@ -537,8 +537,20 @@ de prelanzamiento de .NET no lo es, así que la notarización rechaza un bundle 
 
 Los mismos datos llegan al Info.plist de un iPhone, incluidos los declarados por su nombre:
 `builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` responde a la pregunta que Apple hace sobre el cifrado
-de una app. Tres quedan fuera, porque solo un Mac los lee, y el build nombra cada uno: `Category`,
-`MinimumSystemVersion` y `Agent`. El mínimo de un teléfono viene de `SupportedOSPlatformVersion`.
+de una app. Lo que la app declara gana también ahí, sobre el nombre y la versión que .NET for iOS escribe por su cuenta.
+
+Tres quedan fuera, porque solo un Mac los lee: `Category`, `MinimumSystemVersion` y `Agent`. El compilador lo dice en la
+propia línea, con el aviso de .NET para una API sin uso en una plataforma (`CA1416`). Un `Program.cs` que sirve a un Mac
+y a un teléfono los declara para el Mac:
+
+```csharp
+builder.Bundle.UrlScheme("acme");
+if (OperatingSystem.IsMacOS()) builder.Bundle.Agent();
+```
+
+Tres claves vienen del archivo del proyecto y quedan fuera cuando se declaran por su nombre: `CFBundleIdentifier`
+(`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) y `CFBundleExecutable` (`AssemblyName`). El build
+nombra cada dato que deja fuera.
 
 ### Notarización y una imagen de disco
 

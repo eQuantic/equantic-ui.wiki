@@ -512,8 +512,20 @@ becomes `0.2.0`, and the build says so once.
 
 The same facts reach an iPhone's Info.plist, the ones stated by name included:
 `builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` answers the question Apple asks about an app's
-encryption. Three stay out, because only a Mac reads them, and the build names each: `Category`,
-`MinimumSystemVersion` and `Agent`. A phone's minimum comes from `SupportedOSPlatformVersion`.
+encryption. What the app states wins there too, over the name and the version .NET for iOS writes by itself.
+
+Three stay out, because only a Mac reads them: `Category`, `MinimumSystemVersion` and `Agent`. The compiler says so at
+the line, with .NET's own warning for an API a platform has no use for (`CA1416`). A `Program.cs` that serves a Mac
+and a phone states them for the Mac:
+
+```csharp
+builder.Bundle.UrlScheme("acme");
+if (OperatingSystem.IsMacOS()) builder.Bundle.Agent();
+```
+
+Three keys come from the project's file and are left out when stated by name: `CFBundleIdentifier` (`ApplicationId`),
+`MinimumOSVersion` (`SupportedOSPlatformVersion`) and `CFBundleExecutable` (`AssemblyName`). The build names every fact
+it leaves out.
 
 ### Notarization and a disk image
 

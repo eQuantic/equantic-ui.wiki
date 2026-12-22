@@ -671,6 +671,10 @@ A capability is declared only when an API of the SDK uses it. `Microphone`, `Pho
 [`EQ3008`](Diagnostics), naming the capability: App Review and Google Play both reject an app that asks for a
 permission it does not use. Each comes back with its API.
 
+An app whose own platform code uses one of them states each platform's permission itself: Apple's sentence with
+`builder.Bundle.Key("NSMicrophoneUsageDescription", "…")`, and Android's with .NET for Android's
+attribute, `[assembly: Android.App.UsesPermission(Android.Manifest.Permission.RecordAudio)]`.
+
 ## Which shell answers
 
 A component never asks which target it is on. Someone choosing targets still needs to know what each

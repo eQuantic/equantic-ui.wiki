@@ -681,6 +681,10 @@ Uma capacidade só é declarada quando uma API do SDK a usa. `Microphone`, `Phot
 falhar com [`EQ3008`](Diagnostics-pt-BR), que nomeia a capacidade: a App Review e o Google Play rejeitam um app que
 pede uma permissão que não usa. Cada uma volta com a sua API.
 
+Um app cujo próprio código de plataforma usa uma delas declara a permissão de cada plataforma: a frase da Apple com
+`builder.Bundle.Key("NSMicrophoneUsageDescription", "…")`, e a do Android com o atributo do .NET
+for Android, `[assembly: Android.App.UsesPermission(Android.Manifest.Permission.RecordAudio)]`.
+
 ## Qual shell responde
 
 Um componente nunca pergunta em que alvo está. Quem escolhe os alvos ainda precisa saber o que cada

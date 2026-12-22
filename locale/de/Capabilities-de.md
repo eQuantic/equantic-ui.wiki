@@ -728,6 +728,10 @@ Eine Fähigkeit wird nur deklariert, wenn eine API des SDK sie nutzt. `Microphon
 [`EQ3008`](Diagnostics-de) fehlschlagen, das die Fähigkeit nennt: App Review und Google Play lehnen eine App ab, die
 eine Berechtigung anfordert, die sie nicht nutzt. Jede kommt mit ihrer API zurück.
 
+Eine App, deren eigener Plattformcode eine davon nutzt, deklariert die Berechtigung jeder Plattform selbst: Apples Satz
+mit `builder.Bundle.Key("NSMicrophoneUsageDescription", "…")` und die von Android mit dem Attribut
+von .NET for Android, `[assembly: Android.App.UsesPermission(Android.Manifest.Permission.RecordAudio)]`.
+
 ## Welche Shell antwortet
 
 Eine Komponente fragt nie, auf welchem Ziel sie ist. Wer Ziele auswählt, muss trotzdem wissen, was

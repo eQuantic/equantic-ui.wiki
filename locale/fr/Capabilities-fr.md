@@ -717,6 +717,10 @@ Une capacité n'est déclarée que lorsqu'une API du SDK l'utilise. `Microphone`
 build avec [`EQ3008`](Diagnostics-fr), qui nomme la capacité : App Review et Google Play rejettent une app qui demande
 une autorisation qu'elle n'utilise pas. Chacune revient avec son API.
 
+Une app dont le propre code de plateforme en utilise une déclare l'autorisation de chaque plateforme : la phrase
+d'Apple avec `builder.Bundle.Key("NSMicrophoneUsageDescription", "…")`, et celle d'Android avec
+l'attribut de .NET for Android, `[assembly: Android.App.UsesPermission(Android.Manifest.Permission.RecordAudio)]`.
+
 ## Quel shell répond
 
 Un composant ne demande jamais sur quelle cible il se trouve. Quelqu'un qui choisit des cibles a

@@ -544,8 +544,20 @@ de préversion .NET n'en fait pas, donc un bundle qui la porte est refusé par l
 
 Les mêmes faits atteignent l'Info.plist d'un iPhone, y compris ceux déclarés par leur nom :
 `builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` répond à la question qu'Apple pose sur le chiffrement
-d'une app. Trois restent dehors, parce que seul un Mac les lit, et le build nomme chacun : `Category`,
-`MinimumSystemVersion` et `Agent`. Le minimum d'un téléphone vient de `SupportedOSPlatformVersion`.
+d'une app. Ce que l'app déclare l'emporte là aussi, sur le nom et la version que .NET for iOS écrit de lui-même.
+
+Trois restent dehors, parce que seul un Mac les lit : `Category`, `MinimumSystemVersion` et `Agent`. Le compilateur le
+dit à la ligne même, avec l'avertissement de .NET pour une API sans usage sur une plateforme (`CA1416`). Un `Program.cs`
+qui sert un Mac et un téléphone les déclare pour le Mac :
+
+```csharp
+builder.Bundle.UrlScheme("acme");
+if (OperatingSystem.IsMacOS()) builder.Bundle.Agent();
+```
+
+Trois clés viennent du fichier du projet et restent dehors quand elles sont déclarées par leur nom :
+`CFBundleIdentifier` (`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) et `CFBundleExecutable`
+(`AssemblyName`). Le build nomme chaque fait qu'il laisse dehors.
 
 ### La notarisation et une image disque
 

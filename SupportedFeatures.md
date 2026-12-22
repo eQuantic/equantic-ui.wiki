@@ -282,7 +282,17 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 - ✅ `Console.WriteLine` → `console.log`.
 - ✅ `Math.*` (Min, Max, Abs, Round, etc.) → `Math.*`.
 - ✅ `Guid` (`NewGuid`, `Empty`, `Parse`, `TryParse`, `new Guid(text)`) → `crypto.randomUUID()` for a new one, and its canonical text, the lowercase `D` format, for one read from text in any format .NET reads, so two spellings of one Guid are one value to `==`, a dictionary and a set (*Since 0.2.0-preview.60*).
-- ✅ `Regex` → JavaScript `RegExp`.
+- ✅ `Regex`, `Match`, `Group`, `MatchCollection` and `GroupCollection` (`System.Text.RegularExpressions`), with .NET's
+  answers (*Since 0.3.0-preview.2*). A pattern is read as .NET reads it: `\w`, `\d` and `\s` are Unicode, `$` and `.`
+  stop at a line feed alone, `\A`, `\z` and `\Z` work, the groups are numbered as .NET numbers them, a replacement reads
+  `$1`, `${name}` and the rest by .NET's rules, and the case folds as the culture folds it. A page that never uses a
+  regex downloads none of it.
+  - ⚠️ What the browser's engine cannot match as .NET does throws `NotSupportedException` when the pattern is built,
+    never matching differently: `RightToLeft`, `\G`, a conditional, a balancing group, a Unicode block by name, a group
+    name two groups share, a backreference under `IgnoreCase`, in a lookbehind or to a group that may not have matched, a
+    group a loop may leave unset, and a loop whose body may match nothing.
+  - ❌ `Captures`, the span members (`EnumerateMatches`) and `[GeneratedRegex]` are refused by the build. The match
+    timeout is accepted and not enforced.
 
 ---
 

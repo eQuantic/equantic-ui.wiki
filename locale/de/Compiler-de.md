@@ -42,7 +42,7 @@ die Karte `full` ist. Bun bildet dann das JavaScript auf dieses TypeScript ab, u
 JavaScript, das der Browser ausführt, bis zum C#, wobei buns `debugId` erhalten bleibt. Beide Karten
 gehen durch einen Kartenschreiber, und dieser Schreiber, wie jede JSON-Datei, die der Build schreibt,
 durch einen JSON-Schreiber, dessen Maskierung die von System.Text.Json ist, also hat eine C#-Datei,
-die ein Steuerzeichen enthält, dennoch eine Karte. Was eine Karte trägt (`EQuanticSourceMaps`: `full`
+die ein Steuerzeichen enthält, dennoch eine Karte. Was eine Karte trägt (`EqSourceMaps`: `full`
 in Debug, `none` sonst, `external` auf Wunsch) steht auf [Debugging](Debug-de).
 
 ### 4. Zuerst die Symbole, Namen nur dort, wo es ehrlich ist

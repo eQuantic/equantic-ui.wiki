@@ -202,7 +202,7 @@ the cause.
 
 ## Limits
 
-Bound from `EQuantic:ServerEvents` in `appsettings.json`, or set with `Configure(…)` on the builder:
+Bound from `Eq:ServerEvents` in `appsettings.json`, or set with `Configure(…)` on the builder:
 
 | Key | Default | What it bounds |
 |---|---|---|
@@ -215,7 +215,7 @@ Bound from `EQuantic:ServerEvents` in `appsettings.json`, or set with `Configure
 
 ```json
 {
-  "EQuantic": {
+  "Eq": {
     "ServerEvents": {
       "MaxTopicsPerConnection": 16
     }
@@ -227,7 +227,7 @@ A value the connections cannot run with, a heartbeat of zero or less or a limit 
 app from starting, and the error names the key and the value it was given.
 
 A stream, a bind and a release are taken only from the app's own pages and the origins it allows in
-`EQuantic:ServerActions:AllowedOrigins`, the rule the Server Actions and the uploads apply. A cap per
+`Eq:ServerActions:AllowedOrigins`, the rule the Server Actions and the uploads apply. A cap per
 client is the app's to set, with ASP.NET Core's rate limiter: `ConfigureEndpoints(…)` on the builder
 attaches `RequireRateLimiting`, `RequireCors` or any other convention to the three endpoints. What a
 backplane delivers is written to a page only when it is an event the publisher could have sent.

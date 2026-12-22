@@ -42,7 +42,7 @@ en C# et sans aucun paquet npm, en UNE carte du JavaScript que le navigateur ex�
 gardant le `debugId` de bun. Les deux cartes passent par un seul écrivain de cartes, et cet écrivain,
 comme chaque fichier JSON que la compilation écrit, par un seul écrivain JSON dont l'échappement est
 celui de System.Text.Json, donc un fichier C# qui contient un caractère de contrôle a quand même une
-carte. Ce que porte une carte (`EQuanticSourceMaps` : `full` en Debug, `none` ailleurs, `external`
+carte. Ce que porte une carte (`EqSourceMaps` : `full` en Debug, `none` ailleurs, `external`
 sur demande) est sur [Débogage](Debug-fr).
 
 ### 4. Les symboles d'abord, les noms seulement là où c'est honnête

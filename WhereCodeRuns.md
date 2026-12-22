@@ -102,8 +102,7 @@ public sealed class NotesPage(NoteStore store) : StatefulComponent
   configuration, secrets.
 - **Only what you mark can be called.** The server answers a method marked `[ServerAction]` and
   nothing else, and an `[Authorize]` on the action or its page is checked before it runs
-  ([Security](Security)). `app.UseServerActions()` in `Program.cs`, which the template already has,
-  is what answers the calls.
+  ([Security](Security)). `app.MapUI()` in `Program.cs` answers the calls, and the template has no other line for them.
 - **Each call is a round trip**, so an action is for what needs the server. Sorting a list the page
   already has, or checking that a field is filled in, belongs in the browser.
 

@@ -79,6 +79,14 @@ Der Reconciler unterstützt **Keyed Diffing** über die Eigenschaft `key`.
 
 - Haben zwei Knoten an unterschiedlichen Positionen denselben Key, versteht das Framework, dass das Element bewegt wurde, und bewahrt den internen Zustand des Browsers (etwa die Cursorposition in einem Eingabefeld oder den Scrollzustand).
 
+### Ein verschobenes Element behält seinen Fokus
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="function moveKept" src="src/eQuantic.UI.Runtime" -->
+
+Ein Element, das der Reconciler verschiebt, behält seinen Fokus: Es wird mit `moveBefore` verschoben, wo der Browser
+es anbietet, und sonst erhält das Element, das den Fokus hielt, ihn ohne Scrollen zurück. Ein Eintrag mit Schlüssel,
+in dem die Person war, bleibt fokussiert, wenn ein Neuaufbau seine Liste umordnet. (#2500)
+
 ## 🧠 Verwaltung von Events und Speicher
 
 Um Speicherlecks zu verhindern, nutzt die Runtime ein System zur Event-Verfolgung auf Basis von **WeakMap**.

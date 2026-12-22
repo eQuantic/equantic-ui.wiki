@@ -43,6 +43,9 @@ se valeu a pena atualizar.
 - **Um pacote opcional dispensa a versão:** `<PackageReference Include="eQuantic.UI.Lucide" />` restaura na versão do
   próprio SDK, e todo nome que um app define é `Eq…`, com uma raiz só no `appsettings` (`Eq:ServerActions`, `Eq:Photon`)
   ([Arquitetura de pacotes](PackageArchitecture-pt-BR#o-sdk-fixa-os-irmãos-na-própria-versão)).
+- **Um arrastável, um ajustável, um stepper ou um seletor é uma chamada:** `Draggable(sheet, axis: DragAxis.Horizontal, min: -96)`,
+  `Stepper(count, Set, min: 1, max: 9)` e `DatePicker(day, Pick, disabled: true)`, onde uma tela escrevia um
+  inicializador. (#2144, #2149)
 - **Uma grade constrói só as linhas à vista:** `SliverGrid(count, gridDelegate, itemBuilder)` dispõe ladrilhos de um só tamanho num `CustomScrollView` ao lado de outros slivers, com os dois delegates do Flutter, uma quantidade fixa de colunas e uma largura máxima de ladrilho, e constrói só as linhas à vista e no cache em volta delas, na web e no Photon ([Listas e dados](ListsAndData-pt-BR#slivergrid-uma-grade-que-constrói-só-as-linhas-à-vista)). (#2066)
 - **Um nó com chave sem `new`:** toda fábrica recebe a `key` do nó como a sua última cauda, as do SDK e as geradas
   para os seus componentes, e uma lista com a chave do que mostra mantém o elemento de cada item, o seu foco e o seu
@@ -398,6 +401,30 @@ nome antigo para, dizendo o que escrever no lugar: o SDK lê um nome antigo só 
   um projeto: uma referência sem versão falha com [EQ4012](Diagnostics-pt-BR), que manda escrever o `ProjectReference`.
 
 Os nomes antigos são recusados nas linhas 0.x e 1.x e saem no primeiro preview do 2.0.
+
+### Os ajustes de um arrastável, de um ajustável, de um stepper e de um seletor são argumentos
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="DragAxis axis = DragAxis.Vertical" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Draggable(sheet, Settle, axis: DragAxis.Horizontal, min: -96, max: 0)
+// era: new Draggable(sheet, Settle) { Axis = DragAxis.Horizontal, Min = -96, Max = 0 }
+Adjustable(handle, Resize, role: AdjustableRole.Separator, label: "Panel width")
+// era: new Adjustable(handle, Resize) { Role = AdjustableRole.Separator, Label = "Panel width" }
+Stepper(count, Set, min: 1, max: 9, suffix: " guests")   // era: new Stepper(count, Set) { Min = 1, Max = 9, Suffix = " guests" }
+Calendar(day, Pick, label: "Check-in")                    // era: new Calendar(day, Pick) { Label = "Check-in" }
+DatePicker(day, Pick, disabled: saving)                   // era: new DatePicker(day, Pick) { Disabled = saving }
+```
+
+Os sete ajustes de `Draggable` (`Axis`, `Min`, `Max`, `RestOffset`, `OnMoved`, `Normalized` e `Follows`), os cinco de
+`Adjustable` (`Value`, `Role`, `ValueText`, `Axis` e `Label`), os sete de `Stepper` (`Min`, `Max`, `Step`, `Size`,
+`Disabled`, `Suffix` e `Label`), `Calendar.Label`, o `Disabled` de `DatePicker`, `DateTimePicker`, `TimePicker` e
+`Select`, e o `TitleHidden` de `DatePicker`, `DateTimePicker` e `Select` são somente leitura. Cada construtor os
+recebe como parâmetros opcionais depois dos que já tinha, e a sua fábrica os espelha, então uma chamada posicional
+compila sem mudança. `Draggable.OnReleased` e `Adjustable.OnAdjust`, que já eram parâmetros do construtor, também são
+somente leitura. Um inicializador que definia um deles não compila mais, com CS0200 para `Draggable`, `Adjustable` e
+`Stepper` e CS0272 para o calendário e os seletores, cujos setters continuam privados: passe-o pelo nome.
+(#2144, #2149)
 
 ### `ScrollView.OnViewportChanged` informa o `Size` da viewport
 

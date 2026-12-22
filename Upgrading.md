@@ -42,6 +42,9 @@ whether the upgrade was worth taking.
 - **An opt-in package needs no version:** `<PackageReference Include="eQuantic.UI.Lucide" />` restores at the SDK's own
   version, and every name an app sets reads `Eq…`, one root in `appsettings` (`Eq:ServerActions`, `Eq:Photon`)
   ([Package Architecture](PackageArchitecture#the-sdk-pins-its-siblings-to-its-own-version)).
+- **A draggable, an adjustable, a stepper or a picker is one call:** `Draggable(sheet, axis: DragAxis.Horizontal, min: -96)`,
+  `Stepper(count, Set, min: 1, max: 9)` and `DatePicker(day, Pick, disabled: true)`, where a screen wrote an
+  initializer. (#2144, #2149)
 - **A grid builds only the rows in view:** `SliverGrid(count, gridDelegate, itemBuilder)` lays tiles of one size in a `CustomScrollView` beside other slivers, with Flutter's two delegates, a fixed count of columns and a maximum width of a tile, and builds only the rows in view and in the cache around them, on the web and on Photon ([Lists and Data](ListsAndData#slivergrid-a-grid-that-builds-only-the-rows-in-view)). (#2066)
 - **A node keyed without `new`:** every factory takes the node's `key` as its last tail, the SDK's and the ones
   generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
@@ -397,6 +400,29 @@ name stops, naming what to write instead: the SDK reads an old name only to refu
   `ProjectReference`.
 
 The old names are refused through the 0.x and 1.x lines and leave in the first preview of 2.0.
+
+### A draggable's, an adjustable's, a stepper's and a picker's knobs are arguments
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="DragAxis axis = DragAxis.Vertical" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Draggable(sheet, Settle, axis: DragAxis.Horizontal, min: -96, max: 0)
+// was: new Draggable(sheet, Settle) { Axis = DragAxis.Horizontal, Min = -96, Max = 0 }
+Adjustable(handle, Resize, role: AdjustableRole.Separator, label: "Panel width")
+// was: new Adjustable(handle, Resize) { Role = AdjustableRole.Separator, Label = "Panel width" }
+Stepper(count, Set, min: 1, max: 9, suffix: " guests")   // was: new Stepper(count, Set) { Min = 1, Max = 9, Suffix = " guests" }
+Calendar(day, Pick, label: "Check-in")                    // was: new Calendar(day, Pick) { Label = "Check-in" }
+DatePicker(day, Pick, disabled: saving)                   // was: new DatePicker(day, Pick) { Disabled = saving }
+```
+
+`Draggable`'s seven knobs (`Axis`, `Min`, `Max`, `RestOffset`, `OnMoved`, `Normalized` and `Follows`), `Adjustable`'s
+five (`Value`, `Role`, `ValueText`, `Axis` and `Label`), `Stepper`'s seven (`Min`, `Max`, `Step`, `Size`, `Disabled`,
+`Suffix` and `Label`), `Calendar.Label`, the `Disabled` of `DatePicker`, `DateTimePicker`, `TimePicker` and `Select`,
+and the `TitleHidden` of `DatePicker`, `DateTimePicker` and `Select` are read-only. Each constructor takes them as
+optional parameters after the ones it had, and its factory mirrors them, so a positional call compiles unchanged.
+`Draggable.OnReleased` and `Adjustable.OnAdjust`, already constructor parameters, are read-only too. An initializer
+that set one no longer compiles, with CS0200 for `Draggable`, `Adjustable` and `Stepper` and CS0272 for the calendar
+and the pickers, whose setters stay private: pass it by name instead. (#2144, #2149)
 
 ### `ScrollView.OnViewportChanged` reports the viewport's `Size`
 

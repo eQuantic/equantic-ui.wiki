@@ -13,6 +13,28 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.3
+
+**What got simpler.**
+- **A Photon app open for days moves as it did when it opened:** the time of a frame keeps its precision, so a glide, a
+  loop and a scroll that settles are as even after a week as in the first minute
+  ([the frame clock](Capabilities#the-frame-clock)). (#2674)
+
+### `FrameTick.TimeMs` is a `double`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? FrameTick.TimeMs is a double" -->
+
+The time of a frame was a `float` of milliseconds, whose steps reach 2 ms after 4 hours and 40 minutes, so motion grew uneven in an app that stayed open. It is a `double` now, and code that keeps it in a `float` meets CS0266. Keep the time as a `double` and narrow the difference:
+
+```csharp
+private double _startedAtMs;                          // was: private float _startedAtMs;
+var elapsed = (float)(tick.TimeMs - _startedAtMs);    // was: tick.TimeMs - _startedAtMs
+```
+
+`DeltaMs` stays a `float`. `LayoutContext.TimeMs` is a `double` as well, and the methods of Photon that take the time of a frame take a `double`, which a `float` still reaches. (#2674)
+
+---
+
 ## To 0.3.0-preview.2
 
 **What got simpler.**
@@ -51,9 +73,6 @@ whether the upgrade was worth taking.
   when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
 - **The server needs one call:** `app.MapUI()` answers the Server Actions too, wherever the app put its own middleware, and `AddUI` may be called by a library as well as by the app, one configuration for both ([The Server Actions endpoint](ServerIntegration#the-server-actions-endpoint), [AddUI may be called more than once](ServerIntegration#adddui-may-be-called-more-than-once)).
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
-- **A Photon app open for days moves as it did when it opened:** the time of a frame keeps its precision, so a glide, a
-  loop and a scroll that settles are as even after a week as in the first minute
-  ([the frame clock](Capabilities#the-frame-clock)). (#2674)
 - **A regular expression answers as .NET's:** `Regex`, its matches, groups, replacements and `Split` cross to the
   browser, where a pattern used to be refused by the build or, in `Regex.IsMatch(text, pattern)`, read as JavaScript
   reads one: `\w` takes `é` and `$` stops at a line feed alone on every target. A pattern the browser cannot match as
@@ -522,19 +541,6 @@ An app on `MaterialTheme` sees four light colours change: `on-primary-container`
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 `EqJson` wrote every `ColorToken` with both `MoreLight` and `MoreDark`, equal to the Standard legs when the token stated none, and the browser read their presence as a token that switches at the raised contrast level, so a token a Server Action returned hydrated to a class the server never wrote. A token now crosses with those legs only when `DiffersAtMore`; code that compared the JSON of a token with the legs present compares the new shape.
-
-### `FrameTick.TimeMs` is a `double`
-
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? FrameTick.TimeMs is a double" -->
-
-The time of a frame was a `float` of milliseconds, whose steps reach 2 ms after 4 hours and 40 minutes, so motion grew uneven in an app that stayed open. It is a `double` now, and code that keeps it in a `float` meets CS0266. Keep the time as a `double` and narrow the difference:
-
-```csharp
-private double _startedAtMs;                          // was: private float _startedAtMs;
-var elapsed = (float)(tick.TimeMs - _startedAtMs);    // was: tick.TimeMs - _startedAtMs
-```
-
-`DeltaMs` stays a `float`. `LayoutContext.TimeMs` is a `double` as well, and the methods of Photon that take the time of a frame take a `double`, which a `float` still reaches. (#2674)
 
 ### `ListDetail`'s titles are builders, in its constructor
 

@@ -215,7 +215,7 @@ como antes.
 
 ### As factories de uma superfície de planilha e de código recebem a sua lista e a sua dica
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="int highlightedOption = -1, System.Collections.Generic.IReadOnlyList<eQuantic.UI.Primitives.Positioned!>? notes = null) -> eQuantic.UI.Primitives.SheetSurface!" src="src/eQuantic.UI.Components" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="int highlightedOption = -1, System.Collections.Generic.IReadOnlyList<eQuantic.UI.Primitives.Positioned!>? notes = null, string? key = null) -> eQuantic.UI.Primitives.SheetSurface!" src="src/eQuantic.UI.Components" -->
 
 `SheetSurface(...)` e `CodeSurface(...)` recebem `options`, `optionsOrigin`, `highlightedOption` e `notes` no fim, os
 knobs que um inicializador definia. Uma chamada compila como antes; código compilado contra as factories antigas é
@@ -535,6 +535,37 @@ construtor e a fábrica os recebem depois de `onBack`, então um `style` passado
 nome. O formato largo mostra o painel do detalhe também sem nada escolhido, então o builder do detalhe roda nesse caso
 e responde por ele: `() => open?.Title`. Um builder que não devolve nada não desenha barra, como um título nulo.
 (#2086)
+
+### `PointerEvent` leva o seu `Delta`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Point Delta" src="src/eQuantic.UI.Primitives" -->
+
+`PointerEvent` ganhou `Delta`, quanto o ponteiro andou desde o evento anterior, como o terceiro parâmetro do construtor.
+Um app que só escuta não escreve nada. O código que constrói um evento ele mesmo, em geral o de um teste, passava `Kind`
+nesse lugar e encontra CS1503 e CS7036, e um `Deconstruct` lista o membro novo em terceiro:
+
+```csharp
+new PointerEvent(PointerPhase.Down, at, Point.Zero, PointerKind.Mouse, buttons, modifiers, 1, Point.Zero, 0)
+// era: new PointerEvent(PointerPhase.Down, at, PointerKind.Mouse, buttons, modifiers, 1, Point.Zero, 0)
+```
+
+**Migração:** passe `Point.Zero` num down, num up, num cancel e num scroll, e o caminho desde o último evento num move
+([os eventos do ponteiro](Interaction-pt-BR#listener-o-ponteiro-bruto-sobre-qualquer-subárvore)). (#1664)
+
+### Os links de um shell são um `SystemLinks`, e `UrlLauncher` o recebe
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="abstract class SystemLinks" src="src/eQuantic.UI.Native.Hosting" -->
+
+Um app construído com o SDK não escreve nada: injeta `IUrlLauncher` como antes. O código da trilha Photon que derivava
+de `UrlLauncher`, ou construía ele mesmo um `MacUrlLauncher` ou um `WindowsUrlLauncher`, encontra CS0509 ou CS0246: a
+classe é sealed, as duas saíram, e o que um shell sabe dos links do seu sistema é um `SystemLinks`, cujos `Hand` e
+`Claimed` são os dois membros que o launcher pedia à sua subclasse. Os mapas leem o mesmo.
+
+```csharp
+new UrlLauncher(policy, new MyLinks(), logger)   // era: new MyLauncher(policy, logger), um UrlLauncher
+```
+
+(#916)
 
 ---
 

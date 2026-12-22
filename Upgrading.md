@@ -214,7 +214,7 @@ construction compiles as before.
 
 ### A sheet's and a code surface's factories take their list and their hint
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="int highlightedOption = -1, System.Collections.Generic.IReadOnlyList<eQuantic.UI.Primitives.Positioned!>? notes = null) -> eQuantic.UI.Primitives.SheetSurface!" src="src/eQuantic.UI.Components" -->
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="int highlightedOption = -1, System.Collections.Generic.IReadOnlyList<eQuantic.UI.Primitives.Positioned!>? notes = null, string? key = null) -> eQuantic.UI.Primitives.SheetSurface!" src="src/eQuantic.UI.Components" -->
 
 `SheetSurface(...)` and `CodeSurface(...)` take `options`, `optionsOrigin`, `highlightedOption` and `notes` at the end, the
 knobs an initializer used to set. A call compiles as before; code compiled against the old factories is built again.
@@ -532,6 +532,37 @@ ListDetail(list, detail, back, listTitle: () => "Inbox", title: () => open?.Titl
 the constructor and the factory take them after `onBack`, so a `style` passed by position is now passed by name. The
 wide shape shows the detail's pane with nothing chosen too, so the detail's builder also runs then, and answers for
 it: `() => open?.Title`. A builder that returns nothing draws no bar, as a null title did. (#2086)
+
+### `PointerEvent` carries its `Delta`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Point Delta" src="src/eQuantic.UI.Primitives" -->
+
+`PointerEvent` gained `Delta`, how far the pointer moved since its previous event, as its third constructor parameter.
+An app that only listens writes nothing. Code that builds an event itself, a test's as a rule, passed `Kind` in that
+place and meets CS1503 and CS7036, and a `Deconstruct` lists the new member third:
+
+```csharp
+new PointerEvent(PointerPhase.Down, at, Point.Zero, PointerKind.Mouse, buttons, modifiers, 1, Point.Zero, 0)
+// was: new PointerEvent(PointerPhase.Down, at, PointerKind.Mouse, buttons, modifiers, 1, Point.Zero, 0)
+```
+
+**Migration:** pass `Point.Zero` for a down, an up, a cancel and a scroll, and the travel since the last event for a
+move ([the pointer's events](Interaction#listener-the-raw-pointer-over-any-subtree)). (#1664)
+
+### A shell's links are a `SystemLinks`, and `UrlLauncher` takes it
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="abstract class SystemLinks" src="src/eQuantic.UI.Native.Hosting" -->
+
+An app built with the SDK writes nothing: it injects `IUrlLauncher` as before. Code of the Photon track that derived
+from `UrlLauncher`, or built a `MacUrlLauncher` or a `WindowsUrlLauncher` itself, meets CS0509 or CS0246: the class is
+sealed, the two are gone, and what a shell knows of its system's links is a `SystemLinks`, whose `Hand` and `Claimed`
+are the two members the launcher used to ask of its subclass. Its maps read the same one.
+
+```csharp
+new UrlLauncher(policy, new MyLinks(), logger)   // was: new MyLauncher(policy, logger), a UrlLauncher
+```
+
+(#916)
 
 ---
 

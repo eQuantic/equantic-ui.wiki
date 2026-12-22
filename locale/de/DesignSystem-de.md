@@ -139,6 +139,57 @@ Web schreibt ein Token mit More-Paar mit beiden Paaren, jedes hinter einem Schal
 Abfrage umlegt, sodass ein Text, ein Rahmen oder eine Kachel in seiner Farbe ihre More-Farben im Web
 wie auf Photon malt.
 
+#### Eine mittlere Stufe
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="WithMedium" src="src/eQuantic.UI.Primitives" -->
+
+`ContrastLevel` hat drei Mitglieder: `Standard`, `Medium` und `More`. Eine Sprache, die eine mittlere
+Stufe definiert, Materials mittleren Kontrast, gibt dafür mit `WithMedium` ein Paar an, neben
+`WithMore`:
+
+```csharp
+public ColorToken Outline { get; } =
+    new ColorToken(light, dark)
+        .WithMedium(mediumLight, mediumDark)
+        .WithMore(moreLight, moreDark);
+```
+
+Jeder Aufruf gibt eine Stufe an und lässt die andere, wie sie war, sodass die beiden Aufrufe in jeder
+Reihenfolge dasselbe Token ergeben. Ein Token behält die Paare, wie sie angegeben wurden, auch ein
+Bein, das seinem Standard-Bein gleicht: „bei Medium wie bei Standard, bei More kräftiger“ ist ein
+Token, das ein Theme angeben kann.
+
+Eine Stufe, die ein Token nicht angibt, beantwortet die nächste, die es angibt:
+
+| Gelesene Stufe | Das Token antwortet |
+|---|---|
+| `Medium` | sein Medium-Paar, sonst sein More-Paar, sonst sein Standard-Paar |
+| `More` | sein More-Paar, sonst sein Medium-Paar, sonst sein Standard-Paar |
+
+So malt ein Theme, das nur More angibt, es bei Medium, und ein Token, das nur Medium angibt, behält es
+bei More: Wer den meisten Kontrast verlangt, bekommt nie weniger als auf der Stufe darunter. Zwei
+Tokens sind gleich, wenn sie gleich malen, ein Medium-Paar, das dem More-Paar gleich angegeben wird,
+ändert also nichts, und `WithOpacity`, `MidpointWith` und die Referenztöne leiten alle drei Stufen
+ab. Die Zahlen von `ContrastLevel` sind die Reihenfolge, in der die Stufen hinzukamen (`Medium` ist 2),
+nie eine Kontrastordnung: Vergleichen Sie Stufen nicht mit `<` oder `>`.
+
+Welche Einstellung welche Stufe wählt:
+
+| Ziel | `Standard` | `Medium` | `More` |
+|---|---|---|---|
+| Android ab 14 | die Kontraststufe unter 1/3 | ab 1/3 | ab 2/3 |
+| iOS und macOS | Kontrast erhöhen aus | nie: Apple definiert zwei Stufen | Kontrast erhöhen an |
+| Windows | kein Kontrastdesign | nie | ein Kontrastdesign |
+| Das Web | `prefers-contrast` ist nicht `more` | nie: kein Browser meldet eine mittlere Stufe | `prefers-contrast: more` |
+
+Androids Zahl reicht von -1 bis 1, und seine Einstellungen schreiben 0, 0,5 und 1, die die drei Stufen
+wählen. Android vor 14 ist `Standard`. Die Schwellen sind die, mit denen Material Components für
+Android unter den drei Paletten eines Themes wählt. Eine Seite in einem Browser auf einem Telefon, das
+auf die mittlere Stufe eingestellt ist, malt `Standard`, wo eine Photon-App auf demselben Telefon
+`Medium` malt, weil keine API der Seite die Zahl gibt. PhotonTheme gibt kein Medium-Paar an: Seine
+Sprache definiert zwei Stufen, also ist sein Medium sein More. `MaterialTheme` gibt noch keines über
+Standard an.
+
 ### Theme-Slots
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -295,7 +346,7 @@ var forest = context.Theme.Value<BrandInks>().Forest;
 Theme(context.Theme.With(values: [inks with { Paper = Color.FromRgb(0xF4, 0xEF, 0xE6) }]), child)
 ```
 
-- **Eine Farbe folgt den Modi.** Ein so gelesener `ColorToken` folgt Hell und Dunkel und der Kontraststufe auf beiden Zielen, wie jeder andere Token. Im Code einer Seite ist `token.MoreLight` eines Tokens, der kein Bein für erhöhten Kontrast angibt, sein helles Bein, wie in .NET, und `DiffersAtMore` und `Resolve` sind da.
+- **Eine Farbe folgt den Modi.** Ein so gelesener `ColorToken` folgt Hell und Dunkel und der Kontraststufe auf beiden Zielen, wie jeder andere Token. Im Code einer Seite ist `token.MoreLight` eines Tokens, der kein Bein für erhöhten Kontrast angibt, sein helles Bein, wie in .NET, und `MediumLight`, `MediumDark`, `DiffersAtMore`, `DiffersAtMedium`, `WithMedium` und `Resolve` sind da.
 - **Ein fehlender Record scheitert dort, wo er gelesen wird.** `Value<T>()` auf einem Theme, das den Record nicht trägt, wirft eine Ausnahme, die den Record und das Theme nennt. `theme.Values.Get<T>()` antwortet null, wenn jemand nur fragen will.
 - **Ein Record wird ganz ersetzt.** `With(values: …)` legt einen Record über den seines Typs; `inks with { Paper = … }` ist das Überschreiben Member für Member, das C# schon hat. Ein Theme trägt einen Record je Typ.
 - **Ein Record ist Daten.** Seine Member sind ein `ColorToken`, ein `VariantColors`, ein `TypeStyle`, eine `FontFamily`, ein `Space`, ein `EdgeInsets`, ein `ShadowSpec`, ein `MotionSpec`, eine `Curve`, eine Zahl, ein Flag, ein String, ein Enum, eine Liste davon oder ein Record davon. Nie ein Delegate und nie ein Knoten. Der Build weist einen Record mit einem Member ohne Form auf dem Draht ab, im Web-SDK und im nativen, sodass ein für ein Ziel geschriebener Record auf dem anderen funktioniert: **EQ3108** meldet ihn dort, wo der Typ an `ThemeValues.Of` übergeben oder mit `Value<T>()` gelesen wird, und **EQ2020** meldet ein Lesen, das der Browser nicht beantworten konnte, ein Record eines Pakets, das keine Quellen trägt (siehe [Paketarchitektur](PackageArchitecture-de)).

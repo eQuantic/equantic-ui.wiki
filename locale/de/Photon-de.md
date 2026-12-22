@@ -82,7 +82,7 @@ Spur.
 
 ## Die Shells: Photon in einem echten Fenster
 
-**macOS** (`eQuantic.UI.Native.Shell.MacOS`): ein NSWindow, das eine CAMetalLayer beherbergt, **null Pakete von Dritten**, nur schlanke, typisierte AppKit-Bindungen über `objc_msgSend`. Das Metal-Backend kodiert jedes Bild direkt in das Drawable der Schicht (Pipeline-Cache je Pixelformat, BGRA8Unorm für Fenster); `PhotonHost.RenderScale` rasterisiert mit `backingScaleFactor`, während Layout und Eingabe in dp bleiben (Retina). Maus-, Scroll- und Tastaturereignisse des Betriebssystems werden in die gewöhnliche Eingabekette geroutet, also verhalten sich Druckbilder, Hover-Diffs und verankerte Menüs genau wie in den Tests. Echter San-Francisco-Text und echte Pack-Icons rendern auf dem Bildschirm. Zwei kopflose Modi brauchen überhaupt kein Fenster: `--Photon:MaxFrames 120` präsentiert so viele Bilder und endet, und **`--Photon:ScreenshotPath out.png`** (mit `--Photon:Mode Dark` für die andere Palette) rendert EIN beruhigtes Bild über das Referenz-Backend mit denselben CoreText-Metriken. Das ist der Screenshot-Schritt der CI und der Weg, einen Treuevergleich gegen eine Designübergabe zu prüfen. `Run()` außerhalb des Hauptthreads aufzurufen sagt es in .NET-Begriffen, statt in AppKit zu sterben. Ändere die Fenstergröße frei: der Host übernimmt den Viewport mit allem Zustand unversehrt.
+**macOS** (`eQuantic.UI.Native.Shell.MacOS`): ein NSWindow, das eine CAMetalLayer beherbergt, **null Pakete von Dritten**, nur schlanke, typisierte AppKit-Bindungen über `objc_msgSend`. Das Metal-Backend kodiert jedes Bild direkt in das Drawable der Schicht (Pipeline-Cache je Pixelformat, BGRA8Unorm für Fenster); `PhotonHost.RenderScale` rasterisiert mit `backingScaleFactor`, während Layout und Eingabe in dp bleiben (Retina). Maus-, Scroll- und Tastaturereignisse des Betriebssystems werden in die gewöhnliche Eingabekette geroutet, also verhalten sich Druckbilder, Hover-Diffs und verankerte Menüs genau wie in den Tests. Echter San-Francisco-Text und echte Pack-Icons rendern auf dem Bildschirm. Zwei kopflose Modi brauchen überhaupt kein Fenster: `--Eq:Photon:MaxFrames 120` präsentiert so viele Bilder und endet, und **`--Eq:Photon:ScreenshotPath out.png`** (mit `--Eq:Photon:Mode Dark` für die andere Palette) rendert EIN beruhigtes Bild über das Referenz-Backend mit denselben CoreText-Metriken. Das ist der Screenshot-Schritt der CI und der Weg, einen Treuevergleich gegen eine Designübergabe zu prüfen. `Run()` außerhalb des Hauptthreads aufzurufen sagt es in .NET-Begriffen, statt in AppKit zu sterben. Ändere die Fenstergröße frei: der Host übernimmt den Viewport mit allem Zustand unversehrt.
 
 **Keiner der beiden kopflosen Modi sagt dir, dass die App funktioniert hat, und das lohnt es zu
 verstehen, bevor man eine Prüfung darauf baut.** Eine Komponente, die wirft, wird EINGEFASST: ihr
@@ -97,7 +97,7 @@ Also benennt die Bildzusammenfassung, was eingefasst wurde:
 
 Namen, keine Zahl: eine Komponente, die wirft, wirft in jedem Bild, also meldet eine Zahl die
 Bildrate und begräbt die eine Tatsache, die zählt. Sie wird in beiden kopflosen Modi gedruckt, und
-`--Photon:StrictRender true` lässt den Prozess mit einem Code ungleich null enden, solange etwas
+`--Eq:Photon:StrictRender true` lässt den Prozess mit einem Code ungleich null enden, solange etwas
 eingefasst ist: standardmäßig aus, weil die Einfassung in einer ausgelieferten App richtig ist und ein
 Exit-Code nicht der Ort ist, an dem ein Nutzer davon hört, und an für einen Selbsttest oder eine
 CI-Schranke, wo das Gegenteil gilt.
@@ -256,7 +256,7 @@ Rezept von Hand. Was funktioniert, und die Fallen, die du kennen solltest:
   `xcrun simctl launch booted <bundle id>`. `Console.WriteLine` geht unter iOS NIRGENDWOHIN: lies das
   vereinheitlichte Protokoll (`xcrun simctl spawn booted log show --last 45s --predicate
   'processImagePath CONTAINS "<App>"'`). Startargumente erreichen `Main` nie; die Konfiguration reist
-  als Umgebung (`SIMCTL_CHILD_Photon__MaxFrames=90 xcrun simctl launch …`). Ein Absturz mit „AOT module
+  als Umgebung (`SIMCTL_CHILD_Eq__Photon__MaxFrames=90 xcrun simctl launch …`). Ein Absturz mit „AOT module
   … out of date“ nach dem Neubau einer Shell bedeutet veraltete `obj/` und `bin/` für das iOS-TFM:
   lösche sie.
 - **Android-Emulator**: starte ihn mit **`-gpu host`**: mit `swiftshader_indirect` gibt es kein Vulkan,
@@ -264,7 +264,7 @@ Rezept von Hand. Was funktioniert, und die Fallen, die du kennen solltest:
   Accessibility-Abfrage läuft in eine Zeitüberschreitung. Baue
   `-c Debug -p:EmbedAssembliesIntoApk=true` (sonst trägt das APK keine Assemblys), dann
   `adb install -r` und `adb shell am start`. Die Konfiguration reist über eine
-  `@(AndroidEnvironment)`-Datei (`Photon__MaxFrames=90`); `setprop debug.mono.env` nicht. Was die
+  `@(AndroidEnvironment)`-Datei (`Eq__Photon__MaxFrames=90`); `setprop debug.mono.env` nicht. Was die
   Bildschirmtastatur und die Shell einander sagen, wird nach
   `adb shell setprop log.tag.PhotonInput DEBUG` protokolliert, ab der nächsten Änderung
   (`adb logcat -s PhotonInput`). Ein Feld, das verbirgt, was getippt wird, zeigt nur, wie lang sein
@@ -344,7 +344,7 @@ Jede Shell nennt beim Start der App alle vier Einstellungen von [`SystemSettings
 | | Modus | Kontrast | Weniger Bewegung | Textgröße |
 |---|---|---|---|---|
 | **iOS** | der Trait des Bildschirms | Kontrast erhöhen, ein Trait | Bewegung reduzieren, verfolgt über seine Benachrichtigung | Dynamic Type: die Größe von Body bei der Größe der Person im Verhältnis zu Body im Standard |
-| **Android** | der Nachtmodus, eine Konfigurationsänderung, die die Activity selbst behandelt | die Kontraststufe, ab Android 14 | „Animationen entfernen“, gelesen am eigenen Schalter der Animatoren | die Schriftskala, eine Konfigurationsänderung, die die Activity selbst behandelt |
+| **Android** | der Nachtmodus, eine Konfigurationsänderung, die die Activity selbst behandelt | die Kontraststufe, ab Android 14: `Medium` ab 1/3 und `More` ab 2/3 | „Animationen entfernen“, gelesen am eigenen Schalter der Animatoren | die Schriftskala, eine Konfigurationsänderung, die die Activity selbst behandelt |
 | **Windows** | die Hell- oder Dunkel-Einstellung der Apps | die Funktion für hohen Kontrast | abgeschaltete Animationseffekte des Clientbereichs | die Einstellung der Textgröße |
 | **macOS** | das effektive Erscheinungsbild des Fensters | Kontrast erhöhen | Bewegung reduzieren | 1, da die Plattform keine Textgrößeneinstellung für die Schrift einer App hat |
 
@@ -397,10 +397,10 @@ Laufzeit keinen Zwilling davon, und eine Komponente, die ihn benennt, bricht den
 Ein mit `eQuantic.UI.Sdk.Native` unter macOS gebauter Desktop-Kopf kommt als ANWENDUNG heraus, nicht
 als Prozess mit einem Fenster: nach `Build` schreibt das SDK `<ApplicationTitle>.app` neben die
 Build-Ausgabe, die `Info.plist` aus dem Projekt (`ApplicationTitle`, `Version`, die Bundle-id aus
-`EQuanticBundleId`, standardmäßig `com.equantic.<assemblyname>`), das Icon aus demselben
+`EqBundleId`, standardmäßig `com.equantic.<assemblyname>`), das Icon aus demselben
 `Assets/AppIcon`, das die Telefone versorgt, das aus der Assembly gelesene Fähigkeitsmanifest, und
 signiert es ad hoc unter diesem Bezeichner. Steig mit
-`<EQuanticMacAppBundle>false</EQuanticMacAppBundle>` aus.
+`<EqMacAppBundle>false</EqMacAppBundle>` aus.
 
 ### Eine App signieren, die du wirklich ausliefern kannst
 
@@ -412,11 +412,11 @@ macOS die gehärtete Laufzeit an, die Dinge standardmäßig verbietet und sie ni
 der eines davon braucht, wird nicht abgewiesen, der Prozess wird getötet.
 
 ```xml
-<EQuanticSigningIdentity>Developer ID Application: Your Org (TEAMID)</EQuanticSigningIdentity>
+<EqSigningIdentity>Developer ID Application: Your Org (TEAMID)</EqSigningIdentity>
 ```
 
 Diese eine Eigenschaft ist der ganze Schalter: sie ersetzt die Ad-hoc-Signatur und schaltet die
-gehärtete Laufzeit mit ihr ein (`EQuanticHardenedRuntime` überschreibt diese Vorgabe in beide
+gehärtete Laufzeit mit ihr ein (`EqHardenedRuntime` überschreibt diese Vorgabe in beide
 Richtungen).
 
 Was dein eigener Code braucht, sagt er in C#, am Builder, neben allem anderen, das er deklariert:
@@ -558,13 +558,13 @@ immer dieselben drei Schritte, also macht sie das SDK: so zippen, wie `notarytoo
 einreichen und WARTEN, dann das Ticket in das Bundle klammern, damit es ganz ohne Netz verifiziert.
 
 ```xml
-<EQuanticSigningIdentity>Developer ID Application: Acme (TEAMID)</EQuanticSigningIdentity>
-<EQuanticNotaryProfile>acme-notary</EQuanticNotaryProfile>
-<EQuanticPackageFormat>Dmg</EQuanticPackageFormat>
+<EqSigningIdentity>Developer ID Application: Acme (TEAMID)</EqSigningIdentity>
+<EqNotaryProfile>acme-notary</EqNotaryProfile>
+<EqPackageFormat>Dmg</EqPackageFormat>
 ```
 
 Zugangsdaten leben nie im Projekt: entweder ein `notarytool`-Schlüsselbundprofil oder
-`EQuanticNotaryAppleId` + `EQuanticNotaryTeamId` + `EQuanticNotaryPassword` aus den Geheimnissen einer
+`EqNotaryAppleId` + `EqNotaryTeamId` + `EqNotaryPassword` aus den Geheimnissen einer
 CI: ein Laptop hat einen Schlüsselbund und ein Build-Agent nicht. Jedes davon erreicht `notarytool`
 als eigenes Argument, ohne dass eine Shell es liest, und der Build gibt die Befehlszeile, die das
 Passwort trägt, nicht wieder (*Seit 0.2.0-preview.62*). Eine Diagnose oder ein Binärprotokoll hält

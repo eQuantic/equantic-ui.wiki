@@ -106,7 +106,7 @@ The protocol is tus 1.0, spoken by the browser's runtime and by the server; no p
 
 ```json
 {
-  "EQuantic": {
+  "Eq": {
     "Uploads": {
       "Folder": "uploads",
       "Expiry": "1.00:00:00",
@@ -122,7 +122,7 @@ uses a folder of its own under the system's temporary folder, and logs which.
 
 An upload belongs to whoever started it: the signed-in person, or the browser, by an HttpOnly cookie
 (`eq-uploads`). Nobody else continues it, reads its offset, deletes it or receives it in an action. A
-page of another site is refused, by the same rule and the same `EQuantic:ServerActions:AllowedOrigins`
+page of another site is refused, by the same rule and the same `Eq:ServerActions:AllowedOrigins`
 as the Server Actions.
 
 ### The limits, and the type and name of a file

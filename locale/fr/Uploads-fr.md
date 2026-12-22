@@ -112,7 +112,7 @@ nomme.
 
 ```json
 {
-  "EQuantic": {
+  "Eq": {
     "Uploads": {
       "Folder": "uploads",
       "Expiry": "1.00:00:00",
@@ -130,7 +130,7 @@ lequel.
 Un upload appartient à qui l'a commencé : la personne connectée, ou le navigateur, par un cookie
 HttpOnly (`eq-uploads`). Personne d'autre ne le continue, ne lit son offset, ne le supprime ni ne le
 reçoit dans une action. Une page d'un autre site est refusée, par la même règle et le même
-`EQuantic:ServerActions:AllowedOrigins` que les Server Actions.
+`Eq:ServerActions:AllowedOrigins` que les Server Actions.
 
 ### Les limites, et le type et le nom d'un fichier
 

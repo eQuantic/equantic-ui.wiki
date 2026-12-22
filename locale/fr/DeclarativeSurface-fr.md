@@ -263,7 +263,7 @@ public sealed class Badge : StatelessComponent
 
 ```xml
 <PropertyGroup>
-  <EQuanticGenerateFactorySurface>false</EQuanticGenerateFactorySurface>
+  <EqGenerateFactorySurface>false</EqGenerateFactorySurface>
 </PropertyGroup>
 ```
 

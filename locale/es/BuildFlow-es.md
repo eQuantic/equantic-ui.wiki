@@ -103,7 +103,7 @@ Este documento describe el flujo de compilación de eQuantic.UI, demostrando có
   │                                        │
   │  En el orden en que corren:            │
   │                                        │
-  │  1. EQuanticVectors                    │  (when Assets/ exists)
+  │  1. EqVectors                    │  (when Assets/ exists)
   │     └─ eqicon: *.svg → C#, antes de    │
   │        que el compilador lo lea        │
   │                                        │
@@ -126,25 +126,25 @@ Este documento describe el flujo de compilación de eQuantic.UI, demostrando có
   │     ├─ <BunPackage> → bun add          │
   │         └─ Enlaza node_modules         │
   │                                        │
-  │  7. EQuanticRequireCompiler            │
+  │  7. EqRequireCompiler            │
   │         └─ falta eqc → EQ4002          │
   │                                        │
-  │  8. CompileEQuanticUI                  │
+  │  8. EqCompile                  │
   │    └─ argumentos, uno por línea, en    │
   │        obj/…/equantic.eqc.rsp          │
   │     └─ dotnet eqc.dll                  │
   │        @obj/…/equantic.eqc.rsp         │
   │                                        │
-  │  9. CopyEQuanticRuntime                │  ◄── runtime.js deployment
+  │  9. EqCopyRuntime                │  ◄── runtime.js deployment
   │       └─ el runtime.js servido,        │
   │          del paquete Server,           │
   │          a wwwroot/_equantic/          │
   │                                        │
-  │ 10. EQuanticWebAppIcon                 │  (when an AppIcon is declared)
+  │ 10. EqWebAppIcon                 │  (when an AppIcon is declared)
   │     └─ eqicon →                        │
   │        wwwroot/_equantic/icons         │
   │                                        │
-  │ 11. _EQuanticOutputAsStaticWebAssets   │  ◄── the static web assets hook
+  │ 11. _EqOutputAsStaticWebAssets   │  ◄── the static web assets hook
   │     └─ wwwroot/_equantic/ como 8 a 10  │
   │       lo escribieron, sin mapas,       │
   │        definido como static web assets │
@@ -274,6 +274,14 @@ la app, y la compilación conoce la app por el nombre al que su proyecto evalúa
 archivo de proyecto pone un `<AssemblyName>` distinto de su propio nombre es el amigo que la
 biblioteca nombró.
 
+### Sus iconos
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsInlinedGlyph" src="src/eQuantic.UI.Compiler" -->
+
+Un componente de la biblioteca puede dibujar un glifo de un paquete de iconos, y el bundle lleva los datos de ese
+glifo donde la biblioteca lo nombra, como en las páginas de la propia app. Es así tanto si la app referencia el
+paquete como si solo lo hace la biblioteca.
+
 ### Sus cadenas
 
 Un componente de la biblioteca lee sus cadenas del `.resx` propio de la biblioteca. Los catálogos de
@@ -289,6 +297,7 @@ de componentes, en la versión que tiene el SDK de la app, y trae las fábricas 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
     <ItemGroup>
+        <!-- A plain .NET project: no eQuantic target fills a version here, so it states the one its app's SDK has -->
         <PackageReference Include="eQuantic.UI.Components" Version="(the SDK's version)" />
         <Using Include="eQuantic.UI.Components.UI" Static="true" />
     </ItemGroup>
@@ -326,7 +335,7 @@ entre una edición y el sample que la muestra:
 dotnet build samples/DefaultUIDashboard
 ```
 
-El mecanismo, `IsEQuanticDevMode`, los bordes de herramientas, `_EqSourceTree`, está descrito en
+El mecanismo, `_EqSourceTree` y los bordes de herramientas, está descrito en
 [Arquitectura de paquetes](PackageArchitecture-es#escenario-de-desarrollo-árbol-de-código). La sección de
 abajo es para la OTRA pregunta: ¿sobrevive el cambio al camino real del consumidor?
 
@@ -377,14 +386,14 @@ menciona la fijación que falta.
 La forma entera, cuatro archivos:
 
 ```xml
-<!-- EQuanticDev.props — la única definición, leída por la cabeza Y por Directory.Build.props -->
+<!-- EqDev.props — la única definición, leída por la cabeza Y por Directory.Build.props -->
 <Project>
     <PropertyGroup>
         <_EqDevPropsImported>true</_EqDevPropsImported>
     </PropertyGroup>
-    <PropertyGroup Condition="'$(EQuanticUIDevRoot)' == ''">
+    <PropertyGroup Condition="'$(EqDevRoot)' == ''">
         <_EqDevCandidate>$(MSBuildThisFileDirectory)../equantic-ui</_EqDevCandidate>
-        <EQuanticUIDevRoot Condition="Exists('$(_EqDevCandidate)/src/eQuantic.UI.Primitives/eQuantic.UI.Primitives.csproj')">$(_EqDevCandidate)</EQuanticUIDevRoot>
+        <EqDevRoot Condition="Exists('$(_EqDevCandidate)/src/eQuantic.UI.Primitives/eQuantic.UI.Primitives.csproj')">$(_EqDevCandidate)</EqDevRoot>
     </PropertyGroup>
 </Project>
 ```
@@ -392,7 +401,7 @@ La forma entera, cuatro archivos:
 ```xml
 <!-- Directory.Build.props -->
 <Project>
-    <Import Project="$(MSBuildThisFileDirectory)EQuanticDev.props" Condition="'$(_EqDevPropsImported)' != 'true'" />
+    <Import Project="$(MSBuildThisFileDirectory)EqDev.props" Condition="'$(_EqDevPropsImported)' != 'true'" />
     ...
 </Project>
 ```
@@ -400,28 +409,29 @@ La forma entera, cuatro archivos:
 ```xml
 <!-- La CABEZA: un <Project> desnudo, porque el atributo Sdk no puede llevar una Condition -->
 <Project>
-    <Import Project="$(MSBuildThisFileDirectory)../../EQuanticDev.props" />
+    <Import Project="$(MSBuildThisFileDirectory)../../EqDev.props" />
 
-    <Import Project="$(EQuanticUIDevRoot)/src/eQuantic.UI.Sdk.Native/Sdk/Sdk.props" Condition="'$(EQuanticUIDevRoot)' != ''" />
-    <Import Project="Sdk.props" Sdk="eQuantic.UI.Sdk.Native"                        Condition="'$(EQuanticUIDevRoot)' == ''" />
+    <Import Project="$(EqDevRoot)/src/eQuantic.UI.Sdk.Native/Sdk/Sdk.props" Condition="'$(EqDevRoot)' != ''" />
+    <Import Project="Sdk.props" Sdk="eQuantic.UI.Sdk.Native"                        Condition="'$(EqDevRoot)' == ''" />
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
     </PropertyGroup>
 
-    <Import Project="$(EQuanticUIDevRoot)/src/eQuantic.UI.Sdk.Native/Sdk/Sdk.targets" Condition="'$(EQuanticUIDevRoot)' != ''" />
-    <Import Project="Sdk.targets" Sdk="eQuantic.UI.Sdk.Native"                        Condition="'$(EQuanticUIDevRoot)' == ''" />
+    <Import Project="$(EqDevRoot)/src/eQuantic.UI.Sdk.Native/Sdk/Sdk.targets" Condition="'$(EqDevRoot)' != ''" />
+    <Import Project="Sdk.targets" Sdk="eQuantic.UI.Sdk.Native"                        Condition="'$(EqDevRoot)' == ''" />
 </Project>
 ```
 
 ```xml
 <!-- Toda BIBLIOTECA que referencia eQuantic.UI se bifurca igual -->
 <Project Sdk="Microsoft.NET.Sdk">
-    <ItemGroup Condition="'$(EQuanticUIDevRoot)' == ''">
-        <PackageReference Include="eQuantic.UI.Primitives" Version="$(EQuanticUIVersion)" />
+    <ItemGroup Condition="'$(EqDevRoot)' == ''">
+        <!-- A plain .NET project: no eQuantic target fills a version here, so it states the one its app's SDK has -->
+        <PackageReference Include="eQuantic.UI.Primitives" Version="(the SDK's version)" />
     </ItemGroup>
-    <ItemGroup Condition="'$(EQuanticUIDevRoot)' != ''">
-        <ProjectReference Include="$(EQuanticUIDevRoot)/src/eQuantic.UI.Primitives/eQuantic.UI.Primitives.csproj" />
+    <ItemGroup Condition="'$(EqDevRoot)' != ''">
+        <ProjectReference Include="$(EqDevRoot)/src/eQuantic.UI.Primitives/eQuantic.UI.Primitives.csproj" />
     </ItemGroup>
 </Project>
 ```
@@ -429,7 +439,7 @@ La forma entera, cuatro archivos:
 Comprueba que tomó, en vez de asumirlo: el fallo es silencioso:
 
 ```bash
-dotnet msbuild src/App/App.csproj -getProperty:IsEQuanticDevMode          # true
+dotnet msbuild src/App/App.csproj -getProperty:_EqSourceTree          # true
 dotnet msbuild src/Lib/Lib.csproj -t:ResolveReferences -getItem:ReferencePath | grep Primitives
 # → .../equantic-ui/src/eQuantic.UI.Primitives/bin/... y NO ~/.nuget/packages/
 ```
@@ -469,26 +479,26 @@ la app:
 - el archivo de proyecto: `Sdk="eQuantic.UI.Sdk.Native"`, sin atributo de versión
 
 Después de cada repack, limpia la copia en caché y restaura otra vez: NuGet nunca vuelve a descargar
-una versión que ya tiene. `ClearEQuanticCache` vive en el `Directory.Build.targets` del framework, así
+una versión que ya tiene. `EqClearCache` vive en el `Directory.Build.targets` del framework, así
 que ejecútalo desde ese checkout (alcanza todo proyecto por la solución); quita todo paquete
 `equantic.*` de la caché de NuGet de forma reactiva:
 
 ```bash
-dotnet msbuild -t:ClearEQuanticCache
+dotnet msbuild -t:EqClearCache
 ```
 
 ```bash
 dotnet restore --force
 ```
 
-Prueba sin cabeza para una app nativa, sin ventana: `--Photon:ScreenshotPath out.png`.
+Prueba sin cabeza para una app nativa, sin ventana: `--Eq:Photon:ScreenshotPath out.png`.
 
 ## Archivos clave
 
 | Archivo               | Responsabilidad                                                  |
 | --------------------- | ---------------------------------------------------------------- |
-| `Sdk/Sdk.props`       | Agrega los paquetes del framework, o, al lado de un árbol de código, los PROYECTOS del framework y los dos bordes de herramientas (`IsEQuanticDevMode`) |
-| `Sdk/Sdk.targets`     | Encuentra las herramientas (`_EqSourceTree`: la compilación del árbol o el `tools/` del paquete), resuelve Bun, instala los items `<BunPackage>`, compila componentes (con los mapas de fuente que `EQuanticSourceMaps` pide, y ninguno en una publicación), copia runtime.js, escribe los vectores y el icono de la app, define su carpeta de salida como static web assets; falla por nombre cuando falta una herramienta (EQ4001, EQ4002) |
+| `Sdk/Sdk.props`       | Agrega los paquetes del framework, o, al lado de un árbol de código, los PROYECTOS del framework y los dos bordes de herramientas (`_EqSourceTree`) |
+| `Sdk/Sdk.targets`     | Encuentra las herramientas (`_EqSourceTree`: la compilación del árbol o el `tools/` del paquete), resuelve Bun, instala los items `<BunPackage>`, compila componentes (con los mapas de fuente que `EqSourceMaps` pide, y ninguno en una publicación), copia runtime.js, escribe los vectores y el icono de la app, define su carpeta de salida como static web assets; falla por nombre cuando falta una herramienta (EQ4001, EQ4002) |
 | `Runtime.csproj`      | El TypeScript del runtime y su prueba: `-t:TestRuntime` ejecuta `bun install --frozen-lockfile`, `tsc` y `vitest run` por el bun incrustado. No empaqueta nada y no se empaqueta (`IsPackable=false`) |
 | `Server.csproj`       | El único escritor del runtime: empaqueta `boot.ts` → `wwwroot/runtime.js` antes de cada compilación, lo incrusta (servido en `/_equantic/runtime/<set hash>/runtime.js`) y empaqueta el mismo archivo como `tools/runtime/runtime.js` |
 | `Runtime.{Os}{Arch}.csproj` | Empaqueta el ejecutable de Bun comprimido para un SO y una arquitectura |
@@ -500,23 +510,23 @@ Prueba sin cabeza para una app nativa, sin ventana: `--Photon:ScreenshotPath out
 
 En el orden en que corren en un `dotnet build`:
 
-1. **EQuanticRequireIconTool** / **EQuanticVectors** - Cuando existe `Assets/`, antes del compilado de C#: falla con `EQ4001` si falta `eqicon.dll`, si no escribe `Assets/**/*.svg` como `Vectors.g.cs`
+1. **EqRequireIconTool** / **EqVectors** - Cuando existe `Assets/`, antes del compilado de C#: falla con `EQ4001` si falta `eqicon.dll`, si no escribe `Assets/**/*.svg` como `Vectors.g.cs`
 2. **CoreCompile** - El compilado de C# de la app, el target propio del SDK de .NET; todo lo de abajo corre después de él
 3. **ResolveBunZipPath** - Encuentra el .zip de Bun en la caché de NuGet (o al lado del SDK en un árbol de código)
 4. **EnsureBunExtracted** - Descomprime el ejecutable en la caché del usuario, en una carpeta con el nombre del SHA-256 del zip, nunca al lado del zip (`UnpackProgram`)
 5. **ResolveBunPath** - Define `$(BunPath)` para su uso posterior
 6. **InstallBunPackages** - Instala los items `<BunPackage>` por `bun add` (ver [BunPackage](BunPackage))
-7. **EQuanticRequireCompiler** - Falla con `EQ4002` cuando `eqc.dll` no está donde dice `EqcCliPath`
-8. **CompileEQuanticUI** - Transpila C# → TypeScript → JavaScript
-9. **CopyEQuanticRuntime** - Copia el runtime.js servido desde el paquete Server (al lado de un árbol de código, el `wwwroot/runtime.js` del proyecto Server) a wwwroot/\_equantic/, y borra un `equantic.css` que un SDK anterior dejó ahí
-10. **EQuanticWebAppIcon** - Cuando se declara un icono de app: escribe los tamaños del icono, el `favicon.ico` de la pestaña y el manifiesto web
-11. **_EQuanticOutputAsStaticWebAssets** - Define `wwwroot/_equantic/` como static web assets desde lo que escribieron 8 a 10, sin los mapas
+7. **EqRequireCompiler** - Falla con `EQ4002` cuando `eqc.dll` no está donde dice `EqcCliPath`
+8. **EqCompile** - Transpila C# → TypeScript → JavaScript
+9. **EqCopyRuntime** - Copia el runtime.js servido desde el paquete Server (al lado de un árbol de código, el `wwwroot/runtime.js` del proyecto Server) a wwwroot/\_equantic/, y borra un `equantic.css` que un SDK anterior dejó ahí
+10. **EqWebAppIcon** - Cuando se declara un icono de app: escribe los tamaños del icono, el `favicon.ico` de la pestaña y el manifiesto web
+11. **_EqOutputAsStaticWebAssets** - Define `wwwroot/_equantic/` como static web assets desde lo que escribieron 8 a 10, sin los mapas
 
-Los pasos 3 a 10 corren donde corren por el último. `_EQuanticOutputAsStaticWebAssets` se cuelga de
+Los pasos 3 a 10 corren donde corren por el último. `_EqOutputAsStaticWebAssets` se cuelga de
 `$(GenerateComputedBuildStaticWebAssetsDependsOn)`, el gancho propio del pipeline de static web assets
 para los activos que una compilación genera, que corre después de `CoreCompile` y antes de que el
 pipeline resuelva sus entradas, y depende del compilador, de la copia del runtime y del icono de la
-app. `CompileEQuanticUI` todavía declara `BeforeTargets="Build"`, y para entonces ya ha corrido.
+app. `EqCompile` todavía declara `BeforeTargets="Build"`, y para entonces ya ha corrido.
 
 La carpeta no es `Content` por la misma razón. El pipeline registra lo que `wwwroot/` contiene mientras
 el proyecto se evalúa, y la compilación entonces reescribe esta carpeta: un archivo registrado y luego
@@ -526,12 +536,12 @@ comparten, en la secuencia más ordinaria que hay: editar, luego publicar. Defin
 vez que sus escritores han corrido, la carpeta llega a la compresión, a los manifiestos y a la
 publicación como esta compilación la escribió, y solo eso. Una publicación con `--no-build` carga el
 manifiesto de la compilación en su lugar, así que lleva los archivos que la última compilación escribió.
-Con `EnableEQuanticUICompilation=false` no aplica ninguna de las dos mitades, y los archivos de la
+Con `EqEnableCompilation=false` no aplica ninguna de las dos mitades, y los archivos de la
 carpeta se quedan como `Content` ordinario.
 
 ### En el SDK (publicación del consumidor)
 
-1. **_EQuanticKeepSourceMapsOutOfPublish** - Después de `ComputeResolvedFilesToPublishList`: saca todo `.map` bajo `wwwroot/_equantic/` de `ResolvedFileToPublish`, diga lo que diga `EQuanticSourceMaps`. Los mapas tampoco están entre los web assets de arriba, así que esta es la segunda línea
+1. **_EqKeepSourceMapsOutOfPublish** - Después de `ComputeResolvedFilesToPublishList`: saca todo `.map` bajo `wwwroot/_equantic/` de `ResolvedFileToPublish`, diga lo que diga `EqSourceMaps`. Los mapas tampoco están entre los web assets de arriba, así que esta es la segunda línea
 
 ### En Runtime (`-t:TestRuntime`)
 
@@ -618,12 +628,12 @@ compilación copia son un solo archivo.
 
 **2. Despliegue (compilación del consumidor)**
 
-Durante `dotnet build`, el target **CopyEQuanticRuntime** del SDK se ejecuta:
+Durante `dotnet build`, el target **EqCopyRuntime** del SDK se ejecuta:
 
 ```xml
 <!-- Sdk/Sdk.targets -->
-<Target Name="CopyEQuanticRuntime" AfterTargets="CompileEQuanticUI"
-        Condition="'$(EnableEQuanticUICompilation)' == 'true'">
+<Target Name="EqCopyRuntime" AfterTargets="EqCompile"
+        Condition="'$(EqEnableCompilation)' == 'true'">
   <PropertyGroup>
     <!-- El archivo del paquete Server, por una propiedad de NuGet -->
     <_RuntimeSourcePath Condition="'$(PkgeQuantic_UI_Server)' != ''">$(PkgeQuantic_UI_Server)/tools/runtime/runtime.js</_RuntimeSourcePath>
@@ -632,15 +642,15 @@ Durante `dotnet build`, el target **CopyEQuanticRuntime** del SDK se ejecuta:
     <_RuntimeSourcePath
         Condition="'$(_RuntimeSourcePath)' == '' And Exists('$(MSBuildThisFileDirectory)../../eQuantic.UI.Server/wwwroot/runtime.js')">$(MSBuildThisFileDirectory)../../eQuantic.UI.Server/wwwroot/runtime.js</_RuntimeSourcePath>
 
-    <_RuntimeDestPath>$(MSBuildProjectDirectory)/$(EQuanticOutputPath)runtime.js</_RuntimeDestPath>
+    <_RuntimeDestPath>$(MSBuildProjectDirectory)/$(EqOutputPath)runtime.js</_RuntimeDestPath>
   </PropertyGroup>
 
-  <Error Text="eQuantic.UI: the served runtime was not found. It ships inside the eQuantic.UI.Server package (version $(EQuanticUIVersion)) at tools/runtime/runtime.js; try 'dotnet restore --force'."
+  <Error Text="eQuantic.UI: the served runtime was not found. It ships inside the eQuantic.UI.Server package (version $(_EqVersion)) at tools/runtime/runtime.js; try 'dotnet restore --force'."
          Condition="'$(_RuntimeSourcePath)' == '' Or !Exists('$(_RuntimeSourcePath)')" />
 
   <Copy SourceFiles="$(_RuntimeSourcePath)" DestinationFiles="$(_RuntimeDestPath)" SkipUnchangedFiles="true" />
   <!-- la hoja de estilos base que un SDK anterior copiaba aquí, que ninguna página enlazaba -->
-  <Delete Files="$(MSBuildProjectDirectory)/$(EQuanticOutputPath)equantic.css" />
+  <Delete Files="$(MSBuildProjectDirectory)/$(EqOutputPath)equantic.css" />
 </Target>
 ```
 
@@ -667,11 +677,11 @@ El paquete Components incrusta sus propios archivos de C# para la resolución de
 
 **2. Compilación (compilación del consumidor)**
 
-Durante `dotnet build`, el target **CompileEQuanticUI** del SDK se ejecuta:
+Durante `dotnet build`, el target **EqCompile** del SDK se ejecuta:
 
 ```xml
 <!-- Sdk/Sdk.targets -->
-<Target Name="CompileEQuanticUI" BeforeTargets="Build"
+<Target Name="EqCompile" BeforeTargets="Build"
         DependsOnTargets="ResolveReferences;FindReferenceAssembliesForReferences;GenerateGlobalUsings">
   <PropertyGroup>
     <!-- Resuelve desde el paquete Components por una propiedad de NuGet -->
@@ -685,7 +695,7 @@ Durante `dotnet build`, el target **CompileEQuanticUI** del SDK se ejecuta:
     <_EqcSourceDirs>$(MSBuildProjectDirectory);$(_StandardComponentsDir)</_EqcSourceDirs>
   </PropertyGroup>
 
-  <Error Text="eQuantic.UI: Standard components not found. Ensure the eQuantic.UI.Components package (version $(EQuanticUIVersion)) is installed."
+  <Error Text="eQuantic.UI: Standard components not found. Ensure the eQuantic.UI.Components package (version $(_EqVersion)) is installed."
          Condition="'$(_StandardComponentsDir)' == '' Or !Exists('$(_StandardComponentsDir)')" />
 
   <!-- A eqc se le entrega un archivo, un argumento por línea, entre ellos los ensamblados exactos
@@ -783,7 +793,7 @@ El núcleo es lo que `boot.ts` alcanza por import estático, y la biblioteca no 
   y el prefijo: `"@equantic/runtime": "/_equantic/runtime/<hash>/runtime.js"` y `"@equantic/runtime/": "/_equantic/runtime/<hash>/"`. El hash
   sale de los archivos del conjunto y cambia con el SDK, nunca con el build de la app, así que un módulo tiene una sola URL durante la vida de
   un documento, un hot reload incluido.
-- El paquete lleva el conjunto en `tools/runtime/`, y `CopyEQuanticRuntime` copia esa carpeta a `wwwroot/_equantic/runtime/`.
+- El paquete lleva el conjunto en `tools/runtime/`, y `EqCopyRuntime` copia esa carpeta a `wwwroot/_equantic/runtime/`.
 - El documento precarga el grafo de su página. eqc escribe `wwwroot/_equantic/modules.graph.json` junto al bundle: para cada página y
   para el layout, los módulos de la app que alcanza por import estático y los módulos del conjunto detrás de ellos, leídos de los grafos
   de los propios bundlers. El servidor escribe un `<link rel="modulepreload">` por módulo de la clausura del núcleo (la del runtime de

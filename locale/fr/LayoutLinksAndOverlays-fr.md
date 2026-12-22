@@ -75,6 +75,12 @@ partager la largeur, et le constructeur la refuse avec la raison. Sur une largeu
 dimensionne depuis son propre contenu il n'y a rien à diviser, c'est donc une colonne à son minimum,
 ce que CSS répond là aussi.
 
+### Une grille de nombreux carreaux, ou d'une largeur maximale de carreau
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverGrid" src="src/eQuantic.UI.Components" -->
+
+`AutoFill` reste le minimum que prend un `Grid`, et un `Grid` construit chaque carreau qu'il garde. Pour une grille de nombreux carreaux, ou dont les carreaux ne doivent pas dépasser un maximum, comme l'a le `SliverGridDelegateWithMaxCrossAxisExtent` de Flutter, prenez le sliver : un `SliverGrid` dans un `CustomScrollView` compte ses colonnes à partir d'une largeur maximale et ne construit que les lignes en vue ([Listes et données](ListsAndData-fr#slivergrid--une-grille-qui-ne-construit-que-les-lignes-en-vue)).
+
 ## Savoir quand quelque chose est à l'écran
 
 *Depuis **0.2.0-preview.20***  <!-- eq:since 0.2.0-preview.20 symbol="class InView" src="src/eQuantic.UI.Primitives" -->
@@ -358,7 +364,7 @@ ui.AllowFrameHostOrigins("https://backoffice.example.com")
 ```
 
 ```json
-{ "EQuantic": { "FrameHost": { "AllowedOrigins": [ "https://backoffice.example.com" ] } } }
+{ "Eq": { "FrameHost": { "AllowedOrigins": [ "https://backoffice.example.com" ] } } }
 ```
 
 Un message, ce sont deux chaînes, un `Kind` que l'app nomme et un `Data` qu'elle écrit et lit, et

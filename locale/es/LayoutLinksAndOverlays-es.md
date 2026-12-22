@@ -76,6 +76,12 @@ repartir el ancho, y el constructor la rechaza con la razón. En un ancho que la
 desde su propio contenido no hay nada que dividir, así que es una columna en su mínimo, que es lo que
 responde CSS ahí.
 
+### Una cuadrícula de muchas baldosas, o con un ancho máximo de baldosa
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverGrid" src="src/eQuantic.UI.Components" -->
+
+`AutoFill` sigue siendo el mínimo que recibe un `Grid`, y un `Grid` construye toda baldosa que guarda. Para una cuadrícula de muchas baldosas, o cuyas baldosas no deben pasar de un máximo, como tiene el `SliverGridDelegateWithMaxCrossAxisExtent` de Flutter, tome el sliver: un `SliverGrid` en un `CustomScrollView` cuenta las columnas a partir de un ancho máximo y construye solo las filas a la vista ([Listas y datos](ListsAndData-es#slivergrid-una-cuadrícula-que-construye-solo-las-filas-a-la-vista)).
+
 ## Saber cuándo algo está en pantalla
 
 *Desde **0.2.0-preview.20***  <!-- eq:since 0.2.0-preview.20 symbol="class InView" src="src/eQuantic.UI.Primitives" -->
@@ -357,7 +363,7 @@ ui.AllowFrameHostOrigins("https://backoffice.example.com")
 ```
 
 ```json
-{ "EQuantic": { "FrameHost": { "AllowedOrigins": [ "https://backoffice.example.com" ] } } }
+{ "Eq": { "FrameHost": { "AllowedOrigins": [ "https://backoffice.example.com" ] } } }
 ```
 
 Un mensaje son dos strings, un `Kind` que la app nombra y un `Data` que escribe y lee, y

@@ -88,7 +88,7 @@ Currently, the compiler supports a wide range of C# constructs:
 - **Modern Patterns**: Full support for Recursive, Property, Positional, Relational, and Logical patterns (C# 9.0 - 12.0)
 - **Resource Management**: Support for `using` statements and `using var` declarations
 - **Exceptions**: Full support for `try-catch-finally` and `throw` statements (Exception → Error)
-- **Indexes and Ranges**: Support for index-from-end operator (`array[^1]` → `array[array.length - 1]`), its receiver evaluated once whatever writes it (`Get()[^1] += 5` calls `Get` once) and its offset one value, as C# evaluates them (*Since 0.2.0-preview.66*). An `out` or `ref` target from the end is taken in its turn, after what is written before it (*Since 0.3.0-preview.2*)
+- **Indexes and Ranges**: Support for index-from-end operator (`array[^1]` → `array[array.length - 1]`), its receiver evaluated once whatever writes it (`Get()[^1] += 5` calls `Get` once) and its offset one value, as C# evaluates them (*Since 0.2.0-preview.66*). An `out` or `ref` target from the end is taken in its turn, after what is written before it (*Since 0.3.0-preview.3*)
 - **String Methods**: Instance methods (`Split`, `Replace`, `StartsWith`, `EndsWith`, `Contains`, `Substring`, `IndexOf`, `LastIndexOf`, `PadLeft`, `PadRight`, `Trim`, `TrimStart`, `TrimEnd`, `ToUpper`, `ToLower`, `ToUpperInvariant`, `ToLowerInvariant`, `Insert`, `Remove`, `ToCharArray`) and static methods (`IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Join`, `Concat`, `Compare`, `Equals`, `Format`). A method given a `StringComparison` answers by it, through the runtime, and a search by a culture comparison fails the build (EQ1004): the browser has no culture-aware search (*Since 0.2.0-preview.60*)
 - **Number Methods**: `Parse` and `TryParse` on every numeric type (`int`, `uint`, `long`, `ulong`, `short`, `ushort`, `byte`, `sbyte`, `float`, `double`, `decimal`), read by the runtime with .NET's grammar
 - **List Methods**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`. `AddRange` and `InsertRange` take a range of any size, one element at a time, past the cap an engine sets on a call's arguments (about 124,000 in V8), and refuse a null collection and an index outside the list as .NET does (*Since 0.2.0-preview.66*). `Insert`, `RemoveAt`, `RemoveRange` and `GetRange` take each argument in its parameter's place, a named one included, and refuse a position outside the list with .NET's exception in its words (*Since 0.2.0-preview.66*)
@@ -104,8 +104,8 @@ Currently, the compiler supports a wide range of C# constructs:
   - `Array.LastIndexOf(array, value)` → `$eq.collections.arrayLastIndexOf(array, value)` - Find last index of value, compared alike (*Since 0.2.0-preview.61*)
   - `Array.Exists(array, predicate)` → `array.some(predicate)` - Check if any element matches
   - `Array.TrueForAll(array, predicate)` → `array.every(predicate)` - Check if all elements match
-  - `Array.Clear(array)` → `$eq.collections.arrayClear(array, () => 0)` - Each element, or each of a range (`Array.Clear(array, index, length)`), its type's default, the array as long as it was (*Since 0.3.0-preview.2*)
-  - `Array.Resize(ref array, size)` → `array = $eq.collections.arrayResize(size, array, () => 0)` - Another array of the new size for the variable, the one it held as it was (*Since 0.3.0-preview.2*)
+  - `Array.Clear(array)` → `$eq.collections.arrayClear(array, () => 0)` - Each element, or each of a range (`Array.Clear(array, index, length)`), its type's default, the array as long as it was (*Since 0.3.0-preview.3*)
+  - `Array.Resize(ref array, size)` → `array = $eq.collections.arrayResize(size, array, () => 0)` - Another array of the new size for the variable, the one it held as it was (*Since 0.3.0-preview.3*)
 - **Enum Methods**: an enum has no object of its own in the browser, so the statics of `Enum` call the
   runtime's enum functions, `$eq.enums`, with the enum's shape written at the call: its names, the
   camelCase names the browser holds, its values and whether it is a `[Flags]` enum (*Since 0.2.0-preview.60*)
@@ -259,7 +259,7 @@ is written. `out _` assigns nothing.
 
 #### The place an argument names is taken once
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class TakenArguments" src="src/eQuantic.UI.Compiler" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class TakenArguments" src="src/eQuantic.UI.Compiler" -->
 
 C# takes the place a `ref` or an `out` argument names where the argument is written, and reads and writes that one place
 whatever the method does to the names it was written with. So the call holds the receiver and the position before it

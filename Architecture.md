@@ -312,7 +312,7 @@ async loadTodos() {
 
 ### 4.3 The bridge
 
-`app.UseServerActions()` answers `POST /api/_equantic/actions`. Only methods marked `[ServerAction]`
+`app.MapUI()` answers `POST /api/_equantic/actions`. Only methods marked `[ServerAction]`
 are callable (a whitelist, not a convention), and `[Authorize]` is enforced before the method runs.
 Payload size and argument types are validated; see [Security](Security). A Server Action is
 request/response; what the server publishes while a page is open reaches it over
@@ -397,8 +397,7 @@ builder.Services.AddUI(options => options.ScanAssembly(typeof(Program).Assembly)
 
 var app = builder.Build();
 app.UseStaticFiles();
-app.UseServerActions();
-app.MapUI();   // every [Page], plus the SPA fallback
+app.MapUI();   // every [Page], the action posts, and the SPA fallback
 app.Run();
 ```
 

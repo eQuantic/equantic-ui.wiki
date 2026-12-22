@@ -43,6 +43,7 @@ se valeu a pena atualizar.
 - **Um nó com chave sem `new`:** toda fábrica recebe a `key` do nó como a sua última cauda, as do SDK e as geradas
   para os seus componentes, e uma lista com a chave do que mostra mantém o elemento de cada item, o seu foco e o seu
   estado quando uma reconstrução a reordena, na web e no Photon ([Toda fábrica recebe uma chave](DeclarativeSurface-pt-BR#toda-fábrica-recebe-uma-chave)). (#2500)
+- **O servidor precisa de uma chamada:** o `app.MapUI()` responde também aos Server Actions, onde quer que o app tenha posto o seu próprio middleware, e o `AddUI` pode ser chamado por uma biblioteca além do app, com uma configuração só para os dois ([O endpoint dos Server Actions](ServerIntegration-pt-BR#o-endpoint-dos-server-actions), [O AddUI pode ser chamado mais de uma vez](ServerIntegration-pt-BR#o-adddui-pode-ser-chamado-mais-de-uma-vez)).
 - **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
 
 ### Os `children` de um contêiner passados por posição chegam a `key`
@@ -359,6 +360,49 @@ new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExt
 ```
 
 **Migração:** repasse a extensão que o seu sliver recebeu (`constraints.CrossAxisExtent`) aos slivers que ele guarda. O construtor da entrada do protocolo de slivers acima também a recebe, depois dos seis argumentos que ela mostra. Um `Deconstruct` das constraints lista o membro novo por último. (#2066)
+
+### O `app.UseServerActions()` acabou: o `MapUI` mapeia as actions
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ServerActionsEndpoint" src="src/eQuantic.UI.Server" -->
+
+Um app que chama `UseServerActions` encontra CS1061 (`UseServerActions` e o `ServerActionsMiddleware` público foram removidos): apague a linha. O `MapUI` mapeia `POST /api/_equantic/actions`, anônimo para o middleware de autorização do ASP.NET Core e decidido pela regra do próprio SDK, e o endpoint roda depois de todo o pipeline do app.
+
+```csharp
+app.UseAuthentication();
+app.UseAuthorization();
+// app.UseServerActions();   // apague
+app.MapUI();
+```
+
+O que responde diferente:
+
+- **O middleware escrito depois da chamada antiga agora roda antes de toda action.** Uma checagem em todo pedido `/api/*` ou uma página de código de status que estava depois do `UseServerActions` roda agora antes de uma action.
+- **Sob uma fallback policy, uma action `[AllowAnonymous]` está aberta.** Ela era respondida com 401 pela ordem documentada, porque o middleware do ASP.NET Core desafiava o endpoint de fallback do shell antes de o middleware das actions rodar. Uma action que não nomeia nenhum requisito continua respondida com 401, pela regra do SDK.
+- **Um chamador autenticado é lido onde quer que o app tenha escrito o `UseAuthentication`.** Um app que escrevia o `UseServerActions` antes dele respondia 401 a um chamador autenticado de uma action `[Authorize]`.
+- **A categoria de log é `eQuantic.UI.Server.ServerActionsEndpoint`.** Uma entrada `Logging:LogLevel` para `eQuantic.UI.Server.ServerActionsMiddleware` é ignorada sem aviso: renomeie.
+- **Todo app agora responde `POST /api/_equantic/actions`: leia isto.** Um app que deixou de fora o `UseServerActions` de propósito, ou cujas actions nunca eram alcançáveis, agora expõe toda `[ServerAction]` dos assemblies que escaneia, inclusive uma biblioteca escaneada só pelas páginas. Ponha o `[Authorize]` da própria action em toda action que não deve ficar aberta, ou defina uma fallback policy (`SetFallbackPolicy(...RequireAuthenticatedUser())`), sob a qual uma action que não nomeia requisito é respondida 401.
+- **O caminho é do SDK.** Uma rota do app em `/api/_equantic/actions` agora é ambígua com ele. E o `MapUI` em um `RouteGroupBuilder` pega o prefixo do grupo para as páginas, enquanto o navegador continua postando no caminho fixo: chame o `MapUI` no aplicativo, não em um grupo.
+- **Um `IAuthorizationHandler` que tem sucesso quando o endpoint é anônimo agora libera toda action `[Authorize(Policy = …)]`: confira o seu.** O endpoint carrega `AllowAnonymous`, como os de uploads e de eventos do servidor, e uma policy é avaliada com o `HttpContext` como recurso. Um handler escrito como contorno de um requisito global, que tem sucesso para um endpoint com `IAllowAnonymous`, responde também pelas actions; faça-o checar o requisito da própria action, ou deixe as actions de fora.
+- **Um container ou o otimizador de imagens nomeado por duas chamadas de `AddUI` diz o mesmo nas duas.** `UseGtm("GTM-X")` e `UseImageOptimization(...)` chamados por uma biblioteca e pelo app valem uma vez quando as configurações são iguais, e são recusados na partida, nomeando a configuração, quando diferem: o gate de consentimento ou a qualidade da primeira chamada nunca vence em silêncio.
+- **O result handler de autorização do próprio app deixa de ver as actions.** Uma action recusada é respondida com o 401 ou 403 JSON do SDK, que o runtime lê; páginas e navegações continuam passando pelo handler.
+
+### `SsrCacheDuration`, `MapScriptJs` e `MapPages` acabaram
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ServerActionsEndpoint" src="src/eQuantic.UI.Server" -->
+
+Três membros que nada lia saem, e cada um encontra um erro de compilação onde era chamado.
+
+```csharp
+[Page("/pricing")]                                  // era [Page("/pricing", SsrCacheDuration = 60)]
+app.MapGet("/theme.js", () => Results.Text(js, "text/javascript"));   // era app.MapScriptJs("/theme.js", () => js)
+app.MapUI();                                        // era app.MapPages(); app.MapUI();
+```
+
+- `PageAttribute.SsrCacheDuration`: apague o argumento nomeado. Toda página é respondida com `Cache-Control: no-store`, e o documento de uma página leva um nonce e estado por usuário, então nunca foi guardado em cache.
+- `ScriptEndpointExtensions` e as duas sobrecargas de `MapScriptJs`: escreva `MapGet` com o mesmo caminho, que é tudo o que o método fazia.
+- `UIExtensions.MapPages`: apague a chamada. O `MapUI` mapeia toda página, e um app que chamava os dois mapeava cada página duas vezes.
+
+Os membros removidos, para quem procura nos erros do build: `ScriptEndpointExtensions` e as duas `MapScriptJs`, `UIExtensions.MapPages`, `ServerActionsMiddleware` (o construtor e o `InvokeAsync`), `ServerActionRequest`, `UIExtensions.UseServerActions` e `PageAttribute.SsrCacheDuration`.
 
 ### `With` recebe os records a pôr sobre o tema
 

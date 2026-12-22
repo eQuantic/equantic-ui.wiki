@@ -238,7 +238,7 @@ deux fois), et une levée devient `SubmitError` plutôt qu'une exception non gé
 qui tombe est une chose que les formulaires font, pas un crash.
 
 Les règles côté client sont une courtoisie. La validation qui compte tourne là où les données vivent : une
-[Server Action](ServerIntegration-fr#useserveractions) vérifie les DataAnnotations de ses arguments
+[Server Action](ServerIntegration-fr#le-point-de-terminaison-des-server-actions) vérifie les DataAnnotations de ses arguments
 avant de s'exécuter. L'action prend donc le modèle, et le refus revient tout seul sur les champs du formulaire :
 
 ```csharp

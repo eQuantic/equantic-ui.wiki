@@ -893,6 +893,86 @@ Der Rand der Wurzel gehört jedem Ziel selbst:
   `input` oder der rohe Link eines `HtmlElement`, ein `iframe`, dessen Dokument das Tab des Browsers durchläuft, bevor
   es zurückkommt, und ein natives `select`.
 
-Umfang: der Durchlauf folgt nur der Lesereihenfolge. Die Bewegung nach Richtung (`FocusInDirection`, #1898), der
-Anfangsfokus einer Ebene und die Rückgabe der Tastatur beim Schließen als die eines Bereichs (#1899) sowie der eigene
-Fokus der Text- und Bearbeitungsflächen (#1900) sind die nächsten Schritte.
+### Bewegung nach Richtung
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool FocusInDirection" src="src/eQuantic.UI.Primitives" -->
+
+`FocusInDirection(TraversalDirection)` bringt die Tastatur zum nächsten Halt über, rechts von, unter oder links von dem,
+der sie hat, unter den Halten seines Bereichs, nach dem nächsten Schreiben, wie es `NextFocus()` tut. Die Entscheidung
+trifft auf beiden Zielen der eine Manager, ausgehend davon, wo jeder Halt gezeichnet ist, wie Flutters
+Richtungsrichtlinie sie trifft:
+
+- ein Halt zählt, wenn sein Mittelpunkt in dieser Richtung jenseits der Kante des fokussierten Halts liegt;
+- die Halte in der Spalte des fokussierten (nach oben oder unten) oder in seiner Zeile (nach links oder rechts)
+  gewinnen, der nächste zuerst;
+- gibt es dort keinen, gewinnt der Halt, dessen nähere Kante quer zur Bewegung am nächsten liegt.
+
+Nach unten von der 7 eines Ziffernblocks erreicht man die breite 0 darunter, was die Reihenfolge von Tab nie täte. Nach
+oben direkt nach unten geht denselben Weg zurück, zur Taste, die die Bewegung nach unten verlassen hat, solange die
+Tastatur dort bleibt, wo diese sie hingesetzt hat: ein Klick oder ein Tab dazwischen beginnt den Verlauf neu. Ist nichts
+fokussiert, erhält der erste Halt in dieser Richtung die Tastatur, nach unten der oberste.
+
+Nichts belegt die Pfeiltasten standardmäßig. Auf jedem Ziel gehören sie bereits dem, was die Tastatur hat (den Zeilen
+einer Liste, einem Schieberegler, dem Cursor eines Felds), und im Web dem Scrollen der Seite. Eine Komponente belegt sie
+dort, wo ihr Layout zwei Dimensionen hat:
+
+```csharp
+public sealed class Keypad : StatefulComponent
+{
+    private static readonly string[] Names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+    private readonly FocusNode[] _keys = [.. Names.Select(_ => new FocusNode())];
+    private string _typed = "";
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        VisualNode keypad = Column(gap: Space.S2, children:
+        [
+            Row(gap: Space.S2, children: [KeyCap(0), KeyCap(1), KeyCap(2)]),
+            Row(gap: Space.S2, children: [KeyCap(3), KeyCap(4), KeyCap(5)]),
+            Row(gap: Space.S2, children: [KeyCap(6), KeyCap(7), KeyCap(8)]),
+            KeyCap(9),
+        ]);
+        keypad = Shortcut(keypad, KeyChord.ArrowUp, () => Move(TraversalDirection.Up), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowRight, () => Move(TraversalDirection.Right), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowLeft, () => Move(TraversalDirection.Left), focusScoped: true);
+        return Column(gap: Space.S3, children:
+        [
+            FocusScope(keypad, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope),
+            Text(_typed),
+        ]);
+    }
+
+    private VisualNode KeyCap(int key) =>
+        Focus(focusNode: _keys[key],
+            child: Button(Names[key], Variant.Secondary, onPressed: () => SetState(() => _typed += Names[key])));
+
+    private void Move(TraversalDirection direction)
+    {
+        foreach (var key in _keys)
+        {
+            if (!key.HasPrimaryFocus) continue;
+            key.FocusInDirection(direction);
+            return;
+        }
+    }
+}
+```
+
+Der Bereich des Ziffernblocks gibt für Tab `ParentScope` an, also geht Tab nach der letzten Taste weiter. Der Standard
+eines `FocusScope` lässt Tab innerhalb im Kreis laufen, wie es ein Dialog braucht, und hielte die Tastatur im
+Ziffernblock fest.
+
+Liegt kein Halt des Bereichs in dieser Richtung, entscheidet sein `DirectionalTraversalEdgeBehavior`:
+
+- `Stop`, der Standard, wie bei Flutter, lässt die Tastatur, wo sie ist, und `FocusInDirection` antwortet false.
+- `ClosedLoop` erreicht den entferntesten Halt in der anderen Richtung.
+- `ParentScope` geht unter den Halten des umgebenden Bereichs weiter, wobei die Seite der Bereich um einen äußersten
+  ist.
+
+`FocusScope(directionalTraversalEdgeBehavior: …)` legt es fest, wie `traversalEdgeBehavior` das von Tab festlegt. Eine
+modale Ebene hält die Bewegung in sich. Der Bildschirm `/focus` des Dashboards hat einen Ziffernblock, dessen
+Pfeiltasten die Tastatur nach Richtung bewegen.
+
+Umfang: der Anfangsfokus einer Ebene und die Rückgabe der Tastatur beim Schließen als die eines Bereichs (#1899) sowie
+der eigene Fokus der Text- und Bearbeitungsflächen (#1900) sind die nächsten Schritte.

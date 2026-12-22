@@ -882,6 +882,86 @@ Le bord de la racine appartient à chaque cible :
   l'`input` ou le lien brut d'un `HtmlElement`, un `iframe`, dont le Tab du navigateur parcourt le document avant de
   revenir, et un `select` natif.
 
-Portée : le parcours suit l'ordre de lecture seulement. Le déplacement par direction (`FocusInDirection`, #1898), le
-focus initial d'une couche et le retour du clavier à sa fermeture comme ceux d'une portée (#1899), et le focus propre
-des surfaces de texte et d'édition (#1900) sont les prochaines tranches.
+### Se déplacer par direction
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool FocusInDirection" src="src/eQuantic.UI.Primitives" -->
+
+`FocusInDirection(TraversalDirection)` amène le clavier à l'arrêt le plus proche au-dessus, à droite, au-dessous ou à
+gauche de celui qui l'a, parmi les arrêts de sa portée, après la prochaine écriture, comme le fait `NextFocus()`. La
+décision revient à l'unique gestionnaire sur les deux cibles, prise d'après l'endroit où chaque arrêt est dessiné,
+comme la prend la politique directionnelle de Flutter :
+
+- un arrêt compte quand son centre se trouve au-delà du bord de l'arrêt focalisé dans ce sens ;
+- les arrêts de la colonne de l'arrêt focalisé (vers le haut ou vers le bas) ou de sa ligne (vers la gauche ou vers la
+  droite) l'emportent, le plus proche d'abord ;
+- s'il n'y en a aucun, l'emporte l'arrêt dont le bord le plus proche est le moins éloigné en travers du mouvement.
+
+Vers le bas depuis le 7 d'un pavé numérique, on atteint le 0 large qui est dessous, ce que l'ordre de Tab ne ferait
+jamais. Vers le haut juste après vers le bas reprend le même chemin en sens inverse, jusqu'à la touche que le mouvement
+vers le bas a quittée, tant que le clavier reste là où il l'a mis : un clic ou un Tab entre les deux recommence
+l'historique. Sans rien de focalisé, le premier arrêt dans ce sens prend le clavier, le plus haut vers le bas.
+
+Rien n'associe les flèches par défaut. Sur chaque cible elles appartiennent déjà à ce qui a le clavier (les lignes d'une
+liste, un curseur, le point d'insertion d'un champ), et sur le web au défilement de la page. Un composant les associe là
+où sa mise en page a deux dimensions :
+
+```csharp
+public sealed class Keypad : StatefulComponent
+{
+    private static readonly string[] Names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+    private readonly FocusNode[] _keys = [.. Names.Select(_ => new FocusNode())];
+    private string _typed = "";
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        VisualNode keypad = Column(gap: Space.S2, children:
+        [
+            Row(gap: Space.S2, children: [KeyCap(0), KeyCap(1), KeyCap(2)]),
+            Row(gap: Space.S2, children: [KeyCap(3), KeyCap(4), KeyCap(5)]),
+            Row(gap: Space.S2, children: [KeyCap(6), KeyCap(7), KeyCap(8)]),
+            KeyCap(9),
+        ]);
+        keypad = Shortcut(keypad, KeyChord.ArrowUp, () => Move(TraversalDirection.Up), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowRight, () => Move(TraversalDirection.Right), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowLeft, () => Move(TraversalDirection.Left), focusScoped: true);
+        return Column(gap: Space.S3, children:
+        [
+            FocusScope(keypad, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope),
+            Text(_typed),
+        ]);
+    }
+
+    private VisualNode KeyCap(int key) =>
+        Focus(focusNode: _keys[key],
+            child: Button(Names[key], Variant.Secondary, onPressed: () => SetState(() => _typed += Names[key])));
+
+    private void Move(TraversalDirection direction)
+    {
+        foreach (var key in _keys)
+        {
+            if (!key.HasPrimaryFocus) continue;
+            key.FocusInDirection(direction);
+            return;
+        }
+    }
+}
+```
+
+La portée du pavé déclare `ParentScope` pour Tab, donc Tab continue après la dernière touche. La valeur par défaut d'un
+`FocusScope` fait boucler Tab à l'intérieur, comme le veut une boîte de dialogue, et retiendrait le clavier dans le
+pavé.
+
+Quand aucun arrêt de la portée ne se trouve dans ce sens, son `DirectionalTraversalEdgeBehavior` décide :
+
+- `Stop`, la valeur par défaut, comme celle de Flutter, laisse le clavier où il est, et `FocusInDirection` répond false.
+- `ClosedLoop` atteint l'arrêt le plus éloigné dans l'autre sens.
+- `ParentScope` continue parmi les arrêts de la portée englobante, la page étant la portée qui englobe la plus
+  extérieure.
+
+`FocusScope(directionalTraversalEdgeBehavior: …)` le règle, comme `traversalEdgeBehavior` règle celui de Tab. Une couche
+modale garde le mouvement en elle. L'écran `/focus` du dashboard a un pavé numérique dont les flèches déplacent le
+clavier par direction.
+
+Portée : le focus initial d'une couche et le retour du clavier à sa fermeture comme ceux d'une portée (#1899), et le
+focus propre des surfaces de texte et d'édition (#1900), sont les prochaines tranches.

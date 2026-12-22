@@ -16,7 +16,7 @@ El sistema de diseño detrás de los [componentes de escritura única](WriteOnce
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Espaciado** (`Space.S1`–`S16`, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (una escala fija de 16/20/24/32; una constante fuera de ella hace fallar el build, `EQ3106`, y cualquier otro tamaño lanza), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
+- **Espaciado** (`Space.S1`–`S16`, los pasos de la escala `Spacing` del tema, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (una escala fija de 16/20/24/32; una constante fuera de ella hace fallar el build, `EQ3106`, y cualquier otro tamaño lanza), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
 
 ## Densidad: el mismo botón, 32dp bajo un pulgar y 26dp bajo un ratón
 
@@ -137,6 +137,54 @@ Un token propio de la app sube igual, declare su tema un par More o no. La web e
 token con par More con los dos pares, cada uno detrás de un interruptor que la misma consulta
 cambia, así que un texto, un borde o un mosaico teñido por él pinta sus colores More en la web como
 en Photon.
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="WithMedium" src="src/eQuantic.UI.Primitives" -->
+
+`ContrastLevel` tiene tres miembros: `Standard`, `Medium` y `More`. Un lenguaje que define un nivel
+intermedio, el contraste medio de Material, declara un par para él con `WithMedium`, junto a `WithMore`:
+
+```csharp
+public ColorToken Outline { get; } =
+    new ColorToken(light, dark)
+        .WithMedium(mediumLight, mediumDark)
+        .WithMore(moreLight, moreDark);
+```
+
+Cada llamada declara un nivel y deja el otro como estaba, así que las dos llamadas dan el mismo token
+en cualquier orden. Un token guarda los pares como se declararon, una pierna igual a su pierna
+Standard incluida: "igual en Medium que en Standard, y más fuerte en More" es un token que un tema
+puede declarar.
+
+Un nivel que un token no declara responde el más cercano que sí declara:
+
+| Nivel leído | El token responde |
+|---|---|
+| `Medium` | su par Medium, si no su par More, si no su par Standard |
+| `More` | su par More, si no su par Medium, si no su par Standard |
+
+Así, un tema que declara solo More lo pinta en Medium, y un token que declara solo Medium lo mantiene
+en More: quien pide el máximo contraste nunca recibe menos que en el nivel inferior. Dos tokens son
+iguales cuando pintan igual, así que un par Medium declarado igual al par More no cambia nada, y
+`WithOpacity`, `MidpointWith` y los tonos de referencia derivan los tres niveles. Los números de
+`ContrastLevel` son el orden en que llegaron los niveles (`Medium` es 2), nunca un orden de
+contraste: no compares niveles con `<` ni `>`.
+
+Qué ajuste selecciona qué nivel:
+
+| Destino | `Standard` | `Medium` | `More` |
+|---|---|---|---|
+| Android 14 en adelante | el nivel de contraste por debajo de 1/3 | desde 1/3 | desde 2/3 |
+| iOS y macOS | Aumentar contraste desactivado | nunca: Apple define dos niveles | Aumentar contraste activado |
+| Windows | sin tema de contraste | nunca | un tema de contraste |
+| La web | `prefers-contrast` no es `more` | nunca: ningún navegador informa un nivel intermedio | `prefers-contrast: more` |
+
+El número de Android va de -1 a 1, y sus ajustes escriben 0, 0,5 y 1, que seleccionan los tres
+niveles. Android anterior a 14 es `Standard`. Los umbrales son los que aplica Material Components para
+Android al elegir entre las tres paletas de un tema. Una página en un navegador de un teléfono
+ajustado al nivel intermedio pinta `Standard`, donde una app Photon en el mismo teléfono pinta
+`Medium`, porque ninguna API entrega el número a la página. PhotonTheme no declara par Medium: su
+lenguaje define dos niveles, así que su Medium es su More. `MaterialTheme` aún no declara ninguno por
+encima de Standard.
 
 ### Slots del tema
 
@@ -264,6 +312,31 @@ el componente. El estilo del documento renderizado también es un slot, `Markdow
 especificaciones de Material 3: una barra de navegación de 80dp con indicadores de 64 por 32, una
 barra superior de 64dp, elementos de lista de 56dp, un badge pequeño de 6dp y días de 40dp.
 
+### Espaciado
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
+
+Un `Space` es una distancia que es un **paso** de la escala del tema o un número **literal**: `Gap(12)` es el literal 12dp, y un paso es un peldaño de los diez que nombra el tema, `S1` a `S16`, cada uno con su valor en dp. `IAppTheme.Spacing` devuelve esa `SpaceScale`; un tema que no declara ninguna recibe `SpaceScale.Default`, la cuadrícula de 4dp, y `SpaceScale.OnGrid(unit)` crea la escala de otra cuadrícula: cada peldaño es el número de su paso por la unidad. Las diez constantes `Space.S1` a `Space.S16` y `Space.Gutter` conservan nombres y valores, así que ninguna pantalla se mueve.
+
+```csharp
+// The app's scale on a 6dp grid: its S4 rung is 24dp and its S8 rung is 48dp.
+builder.Services.AddUI(ui => ui.UseTheme(
+    PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(6))));
+
+// The scale of one section, under the app's own.
+new Theme(PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(8)), child)
+```
+
+`With(spacing:)` coloca la escala sobre el tema que envuelve, como `With` hace con cada slot. Un paso se resuelve contra el tema **más cercano**: un subárbol bajo un `Theme` con otra escala se resuelve por esa escala, y el resto de la página conserva la de la app.
+
+Lo que hace cada destino con una escala:
+
+- **Web**: las diez variables `--eq-space-*` se declaran en `:root` a partir del tema de la app, y de nuevo en el elemento propio de la sección (la clase `eq-space-scope`) donde la escala de un `Theme` difiere de la vigente. Un paso se escribe como `var(--eq-space-s4)`, así que la cascada lo resuelve allí.
+- **Photon**: la medición guarda la escala del tema vigente donde está el nodo, y tiene el resolvedor de un paso.
+- **Correo**: el recorrido tiene también el resolvedor, en píxeles, porque un correo no tiene variables.
+
+Ningún miembro toma un `Space`: `EdgeInsets`, los espacios entre elementos y los espaciados internos de los componentes son números, y `Space.S4` es la constante 16. Así que una escala declara sus variables y responde a `Resolve` donde se le pregunta, y nada de lo que dibuja una pantalla se mueve con ella.
+
 ### Los records propios de un tema
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ThemeValues" src="src/eQuantic.UI.Primitives" -->
@@ -293,7 +366,7 @@ var forest = context.Theme.Value<BrandInks>().Forest;
 Theme(context.Theme.With(values: [inks with { Paper = Color.FromRgb(0xF4, 0xEF, 0xE6) }]), child)
 ```
 
-- **Un color sigue los modos.** Un `ColorToken` leído así sigue claro y oscuro y el nivel de contraste en ambos destinos, como cualquier otro token. En el código de una página, `token.MoreLight` de un token que no declara pierna de contraste elevado es su pierna clara, como en .NET, y `DiffersAtMore` y `Resolve` existen.
+- **Un color sigue los modos.** Un `ColorToken` leído así sigue claro y oscuro y el nivel de contraste en ambos destinos, como cualquier otro token. En el código de una página, `token.MoreLight` de un token que no declara pierna de contraste elevado es su pierna clara, como en .NET, y `MediumLight`, `MediumDark`, `DiffersAtMore`, `DiffersAtMedium`, `WithMedium` y `Resolve` existen.
 - **Un record ausente falla donde se lee.** `Value<T>()` sobre un tema que no lleva el record lanza una excepción que nombra el record y el tema. `theme.Values.Get<T>()` responde null a quien solo quiere preguntar.
 - **Un record se reemplaza entero.** `With(values: …)` pone un record sobre el de su tipo; `inks with { Paper = … }` es la sobrescritura miembro a miembro que C# ya tiene. Un tema lleva un record de cada tipo.
 - **Un record es dato.** Sus miembros son un `ColorToken`, un `VariantColors`, un `TypeStyle`, una `FontFamily`, un `Space`, un `EdgeInsets`, un `ShadowSpec`, un `MotionSpec`, una `Curve`, un número, un flag, una cadena, un enum, una lista de esto o un record de esto. Nunca un delegate ni un nodo. El build rechaza un record con un miembro sin forma en el cable, en el SDK web y en el nativo, así que un record escrito para un destino funciona en el otro: **EQ3108** lo reporta donde el tipo se entrega a `ThemeValues.Of` o se lee con `Value<T>()`, y **EQ2020** reporta una lectura que el navegador no podría responder, un record de un paquete que no lleva fuentes (véase [Arquitectura de paquetes](PackageArchitecture-es)).

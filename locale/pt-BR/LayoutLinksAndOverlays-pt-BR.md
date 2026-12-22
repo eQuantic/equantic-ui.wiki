@@ -70,6 +70,12 @@ Ela é a lista inteira de colunas da grade: ao lado de outra trilha precisaria d
 dividir a largura, e o construtor a recusa dizendo o motivo. Numa largura que a grade dimensiona
 pelo próprio conteúdo não há o que dividir, então é uma coluna na largura mínima, como o CSS responde ali.
 
+### Uma grade de muitos ladrilhos, ou com uma largura máxima de ladrilho
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverGrid" src="src/eQuantic.UI.Components" -->
+
+`AutoFill` continua sendo o mínimo que um `Grid` recebe, e um `Grid` constrói todo ladrilho que guarda. Para uma grade de muitos ladrilhos, ou cujos ladrilhos não podem passar de um máximo, como tem o `SliverGridDelegateWithMaxCrossAxisExtent` do Flutter, pegue o sliver: um `SliverGrid` num `CustomScrollView` conta as colunas a partir de uma largura máxima e constrói só as linhas à vista ([Listas e dados](ListsAndData-pt-BR#slivergrid-uma-grade-que-constrói-só-as-linhas-à-vista)).
+
 ## Saber quando algo está na tela
 
 *Desde **0.2.0-preview.20***  <!-- eq:since 0.2.0-preview.20 symbol="class InView" src="src/eQuantic.UI.Primitives" -->

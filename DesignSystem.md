@@ -13,7 +13,7 @@ The design system behind the [write-once components](WriteOnceComponents): a com
 - **A size can follow the window** (*since 0.2.0-preview.61*): `TypeStyle.WithFluidSize(min, percentOfWindow, max)` is CSS's `clamp(34px, 4.2vw, 54px)`, a heading that grows with the window between a floor and a ceiling instead of jumping at each window class. The web writes the clamp and a unitless line height, Photon resolves the size from the window it lays out against (`TypeStyle.AtWindow`), and a target that knows no window (an email) sets the ceiling, which is what `Size` holds. A size given with `WithSize` is a size in dp again. It is for a paragraph or a role: a `TextRun` takes only a size from its override, so a fluid run is set at its ceiling, and a run that should grow with the window grows with its paragraph.
 
   ```csharp
-  var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
+  var display = context.Theme.Type(TypeRole.Display).WithSize(40).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
 - **Spacing** (`Space.S1`–`S16`, 4dp base, gap-owned, no margin exists), **radius** (`Radius.Xs`–`Full`, engine-clamped), **icon sizes** (a fixed scale of 16/20/24/32; a constant off it fails the build, `EQ3106`, and any other size throws), **touch** (≥48dp hit contract under a finger, a 24dp floor under a pointer), **elevation** (one analytic shadow per node), **motion** (durations + curves + spring).
@@ -80,7 +80,7 @@ var hero = new TypeStyle(34, 40, FontWeight.ExtraBold, -0.4f, TypeScaling.Linear
 Text("R$ 1.240", styleOverride: hero);
 
 // Set at 11dp at every text size.
-var legal = TypeStyle.OfSize(11, FontWeight.Regular, scaling: TypeScaling.Fixed);
+var legal = new TypeStyle(11, 14, FontWeight.Regular, 0, TypeScaling.Fixed);
 ```
 
 `PhotonTheme` states a growth and a ceiling for each role: Display 0.3 and 1.15, Heading 0.5 and 1.4, Title and TitleSmall 0.8 and 1.6, BodyL, BodyM, Label, Caption and LabelSmall 1 and 2, Overline 0.6 and 1.4. `MaterialTheme` states `Platform` for every role, since Material states its type in scaled pixels and each platform grows them its own way.
@@ -90,7 +90,7 @@ var legal = TypeStyle.OfSize(11, FontWeight.Regular, scaling: TypeScaling.Fixed)
 ```csharp
 public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
 {
-    private static readonly TypeStyle Body = TypeStyle.OfSize(17, FontWeight.Regular).WithStops(
+    private static readonly TypeStyle Body = new TypeStyle(17, 22, FontWeight.Regular, 0, TypeScaling.Platform).WithStops(
         new(14f / 17, 14, 19), new(15f / 17, 15, 20), new(16f / 17, 16, 21), new(1, 17, 22),
         new(19f / 17, 19, 24), new(21f / 17, 21, 26), new(23f / 17, 23, 29), new(28f / 17, 28, 34),
         new(33f / 17, 33, 40), new(40f / 17, 40, 48), new(47f / 17, 47, 56), new(53f / 17, 53, 62));
@@ -100,7 +100,7 @@ public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
 }
 ```
 
-`WithStops` takes the style's size and line box from the stop at a factor of 1, and a table with no such stop is refused. So is one whose factors do not strictly ascend, or whose sizes or line boxes get smaller. `WithSize` scales the table with the size, and `WithFluidSize` refuses a style that grows by stops. A role that has to be Apple's Body states the table: on an iPhone at the largest accessibility size, `Platform` sets a text of 17 at 48, where Apple's Body is 53.
+`WithStops` takes the style's size and line box from the stop at a factor of 1, and a table with no such stop is refused. So is one whose factors do not strictly ascend, or whose sizes or line boxes get smaller. `WithSize` is how such a style is resized: it scales the table with the size, where `with { Size = … }` leaves the table as it was. `WithFluidSize` refuses a style that grows by stops. A growth is at most 2, and `TypeStyle.OfSize` takes its `scaling` with no default, so each call says how its style grows. A role that has to be Apple's Body states the table: on an iPhone at the largest accessibility size, `Platform` sets a text of 17 at 48, where Apple's Body is 53.
 
 `ScaledSize`, `ScaledLineHeight` and `ScaledTracking` take the frame's `TypeScale` and are the one resolution every target sets type by. They compute in single precision and round to no step. A size that follows the window grows at its two ends, each as the style's scaling grows a size of that many dp, and its middle follows the window (`AtWindow(windowWidth, typeScale)`). Photon's text services do not draw tracking yet (#2584).
 
@@ -110,7 +110,7 @@ public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
 
 The web writes every size a style sets as a function of one length, `var(--eq-rem)`, which the theme's stylesheet declares as `1rem`: a product for `Platform`, a `clamp()` for `Linear` and a sum of ramps for `Stops`. The line box grows with it, the browser computes it with no script, and an app writes nothing.
 
-- **The browser's own font size** moves every text, in every browser.
+- **The browser's own font size** moves every text, in every browser. An app's own CSS that changes the root's size, such as `html { font-size: 62.5% }`, moves every text of the SDK with it, so leave the root's size alone.
 - **The system's text size** reaches the page where the browser offers it. The served document carries `<meta name="text-scale" content="scale">`, which Chrome reads from 146. An older Chrome on Android ignores it.
 - **Safari on iOS** takes the unit from the system's Body style: under a rule that holds on iOS alone, the body is set in `font: -apple-system-body` and the root stays at 16px. So on an iPhone a text that states no size of its own is 17px at the default text size, and `em` follows it, while `rem` does not move.
 - **Firefox and desktop Safari** offer no way to read the system's text size, so the page follows the browser's font size alone.

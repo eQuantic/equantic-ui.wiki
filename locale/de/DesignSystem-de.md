@@ -13,7 +13,7 @@ Das Designsystem hinter den [Write-once-Komponenten](WriteOnceComponents): eine 
 - **Eine Größe kann dem Fenster folgen** (*seit 0.2.0-preview.61*): `TypeStyle.WithFluidSize(min, percentOfWindow, max)` ist das `clamp(34px, 4.2vw, 54px)` von CSS, eine Überschrift, die mit dem Fenster zwischen einem Boden und einer Decke wächst, statt bei jeder Fensterklasse zu springen. Das Web schreibt den Clamp und eine einheitenlose Zeilenhöhe, Photon löst die Größe aus dem Fenster auf, gegen das es layoutet (`TypeStyle.AtWindow`), und ein Ziel, das kein Fenster kennt (eine E-Mail), setzt die Decke, die `Size` hält. Eine mit `WithSize` angegebene Größe ist wieder eine Größe in dp. Sie ist für einen Absatz oder eine Rolle: ein `TextRun` nimmt aus seiner Überschreibung nur eine Größe, also wird ein fluider Lauf an seiner Decke gesetzt, und ein Lauf, der mit dem Fenster wachsen soll, wächst mit seinem Absatz.
 
   ```csharp
-  var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
+  var display = context.Theme.Type(TypeRole.Display).WithSize(40).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
 - **Abstand** (`Space.S1`–`S16`, 4dp-Basis, dem Gap gehörend, ein Margin existiert nicht), **Radius** (`Radius.Xs`–`Full`, von der Engine begrenzt), **Icon-Größen** (eine feste Skala aus 16/20/24/32; eine Konstante außerhalb lässt den Build scheitern, `EQ3106`, und jede andere Größe wirft), **Berührung** (Trefferzusage ≥48dp unter einem Finger, ein Boden von 24dp unter einem Zeiger), **Elevation** (ein analytischer Schatten pro Knoten), **Bewegung** (Dauern, Kurven und Feder).
@@ -80,7 +80,7 @@ var hero = new TypeStyle(34, 40, FontWeight.ExtraBold, -0.4f, TypeScaling.Linear
 Text("R$ 1.240", styleOverride: hero);
 
 // Set at 11dp at every text size.
-var legal = TypeStyle.OfSize(11, FontWeight.Regular, scaling: TypeScaling.Fixed);
+var legal = new TypeStyle(11, 14, FontWeight.Regular, 0, TypeScaling.Fixed);
 ```
 
 `PhotonTheme` nennt für jede Rolle ein Wachstum und eine Obergrenze: Display 0,3 und 1,15, Heading 0,5 und 1,4, Title und TitleSmall 0,8 und 1,6, BodyL, BodyM, Label, Caption und LabelSmall 1 und 2, Overline 0,6 und 1,4. `MaterialTheme` nennt für jede Rolle `Platform`, da Material seine Schrift in skalierten Pixeln angibt und jede Plattform sie auf ihre Weise wachsen lässt.
@@ -90,7 +90,7 @@ var legal = TypeStyle.OfSize(11, FontWeight.Regular, scaling: TypeScaling.Fixed)
 ```csharp
 public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
 {
-    private static readonly TypeStyle Body = TypeStyle.OfSize(17, FontWeight.Regular).WithStops(
+    private static readonly TypeStyle Body = new TypeStyle(17, 22, FontWeight.Regular, 0, TypeScaling.Platform).WithStops(
         new(14f / 17, 14, 19), new(15f / 17, 15, 20), new(16f / 17, 16, 21), new(1, 17, 22),
         new(19f / 17, 19, 24), new(21f / 17, 21, 26), new(23f / 17, 23, 29), new(28f / 17, 28, 34),
         new(33f / 17, 33, 40), new(40f / 17, 40, 48), new(47f / 17, 47, 56), new(53f / 17, 53, 62));
@@ -100,7 +100,7 @@ public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
 }
 ```
 
-`WithStops` nimmt Größe und Zeilenbox des Stils aus der Stufe beim Faktor 1, und eine Tabelle ohne diese Stufe wird abgelehnt. Abgelehnt wird auch eine, deren Faktoren nicht streng steigen oder deren Größen oder Zeilenboxen kleiner werden. `WithSize` skaliert die Tabelle mit der Größe, und `WithFluidSize` lehnt einen Stil ab, der in Stufen wächst. Eine Rolle, die Apples Body sein muss, gibt die Tabelle an: auf einem iPhone in der größten Bedienungshilfen-Größe setzt `Platform` einen Text von 17 auf 48, wo Apples Body 53 ist.
+`WithStops` nimmt Größe und Zeilenbox des Stils aus der Stufe beim Faktor 1, und eine Tabelle ohne diese Stufe wird abgelehnt. Abgelehnt wird auch eine, deren Faktoren nicht streng steigen oder deren Größen oder Zeilenboxen kleiner werden. Mit `WithSize` ändert man die Größe eines solchen Stils: es skaliert die Tabelle mit der Größe, während `with { Size = … }` die Tabelle lässt, wie sie war. `WithFluidSize` lehnt einen Stil ab, der in Stufen wächst. Ein Wachstum ist höchstens 2, und `TypeStyle.OfSize` nimmt sein `scaling` ohne Standardwert, sodass jeder Aufruf sagt, wie sein Stil wächst. Eine Rolle, die Apples Body sein muss, gibt die Tabelle an: auf einem iPhone in der größten Bedienungshilfen-Größe setzt `Platform` einen Text von 17 auf 48, wo Apples Body 53 ist.
 
 `ScaledSize`, `ScaledLineHeight` und `ScaledTracking` nehmen den `TypeScale` des Frames und sind die eine Auflösung, nach der jedes Ziel Schrift setzt. Sie rechnen in einfacher Genauigkeit und runden auf keine Stufe. Eine Größe, die dem Fenster folgt, wächst an ihren beiden Enden, jedes so, wie das Scaling des Stils eine Größe von so vielen dp wachsen lässt, und die Mitte folgt dem Fenster (`AtWindow(windowWidth, typeScale)`). Photons Textdienste zeichnen die Laufweite noch nicht (#2584).
 
@@ -110,7 +110,7 @@ public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
 
 Das Web schreibt jede Größe, die ein Stil setzt, als Funktion einer einzigen Länge, `var(--eq-rem)`, die das Stylesheet des Themes als `1rem` deklariert: ein Produkt für `Platform`, ein `clamp()` für `Linear` und eine Summe von Rampen für `Stops`. Die Zeilenbox wächst mit, der Browser rechnet ohne Skript, und die App schreibt nichts.
 
-- **Die eigene Schriftgröße des Browsers** bewegt jeden Text, in jedem Browser.
+- **Die eigene Schriftgröße des Browsers** bewegt jeden Text, in jedem Browser. Eigenes CSS der App, das die Größe der Wurzel ändert, etwa `html { font-size: 62.5% }`, nimmt jeden Text des SDK mit, lassen Sie die Größe der Wurzel also unverändert.
 - **Die Textgröße des Systems** erreicht die Seite dort, wo der Browser sie anbietet. Das ausgelieferte Dokument trägt `<meta name="text-scale" content="scale">`, das Chrome ab 146 liest. Ein älteres Chrome auf Android ignoriert es.
 - **Safari auf iOS** nimmt die Einheit aus dem Body-Stil des Systems: unter einer Regel, die nur auf iOS gilt, wird der Body in `font: -apple-system-body` gesetzt, und die Wurzel bleibt bei 16px. Auf einem iPhone ist ein Text ohne eigene Größe daher bei der Standard-Textgröße 17px groß, und `em` folgt ihm, während sich `rem` nicht bewegt.
 - **Firefox und Safari auf dem Desktop** bieten keinen Weg, die Textgröße des Systems zu lesen, die Seite folgt also nur der Schriftgröße des Browsers.

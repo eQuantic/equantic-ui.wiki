@@ -368,11 +368,11 @@ O `EqJson` escrevia todo `ColorToken` com `MoreLight` e `MoreDark`, iguais às p
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
 
-`TypeStyle.MaxScale` não existe mais, e `context.TypeScale` e `SystemSettings.TypeScale` são um `TypeScale`, não mais um número. Você encontra CS0117, CS1061 ou CS1739 para `MaxScale`, e CS1503, CS0029 ou CS0019 onde um número está no lugar de uma escala de texto.
+`TypeStyle.MaxScale` não existe mais, e `context.TypeScale` e `SystemSettings.TypeScale` são um `TypeScale`, não mais um número. Você encontra CS0117, CS1061 ou CS1739 para `MaxScale`, CS7036 para um `TypeStyle.OfSize` que não declara `scaling`, e CS1503, CS0029 ou CS0019 onde um número está no lugar de uma escala de texto.
 
 ```csharp
 new TypeStyle(13, 18, FontWeight.SemiBold, 0, TypeScaling.Linear(1, 1.3f))   // was …, 0, 1.3f)
-TypeStyle.OfSize(13, FontWeight.SemiBold, scaling: TypeScaling.Linear(1, 1.3f)) // was maxScale: 1.3f
+TypeStyle.OfSize(13, FontWeight.SemiBold, tracking: 0, scaling: TypeScaling.Linear(1, 1.3f)) // was maxScale: 1.3f, or left out
 style.Scaling.Ceiling                                  // was style.MaxScale; a float?, null for none
 
 context.TypeScale.Factor * x                           // was context.TypeScale * x
@@ -384,11 +384,16 @@ new SystemSettings { …, TypeScale = TypeScale.Proportional(1.3f) }   // was Ty
 new ComponentContext(theme, TypeScale.Proportional(1.3f))            // was (theme, 1.3f)
 new MarkupHost(theme, TypeScale.Proportional(1.3f))                  // was (theme, 1.3f)
 WebRealizer.Lower(node, theme, TypeScale.Proportional(1.3f))         // was (node, theme, 1.3f)
+MarkupHost.ForPage(theme, TypeScale.Proportional(1.3f))              // was (theme, 1.3f)
+MarkupHost.Structural(theme, TypeScale.Proportional(1.3f))           // was (theme, 1.3f)
+new VisualNodeComponent(node, theme, TypeScale.Proportional(1.3f))   // was (node, theme, 1.3f)
 ```
 
 Num host montado à mão, o padrão da plataforma é `TypeScale.None`, então o `TypeScale = 1` das configurações acima é `TypeScale = TypeScale.None`. O argumento `typeScale:` do `PhotonTester` continua um número; a sua propriedade `TypeScale` é um `TypeScale`. Um serviço de texto da trilha nativa recebe um `TypeScale` em `Measure` e `Rasterize`.
 
-**O que responde diferente.** O texto na web agora cresce com o tamanho de fonte do browser, e com o do sistema no Chrome a partir do 146 e no Safari do iOS. Um estilo que não declara scaling, `TypeStyle.OfSize` incluído, cresce pela plataforma e não para mais em 1,3. Os papéis do `MaterialTheme` não têm teto. Os papéis do `PhotonTheme` crescem pelo par do handoff, então um Display agora cresce 0,3 do fator até 1,15. Nenhum tamanho é arredondado a meio dp. No iOS o body assume o estilo Body da Apple, então um texto sem tamanho próprio tem 17px lá. Um layout que não cabe num tamanho de texto grande transborda até o #2479.
+**O que responde diferente.** O texto na web agora cresce com o tamanho de fonte do browser, e com o do sistema no Chrome a partir do 146 e no Safari do iOS. `TypeStyle.OfSize` parava em 1,3 quando a chamada não dizia nada, e agora recebe o `scaling` sem valor padrão: escreva `TypeScaling.Linear(1, 1.3f)` para manter isso. Os papéis do `MaterialTheme` não têm teto. Os papéis do `PhotonTheme` crescem pelo par do handoff, então um Display agora cresce 0,3 do fator até 1,15. Nenhum tamanho é arredondado a meio dp. No iOS o body assume o estilo Body da Apple, então um texto sem tamanho próprio tem 17px lá. Um layout que não cabe num tamanho de texto grande transborda até o #2479.
+
+**Não mude o tamanho de fonte da raiz.** A web escreve o texto em `rem`, então um app cujo CSS próprio define `html { font-size: 62.5% }`, ou qualquer tamanho diferente do do browser, tem todo o texto do SDK seguindo esse valor (em todo browser menos o Safari do iOS, que tira a unidade do body). Remova essa regra, e dimensione o CSS escrito à mão do app em `rem` sobre o tamanho do browser.
 
 ---
 

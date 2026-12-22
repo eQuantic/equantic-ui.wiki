@@ -38,7 +38,7 @@ tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realiza�
   fluida fica no teto, e uma run que deve crescer com a janela cresce com o seu parágrafo.
 
   ```csharp
-  var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
+  var display = context.Theme.Type(TypeRole.Display).WithSize(40).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
 - **Espaçamento** (`Space.S1`–`S16`, base 4dp, pertencente ao gap, margem não existe), **raio**
@@ -132,7 +132,7 @@ var hero = new TypeStyle(34, 40, FontWeight.ExtraBold, -0.4f, TypeScaling.Linear
 Text("R$ 1.240", styleOverride: hero);
 
 // Set at 11dp at every text size.
-var legal = TypeStyle.OfSize(11, FontWeight.Regular, scaling: TypeScaling.Fixed);
+var legal = new TypeStyle(11, 14, FontWeight.Regular, 0, TypeScaling.Fixed);
 ```
 
 O `PhotonTheme` declara um crescimento e um teto para cada papel: Display 0,3 e 1,15, Heading 0,5 e 1,4, Title e TitleSmall 0,8 e 1,6, BodyL, BodyM, Label, Caption e LabelSmall 1 e 2, Overline 0,6 e 1,4. O `MaterialTheme` declara `Platform` em todos os papéis, pois o Material declara a sua tipografia em pixels escalados e cada plataforma os faz crescer a seu modo.
@@ -142,7 +142,7 @@ O `PhotonTheme` declara um crescimento e um teto para cada papel: Display 0,3 e 
 ```csharp
 public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
 {
-    private static readonly TypeStyle Body = TypeStyle.OfSize(17, FontWeight.Regular).WithStops(
+    private static readonly TypeStyle Body = new TypeStyle(17, 22, FontWeight.Regular, 0, TypeScaling.Platform).WithStops(
         new(14f / 17, 14, 19), new(15f / 17, 15, 20), new(16f / 17, 16, 21), new(1, 17, 22),
         new(19f / 17, 19, 24), new(21f / 17, 21, 26), new(23f / 17, 23, 29), new(28f / 17, 28, 34),
         new(33f / 17, 33, 40), new(40f / 17, 40, 48), new(47f / 17, 47, 56), new(53f / 17, 53, 62));
@@ -152,7 +152,7 @@ public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
 }
 ```
 
-`WithStops` tira o tamanho e a caixa de linha do estilo da parada no fator 1, e uma tabela sem essa parada é recusada. Também é recusada uma cujos fatores não sobem estritamente, ou cujos tamanhos ou caixas de linha diminuem. `WithSize` escala a tabela junto com o tamanho, e `WithFluidSize` recusa um estilo que cresce por paradas. Um papel que precisa ser o Body da Apple declara a tabela: num iPhone no maior tamanho de acessibilidade, `Platform` põe um texto de 17 em 48, onde o Body da Apple é 53.
+`WithStops` tira o tamanho e a caixa de linha do estilo da parada no fator 1, e uma tabela sem essa parada é recusada. Também é recusada uma cujos fatores não sobem estritamente, ou cujos tamanhos ou caixas de linha diminuem. `WithSize` é como se redimensiona um estilo desses: ele escala a tabela junto com o tamanho, enquanto `with { Size = … }` deixa a tabela como estava. `WithFluidSize` recusa um estilo que cresce por paradas. Um crescimento é no máximo 2, e `TypeStyle.OfSize` recebe o `scaling` sem valor padrão, então cada chamada diz como o seu estilo cresce. Um papel que precisa ser o Body da Apple declara a tabela: num iPhone no maior tamanho de acessibilidade, `Platform` põe um texto de 17 em 48, onde o Body da Apple é 53.
 
 `ScaledSize`, `ScaledLineHeight` e `ScaledTracking` recebem o `TypeScale` do frame e são a única resolução pela qual todo alvo dimensiona o texto. Calculam em precisão simples e não arredondam a nenhum degrau. Um tamanho que segue a janela cresce nas duas pontas, cada uma como o scaling do estilo faz crescer um tamanho desses dp, e o meio segue a janela (`AtWindow(windowWidth, typeScale)`). Os serviços de texto do Photon ainda não desenham o tracking (#2584).
 
@@ -162,7 +162,7 @@ public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
 
 A web escreve todo tamanho que um estilo define como função de um único comprimento, `var(--eq-rem)`, que a folha de estilos do tema declara como `1rem`: um produto para `Platform`, um `clamp()` para `Linear` e uma soma de rampas para `Stops`. A caixa de linha cresce junto, o browser calcula sem script, e o app não escreve nada.
 
-- **O tamanho de fonte do próprio browser** move todo texto, em qualquer browser.
+- **O tamanho de fonte do próprio browser** move todo texto, em qualquer browser. Um CSS do próprio app que muda o tamanho da raiz, como `html { font-size: 62.5% }`, leva junto todo texto do SDK, então deixe o tamanho da raiz como está.
 - **O tamanho de texto do sistema** chega à página onde o browser o oferece. O documento servido leva `<meta name="text-scale" content="scale">`, que o Chrome lê a partir do 146. Um Chrome mais antigo no Android o ignora.
 - **O Safari no iOS** tira a unidade do estilo Body do sistema: sob uma regra que vale só no iOS, o body usa `font: -apple-system-body` e a raiz fica em 16px. Por isso, num iPhone, um texto que não declara tamanho próprio tem 17px no tamanho de texto padrão, e `em` o acompanha, enquanto `rem` não se move.
 - **Firefox e Safari no desktop** não oferecem como ler o tamanho de texto do sistema, então a página segue só o tamanho de fonte do browser.

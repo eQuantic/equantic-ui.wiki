@@ -43,6 +43,9 @@ se valeu a pena atualizar.
   para os seus componentes, e uma lista com a chave do que mostra mantém o elemento de cada item, o seu foco e o seu
   estado quando uma reconstrução a reordena, na web e no Photon ([Toda fábrica recebe uma chave](DeclarativeSurface-pt-BR#toda-fábrica-recebe-uma-chave)). (#2500)
 - **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
+- **Um atalho com Option responde no Mac:** `Shortcut(child, new KeyChord("c", KeyModifiers.Command | KeyModifiers.Alt), Copy)`
+  responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
+  caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. (#2629)
 
 ### Os `children` de um contêiner passados por posição chegam a `key`
 
@@ -362,6 +365,19 @@ Um app no `MaterialTheme` vê quatro cores claras mudarem: `on-primary-container
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 O `EqJson` escrevia todo `ColorToken` com `MoreLight` e `MoreDark`, iguais às pernas Standard quando o token não declarava nenhuma, e o navegador lia a presença delas como um token que muda no nível de contraste elevado, então um token que uma Server Action devolvia se hidratava numa classe que o servidor nunca escreveu. Um token agora cruza com essas pernas só quando `DiffersAtMore`; código que comparava o JSON de um token com as pernas presentes compara o novo formato.
+
+### O `HandleKey` de uma superfície de código recebe a tecla que o Option mudou
+
+Um tipo do próprio app que implementa `ICodeSurfaceModel` recebe mais um argumento em `HandleKey`, a tecla pressionada
+quando o Option mudou o caractere que ela escreve, ou null (#2629). Um que não tem atalho de Option com uma letra o ignora:
+
+```csharp
+public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard,
+    string? unmodified = null)
+// antes: HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard)
+```
+
+Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
 
 ---
 

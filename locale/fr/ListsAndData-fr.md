@@ -113,7 +113,76 @@ La vue ne reconstruit que lorsque la plage construite d'un sliver bouge, celle d
 
 `ListView` est un `CustomScrollView` d'un seul `SliverList`.
 
-La différence avec Flutter : le protocole s'exécute dans la passe de build de la vue de défilement, à partir du décalage et du viewport que rapporte le frame réalisé, pas dans le layout. Une liste dont les éléments se mesurent eux-mêmes n'est pas prise en charge. Les grilles et les boîtes viennent ensuite.
+La différence avec Flutter : le protocole s'exécute dans la passe de build de la vue de défilement, à partir du décalage et du viewport que rapporte le frame réalisé, pas dans le layout. Une liste dont les éléments se mesurent eux-mêmes n'est pas prise en charge. Les boîtes viennent ensuite.
+
+### La largeur que reçoit un sliver
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverConstraints.CrossAxisExtent.get -> float" src="src/eQuantic.UI.Components" -->
+
+`SliverConstraints` porte `CrossAxisExtent` comme dernier membre : la largeur, à travers l'axe de défilement, dans laquelle la vue dispose le contenu, c'est-à-dire la place à l'intérieur du scroller, sans la barre de défilement qui prend de la place. Un sliver qui en contient d'autres leur remet la sienne, `constraints.CrossAxisExtent`.
+
+## SliverGrid : une grille qui ne construit que les lignes en vue
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverGrid" src="src/eQuantic.UI.Components" -->
+
+`SliverGrid(count, gridDelegate, itemBuilder)` est une grille de `count` carreaux d'une seule taille dans un `CustomScrollView`, à côté d'autres slivers. Elle ne construit que les lignes en vue et dans le cache qui les entoure, de sorte que dix mille carreaux coûtent les lignes qu'une personne peut voir, là où un `Grid` garde un nœud pour chaque carreau qu'il reçoit. Le delegate dit combien il y a de colonnes et quelle est la taille d'un carreau. Le builder crée le carreau d'un index et n'est appelé que pour les index des lignes en cours de construction. Elle s'écrit avec `new`, comme les autres slivers.
+
+```csharp
+// A list, then a grid of photos: each builds only what is in view.
+CustomScrollView(
+    slivers:
+    [
+        new SliverList(count: recent.Count, itemBuilder: i => RecentRow(recent[i]), itemExtent: 56),
+        new SliverGrid(photos.Count,
+            new SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 200, mainAxisSpacing: 8,
+                crossAxisSpacing: 8, childAspectRatio: 4f / 3),
+            i => PhotoTile(photos[i])),
+    ],
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)
+```
+
+Deux delegates, nommés comme ceux de Flutter, répondent pour les colonnes :
+
+| Delegate | Colonnes |
+|---|---|
+| `SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount, …)` | autant, qui se partagent la largeur |
+| `SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent, …)` | le moins qui garde chaque carreau pas plus large que le maximum, et au moins une |
+
+```csharp
+// Three columns sharing the width, square tiles, 8 points between them.
+new SliverGrid(icons.Count,
+    new SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 8, crossAxisSpacing: 8),
+    i => IconTile(icons[i]))
+```
+
+Tous deux reçoivent, après le premier argument, `mainAxisSpacing` et `crossAxisSpacing` (les points entre deux lignes et entre deux colonnes, 0 par défaut), `childAspectRatio` (la largeur d'un carreau sur sa hauteur, 1 par défaut) et `mainAxisExtent` (la hauteur d'un carreau, qui l'emporte sur le rapport lorsqu'elle est donnée, `null` par défaut). Un nombre inférieur à un, un espacement négatif ou non fini, un rapport inférieur ou égal à zéro, une étendue négative et un maximum inférieur ou égal à zéro lèvent une exception là où ils sont écrits, et un `count` négatif aussi.
+
+**Le carreau.** Les colonnes se partagent ce que les espacements laissent de la largeur. Avec `n` colonnes, `W` points de large et `s` points entre deux colonnes, un carreau mesure `(W − (n − 1)s) / n` de large, et autant de haut que `mainAxisExtent`, ou que sa largeur sur `childAspectRatio`. Le delegate d'étendue maximale prend `n = max(1, ceil((W + s) / (M + s)))`, avec `M` le maximum, le moins de colonnes dont le carreau n'est pas plus large que `M` : sur 630 points, avec un maximum de 200 et 10 points entre deux colonnes, il dessine quatre colonnes de 150. Chaque carreau a exactement cette taille, quoi que le builder renvoie.
+
+**La fenêtre.** Une fenêtre est faite de lignes entières, du premier carreau de la première ligne à portée au dernier de la dernière, si bien qu'un défilement ne déplace jamais un carreau vers une autre colonne. L'étendue de défilement de la grille est celle de toutes les lignes, donc la barre mesure la grille entière, et la vue ne reconstruit que lorsque les lignes qu'elle construit changent.
+
+**La largeur.** Compter les colonnes demande la largeur dans laquelle la vue les dispose, `SliverConstraints.CrossAxisExtent`. La vue rapporte la taille de son viewport dès qu'elle est connue, et jusque-là l'étendue est le `Width` fixe de la vue, sinon 800 points : la première fenêtre est construite contre cela, une page servie avant que le navigateur ait rien mesuré comprise, et le client corrige le nombre à son premier frame.
+
+**Un delegate à vous.** Dérivez de `SliverGridDelegate` et répondez un `SliverGridLayout` à partir des contraintes et du contexte. Il est consulté à chaque layout de la grille, et tourne sur chaque cible comme les deux ci-dessus. Un layout sans aucune colonne, ou dont le pas est plus court que le carreau, est refusé en disant ce que le delegate a répondu : comptez donc au moins une colonne, si étroite que soit la vue :
+
+```csharp
+// A delegate of its own: two columns on a narrow view, four on a wide one.
+public sealed class ByBreakpoint : SliverGridDelegate
+{
+    public override SliverGridLayout GetLayout(SliverConstraints constraints, SliverContext context)
+    {
+        var columns = constraints.CrossAxisExtent < 600 ? 2 : 4;
+        var tile = Math.Max(0, constraints.CrossAxisExtent - 8 * (columns - 1)) / columns;
+        return new SliverGridLayout(columns, MainAxisStride: tile + 8, CrossAxisStride: tile + 8,
+            ChildMainAxisExtent: tile, ChildCrossAxisExtent: tile);
+    }
+}
+```
+
+**De droite à gauche.** Le web commence une ligne au début de la lecture. Photon dessine chaque ligne depuis la gauche, comme tout son layout jusqu'à [#197](https://github.com/eQuantic/equantic-ui/issues/197).
+
+Les différences avec Flutter. Le delegate d'étendue maximale compte `ceil((W + s) / (M + s))` colonnes, là où Flutter 3.50.3 compte `ceil(W / (M + s))` et ne borne rien : dans le dernier espacement sous chaque multiple de `M + s`, le multiple compris, Flutter dessine des carreaux plus larges que le maximum que son nom déclare, et dans le cas de 630 points ci-dessus il dessine trois colonnes de 203,33. Sans espacement, les deux comptes n'en font qu'un. Et, comme pour tout sliver, la fenêtre se trouve dans la passe de build de la vue de défilement, pas dans le layout.
 
 ## SliverPersistentHeader, SliverMainAxisGroup et SliverAppBar : des en-têtes qui s'épinglent et se réduisent
 

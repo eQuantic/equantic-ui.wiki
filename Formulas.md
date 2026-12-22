@@ -102,7 +102,7 @@ Each answers what Excel answers. A workbook that Excel for the web calculated an
 tests, and the few rows where the engine differs are listed there with the reason.
 
 **Conditions.** A criterion is written as in Excel: a value (`"pending"`, `10`), a comparison (`">=10"`, `"<>"&A1`) or a
-pattern, where `?` is one character, `*` any run of them and `~` before one of the three takes it as it is. Text is compared without
+pattern, where `?` is one character, `*` any run of them and `~` takes the character after it as it is. Text is compared without
 regard to case.
 
 **Dates.** A date is Excel's serial, the days since the start of 1900, so `=DATE(2024,1,31)+1` is the next day and
@@ -130,8 +130,8 @@ computed for each cell of it, with nothing to confirm by a special key:
 Nothing spills: a formula writes its own cell and no other. Anywhere else a range stands for the cell of it on the
 formula's own row or column, so `=LEN(A1:A3)` in D2 is the length of A2.
 
-**Limits.** A text longer than the 32 767 characters a cell holds is `#VALUE!`, whatever joined it, and a date a formula
-takes past 31 December 9999, or before the calendar's first day, is shown as `####`, as in Excel. An argument computed
+**Limits.** A text longer than the 32 767 characters a cell holds is cut there by `&` and `CONCATENATE`, and is `#VALUE!` from
+every other function. A date a formula takes past 31 December 9999, or before the calendar's first day, is shown as `####`, as in Excel. An argument computed
 cell by cell over more than 4 194 304 cells is `#NUM!`.
 
 ## An app's own function
@@ -253,6 +253,13 @@ reader. Cells after the cycle compute from that 0. Giving a cell of the cycle a 
 them and clears the report.
 
 Moving onto a cell that holds a formula, a screen reader hears the value the cell shows, as Excel's narrator reads it, and the formula itself is in the formula bar.
+
+### Only what a formula reads makes a cycle
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+A formula may name its own cell in a branch it does not take, as it may in Excel: `=IF(C1="",0,B1+1)` in B1 is 0 while C1
+is empty, and nothing is reported. B1 is a circular reference from the step in which the formula reads it.
 
 ## Recalculation
 

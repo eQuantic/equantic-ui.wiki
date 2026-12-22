@@ -106,7 +106,7 @@ Chacune répond ce que répond Excel. Un classeur qu'Excel pour le web a calcul�
 moteur, et les quelques lignes où le moteur diffère y sont notées avec la raison.
 
 **Conditions.** Un critère s'écrit comme dans Excel : une valeur (`"pending"`, `10`), une comparaison (`">=10"`, `"<>"&A1`) ou
-un motif, où `?` est un caractère, `*` n'importe quelle suite de caractères et `~` devant l'un des trois le prend tel quel. Les textes se
+un motif, où `?` est un caractère, `*` n'importe quelle suite de caractères et `~` prend tel quel le caractère qui le suit. Les textes se
 comparent sans tenir compte de la casse.
 
 **Dates.** Une date est le numéro de série d'Excel, les jours depuis le début de 1900, donc `=DATE(2024,1,31)+1` est le
@@ -134,8 +134,8 @@ plage est calculé pour chacune de ses cellules, sans touche spéciale pour vali
 Rien ne déborde : une formule écrit sa propre cellule et aucune autre. Partout ailleurs, une plage vaut pour sa cellule sur la
 ligne ou la colonne de la formule elle-même, donc `=LEN(A1:A3)` en D2 est la longueur de A2.
 
-**Limites.** Un texte plus long que les 32 767 caractères que contient une cellule est `#VALUE!`, quoi qui l'ait assemblé, et une
-date qu'une formule mène au-delà du 31 décembre 9999, ou avant le premier jour du calendrier, s'affiche `####`, comme dans Excel.
+**Limites.** `&` et `CONCATENATE` coupent là un texte plus long que les 32 767 caractères que contient une cellule, et toute autre
+fonction répond `#VALUE!`. Une date qu'une formule mène au-delà du 31 décembre 9999, ou avant le premier jour du calendrier, s'affiche `####`, comme dans Excel.
 Un argument calculé cellule par cellule sur plus de 4 194 304 cellules est `#NUM!`.
 
 ## La fonction propre d'une app
@@ -260,6 +260,13 @@ Les cellules après le cycle calculent à partir de ce 0. Donner à une cellule 
 recalcule et efface le signalement.
 
 En se déplaçant sur une cellule qui contient une formule, un lecteur d'écran entend la valeur que la cellule affiche, comme le narrateur d'Excel la lit, et la formule elle-même est dans la barre de formule.
+
+### Seul ce qu'une formule lit forme un cycle
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+Une formule peut nommer sa propre cellule dans une branche qu'elle ne prend pas, comme dans Excel : `=IF(C1="",0,B1+1)` en B1
+vaut 0 tant que C1 est vide, et rien n'est signalé. B1 est une référence circulaire à partir de l'étape où la formule la lit.
 
 ## Recalcul
 

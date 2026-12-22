@@ -633,6 +633,22 @@ não quebra uma linha na borda da vista até chegarem as linhas com quebra. As
 suítes de controller, edição e componente dirigem a grade pelo host; o gêmeo transpilado roda os
 mesmos movimentos sob o vitest, mais specs de superfície web com eventos DOM de verdade.
 
+### Uma data ou uma hora nas formas que o Excel lê
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+Uma célula, um critério e uma função que recebe um texto leem uma data ou uma hora como o Excel, na ordem da cultura, com os
+nomes dos meses dela e as suas palavras para a manhã e a tarde:
+
+| digitado em `en-US` | guarda |
+|---|---|
+| `1/31/2024`, `2024-01-31`, `31 Jan 2024`, `January 31, 2024` | 31 de janeiro de 2024 |
+| `1/31/29`, `1/31/30` | 31 de janeiro de 2029, 31 de janeiro de 1930 |
+| `Jan 2024`, `1/2024` | 1º de janeiro de 2024 |
+| `1:30 PM`, `13:30` | uma e meia da tarde |
+| `25:00`, `0:90` | vinte e cinco horas, uma hora e meia |
+| `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | o texto digitado: sem vírgula, sem espaço, com o dia da semana |
+
 ### Copiar uma fórmula
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->

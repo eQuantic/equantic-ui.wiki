@@ -584,6 +584,23 @@ A cell's date is Excel's serial over its whole calendar, in which 1 January 1900
 1900 holds one less than it did, and every later date holds what it held. A date before 1900, which Excel has no serial
 for, stays the text that was typed. (#2212)
 
+### A date or a time is typed in the shapes Excel reads
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+A cell read what .NET's `DateTime.TryParse` reads, and reads what Excel does. A year of two digits is of 1930 to 2029, so
+`1/31/30` is in 1930 where it was in 2030, and `25:00` is a time where it was text. `1:30PM`, `January 31 2024` and
+`Wednesday, January 31, 2024`, which .NET takes and Excel does not, are text: write `1:30 PM` and `January 31, 2024`. Code that
+loads a sheet and holds the date itself writes it with `SetValue(cell, input, SheetValue.FromDate(date))`, which reads nothing
+([the shapes](ListsAndData#a-date-or-a-time-in-the-shapes-excel-reads)). (#2212)
+
+### A formula that names its own cell without reading it is calculated
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`=IF(TRUE,1,B1)` in B1 holds 1, as in Excel, where it held 0 and was reported as a circular reference
+([Formulas](Formulas#only-what-a-formula-reads-makes-a-cycle)). An app writes nothing for it. (#2212)
+
 ### `ListDetail`'s titles are builders, in its constructor
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->

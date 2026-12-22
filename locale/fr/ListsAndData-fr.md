@@ -652,6 +652,22 @@ figés ; l'éditeur ne coupe pas une ligne au bord de la vue avant l'arrivée de
 jumeau transpilé joue les mêmes mouvements sous vitest, plus des spécifications de surface web avec
 de vrais événements DOM.
 
+### Une date ou une heure dans les formes qu'Excel lit
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+Une cellule, un critère et une fonction qui reçoit un texte lisent une date ou une heure comme Excel, dans l'ordre de la
+culture, avec les noms de ses mois et ses mots pour le matin et l'après-midi :
+
+| saisi en `en-US` | contient |
+|---|---|
+| `1/31/2024`, `2024-01-31`, `31 Jan 2024`, `January 31, 2024` | le 31 janvier 2024 |
+| `1/31/29`, `1/31/30` | le 31 janvier 2029, le 31 janvier 1930 |
+| `Jan 2024`, `1/2024` | le 1er janvier 2024 |
+| `1:30 PM`, `13:30` | une heure et demie de l'après-midi |
+| `25:00`, `0:90` | vingt-cinq heures, une heure et demie |
+| `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | le texte saisi : sans virgule, sans espace, avec le jour de la semaine |
+
 ### Copier une formule
 
 *Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->

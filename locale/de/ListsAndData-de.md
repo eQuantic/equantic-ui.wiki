@@ -658,6 +658,22 @@ Die Suiten für Controller, Editieren und Komponente treiben das Gitter durch de
 transpilierte Zwilling spielt dieselben Züge unter vitest, dazu Web-Flächen-Spezifikationen mit
 echten DOM-Events.
 
+### Ein Datum oder eine Uhrzeit in den Formen, die Excel liest
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+Eine Zelle, ein Kriterium und eine Funktion, die einen Text nimmt, lesen ein Datum oder eine Uhrzeit wie Excel, in der
+Reihenfolge der Kultur, mit den Namen ihrer Monate und ihren Wörtern für Vormittag und Nachmittag:
+
+| getippt in `en-US` | hält |
+|---|---|
+| `1/31/2024`, `2024-01-31`, `31 Jan 2024`, `January 31, 2024` | den 31. Januar 2024 |
+| `1/31/29`, `1/31/30` | den 31. Januar 2029, den 31. Januar 1930 |
+| `Jan 2024`, `1/2024` | den 1. Januar 2024 |
+| `1:30 PM`, `13:30` | halb zwei am Nachmittag |
+| `25:00`, `0:90` | fünfundzwanzig Stunden, eineinhalb Stunden |
+| `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | den getippten Text: ohne Komma, ohne Leerzeichen, mit dem Wochentag |
+
 ### Eine Formel kopieren
 
 *Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->

@@ -104,7 +104,7 @@ Cada una responde lo que responde Excel. Un libro que Excel para la web calculó
 del motor, y las pocas filas en que el motor difiere están anotadas allí con el motivo.
 
 **Condiciones.** Un criterio se escribe como en Excel: un valor (`"pending"`, `10`), una comparación (`">=10"`, `"<>"&A1`) o
-un patrón, donde `?` es un carácter, `*` cualquier serie de ellos y `~` delante de uno de los tres lo toma tal cual. Los textos se comparan
+un patrón, donde `?` es un carácter, `*` cualquier serie de ellos y `~` toma tal cual el carácter que le sigue. Los textos se comparan
 sin distinguir mayúsculas.
 
 **Fechas.** Una fecha es el número de serie de Excel, los días desde el comienzo de 1900, así que `=DATE(2024,1,31)+1` es el
@@ -132,9 +132,9 @@ calcula para cada celda de él, sin ninguna tecla especial para confirmar:
 Nada se desborda: una fórmula escribe su propia celda y ninguna otra. En cualquier otro sitio un rango vale por la celda de
 él en la fila o la columna de la propia fórmula, así que `=LEN(A1:A3)` en D2 es la longitud de A2.
 
-**Límites.** Un texto más largo que los 32 767 caracteres que guarda una celda es `#VALUE!`, lo haya unido lo que lo haya unido,
-y una fecha que una fórmula lleva más allá del 31 de diciembre de 9999, o antes del primer día del calendario, se muestra como
-`####`, igual que en Excel. Un argumento calculado celda por celda sobre más de 4 194 304 celdas es `#NUM!`.
+**Límites.** `&` y `CONCATENATE` cortan ahí un texto más largo que los 32 767 caracteres que guarda una celda, y toda otra
+función responde `#VALUE!`. Una fecha que una fórmula lleva más allá del 31 de diciembre de 9999, o antes del primer día del
+calendario, se muestra como `####`, igual que en Excel. Un argumento calculado celda por celda sobre más de 4 194 304 celdas es `#NUM!`.
 
 ## La función propia de una app
 
@@ -255,6 +255,13 @@ Las celdas posteriores al ciclo calculan a partir de ese 0. Dar a una celda del 
 y borra el aviso.
 
 Al moverse a una celda que guarda una fórmula, un lector de pantalla oye el valor que la celda muestra, como lo lee el narrador de Excel, y la fórmula misma está en la barra de fórmulas.
+
+### Solo lo que una fórmula lee forma un ciclo
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+Una fórmula puede nombrar su propia celda en una rama que no toma, igual que en Excel: `=IF(C1="",0,B1+1)` en B1 es 0 mientras
+C1 está vacía, y no se avisa de nada. B1 es una referencia circular desde el paso en que la fórmula la lee.
 
 ## Recálculo
 

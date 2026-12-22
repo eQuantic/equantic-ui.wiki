@@ -624,6 +624,22 @@ wrap a line at the view's edge until wrapping rows come. Controller, editing and
 component suites drive the grid through the host; the transpiled twin runs the same moves under
 vitest, plus web-surface specs with real DOM events.
 
+### A date or a time in the shapes Excel reads
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+A cell, a criterion and a function that takes a text read a date or a time as Excel does, in the culture's order, with its
+months' names and its words for the morning and the afternoon:
+
+| typed in `en-US` | holds |
+|---|---|
+| `1/31/2024`, `2024-01-31`, `31 Jan 2024`, `January 31, 2024` | 31 January 2024 |
+| `1/31/29`, `1/31/30` | 31 January 2029, 31 January 1930 |
+| `Jan 2024`, `1/2024` | 1 January 2024 |
+| `1:30 PM`, `13:30` | half past one in the afternoon |
+| `25:00`, `0:90` | twenty-five hours, an hour and a half |
+| `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | the text typed: no comma, no space, a day of the week |
+
 ### Copying a formula
 
 *Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->

@@ -102,7 +102,7 @@ Cada uma responde o que o Excel responde. Uma pasta de trabalho que o Excel para
 dos testes do motor, e as poucas linhas em que o motor difere estão listadas ali com o motivo.
 
 **Condições.** Um critério se escreve como no Excel: um valor (`"pending"`, `10`), uma comparação (`">=10"`, `"<>"&A1`) ou
-um padrão, em que `?` é um caractere, `*` qualquer sequência deles e `~` antes de um dos três o toma como está. Textos se comparam sem
+um padrão, em que `?` é um caractere, `*` qualquer sequência deles e `~` toma o caractere seguinte como está. Textos se comparam sem
 diferenciar maiúsculas.
 
 **Datas.** Uma data é o serial do Excel, os dias desde o início de 1900, então `=DATE(2024,1,31)+1` é o dia seguinte e
@@ -130,8 +130,8 @@ calculado para cada célula dele, sem nenhuma tecla especial para confirmar:
 Nada transborda: uma fórmula escreve a sua própria célula e nenhuma outra. Em qualquer outro lugar um intervalo vale pela
 célula dele na linha ou na coluna da própria fórmula, então `=LEN(A1:A3)` em D2 é o comprimento de A2.
 
-**Limites.** Um texto maior que os 32 767 caracteres que uma célula guarda é `#VALUE!`, seja o que for que o juntou, e uma data
-que uma fórmula leva para além de 31 de dezembro de 9999, ou para antes do primeiro dia do calendário, aparece como `####`, como
+**Limites.** Um texto maior que os 32 767 caracteres que uma célula guarda é cortado ali por `&` e `CONCATENATE`, e é `#VALUE!` em toda
+outra função. Uma data que uma fórmula leva para além de 31 de dezembro de 9999, ou para antes do primeiro dia do calendário, aparece como `####`, como
 no Excel. Um argumento calculado célula por célula sobre mais de 4 194 304 células é `#NUM!`.
 
 ## A função própria de um app
@@ -252,6 +252,13 @@ células depois do ciclo calculam a partir desse 0. Dar a uma célula do ciclo u
 o aviso.
 
 Ao mover-se para uma célula que guarda uma fórmula, um leitor de tela ouve o valor que a célula mostra, como o narrador do Excel o lê, e a própria fórmula está na barra de fórmulas.
+
+### Só o que uma fórmula lê forma um ciclo
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+Uma fórmula pode citar a própria célula num ramo que não toma, como no Excel: `=IF(C1="",0,B1+1)` em B1 é 0 enquanto C1 está
+vazia, e nada é avisado. B1 é uma referência circular a partir do passo em que a fórmula a lê.
 
 ## Recálculo
 

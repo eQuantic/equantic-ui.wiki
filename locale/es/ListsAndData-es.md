@@ -648,6 +648,22 @@ suites de controlador, de edición y de componente recorren la cuadrícula a tra
 transpilado corre los mismos movimientos bajo vitest, más especificaciones de superficie web con
 eventos de DOM reales.
 
+### Una fecha o una hora en las formas que lee Excel
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+Una celda, un criterio y una función que recibe un texto leen una fecha o una hora como Excel, en el orden de la cultura, con
+los nombres de sus meses y sus palabras para la mañana y la tarde:
+
+| escrito en `en-US` | guarda |
+|---|---|
+| `1/31/2024`, `2024-01-31`, `31 Jan 2024`, `January 31, 2024` | 31 de enero de 2024 |
+| `1/31/29`, `1/31/30` | 31 de enero de 2029, 31 de enero de 1930 |
+| `Jan 2024`, `1/2024` | 1 de enero de 2024 |
+| `1:30 PM`, `13:30` | la una y media de la tarde |
+| `25:00`, `0:90` | veinticinco horas, una hora y media |
+| `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | el texto escrito: sin coma, sin espacio, con el día de la semana |
+
 ### Copiar una fórmula
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->

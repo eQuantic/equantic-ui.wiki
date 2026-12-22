@@ -587,6 +587,23 @@ A data de uma célula é o serial do Excel em todo o calendário dele, em que 1�
 janeiro ou fevereiro de 1900 guarda um a menos do que guardava, e toda data posterior guarda o que guardava. Uma data
 anterior a 1900, para a qual o Excel não tem serial, continua sendo o texto digitado. (#2212)
 
+### Uma data ou uma hora é digitada nas formas que o Excel lê
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+Uma célula lia o que o `DateTime.TryParse` do .NET lê, e agora lê o que o Excel lê. Um ano de dois dígitos fica entre 1930 e
+2029, então `1/31/30` está em 1930 onde estava em 2030, e `25:00` é uma hora onde era texto. `1:30PM`, `January 31 2024` e
+`Wednesday, January 31, 2024`, que o .NET aceita e o Excel não, são texto: escreva `1:30 PM` e `January 31, 2024`. O código que
+carrega uma planilha e já tem a data a escreve com `SetValue(cell, input, SheetValue.FromDate(date))`, que não lê nada
+([as formas](ListsAndData-pt-BR#uma-data-ou-uma-hora-nas-formas-que-o-excel-lê)). (#2212)
+
+### Uma fórmula que cita a própria célula sem a ler é calculada
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`=IF(TRUE,1,B1)` em B1 guarda 1, como no Excel, onde guardava 0 e era avisada como referência circular
+([Fórmulas](Formulas-pt-BR#só-o-que-uma-fórmula-lê-forma-um-ciclo)). Um app não escreve nada por isso. (#2212)
+
 ### Os títulos de `ListDetail` são builders, no seu construtor
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->

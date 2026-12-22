@@ -105,7 +105,7 @@ Jede antwortet, was Excel antwortet. Eine Arbeitsmappe, die Excel für das Web b
 der Tests der Engine, und die wenigen Zeilen, in denen die Engine abweicht, stehen dort mit dem Grund.
 
 **Bedingungen.** Ein Kriterium schreibt man wie in Excel: ein Wert (`"pending"`, `10`), ein Vergleich (`">=10"`, `"<>"&A1`)
-oder ein Muster, in dem `?` ein Zeichen ist, `*` jede Folge davon und `~` vor einem der drei es nimmt, wie es ist. Texte werden ohne
+oder ein Muster, in dem `?` ein Zeichen ist, `*` jede Folge davon und `~` das Zeichen danach nimmt, wie es ist. Texte werden ohne
 Unterschied von Groß- und Kleinschreibung verglichen.
 
 **Datumswerte.** Ein Datum ist Excels fortlaufende Zahl, die Tage seit Anfang 1900, also ist `=DATE(2024,1,31)+1` der nächste
@@ -133,9 +133,9 @@ Bereich für jede seiner Zellen berechnet, ohne eine besondere Taste zum Bestät
 Nichts läuft über: Eine Formel schreibt ihre eigene Zelle und keine andere. Überall sonst steht ein Bereich für seine Zelle in
 der Zeile oder Spalte der Formel selbst, also ist `=LEN(A1:A3)` in D2 die Länge von A2.
 
-**Grenzen.** Ein Text, der länger ist als die 32 767 Zeichen, die eine Zelle hält, ist `#VALUE!`, was auch immer ihn verkettet
-hat, und ein Datum, das eine Formel über den 31. Dezember 9999 hinaus oder vor den ersten Tag des Kalenders bringt, wird wie in
-Excel als `####` angezeigt. Ein Argument, das Zelle für Zelle über mehr als 4 194 304 Zellen berechnet wird, ist `#NUM!`.
+**Grenzen.** `&` und `CONCATENATE` schneiden einen Text nach den 32 767 Zeichen ab, die eine Zelle hält, und jede andere Funktion
+antwortet `#VALUE!`. Ein Datum, das eine Formel über den 31. Dezember 9999 hinaus oder vor den ersten Tag des Kalenders bringt,
+wird wie in Excel als `####` angezeigt. Ein Argument, das Zelle für Zelle über mehr als 4 194 304 Zellen berechnet wird, ist `#NUM!`.
 
 ## Die eigene Funktion einer App
 
@@ -258,6 +258,13 @@ einmal an. Zellen nach dem Zyklus rechnen von dieser 0 aus. Gibt man einer Zelle
 werden sie neu berechnet und die Meldung verschwindet.
 
 Beim Wechsel auf eine Zelle mit einer Formel hört ein Screenreader den Wert, den die Zelle zeigt, wie Excels Sprachausgabe ihn liest, und die Formel selbst steht in der Bearbeitungsleiste.
+
+### Nur was eine Formel liest, bildet einen Zyklus
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+Eine Formel darf ihre eigene Zelle in einem Zweig nennen, den sie nicht nimmt, wie in Excel: `=IF(C1="",0,B1+1)` in B1 ist 0,
+solange C1 leer ist, und nichts wird gemeldet. B1 ist ein Zirkelbezug ab dem Schritt, in dem die Formel sie liest.
 
 ## Neuberechnung
 

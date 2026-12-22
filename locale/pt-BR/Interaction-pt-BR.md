@@ -437,6 +437,10 @@ e uma palavra, ou um logo com rótulo, é UM só título. A web escreve um `h2` 
 fraseado (texto, seus trechos, um glifo ou imagem em linha) e uma `div` com `role="heading"` e `aria-level` quando ele
 contém uma caixa; o Photon escreve um texto estático com esse nível de título.
 
+Um título que não diz nada não é título em nenhum alvo: um vazio, um só de espaços ou um feito apenas de controles, como um
+seletor de conta. Dê um nome a um título assim com `Semantics` ou `Group` e o seu `Label`, e esse nome é o título. Um texto
+com um link dentro nomeia o título com todas as suas palavras, e o link continua uma parada depois dele.
+
 ### Uma parte nomeia ou descreve o que está ao seu lado
 
 *Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->

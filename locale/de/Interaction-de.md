@@ -463,6 +463,11 @@ das Kind nur zu Fließtext-Inhalt wird (Text, seine Läufe, eine Inline-Glyphe o
 `role="heading"` und `aria-level`, wenn es eine Box enthält; Photon schreibt einen statischen Text mit dieser
 Überschriftenebene.
 
+Ein Titel, der nichts sagt, ist auf keinem Ziel eine Überschrift: ein leerer, einer aus Leerzeichen oder einer, der nur aus
+Bedienelementen besteht, etwa ein Kontowechsler. Geben Sie einem solchen Titel mit `Semantics` oder `Group` und dessen
+`Label` einen Namen, dann ist dieser Name die Überschrift. Ein Text mit einem Link darin benennt die Überschrift mit all
+seinen Wörtern, und der Link bleibt ein eigener Halt danach.
+
 ### Ein Teil benennt oder beschreibt, was neben ihm steht
 
 *Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->

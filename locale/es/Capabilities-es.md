@@ -689,19 +689,32 @@ que no dice nada.
   persona a los ajustes en su lugar.
 - La plataforma también puede reportar una restricción que el usuario no puede levantar en absoluto.
 
-En nativo, los textos que el sistema operativo muestra en el aviso vienen del ensamblado:
+En nativo, los textos que el sistema operativo muestra en el aviso vienen del builder, en `Program.cs`:
 
 ```csharp
-[assembly: PhotonCapability("camera", "Scan a barcode to add an item.")]
+builder.Capabilities.UseCamera("Scan a barcode to add an item.");
 ```
 
 El build los lee hacia el manifiesto de la plataforma (`Info.plist`, el manifiesto de Android), así
-que la razón que lee un usuario se enuncia una vez, en la aplicación, junto al código que la
-necesita.
+que la razón que lee un usuario se enuncia una vez, en la aplicación. Tiene que ser una constante.
 
 > **Cruza por NOMBRE, nunca por ordinal.** El manifiesto compara la cadena de la capacidad. Por
 > ordinal, un valor insertado en medio de un enum convertiría Location en Motion en un manifiesto
 > publicado: el build en verde, y la aplicación pidiendo el permiso equivocado.
+
+### El estado de la red no pregunta a nadie
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+
+`INetworkStatus` necesita un permiso en Android, que lo concede al instalar la app y no lo muestra a nadie. Por eso su
+método no recibe ninguna razón:
+
+```csharp
+builder.Capabilities.UseNetworkStatus();   // sin razón: nadie llega a ver una
+```
+
+Sin la línea, Android rechaza la primera lectura del estado de la red. Un iPhone, un Mac y Windows no piden nada, y la
+línea no cambia nada en ellos.
 
 ### Una capacidad espera a su API
 

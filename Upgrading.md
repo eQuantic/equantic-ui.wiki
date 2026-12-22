@@ -45,6 +45,12 @@ whether the upgrade was worth taking.
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
+- **An iPhone app with an Info.plist of its own keeps the schemes of both:** the ones its file lists and the ones it
+  declares in C# reach the phone together, each once, and so do the schemes it asks about
+  ([Photon](Photon#an-iphone-app-that-has-an-infoplist-of-its-own)). (#2658)
+- **An Android app that reads the network's state says so in one line:** `builder.Capabilities.UseNetworkStatus()` stopped
+  the app as it started and asked Android for nothing, and now does its job
+  ([Capabilities](Capabilities#the-networks-state-asks-nobody)). (#2689)
 
 ### A container's `children` passed by position reaches `key`
 
@@ -387,6 +393,12 @@ answers it. A build that treats warnings as errors fails on the line until then.
 The build now reads that guard for every fact on `builder.Bundle`, URL schemes included. A line under
 `if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
 need it. (#878)
+
+### The orientations an iPhone app's Info.plist lists take effect
+
+The SDK's portrait replaced the orientations an app's own Info.plist lists, so an app that listed the landscape ones was
+built upright only. Its list is now the one the phone reads, and the app turns. An app that is to stay upright takes
+`UISupportedInterfaceOrientations` out of its file. (#2658)
 
 ---
 

@@ -558,6 +558,26 @@ Tres claves vienen del archivo del proyecto y quedan fuera cuando se declaran po
 que declara por su nombre una de ellas, o una clave que solo un Mac lee, es un aviso en el build de un iPhone
 ([`EQ3009`](Diagnostics-es)), que la misma guarda resuelve.
 
+### Una app de iPhone que tiene un Info.plist propio
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+Ninguna app necesita uno. Donde lo hay, por ejemplo para un paquete de inicio de sesión que pide su propio esquema, cuenta
+junto a lo que la app declara en C#:
+
+```csharp
+builder.Bundle.UrlScheme("acme");          // acme:// opens the app, beside the scheme its file lists
+builder.Workspace.OpensMail();             // asked about once, whichever side says it
+```
+
+- Los esquemas a los que la app responde, los esquemas por los que pregunta y lo que el dispositivo debe tener reúnen los
+  de ambos lados, cada uno una vez.
+- Las orientaciones que lista el archivo sustituyen el retrato del SDK, porque una lista así dice hacia dónde no gira la app.
+- Una clave de un solo valor tiene una sola respuesta: un dato declarado por su nombre en C# gana al del archivo, y la frase
+  del archivo para un permiso gana a la que está en C#.
+
+El manifiesto parcial de un paquete cuenta como el archivo de la app.
+
 ### Notarización y una imagen de disco
 
 Apple escaneando la app firmada y emitiendo un ticket, sin el cual una app descargada se rechaza con

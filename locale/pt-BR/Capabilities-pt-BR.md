@@ -659,18 +659,32 @@ nenhum dos dois: o `Transition` de um estilo o anima.
   isso, então um botão que repergunta é um botão que não faz nada; mande a pessoa para os ajustes.
 - A plataforma também pode reportar uma restrição que o usuário não consegue levantar de jeito nenhum.
 
-No nativo, os textos que o SO mostra no prompt vêm do assembly:
+No nativo, os textos que o SO mostra no prompt vêm do builder, no `Program.cs`:
 
 ```csharp
-[assembly: PhotonCapability("camera", "Escaneie um código de barras para adicionar um item.")]
+builder.Capabilities.UseCamera("Escaneie um código de barras para adicionar um item.");
 ```
 
 O build lê isso para o manifesto da plataforma (`Info.plist`, o manifesto do Android), então a razão
-que o usuário lê é declarada uma vez, no app, ao lado do código que precisa dela.
+que o usuário lê é declarada uma vez, no app. Ela precisa ser uma constante.
 
 > **Cruza por NOME, nunca por ordinal.** O manifesto casa pela string da capacidade. Por ordinal, um
 > valor inserido no meio de um enum transformaria Location em Motion num manifesto publicado: o build
 > verde, e o app pedindo a permissão errada.
+
+### O estado da rede não pergunta a ninguém
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+
+O `INetworkStatus` precisa de uma permissão no Android, que a concede na instalação do app e não a mostra a ninguém. Por
+isso o método não recebe motivo:
+
+```csharp
+builder.Capabilities.UseNetworkStatus();   // sem motivo: ninguém chega a ver um
+```
+
+Sem a linha, o Android recusa a primeira leitura do estado da rede. Um iPhone, um Mac e o Windows não pedem nada, e a
+linha não muda nada neles.
 
 ### Uma capacidade espera a sua API
 

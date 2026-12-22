@@ -565,6 +565,27 @@ Trois clés viennent du fichier du projet et restent dehors quand elles sont dé
 (`AssemblyName`). Une ligne qui déclare par son nom l'une d'elles, ou une clé que seul un Mac lit, est un avertissement
 dans le build d'un iPhone ([`EQ3009`](Diagnostics-fr)), que la même garde résout.
 
+### Une app iPhone qui a son propre Info.plist
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+Aucune app n'a besoin d'en avoir un. Là où il y en a un, pour un paquet de connexion qui demande son propre schéma par
+exemple, il compte à côté de ce que l'app déclare en C# :
+
+```csharp
+builder.Bundle.UrlScheme("acme");          // acme:// opens the app, beside the scheme its file lists
+builder.Workspace.OpensMail();             // asked about once, whichever side says it
+```
+
+- Les schémas auxquels l'app répond, ceux sur lesquels elle interroge le système et ce que l'appareil doit avoir
+  réunissent ceux des deux côtés, chacun une fois.
+- Les orientations que liste le fichier remplacent le portrait du SDK, car une telle liste dit de quel côté l'app ne tourne
+  pas.
+- Une clé à valeur unique a une seule réponse : un fait déclaré par son nom en C# l'emporte sur celui du fichier, et la
+  phrase du fichier pour une permission l'emporte sur celle qui est en C#.
+
+Le manifeste partiel d'un paquet compte comme le fichier de l'app.
+
 ### La notarisation et une image disque
 
 Apple scannant l'app signée et émettant un ticket, sans lequel une app téléchargée est refusée avec

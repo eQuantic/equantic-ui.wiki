@@ -46,6 +46,12 @@ se valeu a pena atualizar.
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
   declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
+- **Um app de iPhone com um Info.plist próprio fica com os esquemas dos dois lados:** os que o arquivo lista e os que o app
+  declara em C# chegam juntos ao telefone, cada um uma vez, e também os esquemas sobre os quais ele pergunta
+  ([Photon](Photon-pt-BR#um-app-de-iphone-que-tem-um-infoplist-próprio)). (#2658)
+- **Um app de Android que lê o estado da rede diz isso em uma linha:** `builder.Capabilities.UseNetworkStatus()` parava o
+  app na partida e não pedia nada ao Android, e agora faz o que diz
+  ([Capabilities](Capabilities-pt-BR#o-estado-da-rede-não-pergunta-a-ninguém)). (#2689)
 
 ### Os `children` de um contêiner passados por posição chegam a `key`
 
@@ -390,6 +396,12 @@ falha na linha até então.
 O build passa a ler essa guarda para todo fato de `builder.Bundle`, inclusive os esquemas de URL. Uma linha sob
 `if (OperatingSystem.IsIOS())` também estava no Info.plist do Mac, e deixa de estar: tire-a do `if` quando os dois
 precisam dela. (#878)
+
+### As orientações que o Info.plist de um app de iPhone lista passam a valer
+
+O retrato do SDK substituía as orientações que o Info.plist do próprio app lista, então um app que listava as de paisagem
+era construído só em pé. Agora a lista dele é a que o telefone lê, e o app vira. Um app que deve continuar em pé tira
+`UISupportedInterfaceOrientations` do seu arquivo. (#2658)
 
 ---
 

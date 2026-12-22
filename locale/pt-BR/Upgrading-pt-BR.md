@@ -52,6 +52,10 @@ se valeu a pena atualizar.
   e uma expressão regular na sintaxe do .NET, o ⌥⌘F (Ctrl+H) a abre com um campo de substituição, e substituir todos é
   um passo só de desfazer, na web e no Photon ([Editor de código](CodeEditor-pt-BR#buscar-por-padrão-e-substituir)). Um
   app que desenha um `CodeEditor` não escreve nada para isso. (#1120)
+- **O editor de código mostra onde um nome está, e o renomeia:** os lugares do nome no cursor ficam destacados quando
+  ele para, e F2 o renomeia com o que o seu serviço de linguagem responde, num passo só de desfazer, na web e no Photon
+  ([Editor de código](CodeEditor-pt-BR#onde-um-nome-está-e-como-renomeá-lo)). Um app que desenha um `CodeEditor` recebe
+  os destaques do texto sem escrever nada, e os desliga com `HighlightOccurrences = false`. (#1121)
 
 ### Os `children` de um contêiner passados por posição chegam a `key`
 

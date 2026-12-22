@@ -51,6 +51,10 @@ whether the upgrade was worth taking.
   expression in .NET's syntax, ⌥⌘F (Ctrl+H) opens it with a replace field, and replacing every match is one undo step,
   on the web and on Photon ([Code Editor](CodeEditor#find-by-pattern-and-replace)). An app that draws a `CodeEditor`
   writes nothing for it. (#1120)
+- **The code editor shows where a name stands, and renames it:** the places of the name at the caret are washed once it
+  rests, and F2 renames it with what your language service answers, as one undo step, on the web and on Photon
+  ([Code Editor](CodeEditor#where-a-name-stands-and-renaming-it)). An app that draws a `CodeEditor` gets the washes
+  from the text with nothing written, and turns them off with `HighlightOccurrences = false`. (#1121)
 
 ### A container's `children` passed by position reaches `key`
 

@@ -1298,6 +1298,72 @@ Fuera, a propósito: el peek de VS Code, un editor incrustado entre las líneas,
 el propio editor; el código de la definición en una tarjeta mientras se mantiene `⌘`; abrir al lado (`⌘⌥` y un
 clic); y un historial entre documentos, que es de un IDE que guarda varios.
 
+## Dónde está un nombre, y cómo renombrarlo
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class CodeRename" src="src/eQuantic.UI.Code" -->
+
+Deja el caret quieto en un nombre y todos los demás lugares en los que está en el documento quedan resaltados, los
+que lo escriben en un color distinto de los que lo leen. `F2` lo renombra: se abre un campo debajo del nombre, con
+el nombre seleccionado dentro, Enter escribe el nuevo en todas partes, y Escape deja el texto como estaba.
+
+- **Sin un servicio de lenguaje, responde el texto**: la misma palabra, completa y con las mismas mayúsculas, todo
+  en un solo color. `HighlightOccurrences = false` apaga los resaltados.
+- **Escribir quita los resaltados**, y vuelven cuando el caret se mueve otra vez. Las coincidencias de la búsqueda y
+  los corchetes se dibujan por encima.
+- **Renombrar es un solo paso de deshacer**, y `OnChanged` lo oye como oye una tecla. Un nombre que se deja como
+  estaba, o en blanco, cierra el campo y no pregunta nada.
+- **Lo que no se puede renombrar dice por qué** en una tarjeta en el caret, con las palabras del propio proveedor, y
+  no se escribe nada.
+- **`F2` solo es del editor cuando puede renombrar**: sin proveedor, o en un editor de solo lectura, la tecla sigue
+  hacia tu app.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    OccurrenceProviders = [_names],   // kept in fields, as every provider is
+    RenameProviders = [_names],
+    OnEditRequested = documents => Write(documents),
+};
+```
+
+**Las ediciones en otros documentos son de la app.** El editor guarda un documento, así que escribe las ediciones de
+ese y entrega las demás a `OnEditRequested`, todas en una llamada. Sin él esas ediciones se pierden, y el nombre se
+renombra solo en este archivo.
+
+Las dos respuestas tienen la forma del LSP (`textDocument/documentHighlight`, `prepareRename` y `rename`):
+
+```csharp
+public sealed class Names : ICodeOccurrenceProvider, ICodeRenameProvider
+{
+    public Task<IReadOnlyList<CodeOccurrence>?> OccurrencesAsync(CodeDocument document, CodePosition position,
+        CancellationToken cancellation) =>
+        Task.FromResult<IReadOnlyList<CodeOccurrence>?>(
+            [new CodeOccurrence(declaration, CodeOccurrenceKind.Write), new CodeOccurrence(use, CodeOccurrenceKind.Read)]);
+
+    public Task<CodeRenameTarget?> PrepareAsync(CodeDocument document, CodePosition position,
+        CancellationToken cancellation) =>
+        Task.FromResult<CodeRenameTarget?>(isDeclaredHere
+            ? new CodeRenameTarget(document.WordAt(position))
+            : CodeRenameTarget.Refused("A name of the framework cannot be renamed."));
+
+    public Task<CodeRenameEdits?> RenameAsync(CodeDocument document, CodePosition position, string newName,
+        CancellationToken cancellation) =>
+        Task.FromResult<CodeRenameEdits?>(new CodeRenameEdits(
+        [
+            new CodeDocumentEdit([new CodeTextEdit(declaration, newName), new CodeTextEdit(use, newName)]),
+            new CodeDocumentEdit([new CodeTextEdit(elsewhere, newName)]) { Document = "src/Ledger.cs" },
+        ]));
+}
+```
+
+Los proveedores se consultan uno a uno, en el orden en que los diste, y vale el primero que responde. Nulo dice "no
+es mío" y deja el nombre al siguiente. Una respuesta que llega después de que el caret saliera del nombre, o de que
+el texto cambiara, se descarta, y unas ediciones que se solapan o quedan fuera del documento no escriben nada.
+
+Un editor tuyo sobre un `CodeEditorController` conduce las mismas dos sesiones. Dice que las dibuja
+(`editor.Occurrences.Enabled`, `editor.Rename.HasField`), lee `editor.Occurrences.Items`, y llama a
+`editor.Rename.Start()`, `Accept()` y `Close()`.
+
 ## Plegar el código
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
@@ -1396,11 +1462,12 @@ hijos de una columna.
 | Definiciones y referencias: F12, ⌘F12, ⇧F12, ⌘ y un clic, F4 (`CodeDefinitions`) | ✅ desde 0.2.0-preview.66 |
 | Plegar el código: las flechas, el `⋯`, siete teclas, un pliegue que nunca esconde aquello en que se trabaja (`CodeFolding`) | ✅ desde 0.2.0-preview.66 |
 | Buscar por patrón, palabra completa y mayúsculas, y reemplazar una o todas (`CodeFind`, `CodeSearch`) | ✅ desde 0.3.0-preview.2 |
+| Dónde está un nombre, y cómo renombrarlo: los resaltados, F2 (`CodeOccurrences`, `CodeRename`) | ✅ desde 0.3.0-preview.2 |
 
 El modelo, la superficie y los comportamientos de acabado están cubiertos en
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
 Todo comportamiento de arriba se afirma ahí, que es además el mejor lugar para leer qué promete el
 editor.
 

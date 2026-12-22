@@ -1253,6 +1253,71 @@ Fenced, on purpose: VS Code's peek, an editor embedded between the lines, where 
 editor itself; the definition's source in a hover while `⌘` is held; opening to the side (`⌘⌥` and a click);
 and a history across documents, which an IDE that holds several owns.
 
+## Where a name stands, and renaming it
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class CodeRename" src="src/eQuantic.UI.Code" -->
+
+Rest the caret on a name and every other place it stands in the document is washed, the places that write it in
+another colour than the ones that read it. `F2` renames it: a field opens under the name with the name selected
+in it, Enter writes the new one everywhere, and Escape leaves the text as it was.
+
+- **With no language service the text answers**: the same word, whole and in the same case, all in one colour.
+  `HighlightOccurrences = false` turns the washes off.
+- **Typing takes the washes away**, and they come back when the caret next moves. The find's matches and the
+  brackets are drawn over them.
+- **A rename is one undo step**, and `OnChanged` hears it as it hears a key. A name left as it was, or blank,
+  closes the field and asks nothing.
+- **What cannot be renamed says why** in a card at the caret, in the provider's own words, and nothing is written.
+- **`F2` is the editor's only when it can rename**: with no provider, or in a read-only editor, the key goes on to
+  your app.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    OccurrenceProviders = [_names],   // kept in fields, as every provider is
+    RenameProviders = [_names],
+    OnEditRequested = documents => Write(documents),
+};
+```
+
+**The edits in other documents are the app's.** The editor holds one document, so it writes the edits of that one
+and hands the others to `OnEditRequested`, all in one call. Without it those edits are lost, and the name is
+renamed in this file alone.
+
+Both answers are shaped after LSP (`textDocument/documentHighlight`, `prepareRename` and `rename`):
+
+```csharp
+public sealed class Names : ICodeOccurrenceProvider, ICodeRenameProvider
+{
+    public Task<IReadOnlyList<CodeOccurrence>?> OccurrencesAsync(CodeDocument document, CodePosition position,
+        CancellationToken cancellation) =>
+        Task.FromResult<IReadOnlyList<CodeOccurrence>?>(
+            [new CodeOccurrence(declaration, CodeOccurrenceKind.Write), new CodeOccurrence(use, CodeOccurrenceKind.Read)]);
+
+    public Task<CodeRenameTarget?> PrepareAsync(CodeDocument document, CodePosition position,
+        CancellationToken cancellation) =>
+        Task.FromResult<CodeRenameTarget?>(isDeclaredHere
+            ? new CodeRenameTarget(document.WordAt(position))
+            : CodeRenameTarget.Refused("A name of the framework cannot be renamed."));
+
+    public Task<CodeRenameEdits?> RenameAsync(CodeDocument document, CodePosition position, string newName,
+        CancellationToken cancellation) =>
+        Task.FromResult<CodeRenameEdits?>(new CodeRenameEdits(
+        [
+            new CodeDocumentEdit([new CodeTextEdit(declaration, newName), new CodeTextEdit(use, newName)]),
+            new CodeDocumentEdit([new CodeTextEdit(elsewhere, newName)]) { Document = "src/Ledger.cs" },
+        ]));
+}
+```
+
+Providers are asked one at a time, in the order you gave them, and the first that answers is taken. Null says "not
+mine" and leaves the name to the next one. An answer that comes after the caret left the name, or after the text
+changed, is dropped, and edits that overlap or stand outside the document write nothing at all.
+
+An editor of your own over a `CodeEditorController` drives the same two sessions. It says that it draws them
+(`editor.Occurrences.Enabled`, `editor.Rename.HasField`), reads `editor.Occurrences.Items`, and calls
+`editor.Rename.Start()`, `Accept()` and `Close()`.
+
 ## Folding
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
@@ -1346,11 +1411,12 @@ VS Code's default, since the vocabulary has no hover that reaches a column's chi
 | Definitions and references: F12, ⌘F12, ⇧F12, ⌘ and a click, F4 (`CodeDefinitions`) | ✅ since 0.2.0-preview.66 |
 | Folding: the chevrons, the `⋯`, seven keys, a fold that never hides what is worked on (`CodeFolding`) | ✅ since 0.2.0-preview.66 |
 | Find by pattern, whole word and case, and replace one or all (`CodeFind`, `CodeSearch`) | ✅ since 0.3.0-preview.2 |
+| Where a name stands, and renaming it: the washes, F2 (`CodeOccurrences`, `CodeRename`) | ✅ since 0.3.0-preview.2 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,
 `CodeViewModelTests`, `CodeEditorComponentTests`, `CodeEditorPerfTests`, `CodeDiagnosticsTests`,
-`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`), and the width table on
+`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`), and the width table on
 both sides in `CellWidthOracleTests`.
 Every behaviour above is asserted there, which is also the best place to read what the editor
 promises.

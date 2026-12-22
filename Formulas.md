@@ -88,7 +88,7 @@ are in [the other tiers](#the-other-tiers).
 
 `FormulaCatalog.Standard` holds 113 functions: the 42 of the first tier and these 71. An app writes nothing for them.
 
-| category | functions |
+| group | functions |
 |---|---|
 | Conditions | `SUMIF`, `SUMIFS`, `COUNTIF`, `COUNTIFS`, `AVERAGEIF`, `AVERAGEIFS`, `MAXIFS`, `MINIFS` |
 | Statistics | `MEDIAN`, `MODE.SNGL`, `STDEV.S`, `STDEV.P`, `VAR.S`, `VAR.P`, `LARGE`, `SMALL`, `RANK.EQ` |
@@ -102,7 +102,7 @@ Each answers what Excel answers. A workbook that Excel for the web calculated an
 tests, and the few rows where the engine differs are listed there with the reason.
 
 **Conditions.** A criterion is written as in Excel: a value (`"pending"`, `10`), a comparison (`">=10"`, `"<>"&A1`) or a
-pattern, where `?` is one character, `*` any run of them and `~` takes the next one as it is. Text is compared without
+pattern, where `?` is one character, `*` any run of them and `~` before one of the three takes it as it is. Text is compared without
 regard to case.
 
 **Dates.** A date is Excel's serial, the days since the start of 1900, so `=DATE(2024,1,31)+1` is the next day and
@@ -174,7 +174,7 @@ var catalog = FormulaCatalog.Standard
             return SheetValue.FromNumber(numbers.Count == 0 ? 0 : numbers.Max() - numbers.Min());
         }))
     .With(new FormulaFunction("LASTOF",
-        [new FormulaParameter("cells", Reading: FormulaReading.Reference)],
+        [new FormulaParameter("cells")],
         args => args.Reference(0) is { } cells
             ? FormulaOperand.FromReference(new SheetRange(new CellRef(cells.BottomRow, cells.RightCol)))
             : SheetValue.FromError(SheetError.Value)));
@@ -182,12 +182,14 @@ var catalog = FormulaCatalog.Standard
 
 `=SPREAD(B2:B41)` is the distance between the largest and the smallest, `=SPREAD(B2:B41*2)` twice that, and
 `=SUM(LASTOF(C1:E1),10)` reads E1 and follows it. A function answers a `SheetValue`, which converts, or a reference from
-`FormulaOperand.FromReference`. A function that is not `Volatile` may only answer cells one of its arguments names:
-nothing would recalculate any other, so its cell holds `#REF!`.
+`FormulaOperand.FromReference`. A function that is not `Volatile` may only answer cells one of its arguments reads, and
+one read as a `Reference` names cells without reading them, so it does not count: nothing would recalculate any other, so
+the cell holds `#REF!`.
 
 Several parameters that repeat at the end repeat together, in turn, as the pairs of `SUMIFS` do. An argument is evaluated
 when your delegate first reads it, and never when it does not, so a function that chooses, as `IF` does, computes only
-what it chose. `args.Now` is the step's moment and `args.NextRandom()` the calculator's dice, for a function you declare
+what it chose. Where a formula reads many values, a call whose one-value argument holds many is computed for each place,
+and there every such argument is evaluated. `args.Now` is the step's moment and `args.NextRandom()` the calculator's dice, for a function you declare
 `Volatile: true`.
 
 ## Stored in Excel's form, shown in the culture's

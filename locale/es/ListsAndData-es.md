@@ -542,8 +542,8 @@ string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the ce
   entradas, y `Shown(cell)` es lo que la celda dibuja.
 - **Un calculador se conecta.** `ISheetCalculator` es la costura que usa un motor de fórmulas, y el paquete opcional
   [`eQuantic.UI.Sheet.Formulas`](Formulas-es) la implementa. `Claims(input)` dice si una entrada es de las que calcula,
-  `Bind(cell, input)` oye toda entrada que el documento guarda, y `Recalculate(step)` calcula, una vez por paso, cada
-  celda cuyo valor sigue a una que el paso escribió, cada una después de las que lee, y entrega cada valor con
+  `Bind(cell, input)` oye toda entrada que el documento guarda, y `Recalculate(step)` calcula, una vez por paso, las
+  celdas que el paso escribió sin valor y cada celda cuyo valor sigue a una que escribió, cada una después de las que lee, y entrega cada valor con
   `step.Hold(cell, value)`. Entrégalo al controlador, `new SheetController(calculator: new FormulaCalculator())`, o
   asígnalo a `SheetDocument.Calculator`: el documento enlaza cada escritura, recalcula una vez por paso, y una celda
   reclamada muestra su valor como lo escribe el formato General de Excel, mientras su entrada sigue en la barra de

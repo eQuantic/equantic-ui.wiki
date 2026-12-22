@@ -487,6 +487,8 @@ Toda construção resolve por um de três mecanismos (veja `docs/DOTNET-COVERAGE
      cujo fonte o build não tem, cujos tipos não têm módulo nem gêmeo) e uma construção de um tipo .NET
      que nenhuma estratégia constrói (`new Random()`), cada um recusado onde o código o escreve,
      nomeando-o (*Desde 0.2.0-preview.64*).
+     Um sorteio da fonte compartilhada, `Random.Shared.NextDouble()` e `Next` nas suas três formas, atravessa
+     para a do browser (*Desde 0.3.0-preview.2*).
    - A fronteira cliente/servidor (`EQ21xx`): uma chamada, uma leitura, uma construção, um grupo de métodos ou
      uma extensão de `System.IO`, `System.Net.Http`, `System.Net.Sockets`, EF Core / `System.Data`, threading do SO
      (`Thread`/`Monitor`/`Mutex`), `Process`, `InteropServices` (P/Invoke) ou `Reflection.Emit` em código que

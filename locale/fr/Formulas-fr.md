@@ -92,7 +92,7 @@ avec conditions, les dates et les recherches sont dans [les autres niveaux](#les
 
 `FormulaCatalog.Standard` contient 113 fonctions : les 42 du premier niveau et ces 71. Une app n'écrit rien pour les avoir.
 
-| catégorie | fonctions |
+| groupe | fonctions |
 |---|---|
 | Conditions | `SUMIF`, `SUMIFS`, `COUNTIF`, `COUNTIFS`, `AVERAGEIF`, `AVERAGEIFS`, `MAXIFS`, `MINIFS` |
 | Statistiques | `MEDIAN`, `MODE.SNGL`, `STDEV.S`, `STDEV.P`, `VAR.S`, `VAR.P`, `LARGE`, `SMALL`, `RANK.EQ` |
@@ -106,7 +106,7 @@ Chacune répond ce que répond Excel. Un classeur qu'Excel pour le web a calcul�
 moteur, et les quelques lignes où le moteur diffère y sont notées avec la raison.
 
 **Conditions.** Un critère s'écrit comme dans Excel : une valeur (`"pending"`, `10`), une comparaison (`">=10"`, `"<>"&A1`) ou
-un motif, où `?` est un caractère, `*` n'importe quelle suite de caractères et `~` prend le suivant tel quel. Les textes se
+un motif, où `?` est un caractère, `*` n'importe quelle suite de caractères et `~` devant l'un des trois le prend tel quel. Les textes se
 comparent sans tenir compte de la casse.
 
 **Dates.** Une date est le numéro de série d'Excel, les jours depuis le début de 1900, donc `=DATE(2024,1,31)+1` est le
@@ -179,7 +179,7 @@ var catalog = FormulaCatalog.Standard
             return SheetValue.FromNumber(numbers.Count == 0 ? 0 : numbers.Max() - numbers.Min());
         }))
     .With(new FormulaFunction("LASTOF",
-        [new FormulaParameter("cells", Reading: FormulaReading.Reference)],
+        [new FormulaParameter("cells")],
         args => args.Reference(0) is { } cells
             ? FormulaOperand.FromReference(new SheetRange(new CellRef(cells.BottomRow, cells.RightCol)))
             : SheetValue.FromError(SheetError.Value)));
@@ -188,11 +188,13 @@ var catalog = FormulaCatalog.Standard
 `=SPREAD(B2:B41)` est l'écart entre la plus grande et la plus petite, `=SPREAD(B2:B41*2)` le double, et
 `=SUM(LASTOF(C1:E1),10)` lit E1 et le suit. Une fonction répond un `SheetValue`, qui se convertit, ou une référence de
 `FormulaOperand.FromReference`. Une fonction qui n'est pas `Volatile` ne peut répondre que des cellules qu'un de ses arguments
-nomme : rien n'en recalculerait une autre, donc sa cellule contient `#REF!`.
+lit, et un argument lu comme `Reference` nomme des cellules sans les lire, donc il ne compte pas : rien n'en recalculerait
+une autre, donc la cellule contient `#REF!`.
 
 Plusieurs paramètres qui se répètent à la fin se répètent ensemble, à tour de rôle, comme les paires de `SUMIFS`. Un argument
 est évalué quand votre delegate le lit pour la première fois, et jamais quand il ne le lit pas, donc une fonction qui choisit,
-comme `IF`, ne calcule que ce qu'elle a choisi. `args.Now` est le moment de l'étape et `args.NextRandom()` les dés du
+comme `IF`, ne calcule que ce qu'elle a choisi. Là où une formule lit plusieurs valeurs, un appel dont l'argument
+d'une valeur en contient plusieurs est calculé pour chaque place, et chacun de ces arguments y est évalué. `args.Now` est le moment de l'étape et `args.NextRandom()` les dés du
 calculateur, pour une fonction que vous déclarez `Volatile: true`.
 
 ## Gardée dans la forme d'Excel, affichée dans celle de la culture

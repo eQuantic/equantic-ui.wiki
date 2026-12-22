@@ -478,6 +478,8 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
      none, a static or a construction of a PACKAGE's type (an assembly the build has no source for, whose
      types have no module and no twin) and a construction of a .NET type no strategy builds
      (`new Random()`), each refused where the code writes it, naming it (*Since 0.2.0-preview.64*).
+     A draw from the shared source, `Random.Shared.NextDouble()` and `Next` in its three forms, crosses to the
+     browser's own (*Since 0.3.0-preview.2*).
    - The client/server boundary (`EQ21xx`): a call, a read, a construction, a method group or an
      extension of `System.IO`, `System.Net.Http`, `System.Net.Sockets`, EF Core / `System.Data`, OS threading
      (`Thread`/`Monitor`/`Mutex`), `Process`, `InteropServices` (P/Invoke) or `Reflection.Emit` in code that

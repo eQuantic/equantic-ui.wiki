@@ -547,7 +547,7 @@ string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the ce
 - **Un calculateur se branche.** `ISheetCalculator` est la couture qu'utilise un moteur de formules, et le paquet
   facultatif [`eQuantic.UI.Sheet.Formulas`](Formulas-fr) l'implémente. `Claims(input)` dit si une entrée est de celles
   qu'il calcule, `Bind(cell, input)` entend chaque entrée que le document garde, et `Recalculate(step)` calcule, une fois
-  par étape, chaque cellule dont la valeur suit une cellule que l'étape a écrite, chacune après celles qu'elle lit, et remet
+  par étape, les cellules que l'étape a écrites sans valeur et chaque cellule dont la valeur en suit une qu'elle a écrite, chacune après celles qu'elle lit, et remet
   chaque valeur avec `step.Hold(cell, value)`. Donnez-le au contrôleur,
   `new SheetController(calculator: new FormulaCalculator())`, ou affectez-le à `SheetDocument.Calculator` : le document
   lie chaque écriture, recalcule une fois par étape, et une cellule revendiquée affiche sa valeur comme le format

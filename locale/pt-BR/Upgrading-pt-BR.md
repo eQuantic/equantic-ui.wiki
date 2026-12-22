@@ -379,12 +379,19 @@ referências são computadas pode esperar pelas células que lê. Um app que pas
 ```csharp
 public void Recalculate(SheetRecalculation step)
 {
-    foreach (var cell in Following(step.Written))      // antes: Dependents(changed)
+    var follows = Following(step.Written);             // antes: Dependents(changed), que também define Circular
+    foreach (var cell in Circular) step.Hold(cell, SheetValue.FromNumber(0));
+    foreach (var cell in step.Written)
+        if (step.Owed(cell) && !follows.Contains(cell) && !Circular.Contains(cell))
+            step.Hold(cell, Compute(cell, step.Document));
+    foreach (var cell in follows)
         step.Hold(cell, Compute(cell, step.Document)); // antes: Evaluate(cell, document) => …
 }
 ```
 
-`step.Owed(cell)` diz que uma célula escrita ainda não tem valor, e `step.Now` é o momento do passo. (#2212)
+Dois deveres eram do documento e agora são do calculador: uma célula de um ciclo guarda 0, e uma célula que o passo
+escreveu e que não segue nenhuma outra, um `=1+1` recém-digitado, também é calculada. `step.Owed(cell)` diz que uma célula
+escrita ainda não tem valor, e `step.Now` é o momento do passo. (#2212)
 
 ### O relógio da planilha é o do documento
 
@@ -415,7 +422,7 @@ sem isso, um intervalo é a única célula dele na linha ou na coluna da própri
 
 ### Uma data anterior a 1º de março de 1900 guarda o serial do Excel
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? Excel's 1900 calendar in SheetValue" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="March1900" src="src/eQuantic.UI.Sheet" -->
 
 A data de uma célula é o serial do Excel em todo o calendário dele, em que 1º de janeiro de 1900 é 1, então uma data de
 janeiro ou fevereiro de 1900 guarda um a menos do que guardava, e toda data posterior guarda o que guardava. Uma data

@@ -376,12 +376,19 @@ references are computed can wait for the cells it reads. An app that passes `new
 ```csharp
 public void Recalculate(SheetRecalculation step)
 {
-    foreach (var cell in Following(step.Written))      // was: Dependents(changed)
+    var follows = Following(step.Written);             // was: Dependents(changed), which also sets Circular
+    foreach (var cell in Circular) step.Hold(cell, SheetValue.FromNumber(0));
+    foreach (var cell in step.Written)
+        if (step.Owed(cell) && !follows.Contains(cell) && !Circular.Contains(cell))
+            step.Hold(cell, Compute(cell, step.Document));
+    foreach (var cell in follows)
         step.Hold(cell, Compute(cell, step.Document)); // was: Evaluate(cell, document) => …
 }
 ```
 
-`step.Owed(cell)` says a written cell holds no value yet, and `step.Now` is the step's moment. (#2212)
+Two duties were the document's and are the calculator's now: a cell of a cycle holds 0, and a cell the step wrote that
+follows no other, a `=1+1` just typed, is computed too. `step.Owed(cell)` says a written cell holds no value yet, and
+`step.Now` is the step's moment. (#2212)
 
 ### The sheet's clock is the document's
 
@@ -412,7 +419,7 @@ without it a range is the one cell of it on the formula's own row or column. (#2
 
 ### A date before 1 March 1900 holds Excel's serial
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? Excel's 1900 calendar in SheetValue" -->
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="March1900" src="src/eQuantic.UI.Sheet" -->
 
 A cell's date is Excel's serial over its whole calendar, in which 1 January 1900 is 1, so a date from January or February
 1900 holds one less than it did, and every later date holds what it held. A date before 1900, which Excel has no serial

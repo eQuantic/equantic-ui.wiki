@@ -520,8 +520,8 @@ string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the ce
   inputs, and `Shown(cell)` is what the cell draws.
 - **A calculator plugs in.** `ISheetCalculator` is the seam a formula engine uses, and the opt-in package
   [`eQuantic.UI.Sheet.Formulas`](Formulas) implements it. `Claims(input)` says whether an input is one it computes,
-  `Bind(cell, input)` hears every input the document holds, and `Recalculate(step)` computes, once a step, every cell
-  whose value follows one the step wrote, each after the cells it reads, handing each value over with
+  `Bind(cell, input)` hears every input the document holds, and `Recalculate(step)` computes, once a step, the cells
+  the step wrote with no value and every cell whose value follows one it wrote, each after the cells it reads, handing each value over with
   `step.Hold(cell, value)`. Give it to the controller, `new SheetController(calculator: new FormulaCalculator())`, or set it as
   `SheetDocument.Calculator`: the document binds each write, recalculates once per step, and a claimed cell shows its
   value as Excel's General format writes it, while its input stays in the formula bar. References, order and cycles

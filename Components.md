@@ -230,6 +230,31 @@ One honest fence, about the compact pane swap, which is a navigation and not jus
 keyboard focus stays where it was rather than moving into the pane that arrived (the vocabulary has
 no target-neutral "focus this subtree" yet).
 
+#### ListDetail's titles take your own content
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
+
+The list's title and the detail's are builders like the panes, `Func<VisualNode?>?`, because each is drawn in both
+shapes. They are arguments after `onBack`, in place of the `ListTitle` and `Title` strings of the call above. A string
+reads through the lambda, and any node of the app's own, a glyph beside the words or a count, is the bar's title and
+the screen's heading:
+
+```csharp
+new ListDetail(
+    list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
+    detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
+    onBack: () => SetState(() => _selected = null),
+    listTitle: () => Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]),
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null)
+{
+    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."),
+}
+```
+
+The detail's builder also runs with nothing chosen, for the wide pane that holds the placeholder, so it answers for
+that too, and a builder that returns nothing draws no bar.
+
 ### Overlays
 
 | Component | What it is for |

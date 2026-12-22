@@ -232,7 +232,7 @@ becomes `SubmitError` rather than an unhandled exception, because the network fa
 not a crash.
 
 Client-side rules are a courtesy. The validation that counts runs where the data lives: a
-[Server Action](ServerIntegration#useserveractions) checks the DataAnnotations of its arguments
+[Server Action](ServerIntegration#the-server-actions-endpoint) checks the DataAnnotations of its arguments
 before it runs. So the action takes the model, and the refusal comes back onto the form's fields by
 itself:
 

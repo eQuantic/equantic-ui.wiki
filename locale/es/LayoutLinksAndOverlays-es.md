@@ -363,7 +363,7 @@ ui.AllowFrameHostOrigins("https://backoffice.example.com")
 ```
 
 ```json
-{ "EQuantic": { "FrameHost": { "AllowedOrigins": [ "https://backoffice.example.com" ] } } }
+{ "Eq": { "FrameHost": { "AllowedOrigins": [ "https://backoffice.example.com" ] } } }
 ```
 
 Un mensaje son dos strings, un `Kind` que la app nombra y un `Data` que escribe y lee, y

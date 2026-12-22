@@ -542,9 +542,9 @@ string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the ce
   entradas, y `Shown(cell)` es lo que la celda dibuja.
 - **Un calculador se conecta.** `ISheetCalculator` es la costura que usa un motor de fórmulas, y el paquete opcional
   [`eQuantic.UI.Sheet.Formulas`](Formulas-es) la implementa. `Claims(input)` dice si una entrada es de las que calcula,
-  `Bind(cell, input)` oye toda entrada que el documento guarda, `Evaluate(cell, document)` responde el valor de lo que
-  enlazó y `Dependents(changed)` nombra, una vez cada una y en el orden de evaluarlas, las celdas cuyos valores siguen a
-  cualquiera de las cambiadas. Entrégalo al controlador, `new SheetController(calculator: new FormulaCalculator())`, o
+  `Bind(cell, input)` oye toda entrada que el documento guarda, y `Recalculate(step)` calcula, una vez por paso, cada
+  celda cuyo valor sigue a una que el paso escribió, cada una después de las que lee, y entrega cada valor con
+  `step.Hold(cell, value)`. Entrégalo al controlador, `new SheetController(calculator: new FormulaCalculator())`, o
   asígnalo a `SheetDocument.Calculator`: el documento enlaza cada escritura, recalcula una vez por paso, y una celda
   reclamada muestra su valor como lo escribe el formato General de Excel, mientras su entrada sigue en la barra de
   fórmulas. Referencias, orden y ciclos son del calculador; el motor solo guarda los valores. Sin calculador, `=7*6` es

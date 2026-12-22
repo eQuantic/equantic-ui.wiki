@@ -552,9 +552,9 @@ string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the ce
   ist der `SheetValueReader`, der die Eingaben liest, und `Shown(cell)` ist, was die Zelle zeichnet.
 - **Ein Rechner wird eingesteckt.** `ISheetCalculator` ist die Naht, die eine Formel-Engine nutzt, und das optionale
   Paket [`eQuantic.UI.Sheet.Formulas`](Formulas-de) implementiert sie. `Claims(input)` sagt, ob eine Eingabe eine ist,
-  die er berechnet, `Bind(cell, input)` hört jede Eingabe, die das Dokument hält, `Evaluate(cell, document)` antwortet
-  mit dem Wert dessen, was er gebunden hat, und `Dependents(changed)` nennt, je einmal und in der Reihenfolge der
-  Auswertung, die Zellen, deren Werte einer der geänderten folgen. Geben Sie ihn dem Controller,
+  die er berechnet, `Bind(cell, input)` hört jede Eingabe, die das Dokument hält, und `Recalculate(step)` berechnet, einmal je
+  Schritt, jede Zelle, deren Wert einer folgt, die der Schritt geschrieben hat, jede nach den Zellen, die sie liest, und
+  übergibt jeden Wert mit `step.Hold(cell, value)`. Geben Sie ihn dem Controller,
   `new SheetController(calculator: new FormulaCalculator())`, oder setzen Sie ihn als `SheetDocument.Calculator`: das
   Dokument bindet jeden Schreibvorgang, rechnet einmal je Schritt neu, und eine beanspruchte Zelle zeigt ihren Wert, wie
   Excels Standardformat ihn schreibt, während ihre Eingabe in der Bearbeitungsleiste bleibt. Verweise, Reihenfolge und

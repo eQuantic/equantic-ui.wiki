@@ -822,7 +822,7 @@ avant de construire l'arbre, comme un appel explicite.
 
 #### Une liste que la page modifie
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="takeServerData" src="src/eQuantic.UI.Runtime" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takeServerData" src="src/eQuantic.UI.Runtime" -->
 
 Ce que le serveur a chargé reste avec le composant pour lequel il l'a chargé. Quand la page ajoute,
 retire ou réordonne des composants qui chargent leurs propres données, donnez une `Key` à chacun :

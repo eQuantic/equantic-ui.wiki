@@ -834,7 +834,7 @@ Baum konstruiert, als ausdrücklichen Aufruf.
 
 #### Eine Liste, die die Seite ändert
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="takeServerData" src="src/eQuantic.UI.Runtime" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takeServerData" src="src/eQuantic.UI.Runtime" -->
 
 Was der Server geladen hat, bleibt bei der Komponente, für die es geladen wurde. Wenn die Seite
 Komponenten, die ihre eigenen Daten laden, hinzufügt, entfernt oder umordnet, gib jeder einen `Key`:

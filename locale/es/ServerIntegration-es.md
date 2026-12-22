@@ -820,7 +820,7 @@ mismos datos antes de construir el árbol, como una llamada explícita.
 
 #### Una lista que la página cambia
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="takeServerData" src="src/eQuantic.UI.Runtime" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takeServerData" src="src/eQuantic.UI.Runtime" -->
 
 Lo que el servidor cargó se queda con el componente para el que se cargó. Cuando la página añade, quita
 o reordena componentes que cargan sus propios datos, da una `Key` a cada uno:

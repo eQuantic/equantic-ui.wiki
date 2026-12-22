@@ -779,7 +779,7 @@ constructing the tree, as an explicit call.
 
 #### A list the page changes
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="takeServerData" src="src/eQuantic.UI.Runtime" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takeServerData" src="src/eQuantic.UI.Runtime" -->
 
 What the server loaded stays with the component it was loaded for. When the page adds, removes or
 reorders components that load their own data, give each one a `Key`:

@@ -29,7 +29,7 @@ envolvido.
 
 Uma classe atômica é nomeada por um hash da sua declaração, e um hash é curto, então duas declarações podem
 receber a proposta do mesmo nome. A página guarda a qual declaração cada nome foi dado, e um nome ocupado nunca
-é partilhado: a segunda declaração fica com outro. O que um app desenha a partir dos seus dados, o endereço de
+é compartilhado: a segunda declaração fica com outro. O que um app desenha a partir dos seus dados, o endereço de
 um avatar ou uma largura calculada, portanto nunca é desenhado pela regra de outro elemento, e nunca muda a
 aparência de outro. O id de um gradiente num desenho vetorial segue a mesma regra.
 

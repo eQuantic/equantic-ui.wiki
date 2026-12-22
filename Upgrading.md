@@ -55,9 +55,6 @@ whether the upgrade was worth taking.
   when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
 - **The server needs one call:** `app.MapUI()` answers the Server Actions too, wherever the app put its own middleware, and `AddUI` may be called by a library as well as by the app, one configuration for both ([The Server Actions endpoint](ServerIntegration#the-server-actions-endpoint), [AddUI may be called more than once](ServerIntegration#adddui-may-be-called-more-than-once)).
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
-- **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
-  reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
-  states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
 - **A centred line keeps its start in reach:** a `Row` or a `Column` with `MainAlign.Center` or `MainAlign.End` whose
   children are longer than it starts them at its start on the web too, as on Photon, so a scroller around it reaches all
   of them. What fits stands where it stood, and a wrapper written to work around it can go. (#2596)
@@ -550,30 +547,6 @@ An app on `MaterialTheme` sees four light colours change: `on-primary-container`
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 `EqJson` wrote every `ColorToken` with both `MoreLight` and `MoreDark`, equal to the Standard legs when the token stated none, and the browser read their presence as a token that switches at the raised contrast level, so a token a Server Action returned hydrated to a class the server never wrote. A token now crosses with those legs only when `DiffersAtMore`; code that compared the JSON of a token with the legs present compares the new shape.
-
-### Four capabilities wait for their APIs
-
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
-
-`UseMicrophone`, `UsePhotoLibraryAdd`, `UseContacts` and `UseNotifications` are gone from `builder.Capabilities`, and
-`Use(DeviceCapability.X, …)` for those four fails the build with `EQ3008`. They wrote a permission no API of the SDK
-used, which App Review and Google Play both reject. Remove the line: the declaration comes back with its API. An app
-whose own platform code uses one states the permission itself, as
-[Capabilities](Capabilities#a-capability-waits-for-its-api) says. (#779)
-
-### A fact only a Mac reads is named in a phone app
-
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/Shared" -->
-
-`Category`, `MinimumSystemVersion` and `Agent` of `builder.Bundle` now bring .NET's `CA1416` in an iOS or Android build,
-which never read them. Where one `Program.cs` serves a Mac too, put the call under `if (OperatingSystem.IsMacOS())`: the
-Mac's Info.plist still has it, and the phone's manifest does not. A key stated by name that an iPhone leaves out, one of
-the Mac's or one the project's file settles, brings [`EQ3009`](Diagnostics) in an iPhone's build, and the same guard
-answers it. A build that treats warnings as errors fails on the line until then.
-
-The build now reads that guard for every fact on `builder.Bundle`, URL schemes included. A line under
-`if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
-need it. (#878)
 
 ### `ListDetail`'s titles are builders, in its constructor
 

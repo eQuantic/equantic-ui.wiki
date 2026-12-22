@@ -70,6 +70,10 @@ private: pass it by name instead. (#2145)
   over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
   digits, on the web and on Photon, with no controller to create or dispose
   ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
+- **A loop that pulses, fades or runs in turn:** `LoopMotion` scales and fades as well as slides, on a curve, back and
+  forth and a phase ahead of its siblings, so a live dot's pulse and a typing indicator are a few nodes with no
+  controller, the same on the web and on Photon
+  ([Bringing a child to life in a loop](WriteOnceComponents#bringing-a-child-to-life-in-a-loop-loopmotion)). (#713)
 - **An opt-in package needs no version:** `<PackageReference Include="eQuantic.UI.Lucide" />` restores at the SDK's own
   version, and every name an app sets reads `Eq…`, one root in `appsettings` (`Eq:ServerActions`, `Eq:Photon`)
   ([Package Architecture](PackageArchitecture#the-sdk-pins-its-siblings-to-its-own-version)).
@@ -82,6 +86,9 @@ private: pass it by name instead. (#2145)
   when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
 - **The server needs one call:** `app.MapUI()` answers the Server Actions too, wherever the app put its own middleware, and `AddUI` may be called by a library as well as by the app, one configuration for both ([The Server Actions endpoint](ServerIntegration#the-server-actions-endpoint), [AddUI may be called more than once](ServerIntegration#adddui-may-be-called-more-than-once)).
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
+- **A centred line keeps its start in reach:** a `Row` or a `Column` with `MainAlign.Center` or `MainAlign.End` whose
+  children are longer than it starts them at its start on the web too, as on Photon, so a scroller around it reaches all
+  of them. What fits stands where it stood, and a wrapper written to work around it can go. (#2596)
 - **A regular expression answers as .NET's:** `Regex`, its matches, groups, replacements and `Split` cross to the
   browser, where a pattern used to be refused by the build or, in `Regex.IsMatch(text, pattern)`, read as JavaScript
   reads one: `\w` takes `é` and `$` stops at a line feed alone on every target. A pattern the browser cannot match as
@@ -245,7 +252,7 @@ construction compiles as before.
 
 ### A sheet's and a code surface's factories take their list and their hint
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="int highlightedOption = -1, System.Collections.Generic.IReadOnlyList<eQuantic.UI.Primitives.Positioned!>? notes = null) -> eQuantic.UI.Primitives.SheetSurface!" src="src/eQuantic.UI.Components" -->
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="int highlightedOption = -1, System.Collections.Generic.IReadOnlyList<eQuantic.UI.Primitives.Positioned!>? notes = null, string? key = null) -> eQuantic.UI.Primitives.SheetSurface!" src="src/eQuantic.UI.Components" -->
 
 `SheetSurface(...)` and `CodeSurface(...)` take `options`, `optionsOrigin`, `highlightedOption` and `notes` at the end, the
 knobs an initializer used to set. A call compiles as before; code compiled against the old factories is built again.
@@ -381,6 +388,27 @@ public void PressBegins() { }   // new: a press on the grid begins
 `AnimatedBuilder` component meets an ambiguity (CS0121) where it calls one after upgrading: rename the app's
 component, or call it as `MyApp.AnimatedBuilder(...)`. `IVisualNodeVisitor` gains a member for the new node; an app
 that implements the visitor adds it. (#1559)
+
+### A loop's endpoints are `from` and `to`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="float phase = 0" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+LoopMotion(bar, LoopEffect.SlideX, from: -0.35f, to: 1.05f, durationMs: 1200, hideAtRest: true);
+// was: new LoopMotion(bar, LoopEffect.SlideX, fromX: -0.35f, toX: 1.05f, durationMs: 1200) { HideAtRest = true }
+```
+
+A loop's endpoints are in its effect's unit now, a fraction of the width, a factor or an opacity, so `fromX` and `toX`
+are `from` and `to`: a call that named them meets CS1739, and code that read `FromX` or `ToX` meets CS1061. Every knob
+of `LoopMotion` is read-only and its constructor takes them all, so an initializer that set `HideAtRest`, `Effect` or
+`DurationMs` meets CS0200: pass `hideAtRest:` as an argument. A loop made with `repeat: AnimationRepeat.None`, or with a
+`phase` outside 0 up to 1, throws when it is made. (#713)
+
+A loop takes its child's bounds on both targets. The browser used to give it the column's
+width, so a child with a width of its own slid by a fraction of the column: it slides by a fraction of itself now, and
+a wider child, or an endpoint further out, brings the old distance back. A text or a row that
+hugs inside an `OpacityMask` takes its column's width in the browser now, as it does alone and as Photon draws it, so
+its gradient runs across that width: give the child a width of its own to keep the gradient on the words. (#713)
 
 ### A pass of the RHI is `IDisposable`
 
@@ -563,6 +591,37 @@ ListDetail(list, detail, back, listTitle: () => "Inbox", title: () => open?.Titl
 the constructor and the factory take them after `onBack`, so a `style` passed by position is now passed by name. The
 wide shape shows the detail's pane with nothing chosen too, so the detail's builder also runs then, and answers for
 it: `() => open?.Title`. A builder that returns nothing draws no bar, as a null title did. (#2086)
+
+### `PointerEvent` carries its `Delta`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Point Delta" src="src/eQuantic.UI.Primitives" -->
+
+`PointerEvent` gained `Delta`, how far the pointer moved since its previous event, as its third constructor parameter.
+An app that only listens writes nothing. Code that builds an event itself, a test's as a rule, passed `Kind` in that
+place and meets CS1503 and CS7036, and a `Deconstruct` lists the new member third:
+
+```csharp
+new PointerEvent(PointerPhase.Down, at, Point.Zero, PointerKind.Mouse, buttons, modifiers, 1, Point.Zero, 0)
+// was: new PointerEvent(PointerPhase.Down, at, PointerKind.Mouse, buttons, modifiers, 1, Point.Zero, 0)
+```
+
+**Migration:** pass `Point.Zero` for a down, an up, a cancel and a scroll, and the travel since the last event for a
+move ([the pointer's events](Interaction#listener-the-raw-pointer-over-any-subtree)). (#1664)
+
+### A shell's links are a `SystemLinks`, and `UrlLauncher` takes it
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="abstract class SystemLinks" src="src/eQuantic.UI.Native.Hosting" -->
+
+An app built with the SDK writes nothing: it injects `IUrlLauncher` as before. Code of the Photon track that derived
+from `UrlLauncher`, or built a `MacUrlLauncher` or a `WindowsUrlLauncher` itself, meets CS0509 or CS0246: the class is
+sealed, the two are gone, and what a shell knows of its system's links is a `SystemLinks`, whose `Hand` and `Claimed`
+are the two members the launcher used to ask of its subclass. Its maps read the same one.
+
+```csharp
+new UrlLauncher(policy, new MyLinks(), logger)   // was: new MyLauncher(policy, logger), a UrlLauncher
+```
+
+(#916)
 
 ---
 

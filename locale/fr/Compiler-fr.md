@@ -918,7 +918,8 @@ Un `int` et un `double` de même valeur entière sont un seul nombre dans le nav
 les deux, `OfType<double>()` garde donc aussi les ints, comme `is double`. Sur un `List<int>`, le résultat est vide,
 puisque la liste dit ce qu'elle contient. `OfType` d'une énumération ou d'un `float` sur une séquence sans type
 d'élément, comme `IEnumerable` ou `Array`, est une erreur de build (EQ1004) : utilisez une séquence typée, comme
-`Enum.GetValues<Tone>()`.
+`Enum.GetValues<Tone>()`. Il en va de même pour `OfType` d'un type que le navigateur n'a aucun moyen de tester, comme un
+`Guid` ou un délégué, sur un `object[]`.
 
 ### Opérateurs C# modernes
 

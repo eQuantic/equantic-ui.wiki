@@ -897,7 +897,9 @@ const longs = $eq.linq.toArray($eq.query.where(mixed, ($x) => typeof $x === 'big
 Um `int` e um `double` de mesmo valor inteiro são um só número no navegador, então, sobre um `object[]` que guarda os
 dois, `OfType<double>()` mantém também os ints, como `is double`. Sobre um `List<int>` o resultado é vazio, porque a
 lista diz o que guarda. `OfType` de um enum ou de um `float` sobre uma sequência sem tipo de elemento, como
-`IEnumerable` ou `Array`, é um erro de build (EQ1004): use uma tipada, como `Enum.GetValues<Tone>()`.
+`IEnumerable` ou `Array`, é um erro de build (EQ1004): use uma tipada, como `Enum.GetValues<Tone>()`. Também é
+um erro de build o `OfType` de um tipo para o qual o navegador não tem teste, como um `Guid` ou um delegate, sobre um
+`object[]`.
 
 ### Operadores modernos do C#
 

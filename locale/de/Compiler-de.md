@@ -932,7 +932,8 @@ Ein `int` und ein `double` mit demselben ganzzahligen Wert sind im Browser eine 
 beide enthält, behält `OfType<double>()` deshalb auch die Ints, wie `is double`. Über einer `List<int>` ist das Ergebnis
 leer, weil die Liste sagt, was sie enthält. `OfType` eines Enums oder eines `float` über einer Sequenz ohne Elementtyp
 wie `IEnumerable` oder `Array` ist ein Build-Fehler (EQ1004): Verwenden Sie eine typisierte, etwa
-`Enum.GetValues<Tone>()`.
+`Enum.GetValues<Tone>()`. Ebenso ist `OfType` eines Typs, für den der Browser keinen Test hat, etwa eines `Guid` oder eines
+Delegaten, über einem `object[]` ein Build-Fehler.
 
 ### Moderne C#-Operatoren
 

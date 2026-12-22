@@ -833,3 +833,26 @@ nenhuma, pelo seu `Label`: `new Checkbox(value, onChanged) { Label = "Aceito os 
 
 Escopo: no Photon um título que não ordena só é movido por um ponteiro, já que não tem controle próprio
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+### O que não cabe na coluna é cortado
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool cut = true" src="src/eQuantic.UI.Components/DataTable.cs" -->
+
+Uma coluna mantém a largura que recebeu, seja o que for que as suas células tenham, e uma flexível (`GridTrack.Flex`)
+fica com o que as outras deixam, até nada. O que uma célula desenha para além da borda da sua coluna é cortado ali, um
+título incluído, na web e no Photon: nenhum texto passa por cima da coluna seguinte. Um valor mais largo do que uma
+coluna alinhada ao fim é cortado no fim, então os seus primeiros algarismos continuam a aparecer.
+
+O que uma célula abre não é cortado com ela: um menu, uma lista ou uma dica aparece inteiro por cima das linhas, e o anel
+de foco de um controle também. Uma caixa de seleção da coluna de seleção mantém toda a sua área de toque. Um controle seu
+numa célula é pressionado dentro da sua célula.
+
+Um nome lê-se melhor terminado em reticências do que cortado no meio de uma letra. Dê à célula um texto de uma linha, que
+encurta até a sua coluna:
+
+```csharp
+new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
+```
+
+Escopo: uma coluna a que as outras não deixam largura não mostra nada. Dê menos às colunas fixas, ou mostre menos delas,
+numa janela estreita. A [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) faz uma tabela assim rolar de lado.

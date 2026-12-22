@@ -869,3 +869,28 @@ onChanged) { Label = "Ich akzeptiere die Bedingungen" }`. *Seit 0.3.0-preview.2*
 
 Umfang: Auf Photon wird eine Überschrift, die nicht sortiert, nur mit einem Zeiger verschoben, da sie kein eigenes
 Steuerelement hat ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+### Was nicht in seine Spalte passt, wird abgeschnitten
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool cut = true" src="src/eQuantic.UI.Components/DataTable.cs" -->
+
+Eine Spalte behält die Breite, die sie bekommen hat, was auch immer ihre Zellen enthalten, und eine flexible
+(`GridTrack.Flex`) nimmt, was die anderen lassen, bis hin zu nichts. Was eine Zelle über den Rand ihrer Spalte hinaus
+zeichnet, wird dort abgeschnitten, eine Überschrift eingeschlossen, im Web und auf Photon: Kein Text läuft über die
+nächste Spalte. Ein Betrag, der breiter ist als eine am Ende ausgerichtete Spalte, wird am Ende abgeschnitten, seine
+ersten Ziffern bleiben also zu sehen.
+
+Was eine Zelle öffnet, wird nicht mit ihr abgeschnitten: Ein Menü, eine Liste oder ein Tooltip steht ganz über den Zeilen,
+und der Fokusring eines Steuerelements ebenso. Ein Kontrollkästchen der Auswahlspalte behält seine ganze Berührungsfläche.
+Ein eigenes Steuerelement in einer Zelle wird innerhalb seiner Zelle gedrückt.
+
+Ein Name liest sich besser, wenn er mit Auslassungspunkten endet, als wenn er mitten in einem Buchstaben abgeschnitten
+ist. Geben Sie der Zelle einen einzeiligen Text, der sich auf seine Spalte kürzt:
+
+```csharp
+new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
+```
+
+Umfang: Eine Spalte, der die anderen keine Breite lassen, zeigt nichts. Geben Sie den festen Spalten weniger, oder zeigen
+Sie in einem schmalen Fenster weniger davon. [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) lässt eine solche
+Tabelle seitwärts scrollen.

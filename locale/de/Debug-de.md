@@ -88,7 +88,7 @@ als der des SDK benannt (*Seit 0.2.0-preview.66*).
   sie gewartet hätte, sagt das unter der Meldung.
 - **Ein Frame deiner App ist ihr C#**: die Datei und die Zeile, zu der die Map ihres Moduls führt, mit
   dem C# um den ersten herum als Codekontext. Ein Modul, das ohne Map gebaut wurde (eine andere
-  Konfiguration als Debug, oder `EQuanticSourceMaps` auf `none`), wird nach seinem C#-Typ benannt, ohne
+  Konfiguration als Debug, oder `EqSourceMaps` auf `none`), wird nach seinem C#-Typ benannt, ohne
   Zeile.
 - **Ein Frame im SDK wird als der des SDK benannt**: nach der Datei und der Zeile des eigenen C# des
   SDK, wo das C# des SDK in seine Runtime transpiliert wurde
@@ -151,10 +151,10 @@ das Modul kam, sodass der Debugger des Browsers das C# selbst zeigt.
 
 ### Source Maps
 
-Was die Karte eines Moduls trägt, ist die Eigenschaft `EQuanticSourceMaps`, und ihre Vorgabe folgt
+Was die Karte eines Moduls trägt, ist die Eigenschaft `EqSourceMaps`, und ihre Vorgabe folgt
 der Konfiguration:
 
-| `EQuanticSourceMaps` | Vorgabe für | Was der Build schreibt |
+| `EqSourceMaps` | Vorgabe für | Was der Build schreibt |
 | --- | --- | --- |
 | `full` | Debug | eine Karte neben jedem Modul, von ihm verlinkt, mit dem C# darin, für den Debugger des Browsers |
 | `external` | (ausdrücklich zu wählen) | eine Karte ohne das C# und ohne den Link, für einen Fehlerberichter, der Karten selbst hochlädt; buns `debugId` bleibt erhalten |
@@ -167,7 +167,7 @@ Karten für einen bereitgestellten Build zu behalten, schreibe sie ohne das C#:
 
 ```xml
 <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-  <EQuanticSourceMaps>external</EQuanticSourceMaps>
+  <EqSourceMaps>external</EqSourceMaps>
 </PropertyGroup>
 ```
 
@@ -341,7 +341,7 @@ dotnet build -v:detailed
 
 Achte auf:
 
-- Die Dauer des Targets `CompileEQuanticUI`
+- Die Dauer des Targets `EqCompile`
 - Die Zahl der kompilierten Komponenten
 - Die Zeit für die TypeScript-Erzeugung
 - Die Zeit für das Bündeln mit Bun
@@ -352,7 +352,7 @@ Achte auf:
 
 **Symptom**: `boot()` wird nie ausgeführt, `GET /_equantic/runtime.js` gibt 404 zurück
 
-**Lösung**: dem Browser antwortet der Server, nicht die Datei in `wwwroot/_equantic/`: `app.MapUI()` bildet `/_equantic/runtime.js` auf das Bundle ab, das die Assembly **eQuantic.UI.Server** einbettet. Ein 404 kommt entweder von diesem Endpunkt, dessen Antwort dann die Ressourcen benennt, die die Assembly tatsächlich trägt, oder von überhaupt keinem Endpunkt, prüfe also, dass `app.MapUI()` ausgeführt wird. Die eigene Kopie des Builds, `wwwroot/_equantic/runtime.js`, sind dieselben Bytes für die Werkzeuge, die die Module außerhalb eines Servers laden; das Target `CopyEQuanticRuntime` nimmt sie aus dem Server-Paket, und der Build scheitert mit „the served runtime was not found“, wenn es das nicht kann (siehe [Paketarchitektur](PackageArchitecture))
+**Lösung**: dem Browser antwortet der Server, nicht die Datei in `wwwroot/_equantic/`: `app.MapUI()` bildet `/_equantic/runtime.js` auf das Bundle ab, das die Assembly **eQuantic.UI.Server** einbettet. Ein 404 kommt entweder von diesem Endpunkt, dessen Antwort dann die Ressourcen benennt, die die Assembly tatsächlich trägt, oder von überhaupt keinem Endpunkt, prüfe also, dass `app.MapUI()` ausgeführt wird. Die eigene Kopie des Builds, `wwwroot/_equantic/runtime.js`, sind dieselben Bytes für die Werkzeuge, die die Module außerhalb eines Servers laden; das Target `EqCopyRuntime` nimmt sie aus dem Server-Paket, und der Build scheitert mit „the served runtime was not found“, wenn es das nicht kann (siehe [Paketarchitektur](PackageArchitecture))
 
 ```bash
 # The copy comes from the Server package (not the SDK's)
@@ -381,7 +381,7 @@ dotnet build -v:n
 
 **Lösung**:
 
-1. Baue in Debug, oder setze `EQuanticSourceMaps` auf `full`: ein Build in jeder anderen Konfiguration schreibt keine Karte, und eine `external`-Karte ist nicht von ihrem Modul verlinkt, also findet der Browser sie nicht von selbst
+1. Baue in Debug, oder setze `EqSourceMaps` auf `full`: ein Build in jeder anderen Konfiguration schreibt keine Karte, und eine `external`-Karte ist nicht von ihrem Modul verlinkt, also findet der Browser sie nicht von selbst
 2. Prüfe, dass die `.map`-Dateien in `wwwroot/_equantic/` existieren
 3. Aktiviere Source Maps in den Einstellungen der DevTools des Browsers
 4. Leere den Cache des Browsers und baue neu
@@ -395,7 +395,7 @@ dotnet build -v:n
 
 1. Läuft die App in Development? Die Seite protokolliert dann `[eQuantic.UI] Running in DEVELOPMENT mode` in der Konsole.
 2. Ist es der Hinweis `ResizeObserver loop` des Browsers? Die Überlagerung ignoriert ihn mit Absicht: er ist kein Fehler der App oder des SDK.
-3. Der Aufrufstapel nennt deine Module, aber keine C#-Zeile: baue in Debug, oder setze `EQuanticSourceMaps` auf `full`.
+3. Der Aufrufstapel nennt deine Module, aber keine C#-Zeile: baue in Debug, oder setze `EqSourceMaps` auf `full`.
 
 ## 🎯 Bewährte Vorgehensweisen
 
@@ -404,7 +404,7 @@ dotnet build -v:n
 1. **Nutze den Logger freigebig**: füge während der Entwicklung Debug-Protokolle hinzu, sie sind in der Produktion kostenlos
 2. **Teste beide Modi**: teste immer mit den Umgebungen `Development` und `Production`
 3. **Beobachte das Netzwerk**: halte den Network-Tab der DevTools offen, um fehlgeschlagene Server Actions zu erwischen
-4. **Source Maps kommen mit Debug**: ein Debug-Build schreibt sie (`EQuanticSourceMaps` ist dort `full`), es gibt also nichts zu aktivieren
+4. **Source Maps kommen mit Debug**: ein Debug-Build schreibt sie (`EqSourceMaps` ist dort `full`), es gibt also nichts zu aktivieren
 5. **Nutze die Fehlerüberlagerung**: unterdrücke Fehler nicht, lass sie die Überlagerung zeigen
 
 ### Debuggen in der Produktion
@@ -414,7 +414,7 @@ Für Probleme in der Produktion:
 1. **Serverprotokolle**: sieh in den Protokollen von ASP.NET Core nach Fehlern von Server Actions
 2. **Browser-Konsole**: nur `warn`- und `error`-Protokolle erscheinen
 3. **Sentry/AppInsights**: binde Dienste zur Fehlerverfolgung ein
-4. **Source Maps**: eine Veröffentlichung liefert keine. Baue mit `EQuanticSourceMaps=external` und lade die Karten, die sie in `wwwroot/_equantic/` schreibt, zu deinem Fehler-Tracker hoch; serviere niemals eine `full`-Karte aus einem Web-Root, da sie die Quelle der Komponente ist
+4. **Source Maps**: eine Veröffentlichung liefert keine. Baue mit `EqSourceMaps=external` und lade die Karten, die sie in `wwwroot/_equantic/` schreibt, zu deinem Fehler-Tracker hoch; serviere niemals eine `full`-Karte aus einem Web-Root, da sie die Quelle der Komponente ist
 
 ### Debugging-Checkliste
 

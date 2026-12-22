@@ -238,6 +238,19 @@ donde estaba.
 La fábrica `Shortcut` recibe los dos, `focusScoped:` y `enabled:`, como su constructor, así que una pantalla
 los pasa como argumentos y nunca los fija en un inicializador.
 
+De dos atajos del mismo acorde donde uno envuelve al otro, responde el de dentro, en la web y en
+Photon, igual que los atajos más cercanos al foco responden primero en Flutter: en un diálogo, el
+Escape de la barra de buscar cierra la barra, y el siguiente Escape cierra el diálogo.
+
+Un atajo de Escape espera al editor de código o a la hoja de cálculo en que está el teclado, en la web
+y en Photon, mientras tenga algo propio que cerrar: una lista de autocompletado, una tarjeta, un
+snippet que se recorre, un segundo cursor, una celda en edición. En un diálogo, el Escape cierra la
+lista o cancela la edición y el diálogo sigue abierto; el siguiente Escape cierra el diálogo. Cualquier
+otro atajo sigue respondiendo antes que el editor, así que el ⌘K de una paleta es de la app también
+dentro de él, y el atrás de Android cierra el diálogo tenga lo que tenga el editor.
+
+#### Un acorde que es uno en un Mac y otro en todo lo demás
+
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
 
 Un comando cuyo acorde es uno en un Mac y otro en todo lo demás son dos atajos, cada uno con su tradición en
@@ -249,17 +262,6 @@ Shortcut(
     Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
     new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
 ```
-
-De dos atajos del mismo acorde donde uno envuelve al otro, responde el de dentro, en la web y en
-Photon, igual que los atajos más cercanos al foco responden primero en Flutter: en un diálogo, el
-Escape de la barra de buscar cierra la barra, y el siguiente Escape cierra el diálogo.
-
-Un atajo de Escape espera al editor de código o a la hoja de cálculo en que está el teclado, en la web
-y en Photon, mientras tenga algo propio que cerrar: una lista de autocompletado, una tarjeta, un
-snippet que se recorre, un segundo cursor, una celda en edición. En un diálogo, el Escape cierra la
-lista o cancela la edición y el diálogo sigue abierto; el siguiente Escape cierra el diálogo. Cualquier
-otro atajo sigue respondiendo antes que el editor, así que el ⌘K de una paleta es de la app también
-dentro de él, y el atrás de Android cierra el diálogo tenga lo que tenga el editor.
 
 ### Los campos le dicen a la tecnología de apoyo su nombre, y su error
 
@@ -865,6 +867,85 @@ El borde de la raíz es de cada destino:
   o el enlace en crudo de un `HtmlElement`, un `iframe`, cuyo documento recorre el Tab del navegador antes de volver, y
   un `select` nativo.
 
-Alcance: el recorrido es solo en orden de lectura. Moverse por dirección (`FocusInDirection`, #1898), el foco inicial
-de una capa y la devolución del teclado al cerrarse como los de un ámbito (#1899), y el foco propio de las superficies
-de texto y de edición (#1900) son las próximas entregas.
+### Moverse por dirección
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool FocusInDirection" src="src/eQuantic.UI.Primitives" -->
+
+`FocusInDirection(TraversalDirection)` lleva el teclado a la parada más cercana por encima, a la derecha, por debajo o
+a la izquierda de la que lo tiene, entre las paradas de su ámbito, tras la siguiente escritura, como hace
+`NextFocus()`. La decisión es del único gestor en los dos destinos, tomada a partir de dónde se dibuja cada parada,
+como la toma la política direccional de Flutter:
+
+- una parada cuenta cuando su centro queda más allá del borde de la parada enfocada en ese sentido;
+- ganan las paradas de la columna de la enfocada (hacia arriba o hacia abajo) o de su fila (hacia la izquierda o la
+  derecha), la más cercana primero;
+- si no hay ninguna allí, gana la parada cuyo borde más cercano está más próximo en el eje transversal al movimiento.
+
+Hacia abajo desde el 7 de un teclado numérico llega al 0 ancho que está debajo, algo que el orden del Tab nunca haría.
+Hacia arriba justo después de hacia abajo recorre el mismo camino de vuelta, hasta la tecla que dejó el movimiento hacia
+abajo, mientras el teclado siga donde este lo puso: un clic o un Tab entre medias reinicia el historial. Sin nada
+enfocado, la primera parada en ese sentido toma el teclado, la más alta hacia abajo.
+
+Nada asocia las flechas por defecto. En todos los destinos ya pertenecen a lo que tiene el teclado (las filas de una
+lista, un deslizador, el cursor de un campo), y en la web al desplazamiento de la página. Un componente las asocia donde
+su diseño tiene dos dimensiones:
+
+```csharp
+public sealed class Keypad : StatefulComponent
+{
+    private static readonly string[] Names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+    private readonly FocusNode[] _keys = [.. Names.Select(_ => new FocusNode())];
+    private string _typed = "";
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        VisualNode keypad = Column(gap: Space.S2, children:
+        [
+            Row(gap: Space.S2, children: [KeyCap(0), KeyCap(1), KeyCap(2)]),
+            Row(gap: Space.S2, children: [KeyCap(3), KeyCap(4), KeyCap(5)]),
+            Row(gap: Space.S2, children: [KeyCap(6), KeyCap(7), KeyCap(8)]),
+            KeyCap(9),
+        ]);
+        keypad = Shortcut(keypad, KeyChord.ArrowUp, () => Move(TraversalDirection.Up), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowRight, () => Move(TraversalDirection.Right), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowLeft, () => Move(TraversalDirection.Left), focusScoped: true);
+        return Column(gap: Space.S3, children:
+        [
+            FocusScope(keypad, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope),
+            Text(_typed),
+        ]);
+    }
+
+    private VisualNode KeyCap(int key) =>
+        Focus(focusNode: _keys[key],
+            child: Button(Names[key], Variant.Secondary, onPressed: () => SetState(() => _typed += Names[key])));
+
+    private void Move(TraversalDirection direction)
+    {
+        foreach (var key in _keys)
+        {
+            if (!key.HasPrimaryFocus) continue;
+            key.FocusInDirection(direction);
+            return;
+        }
+    }
+}
+```
+
+El ámbito del teclado numérico declara `ParentScope` para Tab, así que Tab sigue adelante tras la última tecla. El valor
+por defecto de un `FocusScope` hace que Tab dé la vuelta dentro de él, como quiere un diálogo, y dejaría el teclado
+atrapado ahí.
+
+Cuando ninguna parada del ámbito queda en ese sentido, decide su `DirectionalTraversalEdgeBehavior`:
+
+- `Stop`, el valor por defecto, como el de Flutter, deja el teclado donde está, y `FocusInDirection` responde false.
+- `ClosedLoop` llega a la parada más lejana en el sentido opuesto.
+- `ParentScope` sigue entre las paradas del ámbito que lo rodea, siendo la página el ámbito que rodea a uno más externo.
+
+`FocusScope(directionalTraversalEdgeBehavior: …)` lo fija, como `traversalEdgeBehavior` fija el del Tab. Una capa modal
+mantiene el movimiento dentro de ella. La pantalla `/focus` del dashboard tiene un teclado numérico cuyas flechas mueven
+el teclado por dirección.
+
+Alcance: el foco inicial de una capa y la devolución del teclado al cerrarse como los de un ámbito (#1899), y el foco
+propio de las superficies de texto y de edición (#1900), son las próximas entregas.

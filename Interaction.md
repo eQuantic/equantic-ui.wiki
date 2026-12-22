@@ -228,6 +228,19 @@ panel moves nothing in the tree and the keyboard focus stays where it was.
 The `Shortcut` factory takes both, `focusScoped:` and `enabled:`, as its constructor does, so a screen passes
 them as arguments and never sets them in an initializer.
 
+Of two shortcuts of one chord where one wraps the other, the inner one answers, on the web and on
+Photon, as the shortcuts nearest the focus answer first in Flutter: in a dialog, the find bar's
+Escape closes the bar, and the next Escape closes the dialog.
+
+A binding of Escape waits for the code editor or the spreadsheet the keyboard is in, on the web and
+on Photon, while it has something of its own to close: a completion list, a card, a snippet being
+walked, a second caret, a cell being edited. In a dialog, Escape closes the list or cancels the edit
+and the dialog stays open; the next Escape closes the dialog. Every other chord still answers before
+the editor, so a palette's ⌘K is the app's inside it too, and Android's back closes the dialog
+whatever the editor holds.
+
+#### A chord that is one on a Mac and another elsewhere
+
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
 
 A command whose chord is one on a Mac and another everywhere else is two shortcuts, each naming its tradition
@@ -239,17 +252,6 @@ Shortcut(
     Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
     new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
 ```
-
-Of two shortcuts of one chord where one wraps the other, the inner one answers, on the web and on
-Photon, as the shortcuts nearest the focus answer first in Flutter: in a dialog, the find bar's
-Escape closes the bar, and the next Escape closes the dialog.
-
-A binding of Escape waits for the code editor or the spreadsheet the keyboard is in, on the web and
-on Photon, while it has something of its own to close: a completion list, a card, a snippet being
-walked, a second caret, a cell being edited. In a dialog, Escape closes the list or cancels the edit
-and the dialog stays open; the next Escape closes the dialog. Every other chord still answers before
-the editor, so a palette's ⌘K is the app's inside it too, and Android's back closes the dialog
-whatever the editor holds.
 
 ### Fields tell assistive tech their name, and their error
 
@@ -832,6 +834,80 @@ The root's edge is each target's:
   `HtmlElement`'s raw `input` or link, an `iframe`, whose own document the browser's Tab walks before coming back, and a
   native `select`.
 
-Scope: the walk is reading order only. Moving by direction (`FocusInDirection`, #1898), a layer's initial focus and the
-return of the keyboard when it closes as a scope's (#1899), and the text and editing surfaces' own focus (#1900) are
-the next slices.
+### Moving by direction
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool FocusInDirection" src="src/eQuantic.UI.Primitives" -->
+
+`FocusInDirection(TraversalDirection)` moves the keyboard to the nearest stop above, to the right of, below or to the
+left of the one that has it, among the stops of its scope, after the next write, as `NextFocus()` does. The decision is
+the one manager's on both targets, made from where each stop is drawn, as Flutter's directional policy makes it:
+
+- a stop counts when its centre lies past the focused stop's edge that way;
+- the stops in the focused one's column (going up or down) or its row (going left or right) win, the nearest first;
+- with none there, the stop whose nearer edge is closest across the move wins.
+
+Down from a keypad's 7 reaches the wide 0 under it, which Tab's order never would. Up right after Down takes the same
+path back, to the key Down left, while the keyboard stays where Down put it: a press or a Tab in between starts the
+history again. With nothing focused, the first stop that way takes the keyboard, the topmost going down.
+
+Nothing binds the arrows by default. On every target they already belong to what has the keyboard (a list's rows, a
+slider, a field's caret), and on the web to the page's scroll. A component binds them where its layout has two
+dimensions:
+
+```csharp
+public sealed class Keypad : StatefulComponent
+{
+    private static readonly string[] Names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+    private readonly FocusNode[] _keys = [.. Names.Select(_ => new FocusNode())];
+    private string _typed = "";
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        VisualNode keypad = Column(gap: Space.S2, children:
+        [
+            Row(gap: Space.S2, children: [KeyCap(0), KeyCap(1), KeyCap(2)]),
+            Row(gap: Space.S2, children: [KeyCap(3), KeyCap(4), KeyCap(5)]),
+            Row(gap: Space.S2, children: [KeyCap(6), KeyCap(7), KeyCap(8)]),
+            KeyCap(9),
+        ]);
+        keypad = Shortcut(keypad, KeyChord.ArrowUp, () => Move(TraversalDirection.Up), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowRight, () => Move(TraversalDirection.Right), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowLeft, () => Move(TraversalDirection.Left), focusScoped: true);
+        return Column(gap: Space.S3, children:
+        [
+            FocusScope(keypad, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope),
+            Text(_typed),
+        ]);
+    }
+
+    private VisualNode KeyCap(int key) =>
+        Focus(focusNode: _keys[key],
+            child: Button(Names[key], Variant.Secondary, onPressed: () => SetState(() => _typed += Names[key])));
+
+    private void Move(TraversalDirection direction)
+    {
+        foreach (var key in _keys)
+        {
+            if (!key.HasPrimaryFocus) continue;
+            key.FocusInDirection(direction);
+            return;
+        }
+    }
+}
+```
+
+The keypad's scope says `ParentScope` for Tab, so Tab goes on past the last key. A `FocusScope`'s default wraps Tab
+inside it, as a dialog wants, and would keep the keyboard in the keypad.
+
+When no stop of the scope lies that way, its `DirectionalTraversalEdgeBehavior` decides:
+
+- `Stop`, the default, as Flutter's, leaves the keyboard where it is, and `FocusInDirection` answers false.
+- `ClosedLoop` lands on the farthest stop the other way.
+- `ParentScope` goes on among the stops of the scope around, the page being the scope around an outermost one.
+
+`FocusScope(directionalTraversalEdgeBehavior: …)` sets it, as `traversalEdgeBehavior` sets Tab's. A modal layer keeps
+the move inside it. The dashboard's `/focus` screen has a keypad whose arrows move the keyboard by direction.
+
+Scope: a layer's initial focus and the return of the keyboard when it closes as a scope's (#1899), and the text and
+editing surfaces' own focus (#1900), are the next slices.

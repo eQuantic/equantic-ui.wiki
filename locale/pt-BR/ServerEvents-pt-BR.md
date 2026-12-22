@@ -203,7 +203,7 @@ e o console do browser nomeia a causa.
 
 ## Limites
 
-Vinculados de `EQuantic:ServerEvents` no `appsettings.json`, ou ajustados com `Configure(…)` no
+Vinculados de `Eq:ServerEvents` no `appsettings.json`, ou ajustados com `Configure(…)` no
 builder:
 
 | Chave | Padrão | O que limita |
@@ -217,7 +217,7 @@ builder:
 
 ```json
 {
-  "EQuantic": {
+  "Eq": {
     "ServerEvents": {
       "MaxTopicsPerConnection": 16
     }
@@ -229,7 +229,7 @@ Um valor com que as conexões não conseguem rodar, um heartbeat de zero ou meno
 de um, impede o app de iniciar, e o erro nomeia a chave e o valor que recebeu.
 
 Um stream, um vínculo e uma liberação só são aceitos das páginas do próprio app e das origens que ele
-permite em `EQuantic:ServerActions:AllowedOrigins`, a regra que as Server Actions e os uploads aplicam.
+permite em `Eq:ServerActions:AllowedOrigins`, a regra que as Server Actions e os uploads aplicam.
 Um limite por cliente fica a cargo do app, com o rate limiter do ASP.NET Core: `ConfigureEndpoints(…)`
 no builder acrescenta `RequireRateLimiting`, `RequireCors` ou qualquer outra convenção aos três
 endpoints. O que um backplane entrega só é escrito para uma página quando é um evento que o publisher

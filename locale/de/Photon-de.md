@@ -340,7 +340,7 @@ Jede Shell nennt beim Start der App alle vier Einstellungen von [`SystemSettings
 | | Modus | Kontrast | Weniger Bewegung | Textgröße |
 |---|---|---|---|---|
 | **iOS** | der Trait des Bildschirms | Kontrast erhöhen, ein Trait | Bewegung reduzieren, verfolgt über seine Benachrichtigung | Dynamic Type: die Größe von Body bei der Größe der Person im Verhältnis zu Body im Standard |
-| **Android** | der Nachtmodus, eine Konfigurationsänderung, die die Activity selbst behandelt | die Kontraststufe, ab Android 14 | „Animationen entfernen“, gelesen am eigenen Schalter der Animatoren | die Schriftskala, eine Konfigurationsänderung, die die Activity selbst behandelt |
+| **Android** | der Nachtmodus, eine Konfigurationsänderung, die die Activity selbst behandelt | die Kontraststufe, ab Android 14: `Medium` ab 1/3 und `More` ab 2/3 | „Animationen entfernen“, gelesen am eigenen Schalter der Animatoren | die Schriftskala, eine Konfigurationsänderung, die die Activity selbst behandelt |
 | **Windows** | die Hell- oder Dunkel-Einstellung der Apps | die Funktion für hohen Kontrast | abgeschaltete Animationseffekte des Clientbereichs | die Einstellung der Textgröße |
 | **macOS** | das effektive Erscheinungsbild des Fensters | Kontrast erhöhen | Bewegung reduzieren | 1, da die Plattform keine Textgrößeneinstellung für die Schrift einer App hat |
 

@@ -1318,6 +1318,108 @@ An editor of your own over a `CodeEditorController` drives the same two sessions
 (`editor.Occurrences.Enabled`, `editor.Rename.HasField`), reads `editor.Occurrences.Items`, and calls
 `editor.Rename.Start()`, `Accept()` and `Close()`.
 
+## What can be done at the caret
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class CodeActions" src="src/eQuantic.UI.Code" -->
+
+A light bulb stands by the caret's line when your language service has something to offer there. A press on it, or
+`⌘.` (Ctrl+. elsewhere), lists the actions with the fixes first, and the one you choose is written as one undo step.
+
+- **The keyboard stays in the code**: ↑ and ↓ move along the list, Enter runs the action and Escape closes the list.
+  Any other key closes it too, and does what it always does.
+- **An action that cannot run is dimmed and says why**, and the arrows pass over it.
+- **`⌘.` with nothing to offer says so**, in a card at the caret.
+- **The bulb never covers the code.** It takes the line's indentation, or the same place on a line beside it where
+  nothing is written, or the end of the line. When none of these is in view it is not drawn, and `⌘.` still answers.
+- **`⌘.` is the editor's only when somebody can answer it**: with no provider, or in a read-only editor, the key goes
+  on to your app.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    ActionProviders = [_fixes],       // kept in fields, as every provider is
+    FormattingProviders = [_format],
+    OnEditRequested = documents => Write(documents),
+};
+```
+
+A provider answers with `CodeAction`s, shaped after LSP's (`textDocument/codeAction` and `codeAction/resolve`):
+
+```csharp
+public sealed class Fixes : ICodeActionProvider
+{
+    public Task<IReadOnlyList<CodeAction>> ActionsAsync(CodeActionRequest request, CancellationToken cancellation)
+    {
+        var actions = new List<CodeAction>();
+        foreach (var problem in request.Problems)   // what is reported under the caret or the selection
+            if (problem.Code == "CS0103")
+                actions.Add(new CodeAction("Change to '_amounts'")
+                {
+                    Kind = CodeActionKind.QuickFix,
+                    IsPreferred = true,
+                    Edits = [new CodeDocumentEdit([new CodeTextEdit(problem.Range, "_amounts")])],
+                });
+        actions.Add(new CodeAction("Extract method")
+        {
+            Kind = CodeActionKind.Extract,
+            DisabledReason = request.Range.IsEmpty ? "Select the statements first" : null,
+            Data = request.Range,                   // yours, handed back to ResolveAsync
+        });
+        return Task.FromResult<IReadOnlyList<CodeAction>>(actions);
+    }
+
+    public async Task<CodeAction> ResolveAsync(CodeAction action, CancellationToken cancellation) =>
+        action with { Edits = await ExtractAsync((CodeRange)action.Data!, cancellation) };
+}
+```
+
+Every provider is asked at once, each time the caret rests, and the list joins what they answer: the fixes, then the
+actions of the other kinds, and within a kind the preferred ones first. So leave what is costly for `ResolveAsync`, which
+is asked only for an action chosen with no `Edits` and no `Run`. `Trigger` says whether the person asked (`Invoked`) or
+the caret only rested (`Automatic`), so an action worth no bulb can wait to be asked for.
+
+`Run` is what your app does once the edits are written: create a file, or send a command back to your server. The edits
+in other documents go to `OnEditRequested`, as a rename's do, and edits that overlap or stand outside the document write
+nothing and run nothing.
+
+An editor of your own over a `CodeEditorController` drives the same session. It says that it draws it
+(`editor.Actions.Enabled`), reads `IsOffering`, `Items`, `IsOpen` and `Selected`, and calls `Show()`, `Open()`,
+`Accept()` and `Close()`.
+
+## Formatting
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class CodeFormatting" src="src/eQuantic.UI.Code" -->
+
+`⇧⌥F` (Shift+Alt+F) formats the document, and `⌘K ⌘F` (Ctrl+K Ctrl+F) the selection, or the caret's line when nothing
+is selected. Each is one undo step, and the keys are the editor's only when it has a formatter and can be written in.
+
+The formatter is yours: a language server, Roslyn, or a command line tool.
+
+```csharp
+public sealed class Format : ICodeFormattingProvider
+{
+    public async Task<IReadOnlyList<CodeTextEdit>?> FormatAsync(CodeFormattingRequest request,
+        CancellationToken cancellation)
+    {
+        if (request.Range is not null) return null;   // this one formats whole documents only
+        var document = request.Document;
+        var text = await FormatterAsync(document.Text, request.IndentWidth, cancellation);
+        var last = document.LineCount - 1;
+        var whole = new CodeRange(new CodePosition(0, 0), new CodePosition(last, document.Line(last).Length));
+        return [new CodeTextEdit(whole, text)];
+    }
+}
+```
+
+- **Answer the whole text formatted again, if that is what your formatter gives.** The editor writes only what differs, so
+  every caret stays on its code, the folds stay folded and the view does not move.
+- **An empty list says the text is formatted already**, and leaves nothing to undo. Null says it is not yours to format,
+  and the next provider is asked: they are asked one at a time, and the first that answers is taken.
+- **An answer about a text that has changed since is dropped.**
+
+To format as you save, call `editor.Formatting.Format()` on a controller of yours, and save when its `Changed` says
+`IsFormatting` is over.
+
 ## Folding
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
@@ -1412,11 +1514,13 @@ VS Code's default, since the vocabulary has no hover that reaches a column's chi
 | Folding: the chevrons, the `⋯`, seven keys, a fold that never hides what is worked on (`CodeFolding`) | ✅ since 0.2.0-preview.66 |
 | Find by pattern, whole word and case, and replace one or all (`CodeFind`, `CodeSearch`) | ✅ since 0.3.0-preview.2 |
 | Where a name stands, and renaming it: the washes, F2 (`CodeOccurrences`, `CodeRename`) | ✅ since 0.3.0-preview.2 |
+| What can be done at the caret: the bulb, ⌘. and its list (`CodeActions`) | ✅ since 0.3.0-preview.2 |
+| Formatting the document and the selection: ⇧⌥F, ⌘K ⌘F (`CodeFormatting`) | ✅ since 0.3.0-preview.2 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,
 `CodeViewModelTests`, `CodeEditorComponentTests`, `CodeEditorPerfTests`, `CodeDiagnosticsTests`,
-`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`), and the width table on
+`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`), and the width table on
 both sides in `CellWidthOracleTests`.
 Every behaviour above is asserted there, which is also the best place to read what the editor
 promises.

@@ -64,6 +64,10 @@ whether the upgrade was worth taking.
   rests, and F2 renames it with what your language service answers, as one undo step, on the web and on Photon
   ([Code Editor](CodeEditor#where-a-name-stands-and-renaming-it)). An app that draws a `CodeEditor` gets the washes
   from the text with nothing written, and turns them off with `HighlightOccurrences = false`. (#1121)
+- **The code editor lists what can be done at the caret, and formats:** a light bulb and ⌘. (Ctrl+.) list the fixes and
+  refactorings your language service offers, ⇧⌥F formats the document and ⌘K ⌘F the selection, each as one undo step, on
+  the web and on Photon ([Code Editor](CodeEditor#what-can-be-done-at-the-caret)). An app hands the services in as
+  `ActionProviders` and `FormattingProviders`, and with none the keys stay its own. (#1122)
 - **A list-detail's titles take your own content:** `ListDetail(list, detail, listTitle: () => "Inbox")` takes its titles as builders, like its panes, so a glyph beside the words or a count is a title too ([ListDetail's titles](Components#listdetails-titles-take-your-own-content)). (#2086)
 - **The focus moves by direction:** `FocusInDirection(TraversalDirection.Down)` moves the keyboard to the nearest stop below the one that has it, decided from where each stop is drawn, and Up right after it takes the same path back, on the web and on Photon alike; a `FocusScope`'s `directionalTraversalEdgeBehavior` says what such a move does at its edge ([Moving by direction](Interaction#moving-by-direction)). (#1898)
 

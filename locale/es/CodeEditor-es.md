@@ -1364,6 +1364,111 @@ Un editor tuyo sobre un `CodeEditorController` conduce las mismas dos sesiones. 
 (`editor.Occurrences.Enabled`, `editor.Rename.HasField`), lee `editor.Occurrences.Items`, y llama a
 `editor.Rename.Start()`, `Accept()` y `Close()`.
 
+## Qué se puede hacer en el caret
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class CodeActions" src="src/eQuantic.UI.Code" -->
+
+Una bombilla aparece junto a la línea del caret cuando tu servicio de lenguaje tiene algo que ofrecer ahí. Un toque en
+ella, o `⌘.` (Ctrl+. en los demás sistemas), lista las acciones, con las correcciones primero, y la que elijas se escribe
+como un solo paso de deshacer.
+
+- **El teclado sigue en el código**: ↑ y ↓ recorren la lista, Enter ejecuta la acción y Escape cierra la lista.
+  Cualquier otra tecla también la cierra, y hace lo que hace siempre.
+- **Una acción que no se puede ejecutar sale atenuada y dice por qué**, y las flechas pasan de largo.
+- **`⌘.` sin nada que ofrecer lo dice**, en una tarjeta en el caret.
+- **La bombilla nunca tapa el código.** Ocupa la sangría de la línea, o el mismo lugar en una línea de al lado donde no
+  hay nada escrito, o el final de la línea. Cuando ninguno de esos lugares está a la vista no se dibuja, y `⌘.` sigue
+  respondiendo.
+- **`⌘.` solo es del editor cuando alguien puede responder**: sin proveedor, o en un editor de solo lectura, la tecla
+  sigue hacia tu app.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    ActionProviders = [_fixes],       // kept in fields, as every provider is
+    FormattingProviders = [_format],
+    OnEditRequested = documents => Write(documents),
+};
+```
+
+Un proveedor responde con `CodeAction`s, con la forma del LSP (`textDocument/codeAction` y `codeAction/resolve`):
+
+```csharp
+public sealed class Fixes : ICodeActionProvider
+{
+    public Task<IReadOnlyList<CodeAction>> ActionsAsync(CodeActionRequest request, CancellationToken cancellation)
+    {
+        var actions = new List<CodeAction>();
+        foreach (var problem in request.Problems)   // what is reported under the caret or the selection
+            if (problem.Code == "CS0103")
+                actions.Add(new CodeAction("Change to '_amounts'")
+                {
+                    Kind = CodeActionKind.QuickFix,
+                    IsPreferred = true,
+                    Edits = [new CodeDocumentEdit([new CodeTextEdit(problem.Range, "_amounts")])],
+                });
+        actions.Add(new CodeAction("Extract method")
+        {
+            Kind = CodeActionKind.Extract,
+            DisabledReason = request.Range.IsEmpty ? "Select the statements first" : null,
+            Data = request.Range,                   // yours, handed back to ResolveAsync
+        });
+        return Task.FromResult<IReadOnlyList<CodeAction>>(actions);
+    }
+
+    public async Task<CodeAction> ResolveAsync(CodeAction action, CancellationToken cancellation) =>
+        action with { Edits = await ExtractAsync((CodeRange)action.Data!, cancellation) };
+}
+```
+
+Se consulta a todos los proveedores a la vez, cada vez que el caret se detiene, y la lista junta lo que responden: las
+correcciones, después las acciones de los demás tipos, y dentro de un tipo las preferidas primero. Así que deja lo costoso
+para `ResolveAsync`, que solo se llama para una acción elegida sin `Edits` y sin `Run`. `Trigger` dice si la persona lo
+pidió (`Invoked`) o si el caret solo se detuvo (`Automatic`), de modo que una acción que no merece la bombilla puede
+esperar a que la pidan.
+
+`Run` es lo que hace tu app una vez escritas las ediciones: crear un archivo, o devolver un comando a tu servidor. Las
+ediciones en otros documentos van a `OnEditRequested`, como las de renombrar, y unas ediciones que se solapan o quedan
+fuera del documento no escriben ni ejecutan nada.
+
+Un editor tuyo sobre un `CodeEditorController` conduce la misma sesión. Dice que la dibuja (`editor.Actions.Enabled`), lee
+`IsOffering`, `Items`, `IsOpen` y `Selected`, y llama a `Show()`, `Open()`, `Accept()` y `Close()`.
+
+## Formatear el código
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class CodeFormatting" src="src/eQuantic.UI.Code" -->
+
+`⇧⌥F` (Shift+Alt+F) formatea el documento, y `⌘K ⌘F` (Ctrl+K Ctrl+F) la selección, o la línea del caret cuando no hay nada
+seleccionado. Cada uno es un solo paso de deshacer, y las teclas solo son del editor cuando tiene un formateador y se puede
+escribir en él.
+
+El formateador es tuyo: un servidor de lenguaje, Roslyn, o una herramienta de línea de comandos.
+
+```csharp
+public sealed class Format : ICodeFormattingProvider
+{
+    public async Task<IReadOnlyList<CodeTextEdit>?> FormatAsync(CodeFormattingRequest request,
+        CancellationToken cancellation)
+    {
+        if (request.Range is not null) return null;   // this one formats whole documents only
+        var document = request.Document;
+        var text = await FormatterAsync(document.Text, request.IndentWidth, cancellation);
+        var last = document.LineCount - 1;
+        var whole = new CodeRange(new CodePosition(0, 0), new CodePosition(last, document.Line(last).Length));
+        return [new CodeTextEdit(whole, text)];
+    }
+}
+```
+
+- **Responde el texto entero formateado de nuevo, si es lo que da tu formateador.** El editor escribe solo lo que cambia,
+  así que cada caret sigue en su código, los pliegues siguen plegados y la vista no se mueve.
+- **Una lista vacía dice que el texto ya está formateado**, y no deja nada que deshacer. Nulo dice que no te toca a ti
+  formatearlo, y se consulta al siguiente proveedor: se consultan uno a uno, y vale el primero que responde.
+- **Una respuesta sobre un texto que ha cambiado desde entonces se descarta.**
+
+Para formatear al guardar, llama a `editor.Formatting.Format()` en un controlador tuyo, y guarda cuando su `Changed` diga
+que `IsFormatting` terminó.
+
 ## Plegar el código
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
@@ -1463,11 +1568,13 @@ hijos de una columna.
 | Plegar el código: las flechas, el `⋯`, siete teclas, un pliegue que nunca esconde aquello en que se trabaja (`CodeFolding`) | ✅ desde 0.2.0-preview.66 |
 | Buscar por patrón, palabra completa y mayúsculas, y reemplazar una o todas (`CodeFind`, `CodeSearch`) | ✅ desde 0.3.0-preview.2 |
 | Dónde está un nombre, y cómo renombrarlo: los resaltados, F2 (`CodeOccurrences`, `CodeRename`) | ✅ desde 0.3.0-preview.2 |
+| Qué se puede hacer en el caret: la bombilla, ⌘. y su lista (`CodeActions`) | ✅ desde 0.3.0-preview.2 |
+| Formatear el documento y la selección: ⇧⌥F, ⌘K ⌘F (`CodeFormatting`) | ✅ desde 0.3.0-preview.2 |
 
 El modelo, la superficie y los comportamientos de acabado están cubiertos en
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
 Todo comportamiento de arriba se afirma ahí, que es además el mejor lugar para leer qué promete el
 editor.
 

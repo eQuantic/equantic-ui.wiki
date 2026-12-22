@@ -65,6 +65,10 @@ se valeu a pena atualizar.
   ele para, e F2 o renomeia com o que o seu serviço de linguagem responde, num passo só de desfazer, na web e no Photon
   ([Editor de código](CodeEditor-pt-BR#onde-um-nome-está-e-como-renomeá-lo)). Um app que desenha um `CodeEditor` recebe
   os destaques do texto sem escrever nada, e os desliga com `HighlightOccurrences = false`. (#1121)
+- **O editor de código lista o que dá para fazer no cursor, e formata:** uma lâmpada e o ⌘. (Ctrl+.) listam as correções
+  e refatorações que o seu serviço de linguagem oferece, o ⇧⌥F formata o documento e o ⌘K ⌘F a seleção, cada um num passo
+  só de desfazer, na web e no Photon ([Editor de código](CodeEditor-pt-BR#o-que-dá-para-fazer-no-cursor)). Um app entrega
+  os serviços em `ActionProviders` e `FormattingProviders`, e sem nenhum as teclas continuam dele. (#1122)
 - **Os títulos de um list-detail recebem o seu próprio conteúdo:** `ListDetail(list, detail, listTitle: () => "Inbox")` recebe os títulos como builders, como os seus painéis, então um glifo ao lado das palavras ou uma contagem também é um título ([Os títulos do ListDetail](Components-pt-BR#os-títulos-do-listdetail-recebem-o-seu-próprio-conteúdo)). (#2086)
 - **O foco se move por direção:** `FocusInDirection(TraversalDirection.Down)` leva o teclado à parada mais próxima abaixo da que o tem, decidida a partir de onde cada parada é desenhada, e mover para cima logo depois refaz o mesmo caminho, na web e no Photon igualmente; o `directionalTraversalEdgeBehavior` de um `FocusScope` diz o que esse movimento faz na sua borda ([Mover por direção](Interaction-pt-BR#mover-por-direção)). (#1898)
 

@@ -860,7 +860,11 @@ public sealed class Keypad : StatefulComponent
         keypad = Shortcut(keypad, KeyChord.ArrowRight, () => Move(TraversalDirection.Right), focusScoped: true);
         keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
         keypad = Shortcut(keypad, KeyChord.ArrowLeft, () => Move(TraversalDirection.Left), focusScoped: true);
-        return Column(gap: Space.S3, children: [FocusScope(keypad), Text(_typed)]);
+        return Column(gap: Space.S3, children:
+        [
+            FocusScope(keypad, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope),
+            Text(_typed),
+        ]);
     }
 
     private VisualNode KeyCap(int key) =>
@@ -878,6 +882,9 @@ public sealed class Keypad : StatefulComponent
     }
 }
 ```
+
+The keypad's scope says `ParentScope` for Tab, so Tab goes on past the last key. A `FocusScope`'s default wraps Tab
+inside it, as a dialog wants, and would keep the keyboard in the keypad.
 
 When no stop of the scope lies that way, its `DirectionalTraversalEdgeBehavior` decides:
 

@@ -921,7 +921,11 @@ public sealed class Keypad : StatefulComponent
         keypad = Shortcut(keypad, KeyChord.ArrowRight, () => Move(TraversalDirection.Right), focusScoped: true);
         keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
         keypad = Shortcut(keypad, KeyChord.ArrowLeft, () => Move(TraversalDirection.Left), focusScoped: true);
-        return Column(gap: Space.S3, children: [FocusScope(keypad), Text(_typed)]);
+        return Column(gap: Space.S3, children:
+        [
+            FocusScope(keypad, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope),
+            Text(_typed),
+        ]);
     }
 
     private VisualNode KeyCap(int key) =>
@@ -939,6 +943,10 @@ public sealed class Keypad : StatefulComponent
     }
 }
 ```
+
+Der Bereich des Ziffernblocks gibt für Tab `ParentScope` an, also geht Tab nach der letzten Taste weiter. Der Standard
+eines `FocusScope` lässt Tab innerhalb im Kreis laufen, wie es ein Dialog braucht, und hielte die Tastatur im
+Ziffernblock fest.
 
 Liegt kein Halt des Bereichs in dieser Richtung, entscheidet sein `DirectionalTraversalEdgeBehavior`:
 

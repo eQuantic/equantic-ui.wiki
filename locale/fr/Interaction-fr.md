@@ -911,7 +911,11 @@ public sealed class Keypad : StatefulComponent
         keypad = Shortcut(keypad, KeyChord.ArrowRight, () => Move(TraversalDirection.Right), focusScoped: true);
         keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
         keypad = Shortcut(keypad, KeyChord.ArrowLeft, () => Move(TraversalDirection.Left), focusScoped: true);
-        return Column(gap: Space.S3, children: [FocusScope(keypad), Text(_typed)]);
+        return Column(gap: Space.S3, children:
+        [
+            FocusScope(keypad, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope),
+            Text(_typed),
+        ]);
     }
 
     private VisualNode KeyCap(int key) =>
@@ -929,6 +933,10 @@ public sealed class Keypad : StatefulComponent
     }
 }
 ```
+
+La portée du pavé déclare `ParentScope` pour Tab, donc Tab continue après la dernière touche. La valeur par défaut d'un
+`FocusScope` fait boucler Tab à l'intérieur, comme le veut une boîte de dialogue, et retiendrait le clavier dans le
+pavé.
 
 Quand aucun arrêt de la portée ne se trouve dans ce sens, son `DirectionalTraversalEdgeBehavior` décide :
 

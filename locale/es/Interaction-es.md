@@ -896,7 +896,11 @@ public sealed class Keypad : StatefulComponent
         keypad = Shortcut(keypad, KeyChord.ArrowRight, () => Move(TraversalDirection.Right), focusScoped: true);
         keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
         keypad = Shortcut(keypad, KeyChord.ArrowLeft, () => Move(TraversalDirection.Left), focusScoped: true);
-        return Column(gap: Space.S3, children: [FocusScope(keypad), Text(_typed)]);
+        return Column(gap: Space.S3, children:
+        [
+            FocusScope(keypad, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope),
+            Text(_typed),
+        ]);
     }
 
     private VisualNode KeyCap(int key) =>
@@ -914,6 +918,10 @@ public sealed class Keypad : StatefulComponent
     }
 }
 ```
+
+El ámbito del teclado numérico declara `ParentScope` para Tab, así que Tab sigue adelante tras la última tecla. El valor
+por defecto de un `FocusScope` hace que Tab dé la vuelta dentro de él, como quiere un diálogo, y dejaría el teclado
+atrapado ahí.
 
 Cuando ninguna parada del ámbito queda en ese sentido, decide su `DirectionalTraversalEdgeBehavior`:
 

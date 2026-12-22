@@ -239,7 +239,7 @@ belastet), und ein Wurf wird `SubmitError` statt einer unbehandelten Ausnahme, d
 ausfällt, ist etwas, das Formularen passiert, kein Absturz.
 
 Clientseitige Regeln sind eine Höflichkeit. Die Validierung, die zählt, läuft dort, wo die Daten leben: eine
-[Server Action](ServerIntegration-de#useserveractions) prüft die DataAnnotations ihrer Argumente,
+[Server Action](ServerIntegration-de#der-endpunkt-der-server-actions) prüft die DataAnnotations ihrer Argumente,
 bevor sie läuft. Die Action nimmt also das Modell, und die Ablehnung kommt von selbst auf die Felder des Formulars zurück:
 
 ```csharp

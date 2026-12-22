@@ -46,6 +46,7 @@ whether the upgrade was worth taking.
 - **A node keyed without `new`:** every factory takes the node's `key` as its last tail, the SDK's and the ones
   generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
   when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
+- **The server needs one call:** `app.MapUI()` answers the Server Actions too, wherever the app put its own middleware, and `AddUI` may be called by a library as well as by the app, one configuration for both ([The Server Actions endpoint](ServerIntegration#the-server-actions-endpoint), [AddUI may be called more than once](ServerIntegration#adddui-may-be-called-more-than-once)).
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
 
 ### A container's `children` passed by position reaches `key`
@@ -382,6 +383,49 @@ new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExt
 ```
 
 **Migration:** pass the extent your sliver was handed (`constraints.CrossAxisExtent`) on to the slivers it holds. The constructor in the sliver protocol's entry above takes it too, after the six arguments that entry shows. A `Deconstruct` of the constraints lists the new member last. (#2066)
+
+### `app.UseServerActions()` is gone: `MapUI` maps the actions
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ServerActionsEndpoint" src="src/eQuantic.UI.Server" -->
+
+An app that calls `UseServerActions` meets CS1061 (`UseServerActions` and the public `ServerActionsMiddleware` are removed): delete the line. `MapUI` maps `POST /api/_equantic/actions`, anonymous to ASP.NET Core's authorization middleware and decided by the SDK's own rule, and the endpoint runs after the app's whole pipeline.
+
+```csharp
+app.UseAuthentication();
+app.UseAuthorization();
+// app.UseServerActions();   // delete
+app.MapUI();
+```
+
+What answers differently:
+
+- **Middleware written after the old call now runs before every action.** A check on every `/api/*` request or a status code page that stood after `UseServerActions` runs ahead of an action now.
+- **Under a fallback policy, an `[AllowAnonymous]` action is open.** It was answered 401 through the documented order, because ASP.NET Core's middleware challenged the shell's fallback endpoint before the actions' middleware ran. An action that names no requirement is still answered 401, by the SDK's rule.
+- **A signed-in caller is read wherever the app wrote `UseAuthentication`.** An app that wrote `UseServerActions` before it had a signed-in caller of an `[Authorize]` action answered 401.
+- **The log category is `eQuantic.UI.Server.ServerActionsEndpoint`.** A `Logging:LogLevel` entry for `eQuantic.UI.Server.ServerActionsMiddleware` is ignored without a word: rename it.
+- **Every app now answers `POST /api/_equantic/actions`: read this.** An app that left out `UseServerActions` on purpose, or whose actions were never reachable, now exposes every `[ServerAction]` of the assemblies it scans, a library scanned only for its pages included. Put the action's own `[Authorize]` on every action that must not be open, or set a fallback policy (`SetFallbackPolicy(...RequireAuthenticatedUser())`), under which an action that names no requirement is answered 401.
+- **The path is the SDK's.** An app route at `/api/_equantic/actions` is now ambiguous with it. And `MapUI` on a `RouteGroupBuilder` takes the group's prefix for the pages, while the browser still posts to the fixed path, so call `MapUI` on the application, not on a group.
+- **An `IAuthorizationHandler` that succeeds when the endpoint is anonymous now passes every `[Authorize(Policy = …)]` action: check yours.** The endpoint carries `AllowAnonymous`, as the uploads' and the server events' endpoints do, and a policy is evaluated with the `HttpContext` as its resource. A handler written as a workaround for a global requirement, which succeeds for an endpoint with `IAllowAnonymous`, answers for the actions too; make it check the action's own requirement, or leave actions out.
+- **A container or the image optimizer named by two `AddUI` calls says the same in both.** `UseGtm("GTM-X")` and `UseImageOptimization(...)` called by a library and by the app are kept once when the settings are equal, and refused at startup, naming the setting, when they differ: the first call's consent gate or quality never wins in silence.
+- **An app's own authorization result handler stops seeing actions.** A refused action is answered with the SDK's JSON 401 or 403, which the runtime reads; pages and navigations still go through the handler.
+
+### `SsrCacheDuration`, `MapScriptJs` and `MapPages` are gone
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ServerActionsEndpoint" src="src/eQuantic.UI.Server" -->
+
+Three members that nothing read leave, and each meets a compile error where it was called.
+
+```csharp
+[Page("/pricing")]                                  // was [Page("/pricing", SsrCacheDuration = 60)]
+app.MapGet("/theme.js", () => Results.Text(js, "text/javascript"));   // was app.MapScriptJs("/theme.js", () => js)
+app.MapUI();                                        // was app.MapPages(); app.MapUI();
+```
+
+- `PageAttribute.SsrCacheDuration`: delete the named argument. Every page is answered `Cache-Control: no-store`, and a page's document carries a nonce and per-user state, so it was never cached.
+- `ScriptEndpointExtensions` and both `MapScriptJs` overloads: write `MapGet` with the same path, which is all the method did.
+- `UIExtensions.MapPages`: delete the call. `MapUI` maps every page, and an app that called both mapped each page twice.
+
+The members removed, for a search of the build's errors: `ScriptEndpointExtensions` and both `MapScriptJs`, `UIExtensions.MapPages`, `ServerActionsMiddleware` (its constructor and `InvokeAsync`), `ServerActionRequest`, `UIExtensions.UseServerActions`, and `PageAttribute.SsrCacheDuration`.
 
 ### `With` takes the records to lay over the theme
 

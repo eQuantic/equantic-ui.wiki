@@ -27,12 +27,12 @@ var app = builder.Build();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseServerActions();
 app.MapUI();
 ```
 
-`UseAuthentication` et `UseAuthorization` viennent avant `UseServerActions` et `MapUI`, si bien que
-les pages et les actions savent qui demande. `LoginPath` est l'endroit où est envoyé un visiteur qui
+`UseAuthentication` et `UseAuthorization` se placent n'importe où avant que `MapUI` ne s'exécute, si bien que
+les pages et les actions savent qui demande. Sous une fallback policy qui exige un visiteur connecté, une action
+marquée `[AllowAnonymous]` reste ouverte : la règle propre du SDK la décide, pas le défi de la politique. `LoginPath` est l'endroit où est envoyé un visiteur qui
 n'est pas connecté. `Accounts` est la liste d'utilisateurs propre à l'app, montrée
 [plus bas](#vérifier-un-mot-de-passe).
 

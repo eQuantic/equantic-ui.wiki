@@ -239,6 +239,31 @@ Ein ehrlicher Zaun, zum Tausch des kompakten Bereichs, der eine Navigation und n
 Layout ist: Der Tastaturfokus bleibt, wo er war, statt in den angekommenen Bereich zu wandern (das
 Vokabular hat noch kein zielneutrales "fokussiere diesen Teilbaum").
 
+#### Die Titel von ListDetail nehmen Ihren eigenen Inhalt
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
+
+Der Titel der Liste und der des Details sind Builder wie die Bereiche, `Func<VisualNode?>?`, weil jeder in beiden
+Formen gezeichnet wird. Sie sind Argumente nach `onBack`, anstelle der Strings `ListTitle` und `Title` im Aufruf oben.
+Ein String wird über das Lambda gelesen, und jeder Knoten der Anwendung selbst, eine Glyphe neben den Wörtern oder ein
+Zähler, ist der Titel der Leiste und die Überschrift des Bildschirms:
+
+```csharp
+new ListDetail(
+    list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
+    detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
+    onBack: () => SetState(() => _selected = null),
+    listTitle: () => Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]),
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null)
+{
+    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."),
+}
+```
+
+Der Builder des Details läuft auch, wenn nichts gewählt ist, für den breiten Bereich mit dem Placeholder, also
+antwortet er auch für diesen Fall, und ein Builder, der nichts zurückgibt, zeichnet keine Leiste.
+
 ### Overlays
 
 | Komponente | Wofür sie da ist |

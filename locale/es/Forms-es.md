@@ -234,7 +234,7 @@ se vuelve `SubmitError` en lugar de una excepción no manejada, porque que la re
 los formularios hacen, no un crash.
 
 Las reglas del lado del cliente son una cortesía. La validación que cuenta corre donde viven los datos: una
-[Server Action](ServerIntegration-es#useserveractions) comprueba las DataAnnotations de sus argumentos
+[Server Action](ServerIntegration-es#el-endpoint-de-las-server-actions) comprueba las DataAnnotations de sus argumentos
 antes de ejecutarse. Así la acción recibe el modelo, y la negativa vuelve a los campos del formulario sola:
 
 ```csharp

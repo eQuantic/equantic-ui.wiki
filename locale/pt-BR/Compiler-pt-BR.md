@@ -40,7 +40,7 @@ JavaScript para esse TypeScript, e o `SourceMapComposer` compõe os dois, em C# 
 nenhum, num ÚNICO mapa do JavaScript que o browser roda até o C#, mantendo o `debugId` do bun. Os dois
 mapas passam por um só escritor de mapa, e esse escritor, como todo arquivo JSON que o build escreve,
 por um só escritor de JSON cujo escape é o do System.Text.Json, então um arquivo C# com um caractere de
-controle continua tendo mapa. O que um mapa carrega (`EQuanticSourceMaps`: `full` em Debug, `none` no
+controle continua tendo mapa. O que um mapa carrega (`EqSourceMaps`: `full` em Debug, `none` no
 resto, `external` quando pedido) está em [Depuração](Debug-pt-BR).
 
 ### 4. Símbolos primeiro, nomes só onde é honesto

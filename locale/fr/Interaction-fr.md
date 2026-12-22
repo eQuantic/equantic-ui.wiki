@@ -458,8 +458,8 @@ l'enfant ne se réduit qu'à du contenu de texte courant (texte, ses segments, u
 niveau de titre.
 
 Un titre qui ne dit rien n'est un titre sur aucune cible : un titre vide, un titre d'espaces, ou un titre fait seulement de
-contrôles, comme un sélecteur de compte. Donnez un nom à un tel titre avec `Semantics` ou `Group` et son `Label`, et ce nom
-est le titre. Un texte qui contient un lien nomme le titre par tous ses mots, et le lien reste un arrêt après lui.
+contrôles, comme un sélecteur de compte. Placez un tel titre dans un `Group` avec un `Label`, et le libellé est le titre,
+les contrôles restant des arrêts après lui. Un texte qui contient un lien nomme le titre par tous ses mots, et le lien reste un arrêt après lui.
 
 ### Une partie nomme ou décrit ce qui est à côté d'elle
 

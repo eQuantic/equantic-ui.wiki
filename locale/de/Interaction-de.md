@@ -464,8 +464,8 @@ das Kind nur zu Fließtext-Inhalt wird (Text, seine Läufe, eine Inline-Glyphe o
 Überschriftenebene.
 
 Ein Titel, der nichts sagt, ist auf keinem Ziel eine Überschrift: ein leerer, einer aus Leerzeichen oder einer, der nur aus
-Bedienelementen besteht, etwa ein Kontowechsler. Geben Sie einem solchen Titel mit `Semantics` oder `Group` und dessen
-`Label` einen Namen, dann ist dieser Name die Überschrift. Ein Text mit einem Link darin benennt die Überschrift mit all
+Bedienelementen besteht, etwa ein Kontowechsler. Setzen Sie einen solchen Titel in eine `Group` mit einem `Label`, dann
+ist das Label die Überschrift, und die Bedienelemente bleiben eigene Halte danach. Ein Text mit einem Link darin benennt die Überschrift mit all
 seinen Wörtern, und der Link bleibt ein eigener Halt danach.
 
 ### Ein Teil benennt oder beschreibt, was neben ihm steht

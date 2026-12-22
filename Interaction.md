@@ -434,8 +434,8 @@ runs, an inline glyph or image) and a `div` with `role="heading"` and `aria-leve
 writes a static text with that heading level.
 
 A title that says nothing is no heading on any target: an empty one, one of spaces, or one made only of controls, such as
-an account switcher. Give a title like that a name with `Semantics` or `Group` and its `Label`, and that name is the
-heading. A text with a link in it names the heading with all its words, and the link stays a stop after it.
+an account switcher. Put a title like that in a `Group` with a `Label`, and the label is the heading, with the controls
+still stops after it. A text with a link in it names the heading with all its words, and the link stays a stop after it.
 
 ### A part names or describes what it stands beside
 

@@ -438,7 +438,8 @@ fraseado (texto, seus trechos, um glifo ou imagem em linha) e uma `div` com `rol
 contém uma caixa; o Photon escreve um texto estático com esse nível de título.
 
 Um título que não diz nada não é título em nenhum alvo: um vazio, um só de espaços ou um feito apenas de controles, como um
-seletor de conta. Dê um nome a um título assim com `Semantics` ou `Group` e o seu `Label`, e esse nome é o título. Um texto
+seletor de conta. Ponha um título assim em um `Group` com um `Label`, e o rótulo é o título, com os controles ainda
+como paradas depois dele. Um texto
 com um link dentro nomeia o título com todas as suas palavras, e o link continua uma parada depois dele.
 
 ### Uma parte nomeia ou descreve o que está ao seu lado

@@ -25,6 +25,19 @@ couleurs du thème référencent des custom properties `var(--eq-color-*)`. Les 
 focus, l'adaptativité par classe de taille de fenêtre, le positionnement collant et les transforms
 font tous partie du vocabulaire, sans le moindre JavaScript.
 
+### Une classe dessine une déclaration
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="uint HashState(" src="src/eQuantic.UI.Web" -->
+
+Une classe atomique est nommée par un hash de sa déclaration, et un hash est court : deux déclarations peuvent se
+voir proposer le même nom. La page retient à quelle déclaration chaque nom a été donné, et un nom pris n'est
+jamais partagé : la seconde déclaration en prend un autre. Ce qu'une app dessine à partir de ses données,
+l'adresse d'un avatar ou une largeur calculée, n'est donc jamais dessiné par la règle d'un autre élément, et ne
+change jamais l'apparence d'un autre. L'id d'un dégradé dans un dessin vectoriel suit la même règle.
+
+Le navigateur lit les noms que le serveur a donnés dans les styles de la page avant de nommer quoi que ce soit :
+la page s'hydrate avec les classes avec lesquelles elle a été servie. Rien ne change dans ce qu'une app écrit.
+
 ### Le survol est dérivé, et il est réservé au pointeur
 
 *Depuis **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="MidpointWith" src="src/eQuantic.UI.Primitives" -->

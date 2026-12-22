@@ -21,6 +21,19 @@ class, byte-identical between SSR (C#) and hydration (TS); theme colors referenc
 `var(--eq-color-*)` custom properties. Hover/focus states, window-size-class adaptivity, sticky
 positioning and transforms are all part of the vocabulary, with zero JavaScript involved.
 
+### A class draws one declaration
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="uint HashState(" src="src/eQuantic.UI.Web" -->
+
+An atomic class is named by a hash of its declaration, and a hash is short, so two declarations can be offered
+the same name. The page keeps which declaration each name was given to, and a name that is taken is never shared:
+the second declaration takes another. What an app draws from its data, an avatar's address or a width it
+computed, is therefore never drawn by the rule of another element, and never changes how another one looks. The
+id of a gradient in a vector drawing follows the same rule.
+
+The browser reads the names the server gave from the page's own styles before it names anything, so a page
+hydrates with the classes it was served with. Nothing changes in what an app writes.
+
 ### Hover is derived, and it is pointer-only
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="MidpointWith" src="src/eQuantic.UI.Primitives" -->

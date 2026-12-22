@@ -259,7 +259,7 @@ is written. `out _` assigns nothing.
 
 #### An SDK method's outs, and a record's `Deconstruct`
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsTheCompilers" src="src/eQuantic.UI.Compiler" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IsTheCompilers" src="src/eQuantic.UI.Compiler" -->
 
 A method of the SDK's own that has them, `SheetReference.TryParse(text, rows, cols, out var range)`, unwraps the same way
 where an app calls it. A record's own `Deconstruct` is written by the C# compiler and has no method on its twin, so an

@@ -262,7 +262,7 @@ antes de ser escrito. `out _` não atribui nada.
 
 #### Os `out` de um método do SDK e o `Deconstruct` de um record
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsTheCompilers" src="src/eQuantic.UI.Compiler" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IsTheCompilers" src="src/eQuantic.UI.Compiler" -->
 
 Um método do próprio SDK que os tem, `SheetReference.TryParse(text, rows, cols, out var range)`, é desembrulhado do mesmo
 jeito onde um app o chama. O `Deconstruct` de um record é escrito pelo compilador de C# e não tem método no gêmeo, então

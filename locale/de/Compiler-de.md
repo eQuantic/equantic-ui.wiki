@@ -274,7 +274,7 @@ wird, bevor es geschrieben wird. `out _` weist nichts zu.
 
 #### Die `out`-Parameter einer SDK-Methode und das `Deconstruct` eines Records
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsTheCompilers" src="src/eQuantic.UI.Compiler" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IsTheCompilers" src="src/eQuantic.UI.Compiler" -->
 
 Eine Methode des SDK selbst, die sie hat, `SheetReference.TryParse(text, rows, cols, out var range)`, wird dort, wo eine
 App sie aufruft, genauso ausgepackt. Das `Deconstruct` eines Records schreibt der C#-Compiler, und sein Zwilling hat keine

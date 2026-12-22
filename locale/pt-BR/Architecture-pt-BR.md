@@ -104,8 +104,8 @@ Reduzido às partes que interessam, esse ficheiro lê-se assim:
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk.Web" />
 
   <PropertyGroup>
-    <EnableEQuanticUICompilation>true</EnableEQuanticUICompilation>
-    <EQuanticOutputPath>wwwroot/_equantic/</EQuanticOutputPath>
+    <EqEnableCompilation>true</EqEnableCompilation>
+    <EqOutputPath>wwwroot/_equantic/</EqOutputPath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -127,13 +127,13 @@ Microsoft.NET.Sdk.Web, o pipeline normal, até o CoreCompile (o C# do projeto)
     ↓
 ResolveBunPath        o Bun embarcado para esta máquina, descompactado uma vez no cache do usuário
     ↓
-CompileEQuanticUI     depois do CoreCompile, e antes de os static web assets serem definidos
+EqCompile     depois do CoreCompile, e antes de os static web assets serem definidos
     1. o eqc lê as fontes do projeto e as fontes distribuídas da biblioteca
     2. o Roslyn liga-as. O modelo semântico é autoritativo; uma chamada que não liga é erro de build
     3. um módulo TypeScript por página ou componente
-    4. o Bun empacota cada módulo; em Debug, com um source map de volta ao C# (EQuanticSourceMaps)
+    4. o Bun empacota cada módulo; em Debug, com um source map de volta ao C# (EqSourceMaps)
     ↓
-CopyEQuanticRuntime   o runtime.js servido, do pacote Server
+EqCopyRuntime   o runtime.js servido, do pacote Server
     ↓
 Saída: wwwroot/_equantic/, definida como static web assets a partir do que está no disco, para
        que a compressão, os manifestos e o publish vejam os arquivos deste build
@@ -188,7 +188,7 @@ de página em todo pull request.
 | Ficheiro | O que é |
 |---|---|
 | `runtime.js` | o runtime do browser: o reconciliador, eventos, estado, a ponte de Server Actions, o router, mas não a biblioteca de componentes compartilhada: os seus módulos transpilados são módulos do mesmo conjunto (`/_equantic/runtime/<set hash>/`), que uma página importa onde os alcança. A página chega a ele como o módulo `@equantic/runtime` através do import map do shell, e o Server responde essa URL com o bundle que embarca; este arquivo tem os mesmos bytes, para as ferramentas que carregam os módulos fora de um servidor (o preview do VS Code o lê) |
-| `<Componente>.js`, e `.js.map` em Debug | um módulo por página ou componente, plano. O boot importa o módulo da página na navegação, portanto o carregamento preguiçoso por rota sai do grafo de módulos; não há pasta `pages/`. O eqc roda o bun com `--splitting`, então o que dois ou mais módulos compartilham é um chunk com o nome de um deles e um hash do conteúdo: `NotFoundScreen-<hash>.js` no sample do dashboard é o shell do console dele, não um segundo tipo com esse nome. O mapa carrega o C# de onde o módulo veio, por isso o `EQuanticSourceMaps` é `full` em Debug e `none` em todo o resto (`external` escreve um sem o C#, para um serviço de erros), e um publish nunca leva um |
+| `<Componente>.js`, e `.js.map` em Debug | um módulo por página ou componente, plano. O boot importa o módulo da página na navegação, portanto o carregamento preguiçoso por rota sai do grafo de módulos; não há pasta `pages/`. O eqc roda o bun com `--splitting`, então o que dois ou mais módulos compartilham é um chunk com o nome de um deles e um hash do conteúdo: `NotFoundScreen-<hash>.js` no sample do dashboard é o shell do console dele, não um segundo tipo com esse nome. O mapa carrega o C# de onde o módulo veio, por isso o `EqSourceMaps` é `full` em Debug e `none` em todo o resto (`external` escreve um sem o C#, para um serviço de erros), e um publish nunca leva um |
 | `strings/<cultura>.json` | os catálogos de cultura, quando a app tem `.resx` |
 | `icons/` | os tamanhos do ícone da app, o `favicon.ico` da aba e o manifesto web, quando um `AppIcon` é declarado |
 

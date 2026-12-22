@@ -409,7 +409,7 @@ ui.AllowFrameHostOrigins("https://backoffice.example.com")
 ```
 
 ```json
-{ "EQuantic": { "FrameHost": { "AllowedOrigins": [ "https://backoffice.example.com" ] } } }
+{ "Eq": { "FrameHost": { "AllowedOrigins": [ "https://backoffice.example.com" ] } } }
 ```
 
 Eine Nachricht sind zwei Strings, ein `Kind`, das die App benennt, und `Data`, das sie schreibt und

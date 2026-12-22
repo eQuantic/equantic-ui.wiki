@@ -16,7 +16,7 @@ Das Designsystem hinter den [Write-once-Komponenten](WriteOnceComponents): eine 
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Abstand** (`Space.S1`–`S16`, 4dp-Basis, dem Gap gehörend, ein Margin existiert nicht), **Radius** (`Radius.Xs`–`Full`, von der Engine begrenzt), **Icon-Größen** (eine feste Skala aus 16/20/24/32; eine Konstante außerhalb lässt den Build scheitern, `EQ3106`, und jede andere Größe wirft), **Berührung** (Trefferzusage ≥48dp unter einem Finger, ein Boden von 24dp unter einem Zeiger), **Elevation** (ein analytischer Schatten pro Knoten), **Bewegung** (Dauern, Kurven und Feder).
+- **Abstand** (`Space.S1`–`S16`, die Schritte der `Spacing`-Skala des Themes, 4dp-Basis, dem Gap gehörend, ein Margin existiert nicht), **Radius** (`Radius.Xs`–`Full`, von der Engine begrenzt), **Icon-Größen** (eine feste Skala aus 16/20/24/32; eine Konstante außerhalb lässt den Build scheitern, `EQ3106`, und jede andere Größe wirft), **Berührung** (Trefferzusage ≥48dp unter einem Finger, ein Boden von 24dp unter einem Zeiger), **Elevation** (ein analytischer Schatten pro Knoten), **Bewegung** (Dauern, Kurven und Feder).
 
 ## Dichte: derselbe Button, 32dp unter einem Daumen und 26dp unter einer Maus
 
@@ -314,6 +314,31 @@ umfärbt. Auch der Stil des gerenderten Dokuments ist ein Slot, `Markdown` (sieh
 [Components](Components-de)). MaterialTheme füllt Navigation, List, Badge und Calendar aus den
 Spezifikationen von Material 3: eine 80dp hohe Navigationsleiste mit Indikatoren von 64 mal 32, eine
 64dp hohe App-Leiste, 56dp hohe Listeneinträge, ein 6dp kleines Badge und 40dp große Tage.
+
+### Abstand
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
+
+Ein `Space` ist ein Abstand, der entweder ein **Schritt** der Skala des Themes oder eine **literale** Zahl ist: `Gap(12)` ist das Literal 12dp, und ein Schritt ist eine Stufe der zehn, die das Theme benennt, `S1` bis `S16`, jede mit ihrem Wert in dp. `IAppTheme.Spacing` liefert diese `SpaceScale`; ein Theme, das keine angibt, erhält `SpaceScale.Default`, das 4dp-Raster, und `SpaceScale.OnGrid(unit)` bildet die Skala eines anderen Rasters: jede Stufe ist die Nummer ihres Schritts mal die Einheit. Die zehn Konstanten `Space.S1` bis `Space.S16` und `Space.Gutter` behalten Namen und Werte, daher bewegt sich kein Bildschirm.
+
+```csharp
+// The app's scale on a 6dp grid: its S4 rung is 24dp and its S8 rung is 48dp.
+builder.Services.AddUI(ui => ui.UseTheme(
+    PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(6))));
+
+// The scale of one section, under the app's own.
+new Theme(PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(8)), child)
+```
+
+`With(spacing:)` legt die Skala über das Theme, das es umschließt, wie `With` es für jeden Slot tut. Ein Schritt wird gegen das **nächstgelegene** Theme aufgelöst: ein Teilbaum unter einem `Theme` mit anderer Skala wird nach dieser Skala aufgelöst, der Rest der Seite behält die der App.
+
+Was jedes Ziel mit einer Skala macht:
+
+- **Web**: die zehn Variablen `--eq-space-*` werden aus dem Theme der App auf `:root` deklariert und auf dem eigenen Element des Abschnitts erneut (die Klasse `eq-space-scope`), wo die Skala eines `Theme` von der geltenden abweicht. Ein Schritt wird als `var(--eq-space-s4)` geschrieben, daher löst die Kaskade ihn dort auf.
+- **Photon**: die Messung hält die Skala des Themes, das dort gilt, wo der Knoten steht, und hat den Auflöser für einen Schritt.
+- **E-Mail**: der Durchlauf hat den Auflöser ebenfalls, in Pixeln, da eine E-Mail keine Variablen hat.
+
+Kein Member nimmt ein `Space`: `EdgeInsets`, die Abstände und die inneren Abstände der Komponenten sind Zahlen, und `Space.S4` ist die Konstante 16. Eine Skala deklariert also ihre Variablen und beantwortet `Resolve`, wo man sie fragt, und nichts, was ein Bildschirm zeichnet, bewegt sich mit ihr.
 
 ### Die eigenen Records eines Themes
 

@@ -814,6 +814,49 @@ Drei Dinge entscheiden, ob das funktioniert:
 Native Hosts rendern lokal und laden nichts vor: eine Photon-Shell lädt dieselben Daten, bevor sie den
 Baum konstruiert, als ausdrücklichen Aufruf.
 
+#### Eine Liste, die die Seite ändert
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="takeServerData" src="src/eQuantic.UI.Runtime" -->
+
+Was der Server geladen hat, bleibt bei der Komponente, für die es geladen wurde. Wenn die Seite
+Komponenten, die ihre eigenen Daten laden, hinzufügt, entfernt oder umordnet, gib jeder einen `Key`:
+
+```csharp
+public sealed class StockRow(string item) : StatelessComponent, IServerPrefetch
+{
+    private int _inStock;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _inStock = await services.GetRequiredService<IStock>().CountAsync(item, cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Text($"{item}: {_inStock} in stock");
+}
+
+public sealed class StockList : StatefulComponent
+{
+    private List<string> _items = ["Bolts", "Nuts", "Washers"];
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children: [
+            Button("Remove the first", onPressed: () => SetState(() => _items = [.. _items.Skip(1)])),
+            .. _items.Select(item => StockRow(item, key: item)),
+        ]);
+}
+```
+
+- **Ein Key nimmt die Daten mit seiner Komponente mit.** Kehre die Liste um, und jede Zeile behält ihre
+  eigene Zahl. Entferne die erste Zeile, und ihre Zahl geht mit ihr.
+- **Ohne Key bleiben die Daten an ihrem Platz**, wie bei einem `State` in Flutter. Kehre die Liste um,
+  und die erste Zeile zeigt den Namen des neuen Artikels neben der Zahl des alten.
+- **Ein Argument gehört immer dem Elternteil.** Übergibt die Seite einer Komponente einen neuen Wert,
+  zeigt sie ihn und behält den Rest dessen, was sie geladen hat.
+- **Eine Komponente, die der Server nie gezeichnet hat, zeigt ihre Standardwerte**, weil der Browser
+  ihren Prefetch nicht ausführen kann. Lade ihre Daten mit einer Server Action und übergib sie als
+  Argument.
+- **Eine Komponente, die geht und zurückkommt**, mit demselben Key und denselben Argumenten, zeigt, was
+  der Server für sie geladen hat.
+
 #### Was hinübergeht, und unter welchem Namen
 
 *Seit **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->

@@ -55,6 +55,46 @@ envoie chaque tampon C# que l'éditeur tient à cet instant, pas seulement l'act
 superpose tous sur la compilation avant de compiler. Sinon l'aperçu vous montrerait la dernière
 version enregistrée de tout sauf du fichier dans lequel il se trouve que vous tapez.
 
+### Le moteur est une bibliothèque
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class DesignEngine" src="src/eQuantic.UI.Design" -->
+
+`eqdesign` n'est plus que l'hôte stdio du moteur. Le moteur lui-même est `eQuantic.UI.Design`, une bibliothèque
+publiée comme paquet à part entière, pour qu'un éditeur autre que VS Code, ou un serveur, puisse le garder dans son
+propre processus :
+
+```csharp
+builder.Services.AddDesignEngine(options => options.Roots.Add(workspace)); // les répertoires qu'une requête peut nommer
+var engine = app.Services.GetRequiredService<DesignEngine>(); // un par projet
+var response = engine.Handle(request);                        // la requête du protocole, et sa réponse
+```
+
+Un hôte nomme dans `Roots` les répertoires qu'une requête peut atteindre. Une requête qui nomme un fichier ou un
+répertoire hors de ceux-ci (le projet, la liste de références, le fichier en cours d'édition, un buffer ouvert, le
+fichier que nomme une origine) est refusée avant que le moteur ne lise quoi que ce soit. Un moteur sans racines n'est
+pas construit, sauf si l'hôte définit `AllowAnyPath`, ce que seul l'hôte stdio fait : son appelant est l'utilisateur
+de la machine lui-même.
+
+`Roots` borne les chemins que nomme une requête, pas le code qu'elle apporte : qui peut demander une image native envoie le
+C# qui la dessine, et ce code s'exécute avec le compte du serveur. Une opération ajoutée par l'hôte ne reçoit pas non plus
+de chemin hors des racines, et interroge `session.Allows(path)` pour un chemin venu dans ses propres arguments.
+
+Les assemblies qu'une liste de références nomme sont lus là où ils sont, car ceux d'un paquet se trouvent dans le cache de
+NuGet, hors de tout projet : c'est la liste qui doit se trouver dans une racine. Ce qu'une requête peut porter est la limite
+que le serveur donne lui-même à un corps.
+
+Chaque méthode du protocole est un `IDesignOperation`, trouvé par son nom. Un hôte ajoute les siennes à côté de celles
+du moteur par un enregistrement ordinaire, et le moteur refuse de démarrer quand deux répondent à la même méthode. Un
+`IPaletteSource` ajoute des composants à la palette, et un `IPropertyOptions` propose les valeurs d'un type que le
+moteur ne connaît pas.
+
+Le moteur exécute le code du projet lui-même. Le `Build()` d'une page s'exécute dans un processus enfant par image,
+si bien qu'une page qui ne rend jamais la main ne fait pas tomber le moteur. Cet enfant isole les **plantages**, pas
+les attaques : un serveur qui édite des projets auxquels il ne fait pas confiance exécute le moteur dans un
+environnement isolé propre à chacun.
+
+Le paquet est destiné aux éditeurs et aux serveurs. Aucun des deux SDK ne l'apporte jamais dans une app.
+
 ## Mode conception : un nœud se souvient du C# qui l'a construit
 
 *Depuis **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="string? Origin" src="src/eQuantic.UI.Primitives" -->

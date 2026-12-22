@@ -37,6 +37,11 @@ se valeu a pena atualizar.
   dentro da linha, como o seu serviço de linguagem responde, e o cursor, a seleção e a área de transferência passam por
   eles, na web e no Photon ([Editor de código](CodeEditor-pt-BR#o-que-o-código-não-diz)). Um app entrega o serviço em
   `InlayHintProviders`, e os esconde com `ShowInlayHints = false`. (#1124)
+- **O editor de código desenha o que está dentro de quê:** uma guia desce por cada nível do recuo, a do bloco do cursor
+  mais forte, e cada par de colchetes tem uma cor conforme a profundidade, na web e no Photon
+  ([Editor de código](CodeEditor-pt-BR#o-que-está-dentro-de-quê)). Todo `CodeEditor` tira os dois do texto sem nada
+  escrito, e os desliga com `ShowIndentGuides = false` e `ColorBrackets = false`. Um tema que responde `Code` por conta
+  própria diz mais quatro tipos, `BracketFirst`, `BracketSecond`, `BracketThird` e `BracketUnpaired`. (#1125)
 
 ### O `Search` do editor de código é um `CodeSearch`
 

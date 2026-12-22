@@ -37,6 +37,11 @@ whether the upgrade was worth taking.
   inside the line, as your language service answers them, and the caret, the selection and the clipboard pass them by, on
   the web and on Photon ([Code Editor](CodeEditor#what-the-code-leaves-unsaid)). An app hands the service in as
   `InlayHintProviders`, and hides them with `ShowInlayHints = false`. (#1124)
+- **The code editor draws what is inside what:** a guide goes down each level of the indentation, the one of the caret's
+  block stronger, and each pair of brackets has a colour by its depth, on the web and on Photon
+  ([Code Editor](CodeEditor#what-is-inside-what)). Every `CodeEditor` has both from the text with nothing written, and
+  turns them off with `ShowIndentGuides = false` and `ColorBrackets = false`. A theme that answers `Code` itself says
+  four more kinds, `BracketFirst`, `BracketSecond`, `BracketThird` and `BracketUnpaired`. (#1125)
 
 ### The code editor's `Search` is a `CodeSearch`
 

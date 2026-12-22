@@ -1607,6 +1607,70 @@ Un editor tuyo sobre un `CodeEditorController` añade los proveedores a `editor.
 new CodeBlock("") { Document = editor.Document, LineCells = editor.CellsOf };
 ```
 
+## Qué está dentro de qué
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeIndentGuides" src="src/eQuantic.UI.Code" -->
+
+Una guía fina baja por cada nivel de la sangría, y la del bloque en el que está el cursor es más fuerte. Cada par de
+paréntesis, corchetes o llaves tiene un color según su profundidad, uno de tres que se repiten, y uno que no cierra nada
+tiene un cuarto. El editor lee los dos del texto, en todo lenguaje que conoce y en uno que registres, en la web y en
+Photon, así que no escribes nada para tenerlos. Desactiva lo que no quieras:
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    ShowIndentGuides = false,
+    ColorBrackets = false,
+};
+```
+
+- **Una línea vacía tiene las guías del bloque en el que está**, sea cual sea el espacio en blanco que tenga.
+- **En una línea que abre o cierra un bloque**, la guía más fuerte es la de ese bloque.
+- **Una guía queda en cada paso del `IndentWidth` del lenguaje**, que es adonde va el Tab. Una tabulación en el texto
+  cuenta hasta su siguiente parada.
+- **Un corchete en una cadena o en un comentario no tiene color ni profundidad.** Uno que cierra forma par con el último
+  abierto de su mismo tipo, así que una línea a medio escribir equivoca su propio color, y no el del resto del archivo.
+
+Un lenguaje dice qué pares se anidan, y si un bloque termina con su sangría, como los de Python. Colorea los pares de
+`Brackets` cuando no dice ninguno propio, y el marcado y el texto simple no colorean ninguno:
+
+```csharp
+public CodeLanguageRules Rules { get; } = new()
+{
+    ColoredBrackets = [('(', ')'), ('<', '>')],   // los pares que se anidan
+    BlocksEndByIndentation = true,                // ninguna línea cierra un bloque
+};
+```
+
+### Los colores de los corchetes en tu tema
+
+Un tema sin colores propios para el código toma los cuatro de su paleta. Uno que responde `Code` los dice como dice los
+demás:
+
+```csharp
+public ColorToken Code(CodeTokenKind kind) => kind switch
+{
+    CodeTokenKind.BracketFirst => _outer,
+    CodeTokenKind.BracketSecond => _inner,
+    CodeTokenKind.BracketThird => _innermost,
+    CodeTokenKind.BracketUnpaired => _mistake,
+    // los tipos que ya respondes
+    _ => TextPrimary,
+};
+```
+
+### En un bloque, y en un editor tuyo
+
+Un `CodeBlock` dibuja los dos cuando se lo pides:
+
+```csharp
+new CodeBlock(source, "csharp") { ShowIndentGuides = true, ColorBrackets = true };
+```
+
+`new CodeIndentGuides(document, rules, first, last)` lee las guías de una serie de líneas: `LevelOf(line)` dice cuántas
+hay en una línea, y `Around(line)` cuál es la del bloque en el que está.
+`Highlighter.TokensFor(document, line, colorBrackets: true)` responde los colores de una línea con los de sus corchetes.
+
 ## Plegar el código
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
@@ -1710,11 +1774,12 @@ hijos de una columna.
 | Formatear el documento y la selección: ⇧⌥F, ⌘K ⌘F (`CodeFormatting`) | ✅ desde 0.3.0-preview.3 |
 | Lo que significa un nombre, en su color: un tipo, un método, una propiedad, un parámetro (`CodeSemanticTokens`) | ✅ desde 0.3.0-preview.3 |
 | Lo que el código no dice, dicho dentro de la línea: el nombre de un parámetro, un tipo (`CodeInlayHints`) | ✅ desde 0.3.0-preview.3 |
+| Qué está dentro de qué: las guías de sangría y el color de cada par de corchetes (`CodeIndentGuides`) | ✅ desde 0.3.0-preview.3 |
 
 El modelo, la superficie y los comportamientos de acabado están cubiertos en
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`, `CodeInlayHintsTests`, `CodeInlayHintsViewTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`, `CodeInlayHintsTests`, `CodeInlayHintsViewTests`, `CodeIndentGuidesTests`, `CodeBracketColoursTests`, `CodeStructureViewTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
 Todo comportamiento de arriba se afirma ahí, que es además el mejor lugar para leer qué promete el
 editor.
 

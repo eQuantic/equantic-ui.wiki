@@ -41,7 +41,7 @@ tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realiza�
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Espaçamento** (`Space.S1`–`S16`, base 4dp, pertencente ao gap, margem não existe), **raio**
+- **Espaçamento** (`Space.S1`–`S16`, os passos da escala `Spacing` do tema, base 4dp, pertencente ao gap, margem não existe), **raio**
   (`Radius.Xs`–`Full`, clampado pelo engine), **tamanhos de ícone** (uma escala fixa de 16/20/24/32;
   uma constante fora dela falha o build, `EQ3106`, e qualquer outro tamanho lança), **toque** (contrato de alvo ≥48dp sob um dedo, um piso de 24dp sob um ponteiro), **elevação** (uma sombra
   analítica por nó), **movimento** (durações + curvas + mola).
@@ -396,6 +396,31 @@ tema que recolore o papel recolore o componente. O estilo do documento renderiza
 carrega, `Sortable` (veja [Components](Components-pt-BR)). O MaterialTheme preenche Navigation, List, Badge e
 Calendar com as especificações do Material 3: uma barra de navegação de 80dp com indicadores de 64 por
 32, uma barra superior de 64dp, itens de lista de 56dp, um badge pequeno de 6dp e dias de 40dp.
+
+### Espaçamento
+
+*Desde a **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
+
+Um `Space` é uma distância que é um **passo** da escala do tema ou um número **literal**: `Gap(12)` é o literal 12dp, e um passo é um degrau dos dez que o tema nomeia, `S1` a `S16`, cada um com o seu valor em dp. `IAppTheme.Spacing` devolve essa `SpaceScale`; um tema que não declara nenhuma recebe `SpaceScale.Default`, a grade de 4dp, e `SpaceScale.OnGrid(unit)` cria a escala de outra grade: cada degrau é o número do seu passo vezes a unidade. As dez constantes `Space.S1` a `Space.S16` e `Space.Gutter` mantêm nomes e valores, então nenhuma tela se mexe.
+
+```csharp
+// The app's scale on a 6dp grid: its S4 rung is 24dp and its S8 rung is 48dp.
+builder.Services.AddUI(ui => ui.UseTheme(
+    PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(6))));
+
+// The scale of one section, under the app's own.
+new Theme(PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(8)), child)
+```
+
+`With(spacing:)` coloca a escala sobre o tema que envolve, como `With` faz com cada slot. Um passo resolve contra o tema **mais próximo**: uma subárvore sob um `Theme` com outra escala resolve por essa escala, e o resto da página mantém a do app.
+
+O que cada alvo faz com uma escala:
+
+- **Web**: as dez variáveis `--eq-space-*` são declaradas em `:root` a partir do tema do app, e de novo no elemento próprio da seção (a classe `eq-space-scope`) onde a escala de um `Theme` difere da que vale. Um passo é escrito como `var(--eq-space-s4)`, então a cascata o resolve ali.
+- **Photon**: a medição guarda a escala do tema em vigor onde o nó está, e tem o resolvedor de um passo.
+- **E-mail**: o percurso tem o resolvedor também, em pixels, já que um e-mail não tem variáveis.
+
+Nenhum membro recebe um `Space`: `EdgeInsets`, os espaços entre elementos e os espaçamentos internos dos componentes são números, e `Space.S4` é a constante 16. Então uma escala declara suas variáveis e responde a `Resolve` onde lhe perguntam, e nada do que uma tela desenha se mexe com ela.
 
 ### Os records próprios de um tema
 

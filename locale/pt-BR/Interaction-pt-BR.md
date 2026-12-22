@@ -843,6 +843,84 @@ A borda da raiz é de cada alvo:
   link cru de um `HtmlElement`, um `iframe`, cujo documento o Tab do navegador percorre antes de voltar, e um `select`
   nativo.
 
-Escopo: o percurso é só na ordem de leitura. Mover por direção (`FocusInDirection`, #1898), o foco inicial de uma
-camada e a devolução do teclado ao fechar como os de um escopo (#1899), e o foco próprio das superfícies de texto e de
-edição (#1900) são as próximas fatias.
+### Mover por direção
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool FocusInDirection" src="src/eQuantic.UI.Primitives" -->
+
+`FocusInDirection(TraversalDirection)` leva o teclado à parada mais próxima acima, à direita, abaixo ou à esquerda da
+que o tem, entre as paradas do seu escopo, depois da próxima escrita, como `NextFocus()` faz. A decisão é do único
+gerenciador nos dois alvos, tomada a partir de onde cada parada é desenhada, como a política direcional do Flutter a
+toma:
+
+- uma parada conta quando o seu centro fica além da borda da parada focada nesse sentido;
+- as paradas na coluna da focada (para cima ou para baixo) ou na sua linha (para a esquerda ou para a direita) vencem,
+  a mais próxima primeiro;
+- sem nenhuma ali, vence a parada cuja borda mais próxima está mais perto no eixo transversal ao movimento.
+
+Para baixo a partir do 7 de um teclado numérico chega ao 0 largo embaixo dele, coisa que a ordem do Tab nunca faria.
+Para cima logo depois de para baixo refaz o mesmo caminho, até a tecla que o movimento para baixo deixou, enquanto o
+teclado fica onde ele o pôs: um clique ou um Tab no meio recomeça o histórico. Sem nada focado, a primeira parada nesse
+sentido recebe o teclado, a mais alta indo para baixo.
+
+Nada associa as setas por padrão. Em todo alvo elas já pertencem a quem tem o teclado (as linhas de uma lista, um
+slider, o cursor de um campo), e na web à rolagem da página. Um componente as associa onde o seu layout tem duas
+dimensões:
+
+```csharp
+public sealed class Keypad : StatefulComponent
+{
+    private static readonly string[] Names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+    private readonly FocusNode[] _keys = [.. Names.Select(_ => new FocusNode())];
+    private string _typed = "";
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        VisualNode keypad = Column(gap: Space.S2, children:
+        [
+            Row(gap: Space.S2, children: [KeyCap(0), KeyCap(1), KeyCap(2)]),
+            Row(gap: Space.S2, children: [KeyCap(3), KeyCap(4), KeyCap(5)]),
+            Row(gap: Space.S2, children: [KeyCap(6), KeyCap(7), KeyCap(8)]),
+            KeyCap(9),
+        ]);
+        keypad = Shortcut(keypad, KeyChord.ArrowUp, () => Move(TraversalDirection.Up), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowRight, () => Move(TraversalDirection.Right), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowLeft, () => Move(TraversalDirection.Left), focusScoped: true);
+        return Column(gap: Space.S3, children:
+        [
+            FocusScope(keypad, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope),
+            Text(_typed),
+        ]);
+    }
+
+    private VisualNode KeyCap(int key) =>
+        Focus(focusNode: _keys[key],
+            child: Button(Names[key], Variant.Secondary, onPressed: () => SetState(() => _typed += Names[key])));
+
+    private void Move(TraversalDirection direction)
+    {
+        foreach (var key in _keys)
+        {
+            if (!key.HasPrimaryFocus) continue;
+            key.FocusInDirection(direction);
+            return;
+        }
+    }
+}
+```
+
+O escopo do teclado numérico declara `ParentScope` para o Tab, então o Tab segue adiante depois da última tecla. O padrão
+de um `FocusScope` dá a volta com o Tab dentro dele, como um diálogo quer, e prenderia o teclado ali.
+
+Quando nenhuma parada do escopo fica nesse sentido, o seu `DirectionalTraversalEdgeBehavior` decide:
+
+- `Stop`, o padrão, como o do Flutter, deixa o teclado onde está, e `FocusInDirection` responde false.
+- `ClosedLoop` chega à parada mais distante no sentido oposto.
+- `ParentScope` segue entre as paradas do escopo em volta, sendo a página o escopo em volta de um escopo mais externo.
+
+`FocusScope(directionalTraversalEdgeBehavior: …)` o define, como `traversalEdgeBehavior` define o do Tab. Uma camada
+modal mantém o movimento dentro dela. A tela `/focus` do dashboard tem um teclado numérico cujas setas movem o teclado
+por direção.
+
+Escopo: o foco inicial de uma camada e a devolução do teclado ao fechar como os de um escopo (#1899), e o foco próprio
+das superfícies de texto e de edição (#1900), são as próximas fatias.

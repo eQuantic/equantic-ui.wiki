@@ -16,7 +16,7 @@ Le système de design derrière les [composants à écriture unique](WriteOnceCo
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Espacement** (`Space.S1`–`S16`, base de 4dp, détenu par le gap, la marge n'existe pas), **rayon** (`Radius.Xs`–`Full`, borné par le moteur), **tailles d'icône** (une échelle fixe de 16/20/24/32 ; une constante hors de la liste fait échouer le build, `EQ3106`, et toute autre taille lève une exception), **toucher** (contrat de zone ≥48dp sous un doigt, plancher de 24dp sous un pointeur), **élévation** (une ombre analytique par nœud), **mouvement** (durées, courbes et ressort).
+- **Espacement** (`Space.S1`–`S16`, les pas de l'échelle `Spacing` du thème, base de 4dp, détenu par le gap, la marge n'existe pas), **rayon** (`Radius.Xs`–`Full`, borné par le moteur), **tailles d'icône** (une échelle fixe de 16/20/24/32 ; une constante hors de la liste fait échouer le build, `EQ3106`, et toute autre taille lève une exception), **toucher** (contrat de zone ≥48dp sous un doigt, plancher de 24dp sous un pointeur), **élévation** (une ombre analytique par nœud), **mouvement** (durées, courbes et ressort).
 
 ## Densité : le même bouton, 32dp sous un pouce et 26dp sous une souris
 
@@ -316,6 +316,31 @@ porte, `Sortable` (voir [Components](Components-fr)). MaterialTheme remplit Navi
 Badge et Calendar avec les spécifications de Material 3 : une barre de navigation de 80dp aux
 indicateurs de 64 sur 32, une barre d'application de 64dp, des éléments de liste de 56dp, un petit
 badge de 6dp et des jours de 40dp.
+
+### Espacement
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
+
+Un `Space` est une distance qui est soit un **pas** de l'échelle du thème, soit un nombre **littéral** : `Gap(12)` est le littéral 12dp, et un pas est un échelon des dix que nomme le thème, `S1` à `S16`, chacun avec sa valeur en dp. `IAppTheme.Spacing` renvoie cette `SpaceScale` ; un thème qui n'en déclare aucune reçoit `SpaceScale.Default`, la grille de 4dp, et `SpaceScale.OnGrid(unit)` crée l'échelle d'une autre grille : chaque échelon est le numéro de son pas multiplié par l'unité. Les dix constantes `Space.S1` à `Space.S16` et `Space.Gutter` gardent leurs noms et leurs valeurs, donc aucun écran ne bouge.
+
+```csharp
+// The app's scale on a 6dp grid: its S4 rung is 24dp and its S8 rung is 48dp.
+builder.Services.AddUI(ui => ui.UseTheme(
+    PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(6))));
+
+// The scale of one section, under the app's own.
+new Theme(PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(8)), child)
+```
+
+`With(spacing:)` pose l'échelle sur le thème qu'il enveloppe, comme `With` le fait pour chaque slot. Un pas se résout contre le thème **le plus proche** : un sous-arbre sous un `Theme` d'une autre échelle se résout selon cette échelle, et le reste de la page garde celle de l'app.
+
+Ce que chaque cible fait d'une échelle :
+
+- **Web** : les dix variables `--eq-space-*` sont déclarées sur `:root` à partir du thème de l'app, et à nouveau sur l'élément propre de la section (la classe `eq-space-scope`) là où l'échelle d'un `Theme` diffère de celle en vigueur. Un pas s'écrit `var(--eq-space-s4)`, donc la cascade le résout là.
+- **Photon** : la mesure garde l'échelle du thème en vigueur là où se trouve le nœud, et a le résolveur d'un pas.
+- **E-mail** : le parcours a aussi le résolveur, en pixels, puisqu'un e-mail n'a pas de variables.
+
+Aucun membre ne prend un `Space` : `EdgeInsets`, les écarts et les espacements internes des composants sont des nombres, et `Space.S4` est la constante 16. Une échelle déclare donc ses variables et répond à `Resolve` où on le lui demande, et rien de ce qu'un écran dessine ne bouge avec elle.
 
 ### Les records propres d'un thème
 

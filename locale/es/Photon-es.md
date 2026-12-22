@@ -533,7 +533,7 @@ de prelanzamiento de .NET no lo es, así que la notarización rechaza un bundle 
 
 ### Lo que un iPhone lee de ello
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/Shared" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
 
 Los mismos datos llegan al Info.plist de un iPhone, incluidos los declarados por su nombre:
 `builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` responde a la pregunta que Apple hace sobre el cifrado

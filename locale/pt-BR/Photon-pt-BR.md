@@ -518,7 +518,7 @@ pré-lançamento do .NET não é, então um bundle que a leve é recusado pela n
 
 ### O que um iPhone lê disso
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/Shared" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
 
 Os mesmos fatos chegam ao Info.plist de um iPhone, inclusive os declarados pelo nome:
 `builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` responde à pergunta que a Apple faz sobre a

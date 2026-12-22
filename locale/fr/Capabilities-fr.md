@@ -710,7 +710,7 @@ besoin.
 
 ### Une capacité attend son API
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
 
 Une capacité n'est déclarée que lorsqu'une API du SDK l'utilise. `Microphone`, `PhotoLibraryAdd`, `Contacts` et
 `Notifications` n'en ont pas encore, donc `builder.Capabilities.Use(DeviceCapability.Contacts, …)` fait échouer le

@@ -664,7 +664,7 @@ reason a user reads is stated once, in the app, next to the code that needs it.
 
 ### A capability waits for its API
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
 
 A capability is declared only when an API of the SDK uses it. `Microphone`, `PhotoLibraryAdd`, `Contacts` and
 `Notifications` have none yet, so `builder.Capabilities.Use(DeviceCapability.Contacts, …)` fails the build with

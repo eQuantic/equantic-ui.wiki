@@ -540,7 +540,7 @@ de préversion .NET n'en fait pas, donc un bundle qui la porte est refusé par l
 
 ### Ce qu'un iPhone en lit
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/Shared" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
 
 Les mêmes faits atteignent l'Info.plist d'un iPhone, y compris ceux déclarés par leur nom :
 `builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` répond à la question qu'Apple pose sur le chiffrement

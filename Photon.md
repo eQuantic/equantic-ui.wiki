@@ -508,7 +508,7 @@ becomes `0.2.0`, and the build says so once.
 
 ### What an iPhone reads of it
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnlyAMacReads" src="src/Shared" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
 
 The same facts reach an iPhone's Info.plist, the ones stated by name included:
 `builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` answers the question Apple asks about an app's

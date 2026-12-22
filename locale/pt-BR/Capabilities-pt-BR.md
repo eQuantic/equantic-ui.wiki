@@ -674,7 +674,7 @@ que o usuário lê é declarada uma vez, no app, ao lado do código que precisa 
 
 ### Uma capacidade espera a sua API
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
 
 Uma capacidade só é declarada quando uma API do SDK a usa. `Microphone`, `PhotoLibraryAdd`, `Contacts` e
 `Notifications` ainda não têm nenhuma, então `builder.Capabilities.Use(DeviceCapability.Contacts, …)` faz o build

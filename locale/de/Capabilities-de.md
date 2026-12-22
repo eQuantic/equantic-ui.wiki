@@ -721,7 +721,7 @@ den ein Nutzer liest, steht also einmal da, in der Anwendung, neben dem Code, de
 
 ### Eine Fähigkeit wartet auf ihre API
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
 
 Eine Fähigkeit wird nur deklariert, wenn eine API des SDK sie nutzt. `Microphone`, `PhotoLibraryAdd`, `Contacts` und
 `Notifications` haben noch keine, daher lässt `builder.Capabilities.Use(DeviceCapability.Contacts, …)` den Build mit

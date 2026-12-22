@@ -88,8 +88,9 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - An `IThemeController` registered on the server to answer a mode for each request becomes one line,
   `options.UseInitialThemeMode(http => …)` ([A mode for each request](ServerIntegration#a-mode-for-each-request)). The page's
   colours never asked that controller, and they follow this one.
-- **What an app sees change with no error:** on Windows, iOS and Android a mode the app applied used to be replaced the
-  next time the system changed its own, and now stands. An app that wants the system's back says `Apply(null)`.
+- **What an app sees change with no error:** on Windows a mode the app applied used to be replaced the next time the
+  system changed its own, and now stands. On iOS and Android it used to change nothing on screen, and now it is drawn.
+  An app that wants the system's back says `Apply(null)`.
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.

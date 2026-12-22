@@ -13,6 +13,22 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.3
+
+**O que ficou mais simples.**
+- **Uma imagem desenhada sem janela tem o layout da janela:** `--Eq:Photon:ScreenshotPath` deixa o espaço que uma janela
+  de desktop deixa para os seus controles, então uma barra sob `WindowChrome.Unified` fica na imagem onde fica na
+  janela. (#2733)
+
+### A imagem sem janela de um app com `Unified` se desloca
+
+Um app com `WindowChrome.Unified` que tira as suas imagens com `--Eq:Photon:ScreenshotPath` passa a recebê-las com as margens da
+janela (#2733). No Mac, o conteúdo de `SafeArea(…, SafeEdges.WindowControls)` começa 74 mais para dentro, e um `SafeArea` simples
+começa 28 mais abaixo. No Windows, o primeiro termina 138 antes e o segundo começa 32 mais abaixo. Um build que compara essas
+imagens as tira de novo. Uma janela com a barra de título do próprio sistema é desenhada como era.
+
+---
+
 ## Para 0.3.0-preview.2
 
 **O que ficou mais simples.**

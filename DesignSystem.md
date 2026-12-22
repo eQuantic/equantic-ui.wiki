@@ -135,6 +135,52 @@ An app's own token steps up the same way, whether or not its theme states a More
 web writes a token with a More pair with both pairs, each behind a toggle the same query flips, so a
 text, a border or a tile tinted by it paints its More colours on the web as on Photon.
 
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="WithMedium" src="src/eQuantic.UI.Primitives" -->
+
+`ContrastLevel` has three members: `Standard`, `Medium` and `More`. A language that defines a middle
+level, Material's medium contrast, states a pair for it with `WithMedium`, beside `WithMore`:
+
+```csharp
+public ColorToken Outline { get; } =
+    new ColorToken(light, dark)
+        .WithMedium(mediumLight, mediumDark)
+        .WithMore(moreLight, moreDark);
+```
+
+Each call states one level and leaves the other as it was, so the two calls give the same token in
+either order. A token keeps the pairs as they were stated, a leg equal to its Standard one included:
+"the same at Medium as at Standard, and stronger at More" is a token a theme can state.
+
+A level a token does not state answers the nearest one it does:
+
+| Level read | The token answers |
+|---|---|
+| `Medium` | its Medium pair, else its More pair, else its Standard pair |
+| `More` | its More pair, else its Medium pair, else its Standard pair |
+
+So a theme that states only More paints it at Medium, and a token that states only Medium keeps it at
+More: a person who asks for the most contrast never gets less than at the level below. Two tokens
+are equal when they paint the same, so a Medium pair stated equal to the More pair changes nothing,
+and `WithOpacity`, `MidpointWith` and the reference tones derive all three levels. The numbers of
+`ContrastLevel` are the order the levels arrived in (`Medium` is 2), never an order of contrast: do
+not compare levels with `<` or `>`.
+
+Which setting selects which level:
+
+| Target | `Standard` | `Medium` | `More` |
+|---|---|---|---|
+| Android 14 and later | the contrast level below 1/3 | from 1/3 | from 2/3 |
+| iOS and macOS | Increase Contrast off | never: Apple defines two levels | Increase Contrast on |
+| Windows | no contrast theme | never | a contrast theme |
+| The web | `prefers-contrast` is not `more` | never: no browser reports a middle level | `prefers-contrast: more` |
+
+Android's number runs from -1 to 1, and its settings write 0, 0.5 and 1, which select the three
+levels. Android before 14 is `Standard`. The thresholds are the ones Material Components for Android
+applies to choose among a theme's three palettes. A page in a browser on a phone set to the middle
+level paints `Standard`, where a Photon app on the same phone paints `Medium`, because no API hands a
+page the number. PhotonTheme states no Medium pair: its language defines two levels, so its Medium
+is its More. `MaterialTheme` states none above Standard yet.
+
 ### Theme slots
 
 *Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -312,7 +358,7 @@ var forest = context.Theme.Value<BrandInks>().Forest;
 Theme(context.Theme.With(values: [inks with { Paper = Color.FromRgb(0xF4, 0xEF, 0xE6) }]), child)
 ```
 
-- **A colour follows the modes.** A `ColorToken` read this way follows light and dark and the contrast level on both targets, as any other token does. In a page's code `token.MoreLight` of a token that states no raised-contrast leg is its light leg, as on .NET, and `DiffersAtMore` and `Resolve` are there.
+- **A colour follows the modes.** A `ColorToken` read this way follows light and dark and the contrast level on both targets, as any other token does. In a page's code `token.MoreLight` of a token that states no raised-contrast leg is its light leg, as on .NET, and `MediumLight`, `MediumDark`, `DiffersAtMore`, `DiffersAtMedium`, `WithMedium` and `Resolve` are there.
 - **A missing record fails where it is read.** `Value<T>()` on a theme that carries no such record throws, naming the record and the theme. `theme.Values.Get<T>()` answers null for a caller that wants to ask.
 - **A record is replaced whole.** `With(values: …)` lays a record over the one of its type; `inks with { Paper = … }` is the member-by-member override C# already has. A theme carries one record of each type.
 - **A record is data.** Its members are a `ColorToken`, a `VariantColors`, a `TypeStyle`, a `FontFamily`, a `Space`, an `EdgeInsets`, a `ShadowSpec`, a `MotionSpec`, a `Curve`, a number, a flag, a string, an enum, a list of these or a record of these. Never a delegate and never a node. The build refuses a record with a member that has no form on the wire, on the web SDK and on the native one, so a record written for one target works on the other: **EQ3108** reports it where the type is handed to `ThemeValues.Of` or read with `Value<T>()`, and **EQ2020** reports a read the browser could not answer, a record of a package that carries no sources (see [Package Architecture](PackageArchitecture)).

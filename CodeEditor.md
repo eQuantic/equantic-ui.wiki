@@ -1617,6 +1617,51 @@ new CodeBlock(source, "csharp") { ShowIndentGuides = true, ColorBrackets = true 
 on a line, and `Around(line)` the one of the block it is in. `Highlighter.TokensFor(document, line, colorBrackets: true)`
 answers a line's colours with its brackets in theirs.
 
+## Where you are in a long file
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodePinnedScopes" src="src/eQuantic.UI.Code" -->
+
+As the code scrolls, the line of the class and the line of the method the view starts in stay over it, as in VS Code's
+sticky scroll. Each keeps its number, its mark and its colours, and the end of its scope pushes it away. Press one to go
+to it, and `⌃-` (Alt+←) brings you back.
+
+The editor reads the scopes from its `SymbolProviders`, the ones [Go to symbol](#going-to-a-line-a-symbol-and-back) asks, so an editor that has them
+needs nothing more. With none, nothing is pinned. Turn it off with:
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    SymbolProviders = [_outline],
+    PinScopes = false,
+};
+```
+
+- **Five lines at most, and never more than a quarter of the view.** When there are more scopes, the outer ones stay.
+  `editor.Editor.PinnedScopes.Most` changes the five.
+- **A scope is pinned by the line its name is on**, its `SelectionRange`, and not by an attribute or a comment above it.
+- **A folded scope is not pinned**, nor is one with nothing between its first line and its last.
+- **Nothing the editor brings into view is behind them**, be it the caret as it goes up, a match or a card.
+- **The scopes move with the text as you type**, and the providers are asked again once you stop.
+- **An editor that grows with its code pins nothing**, since the page is what scrolls there.
+
+### Pinned lines in an editor of your own
+
+The controller says which lines to pin and how far down the view each one stands, and you draw them. `Changed` says when
+an answer changes them, and `GoTo(line)` is what a press does. `ScrollPadding` is the room the surface keeps around the
+caret when it brings it into view:
+
+```csharp
+controller.PinnedScopes.Enabled = true;
+
+// the outermost first
+foreach (var line in controller.PinnedScopes.Lines)
+    Pin(line.Line, line.Top);
+
+// so the caret is never brought in behind them
+var surface = CodeSurface(block, controller,
+    scrollPadding: new EdgeInsets(0, controller.PinnedScopes.HeightOver(controller.Caret.Line), 0, 0));
+```
+
 ## Folding
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
@@ -1716,11 +1761,12 @@ VS Code's default, since the vocabulary has no hover that reaches a column's chi
 | What a name means, in its colour: a type, a method, a property, a parameter (`CodeSemanticTokens`) | ✅ since 0.3.0-preview.3 |
 | What the code leaves unsaid, said inside the line: a parameter's name, a type (`CodeInlayHints`) | ✅ since 0.3.0-preview.3 |
 | What is inside what: the indentation guides and the colour of each pair of brackets (`CodeIndentGuides`) | ✅ since 0.3.0-preview.3 |
+| Where you are in a long file: the class and the method pinned over the code (`CodePinnedScopes`) | ✅ since 0.3.0-preview.3 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,
 `CodeViewModelTests`, `CodeEditorComponentTests`, `CodeEditorPerfTests`, `CodeDiagnosticsTests`,
-`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`, `CodeInlayHintsTests`, `CodeInlayHintsViewTests`, `CodeIndentGuidesTests`, `CodeBracketColoursTests`, `CodeStructureViewTests`), and the width table on
+`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`, `CodeInlayHintsTests`, `CodeInlayHintsViewTests`, `CodeIndentGuidesTests`, `CodeBracketColoursTests`, `CodeStructureViewTests`, `CodePinnedScopesTests`, `CodePinnedScopesViewTests`), and the width table on
 both sides in `CellWidthOracleTests`.
 Every behaviour above is asserted there, which is also the best place to read what the editor
 promises.

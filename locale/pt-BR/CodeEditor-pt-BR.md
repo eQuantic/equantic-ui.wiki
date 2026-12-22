@@ -1647,6 +1647,51 @@ new CodeBlock(source, "csharp") { ShowIndentGuides = true, ColorBrackets = true 
 ficam numa linha, e `Around(line)` qual é a do bloco em que ela está.
 `Highlighter.TokensFor(document, line, colorBrackets: true)` responde as cores de uma linha com as dos colchetes.
 
+## Onde você está num arquivo longo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodePinnedScopes" src="src/eQuantic.UI.Code" -->
+
+Enquanto o código rola, a linha da classe e a do método em que a vista começa ficam sobre ele, como no sticky scroll do
+VS Code. Cada uma mantém o número, a marca e as cores, e o fim do escopo dela a empurra para fora. Clique numa para ir até
+ela, e `⌃-` (Alt+←) traz você de volta.
+
+O editor lê os escopos dos `SymbolProviders` dele, os mesmos que [Ir para um símbolo](#ir-para-uma-linha-um-símbolo-e-voltar) pergunta, então um editor que
+os tem não precisa de mais nada. Sem nenhum, nada fica preso. Desligue com:
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    SymbolProviders = [_outline],
+    PinScopes = false,
+};
+```
+
+- **Cinco linhas no máximo, e nunca mais que um quarto da vista.** Quando há mais escopos, ficam os de fora.
+  `editor.Editor.PinnedScopes.Most` muda os cinco.
+- **Um escopo é preso pela linha em que está o nome dele**, o `SelectionRange`, e não por um atributo ou comentário acima.
+- **Um escopo dobrado não fica preso**, nem um que não tem nada entre a primeira linha e a última.
+- **Nada que o editor traz para a vista fica atrás delas**, seja o cursor ao subir, uma ocorrência ou um cartão.
+- **Os escopos se movem com o texto enquanto você digita**, e os provedores são perguntados de novo quando você para.
+- **Um editor que cresce com o código não prende nada**, porque ali quem rola é a página.
+
+### Linhas presas num editor seu
+
+O controlador diz quais linhas prender e a que altura da vista cada uma fica, e você as desenha. `Changed` avisa quando uma
+resposta as muda, e `GoTo(line)` é o que um clique faz. `ScrollPadding` é o espaço que a superfície guarda em volta do
+cursor quando o traz para a vista:
+
+```csharp
+controller.PinnedScopes.Enabled = true;
+
+// a mais externa primeiro
+foreach (var line in controller.PinnedScopes.Lines)
+    Pin(line.Line, line.Top);
+
+// assim o cursor nunca é trazido para trás delas
+var surface = CodeSurface(block, controller,
+    scrollPadding: new EdgeInsets(0, controller.PinnedScopes.HeightOver(controller.Caret.Line), 0, 0));
+```
+
 ## Dobrar o código
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
@@ -1748,11 +1793,12 @@ padrão do VS Code, já que o vocabulário não tem um hover que alcance os filh
 | O que um nome significa, na sua cor: um tipo, um método, uma propriedade, um parâmetro (`CodeSemanticTokens`) | ✅ desde 0.3.0-preview.3 |
 | O que o código não diz, dito dentro da linha: o nome de um parâmetro, um tipo (`CodeInlayHints`) | ✅ desde 0.3.0-preview.3 |
 | O que está dentro de quê: as guias de recuo e a cor de cada par de colchetes (`CodeIndentGuides`) | ✅ desde 0.3.0-preview.3 |
+| Onde você está num arquivo longo: a classe e o método presos sobre o código (`CodePinnedScopes`) | ✅ desde 0.3.0-preview.3 |
 
 O modelo, a superfície e os comportamentos de acabamento estão cobertos em
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`, `CodeInlayHintsTests`, `CodeInlayHintsViewTests`, `CodeIndentGuidesTests`, `CodeBracketColoursTests`, `CodeStructureViewTests`), e a tabela de larguras nos dois lados em `CellWidthOracleTests`. Todo
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`, `CodeInlayHintsTests`, `CodeInlayHintsViewTests`, `CodeIndentGuidesTests`, `CodeBracketColoursTests`, `CodeStructureViewTests`, `CodePinnedScopesTests`, `CodePinnedScopesViewTests`), e a tabela de larguras nos dois lados em `CellWidthOracleTests`. Todo
 comportamento acima é afirmado lá, que também é o melhor lugar para ler o que o editor promete.
 
 ## Relacionado

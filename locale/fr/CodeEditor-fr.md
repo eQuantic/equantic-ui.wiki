@@ -1693,6 +1693,54 @@ new CodeBlock(source, "csharp") { ShowIndentGuides = true, ColorBrackets = true 
 tiennent sur une ligne, et `Around(line)` lequel est celui du bloc où elle se trouve.
 `Highlighter.TokensFor(document, line, colorBrackets: true)` répond les couleurs d'une ligne avec celles de ses crochets.
 
+## Où vous êtes dans un long fichier
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodePinnedScopes" src="src/eQuantic.UI.Code" -->
+
+Pendant que le code défile, la ligne de la classe et celle de la méthode où commence la vue restent au-dessus de lui, comme
+dans le sticky scroll de VS Code. Chacune garde son numéro, sa marque et ses couleurs, et la fin de sa portée la repousse.
+Cliquez sur l'une d'elles pour y aller, et `⌃-` (Alt+←) vous ramène.
+
+L'éditeur lit les portées dans ses `SymbolProviders`, ceux qu'interroge [Aller à un symbole](#aller-à-une-ligne-à-un-symbole-et-revenir), donc un éditeur qui en
+a n'a besoin de rien de plus. Sans aucun, rien n'est épinglé. Désactivez-le avec :
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    SymbolProviders = [_outline],
+    PinScopes = false,
+};
+```
+
+- **Cinq lignes au plus, et jamais plus d'un quart de la vue.** Quand il y a plus de portées, celles de l'extérieur restent.
+  `editor.Editor.PinnedScopes.Most` change les cinq.
+- **Une portée est épinglée par la ligne où se trouve son nom**, son `SelectionRange`, et non par un attribut ou un
+  commentaire au-dessus.
+- **Une portée repliée n'est pas épinglée**, ni une qui n'a rien entre sa première ligne et sa dernière.
+- **Rien de ce que l'éditeur amène dans la vue n'est derrière elles**, que ce soit le caret qui remonte, une occurrence ou
+  une carte.
+- **Les portées se déplacent avec le texte pendant que vous tapez**, et les fournisseurs sont interrogés de nouveau quand
+  vous vous arrêtez.
+- **Un éditeur qui grandit avec son code n'épingle rien**, puisque là c'est la page qui défile.
+
+### Des lignes épinglées dans un éditeur à vous
+
+Le contrôleur dit quelles lignes épingler et à quelle hauteur de la vue chacune se tient, et vous les dessinez. `Changed`
+prévient quand une réponse les change, et `GoTo(line)` est ce que fait un clic. `ScrollPadding` est l'espace que la surface
+garde autour du caret quand elle l'amène dans la vue :
+
+```csharp
+controller.PinnedScopes.Enabled = true;
+
+// la plus extérieure d'abord
+foreach (var line in controller.PinnedScopes.Lines)
+    Pin(line.Line, line.Top);
+
+// ainsi le caret n'est jamais amené derrière elles
+var surface = CodeSurface(block, controller,
+    scrollPadding: new EdgeInsets(0, controller.PinnedScopes.HeightOver(controller.Caret.Line), 0, 0));
+```
+
 ## Replier le code
 
 *Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
@@ -1798,11 +1846,12 @@ qui atteigne les enfants d'une colonne.
 | Ce que signifie un nom, dans sa couleur : un type, une méthode, une propriété, un paramètre (`CodeSemanticTokens`) | ✅ depuis 0.3.0-preview.3 |
 | Ce que le code ne dit pas, dit dans la ligne : le nom d'un paramètre, un type (`CodeInlayHints`) | ✅ depuis 0.3.0-preview.3 |
 | Ce qui est dans quoi : les guides d'indentation et la couleur de chaque paire de crochets (`CodeIndentGuides`) | ✅ depuis 0.3.0-preview.3 |
+| Où vous êtes dans un long fichier : la classe et la méthode épinglées sur le code (`CodePinnedScopes`) | ✅ depuis 0.3.0-preview.3 |
 
 Le modèle, la surface et les comportements de finition sont couverts dans
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`, `CodeInlayHintsTests`, `CodeInlayHintsViewTests`, `CodeIndentGuidesTests`, `CodeBracketColoursTests`, `CodeStructureViewTests`), et la table des largeurs des deux côtés dans `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`, `CodeOccurrencesTests`, `CodeRenameTests`, `CodeRenameFieldTests`, `CodeActionsTests`, `CodeActionViewTests`, `CodeFormattingTests`, `CodeSemanticTokensTests`, `CodeSemanticTokensViewTests`, `CodeInlayHintsTests`, `CodeInlayHintsViewTests`, `CodeIndentGuidesTests`, `CodeBracketColoursTests`, `CodeStructureViewTests`, `CodePinnedScopesTests`, `CodePinnedScopesViewTests`), et la table des largeurs des deux côtés dans `CellWidthOracleTests`.
 Chaque comportement ci-dessus y est affirmé, et c'est aussi le meilleur endroit pour lire ce que
 l'éditeur promet.
 

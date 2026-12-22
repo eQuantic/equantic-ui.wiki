@@ -42,6 +42,11 @@ se valeu a pena atualizar.
   ([Editor de código](CodeEditor-pt-BR#o-que-está-dentro-de-quê)). Todo `CodeEditor` tira os dois do texto sem nada
   escrito, e os desliga com `ShowIndentGuides = false` e `ColorBrackets = false`. Um tema que responde `Code` por conta
   própria diz mais quatro tipos, `BracketFirst`, `BracketSecond`, `BracketThird` e `BracketUnpaired`. (#1125)
+- **O editor de código mantém sobre o código a classe e o método em que você está:** quando um arquivo longo rola, as linhas
+  deles ficam no topo da vista, e um clique numa vai até ela, na web e no Photon
+  ([Editor de código](CodeEditor-pt-BR#onde-você-está-num-arquivo-longo)). Um `CodeEditor` com `SymbolProviders` já tem isso
+  sem nada escrito, e o desliga com `PinScopes = false`. Os provedores dele agora são perguntados quando um documento abre e
+  depois de cada pausa na digitação, e não mais só por Ir para um símbolo. (#1126)
 
 ### O `Search` do editor de código é um `CodeSearch`
 

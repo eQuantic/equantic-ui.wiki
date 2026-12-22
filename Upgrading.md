@@ -42,6 +42,11 @@ whether the upgrade was worth taking.
   ([Code Editor](CodeEditor#what-is-inside-what)). Every `CodeEditor` has both from the text with nothing written, and
   turns them off with `ShowIndentGuides = false` and `ColorBrackets = false`. A theme that answers `Code` itself says
   four more kinds, `BracketFirst`, `BracketSecond`, `BracketThird` and `BracketUnpaired`. (#1125)
+- **The code editor keeps the class and the method you are in over the code:** as a long file scrolls, their lines stay at
+  the top of the view, and a press on one goes to it, on the web and on Photon
+  ([Code Editor](CodeEditor#where-you-are-in-a-long-file)). A `CodeEditor` with `SymbolProviders` has it with nothing
+  written, and turns it off with `PinScopes = false`. Its providers are now asked as a document opens and after each pause
+  in the typing, and no longer by Go to symbol alone. (#1126)
 
 ### The code editor's `Search` is a `CodeSearch`
 

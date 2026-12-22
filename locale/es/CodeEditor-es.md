@@ -243,7 +243,7 @@ vacío.
 
 ### Buscar por patrón, y reemplazar
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
 
 Tres opciones están junto al campo, como en VS Code: distinguir mayúsculas, palabra completa y expresión
 regular. Una palabra completa es una coincidencia que no corta ninguna palabra en sus extremos, en texto
@@ -1395,7 +1395,7 @@ hijos de una columna.
 | Ir a una línea y a un símbolo, y la lista de saltos (`CodeGoTo`, `CodeJumpList`) | ✅ desde 0.2.0-preview.66 |
 | Definiciones y referencias: F12, ⌘F12, ⇧F12, ⌘ y un clic, F4 (`CodeDefinitions`) | ✅ desde 0.2.0-preview.66 |
 | Plegar el código: las flechas, el `⋯`, siete teclas, un pliegue que nunca esconde aquello en que se trabaja (`CodeFolding`) | ✅ desde 0.2.0-preview.66 |
-| Buscar por patrón, palabra completa y mayúsculas, y reemplazar una o todas (`CodeFind`, `CodeSearch`) | ✅ desde 0.3.0-preview.2 |
+| Buscar por patrón, palabra completa y mayúsculas, y reemplazar una o todas (`CodeFind`, `CodeSearch`) | ✅ desde 0.3.0-preview.3 |
 
 El modelo, la superficie y los comportamientos de acabado están cubiertos en
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,

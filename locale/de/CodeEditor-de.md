@@ -246,7 +246,7 @@ ist.
 
 ### Suchen nach Muster, und ersetzen
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
 
 Drei Optionen stehen neben dem Feld, wie in VS Code: Groß- und Kleinschreibung, ganzes Wort und regulärer
 Ausdruck. Ein ganzes Wort ist ein Treffer, der an keinem Ende ein Wort zerschneidet, im einfachen Text wie in
@@ -1433,7 +1433,7 @@ hat, das die Kinder einer Spalte erreicht.
 | Zu einer Zeile und einem Symbol gehen, und die Sprungliste (`CodeGoTo`, `CodeJumpList`) | ✅ seit 0.2.0-preview.66 |
 | Definitionen und Verweise: F12, ⌘F12, ⇧F12, ⌘ und ein Klick, F4 (`CodeDefinitions`) | ✅ seit 0.2.0-preview.66 |
 | Code falten: die Pfeile, das `⋯`, sieben Tasten, eine Faltung, die nie verbirgt, woran gearbeitet wird (`CodeFolding`) | ✅ seit 0.2.0-preview.66 |
-| Suchen nach Muster, ganzem Wort und Schreibung, und einen oder alle ersetzen (`CodeFind`, `CodeSearch`) | ✅ seit 0.3.0-preview.2 |
+| Suchen nach Muster, ganzem Wort und Schreibung, und einen oder alle ersetzen (`CodeFind`, `CodeSearch`) | ✅ seit 0.3.0-preview.3 |
 
 Das Modell, die Oberfläche und die abschließenden Verhalten sind in
 `eQuantic.UI.Native.Engine.Tests` abgedeckt (`CodeModelTests`, `CodeEditorControllerTests`,

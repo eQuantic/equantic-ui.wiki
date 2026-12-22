@@ -251,7 +251,7 @@ dentro de él, y el atrás de Android cierra el diálogo tenga lo que tenga el e
 
 #### Un acorde que es uno en un Mac y otro en todo lo demás
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
 
 Un comando cuyo acorde es uno en un Mac y otro en todo lo demás son dos atajos, cada uno con su tradición en
 `convention:`. En un host de la otra, el acorde no liga nada y la tecla sigue hacia lo que sea que la tomaría, así

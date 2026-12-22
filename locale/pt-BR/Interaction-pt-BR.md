@@ -243,7 +243,7 @@ Android fecha o diálogo seja o que for que o editor tenha aberto.
 
 #### Uma combinação que é uma no Mac e outra em todo o resto
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
 
 Um comando cuja combinação é uma no Mac e outra em todo o resto são dois atalhos, cada um dizendo a sua tradição
 com `convention:`. Num host da outra, a combinação não liga nada e a tecla segue para o que mais a pegaria, então

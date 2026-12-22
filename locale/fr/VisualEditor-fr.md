@@ -75,6 +75,10 @@ fichier que nomme une origine) est refusée avant que le moteur ne lise quoi que
 pas construit, sauf si l'hôte définit `AllowAnyPath`, ce que seul l'hôte stdio fait : son appelant est l'utilisateur
 de la machine lui-même.
 
+`Roots` borne les chemins que nomme une requête, pas le code qu'elle apporte : qui peut demander une image native envoie le
+C# qui la dessine, et ce code s'exécute avec le compte du serveur. Une opération ajoutée par l'hôte ne reçoit pas non plus
+de chemin hors des racines, et interroge `session.Allows(path)` pour un chemin venu dans ses propres arguments.
+
 Chaque méthode du protocole est un `IDesignOperation`, trouvé par son nom. Un hôte ajoute les siennes à côté de celles
 du moteur par un enregistrement ordinaire, et le moteur refuse de démarrer quand deux répondent à la même méthode. Un
 `IPaletteSource` ajoute des composants à la palette, et un `IPropertyOptions` propose les valeurs d'un type que le

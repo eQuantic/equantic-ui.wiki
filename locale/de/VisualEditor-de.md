@@ -75,6 +75,10 @@ Datei, die ein Ursprung nennt), wird abgelehnt, bevor die Engine irgendetwas lie
 gebaut, es sei denn, der Host setzt `AllowAnyPath`, was nur der stdio-Host tut: Sein Aufrufer ist der eigene Benutzer
 der Maschine.
 
+`Roots` begrenzt die Pfade, die eine Anfrage nennt, nicht den Code, den sie mitbringt: Wer einen nativen Frame anfordern
+darf, schickt das C#, das ihn zeichnet, und dieser Code läuft unter dem Konto des Servers. Auch eine Operation, die ein Host
+hinzufügt, erhält keinen Pfad außerhalb der Wurzeln und fragt `session.Allows(path)` nach einem aus ihren eigenen Argumenten.
+
 Jede Methode des Protokolls ist eine `IDesignOperation`, die über ihren Namen gefunden wird. Ein Host fügt neben
 denen der Engine eigene mit einer gewöhnlichen Registrierung hinzu, und die Engine startet nicht, wenn zwei dieselbe
 Methode beantworten. Eine `IPaletteSource` fügt der Palette Komponenten hinzu, und eine `IPropertyOptions` bietet die

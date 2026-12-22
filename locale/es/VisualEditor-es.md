@@ -72,6 +72,10 @@ directorio fuera de ellos (el proyecto, la lista de referencias, el archivo en e
 que nombra un origen) se rechaza antes de que el motor lea nada. Un motor sin raíces no se construye, salvo que el host
 defina `AllowAnyPath`, cosa que solo hace el host stdio: quien lo llama es el propio usuario de la máquina.
 
+`Roots` limita las rutas que nombra una petición, no el código que lleva: quien puede pedir un fotograma nativo envía el C#
+que lo dibuja, y ese código se ejecuta con la cuenta del servidor. Una operación que añade el host tampoco recibe una ruta
+fuera de las raíces, y pregunta `session.Allows(path)` por una que llegue en sus propios argumentos.
+
 Cada método del protocolo es un `IDesignOperation`, encontrado por su nombre. Un host añade los suyos junto a los del
 motor con un registro corriente, y el motor se niega a arrancar cuando dos responden al mismo método. Un
 `IPaletteSource` añade componentes a la paleta, y un `IPropertyOptions` ofrece los valores de un tipo que el motor

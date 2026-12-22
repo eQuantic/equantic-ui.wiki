@@ -68,6 +68,10 @@ A host names the directories a request may reach in `Roots`. A request that name
 the engine reads anything. An engine given no roots is not built, unless the host sets `AllowAnyPath`, which only the
 stdio host does: its caller is the machine's own user.
 
+`Roots` holds the paths a request names, and not the code it carries: a caller who may ask for a native frame sends the
+C# that draws it, and that code runs with the server's account. An operation a host adds is handed no path outside the
+roots either, and asks `session.Allows(path)` about one that comes in its own arguments.
+
 Every method of the protocol is an `IDesignOperation`, found by its name. A host adds its own beside the engine's with
 an ordinary registration, and the engine refuses to start when two answer the same method. An `IPaletteSource` adds
 components to the palette, and an `IPropertyOptions` offers the values of a type the engine knows nothing of.

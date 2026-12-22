@@ -533,6 +533,21 @@ the constructor and the factory take them after `onBack`, so a `style` passed by
 wide shape shows the detail's pane with nothing chosen too, so the detail's builder also runs then, and answers for
 it: `() => open?.Title`. A builder that returns nothing draws no bar, as a null title did. (#2086)
 
+### A Photon scroll view's `Offset` starts it, and `Request` moves it
+
+`ScrollView.Offset` is where a view starts, read when it is first drawn, on every target. On Photon a view nobody had
+scrolled yet also followed an `Offset` it was built with later, so an app that moved its view that way moved it on
+desktop and mobile and not on the web. Ask with a `Request` of a new version, which moves the view on every target:
+
+```csharp
+new ScrollView(rows) { Request = new ScrollRequest(version) { Offset = 500 } }
+// was: new ScrollView(rows) { Offset = 500 }, built again over a view that stood at 0
+```
+
+A view opened past the end of what it holds stands at that end, and stays there when more content arrives, as in a
+browser. For a shell of your own, `ScrollRegion.Fallback` and the `fallback` of `ScrollClock.ScrollBy` are gone: the
+view's position holds its offset from the first frame. (#2641)
+
 ---
 
 ## To 0.3.0-preview.1

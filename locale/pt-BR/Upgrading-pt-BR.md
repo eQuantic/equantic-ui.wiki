@@ -536,6 +536,22 @@ nome. O formato largo mostra o painel do detalhe também sem nada escolhido, ent
 e responde por ele: `() => open?.Title`. Um builder que não devolve nada não desenha barra, como um título nulo.
 (#2086)
 
+### O `Offset` de uma área de rolagem no Photon é o seu começo, e o `Request` a move
+
+`ScrollView.Offset` é onde uma área começa, lido quando ela é desenhada pela primeira vez, em todos os alvos. No Photon
+uma área que ninguém tinha rolado ainda também seguia um `Offset` com que era construída depois, então um app que movia a
+sua área assim a movia no desktop e no celular e não na web. Peça com um `Request` de uma versão nova, que move a área em
+todos os alvos:
+
+```csharp
+new ScrollView(rows) { Request = new ScrollRequest(version) { Offset = 500 } }
+// antes: new ScrollView(rows) { Offset = 500 }, construída de novo sobre uma área que estava em 0
+```
+
+Uma área aberta além do fim do que ela contém fica nesse fim, e continua lá quando chega mais conteúdo, como num
+navegador. Para um shell seu, `ScrollRegion.Fallback` e o `fallback` de `ScrollClock.ScrollBy` deixaram de existir: a
+posição da área guarda o seu offset desde o primeiro frame. (#2641)
+
 ---
 
 ## Para 0.3.0-preview.1

@@ -246,6 +246,20 @@ bleibt, wo er war.
 Die Fabrik `Shortcut` nimmt beide, `focusScoped:` und `enabled:`, wie ihr Konstruktor, also übergibt ein
 Bildschirm sie als Argumente und setzt sie nie in einem Initialisierer.
 
+Von zwei Shortcuts eines Akkords, bei denen einer den anderen umhüllt, antwortet der innere, im Web
+und auf Photon, so wie in Flutter die Shortcuts dem Fokus am nächsten zuerst antworten: In einem
+Dialog schließt das Escape der Suchleiste die Leiste, und das nächste Escape schließt den Dialog.
+
+Ein Shortcut für Escape wartet auf den Code-Editor oder die Tabelle, in der die Tastatur ist, im Web
+und auf Photon, solange er etwas Eigenes zu schließen hat: eine Vervollständigungsliste, eine Karte,
+ein Snippet, das durchlaufen wird, einen zweiten Cursor, eine Zelle in Bearbeitung. In einem Dialog
+schließt Escape die Liste oder bricht die Bearbeitung ab, und der Dialog bleibt offen; das nächste
+Escape schließt den Dialog. Jeder andere Akkord antwortet weiterhin vor dem Editor, sodass das ⌘K
+einer Palette auch darin der App gehört, und das Zurück von Android schließt den Dialog, was der
+Editor auch offen hat.
+
+#### Ein Akkord, der auf einem Mac der eine und anderswo der andere ist
+
 *Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
 
 Ein Befehl, dessen Akkord auf einem Mac der eine und überall sonst der andere ist, sind zwei Shortcuts, von denen
@@ -258,18 +272,6 @@ Shortcut(
     Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
     new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
 ```
-
-Von zwei Shortcuts eines Akkords, bei denen einer den anderen umhüllt, antwortet der innere, im Web
-und auf Photon, so wie in Flutter die Shortcuts dem Fokus am nächsten zuerst antworten: In einem
-Dialog schließt das Escape der Suchleiste die Leiste, und das nächste Escape schließt den Dialog.
-
-Ein Shortcut für Escape wartet auf den Code-Editor oder die Tabelle, in der die Tastatur ist, im Web
-und auf Photon, solange er etwas Eigenes zu schließen hat: eine Vervollständigungsliste, eine Karte,
-ein Snippet, das durchlaufen wird, einen zweiten Cursor, eine Zelle in Bearbeitung. In einem Dialog
-schließt Escape die Liste oder bricht die Bearbeitung ab, und der Dialog bleibt offen; das nächste
-Escape schließt den Dialog. Jeder andere Akkord antwortet weiterhin vor dem Editor, sodass das ⌘K
-einer Palette auch darin der App gehört, und das Zurück von Android schließt den Dialog, was der
-Editor auch offen hat.
 
 ### Felder nennen assistiver Technik ihren Namen und ihren Fehler
 

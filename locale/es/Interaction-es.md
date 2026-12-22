@@ -238,6 +238,19 @@ donde estaba.
 La fábrica `Shortcut` recibe los dos, `focusScoped:` y `enabled:`, como su constructor, así que una pantalla
 los pasa como argumentos y nunca los fija en un inicializador.
 
+De dos atajos del mismo acorde donde uno envuelve al otro, responde el de dentro, en la web y en
+Photon, igual que los atajos más cercanos al foco responden primero en Flutter: en un diálogo, el
+Escape de la barra de buscar cierra la barra, y el siguiente Escape cierra el diálogo.
+
+Un atajo de Escape espera al editor de código o a la hoja de cálculo en que está el teclado, en la web
+y en Photon, mientras tenga algo propio que cerrar: una lista de autocompletado, una tarjeta, un
+snippet que se recorre, un segundo cursor, una celda en edición. En un diálogo, el Escape cierra la
+lista o cancela la edición y el diálogo sigue abierto; el siguiente Escape cierra el diálogo. Cualquier
+otro atajo sigue respondiendo antes que el editor, así que el ⌘K de una paleta es de la app también
+dentro de él, y el atrás de Android cierra el diálogo tenga lo que tenga el editor.
+
+#### Un acorde que es uno en un Mac y otro en todo lo demás
+
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
 
 Un comando cuyo acorde es uno en un Mac y otro en todo lo demás son dos atajos, cada uno con su tradición en
@@ -249,17 +262,6 @@ Shortcut(
     Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
     new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
 ```
-
-De dos atajos del mismo acorde donde uno envuelve al otro, responde el de dentro, en la web y en
-Photon, igual que los atajos más cercanos al foco responden primero en Flutter: en un diálogo, el
-Escape de la barra de buscar cierra la barra, y el siguiente Escape cierra el diálogo.
-
-Un atajo de Escape espera al editor de código o a la hoja de cálculo en que está el teclado, en la web
-y en Photon, mientras tenga algo propio que cerrar: una lista de autocompletado, una tarjeta, un
-snippet que se recorre, un segundo cursor, una celda en edición. En un diálogo, el Escape cierra la
-lista o cancela la edición y el diálogo sigue abierto; el siguiente Escape cierra el diálogo. Cualquier
-otro atajo sigue respondiendo antes que el editor, así que el ⌘K de una paleta es de la app también
-dentro de él, y el atrás de Android cierra el diálogo tenga lo que tenga el editor.
 
 ### Los campos le dicen a la tecnología de apoyo su nombre, y su error
 

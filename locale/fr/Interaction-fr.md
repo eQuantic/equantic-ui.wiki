@@ -242,18 +242,6 @@ le focus clavier reste où il était.
 La fabrique `Shortcut` prend les deux, `focusScoped:` et `enabled:`, comme son constructeur, donc un écran les
 passe en arguments et ne les fixe jamais dans un initialiseur.
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
-
-Une commande dont l'accord est l'un sur un Mac et l'autre partout ailleurs, ce sont deux raccourcis, chacun nommant
-sa tradition avec `convention:`. Sur un hôte de l'autre, l'accord ne lie rien et la touche continue vers ce qui la
-prendrait autrement, donc Alt+C, un accord sous Windows, ne prend jamais le ç qu'un Mac écrit avec lui :
-
-```csharp
-Shortcut(
-    Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
-    new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
-```
-
 De deux raccourcis d'un même accord dont l'un enveloppe l'autre, c'est celui de l'intérieur qui
 répond, sur le web et sur Photon, comme les raccourcis les plus proches du focus répondent d'abord
 dans Flutter : dans un dialogue, l'Escape de la barre de recherche ferme la barre, et l'Escape
@@ -265,6 +253,20 @@ que l'on parcourt, un second curseur, une cellule en cours d'édition. Dans un d
 la liste ou annule l'édition et le dialogue reste ouvert ; l'Escape suivant ferme le dialogue. Tout
 autre raccourci répond toujours avant l'éditeur, si bien que le ⌘K d'une palette reste celui de l'app
 dans l'éditeur aussi, et le retour d'Android ferme le dialogue quoi que l'éditeur ait d'ouvert.
+
+#### Un accord qui est l'un sur un Mac et l'autre ailleurs
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+
+Une commande dont l'accord est l'un sur un Mac et l'autre partout ailleurs, ce sont deux raccourcis, chacun nommant
+sa tradition avec `convention:`. Sur un hôte de l'autre, l'accord ne lie rien et la touche continue vers ce qui la
+prendrait autrement, donc Alt+C, un accord sous Windows, ne prend jamais le ç qu'un Mac écrit avec lui :
+
+```csharp
+Shortcut(
+    Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
+    new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
+```
 
 ### Les champs disent aux technologies d'assistance leur nom, et leur erreur
 

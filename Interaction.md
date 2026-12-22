@@ -228,6 +228,19 @@ panel moves nothing in the tree and the keyboard focus stays where it was.
 The `Shortcut` factory takes both, `focusScoped:` and `enabled:`, as its constructor does, so a screen passes
 them as arguments and never sets them in an initializer.
 
+Of two shortcuts of one chord where one wraps the other, the inner one answers, on the web and on
+Photon, as the shortcuts nearest the focus answer first in Flutter: in a dialog, the find bar's
+Escape closes the bar, and the next Escape closes the dialog.
+
+A binding of Escape waits for the code editor or the spreadsheet the keyboard is in, on the web and
+on Photon, while it has something of its own to close: a completion list, a card, a snippet being
+walked, a second caret, a cell being edited. In a dialog, Escape closes the list or cancels the edit
+and the dialog stays open; the next Escape closes the dialog. Every other chord still answers before
+the editor, so a palette's ⌘K is the app's inside it too, and Android's back closes the dialog
+whatever the editor holds.
+
+#### A chord that is one on a Mac and another elsewhere
+
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
 
 A command whose chord is one on a Mac and another everywhere else is two shortcuts, each naming its tradition
@@ -239,17 +252,6 @@ Shortcut(
     Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
     new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
 ```
-
-Of two shortcuts of one chord where one wraps the other, the inner one answers, on the web and on
-Photon, as the shortcuts nearest the focus answer first in Flutter: in a dialog, the find bar's
-Escape closes the bar, and the next Escape closes the dialog.
-
-A binding of Escape waits for the code editor or the spreadsheet the keyboard is in, on the web and
-on Photon, while it has something of its own to close: a completion list, a card, a snippet being
-walked, a second caret, a cell being edited. In a dialog, Escape closes the list or cancels the edit
-and the dialog stays open; the next Escape closes the dialog. Every other chord still answers before
-the editor, so a palette's ⌘K is the app's inside it too, and Android's back closes the dialog
-whatever the editor holds.
 
 ### Fields tell assistive tech their name, and their error
 

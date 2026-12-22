@@ -13,6 +13,12 @@ From 0.2.0-preview.49 on, an entry is the summary the release was published with
 shipped without notes, so their entries list what was committed between one tag and the next: what
 is new, what changed a contract, what was fixed.
 
+## 0.3.0-preview.2
+
+*December 22, 2026* · [What to change](Upgrading#to-030-preview2) · [Full notes](https://github.com/eQuantic/equantic-ui/releases/tag/v0.3.0-preview.2)
+
+A screen is written as calls: every factory takes a key, so a list keeps each item's element, focus and state when it reorders, and a text, an image, a text field, a picker, a panel, an overlay and the status components take their knobs as arguments. A scroll view gains a grid that builds only the rows in view, and headers that pin or collapse. A component holds the keyboard focus as a node, and moves it in order or by direction. A Photon app follows the contrast and the less motion a person asks their system for, and a component reads that request on every target. A theme carries typed records of its own and steps a colour up at each contrast level its language defines. A formula is written with help: coloured references, Point mode, F4 and completion. A regular expression answers in the browser as .NET's does. The server needs one call: MapUI answers the Server Actions too, and what answers an anonymous request leaves compressed. What an app sets outside C# is named Eq…, and a build that still uses an old name says what to write instead.
+
 ## 0.3.0-preview.1
 
 *December 12, 2026* · [What to change](Upgrading#to-030-preview1) · [Full notes](https://github.com/eQuantic/equantic-ui/releases/tag/v0.3.0-preview.1)

@@ -417,6 +417,28 @@ A value on its way into TEXT is settled the same way: boxed into a concatenation
 operand of one, or a plain interpolation hole, it prints as C# prints it — null as nothing, a bool
 as "True", an enum by its member name — `s += flag` included, which no syntax rule would see.
 
+#### A text added to one that is null
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
+
+`+=` over a text that is null starts from the empty text, as in .NET, whatever the target is: a variable, a field, a
+property, an element, a dictionary's entry, a `ref` parameter, a member behind `?.` or an `object`. The target is read and
+written once:
+
+```csharp
+string? line = null;
+line += "a";                  // "a"
+var parts = new string[2];
+parts[0] += 1;                // "1"
+```
+```js
+line = (line ?? '') + 'a';
+parts[0] = (parts[0] ?? '') + 1;
+```
+
+A target that is known to hold a text keeps JavaScript's own `line += 'a'`. An element of an array is never known to: a new
+`string[]` holds nulls, whatever its type is annotated, and a `+` or an interpolation hole reads one as nothing too. (#2665)
+
 ### A type's own operators cross
 
 JavaScript cannot overload `+`, so a record or struct you declare with operators carries each one

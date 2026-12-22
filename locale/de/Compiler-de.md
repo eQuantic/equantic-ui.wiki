@@ -451,6 +451,29 @@ Zeichenketten-Operand einer solchen, oder ein schlichtes Interpolationsloch, dru
 druckt, ein Null als nichts, ein bool als "True", ein Enum nach seinem Mitgliedsnamen, `s += flag`
 eingeschlossen, was keine Syntaxregel sähe.
 
+#### Ein Text, der an einen Null-Text angehängt wird
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
+
+Ein `+=` auf einen Text, der null ist, beginnt beim leeren Text, wie in .NET, was auch immer das Ziel ist: eine Variable, ein
+Feld, eine Eigenschaft, ein Element, ein Wörterbucheintrag, ein `ref`-Parameter, ein Mitglied hinter `?.` oder ein `object`.
+Das Ziel wird einmal gelesen und einmal geschrieben:
+
+```csharp
+string? line = null;
+line += "a";                  // "a"
+var parts = new string[2];
+parts[0] += 1;                // "1"
+```
+```js
+line = (line ?? '') + 'a';
+parts[0] = (parts[0] ?? '') + 1;
+```
+
+Ein Ziel, von dem bekannt ist, dass es einen Text hält, behält JavaScripts eigenes `line += 'a'`. Von einem Array-Element ist
+das nie bekannt: Ein neues `string[]` hält Nullwerte, wie sein Typ auch annotiert ist, und ein `+` oder ein Interpolationsloch
+liest es ebenfalls als nichts. (#2665)
+
 ### Die eigenen Operatoren eines Typs gehen hinüber
 
 JavaScript kann `+` nicht überladen, also trägt ein Record oder Struct, den du mit Operatoren

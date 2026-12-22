@@ -314,7 +314,7 @@ barra superior de 64dp, elementos de lista de 56dp, un badge pequeño de 6dp y d
 
 ### El aspecto entero de una parte y las recetas de un botón
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record PartStyle" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record PartStyle" src="src/eQuantic.UI.Primitives" -->
 
 Un `PartStyle` declara el aspecto entero de una parte de un componente en un solo valor. Todo miembro es opcional.
 

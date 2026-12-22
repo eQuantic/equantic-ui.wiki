@@ -13,6 +13,59 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.3
+
+**O que ficou mais simples.**
+- **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
+
+### `ButtonTheme` declara cada tipo como uma receita
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="VariantStyles? Container" src="src/eQuantic.UI.Primitives" -->
+
+`LabelWeight`, `LabelTracking`, `OutlineWidth`, `OutlineColor`, `QuietFill` e `LinkPaddingX` deixaram de existir,
+então o código que define um deles encontra CS0117. Cada um é um membro de um visual de parte em `Container`, e
+vários vão em um só `Container`:
+
+```csharp
+// OutlineWidth = 2
+Container = new() { Outline = new() { BorderWidth = 2 } }
+
+// OutlineColor = color
+Container = new() { Outline = new() { BorderColor = color } }
+
+// QuietFill = color
+Container = new()
+{
+    Outline = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
+    Ghost = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
+}
+
+// LinkPaddingX = 12
+Container = new() { Link = new() { Padding = EdgeInsets.Symmetric(12, 0) } }
+
+// LabelWeight = weight, LabelTracking = tracking (the label's size is the ladder's)
+Container = new() { All = new() { Type = TypeStyle.OfSize(13, weight, tracking) } }
+```
+
+Um app que não definia nenhum dos seis não escreve nada. Sob o `PhotonTheme`, ou sob um tema próprio que não responde
+o slot `Button`, os seus botões têm o visual de antes.
+
+Um app no `MaterialTheme` vê estas mudanças na tela:
+
+- Um botão `Secondary` é o preenchido tonal.
+- Um hover, um foco e uma pressão são uma camada da cor do rótulo sobre o botão. Um botão preenchido ou tonal também
+  sobe para a elevação 1 no hover.
+- O rótulo de um botão `Outline` é on-surface-variant e o contorno é outline-variant.
+- Um botão `Ghost` é o botão de texto do Material: rótulo em primary e 12dp de padding em cada lado.
+- Um botão `Link` ganha a camada de estado no hover, no foco e na pressão.
+- Um botão preenchido ou tonal desabilitado tem o container em on-surface a 0.1 e o rótulo em on-surface-variant a
+  0.38. Um botão contornado ou de texto desabilitado esmaece o rótulo e não desenha container, e o contornado mantém o contorno.
+- Um botão nunca é mais estreito que 58dp, onde eram 64.
+
+Veja [O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão).
+
+---
+
 ## Para 0.3.0-preview.2
 
 **O que ficou mais simples.**
@@ -59,7 +112,6 @@ se valeu a pena atualizar.
   ([Recursos suportados](SupportedFeatures-pt-BR)). (#1131)
 - **Os títulos de um list-detail recebem o seu próprio conteúdo:** `ListDetail(list, detail, listTitle: () => "Inbox")` recebe os títulos como builders, como os seus painéis, então um glifo ao lado das palavras ou uma contagem também é um título ([Os títulos do ListDetail](Components-pt-BR#os-títulos-do-listdetail-recebem-o-seu-próprio-conteúdo)). (#2086)
 - **O foco se move por direção:** `FocusInDirection(TraversalDirection.Down)` leva o teclado à parada mais próxima abaixo da que o tem, decidida a partir de onde cada parada é desenhada, e mover para cima logo depois refaz o mesmo caminho, na web e no Photon igualmente; o `directionalTraversalEdgeBehavior` de um `FocusScope` diz o que esse movimento faz na sua borda ([Mover por direção](Interaction-pt-BR#mover-por-direção)). (#1898)
-- **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
 
 ### Os `children` de um contêiner passados por posição chegam a `key`
 
@@ -536,52 +588,6 @@ construtor e a fábrica os recebem depois de `onBack`, então um `style` passado
 nome. O formato largo mostra o painel do detalhe também sem nada escolhido, então o builder do detalhe roda nesse caso
 e responde por ele: `() => open?.Title`. Um builder que não devolve nada não desenha barra, como um título nulo.
 (#2086)
-
-### `ButtonTheme` declara cada tipo como uma receita
-
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="VariantStyles? Container" src="src/eQuantic.UI.Primitives" -->
-
-`LabelWeight`, `LabelTracking`, `OutlineWidth`, `OutlineColor`, `QuietFill` e `LinkPaddingX` deixaram de existir,
-então o código que define um deles encontra CS0117. Cada um é um membro de um visual de parte em `Container`, e
-vários vão em um só `Container`:
-
-```csharp
-// OutlineWidth = 2
-Container = new() { Outline = new() { BorderWidth = 2 } }
-
-// OutlineColor = color
-Container = new() { Outline = new() { BorderColor = color } }
-
-// QuietFill = color
-Container = new()
-{
-    Outline = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
-    Ghost = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
-}
-
-// LinkPaddingX = 12
-Container = new() { Link = new() { Padding = EdgeInsets.Symmetric(12, 0) } }
-
-// LabelWeight = weight, LabelTracking = tracking (the label's size is the ladder's)
-Container = new() { All = new() { Type = TypeStyle.OfSize(13, weight, tracking) } }
-```
-
-Um app que não definia nenhum dos seis não escreve nada. Sob o `PhotonTheme`, ou sob um tema próprio que não responde
-o slot `Button`, os seus botões têm o visual de antes.
-
-Um app no `MaterialTheme` vê estas mudanças na tela:
-
-- Um botão `Secondary` é o preenchido tonal.
-- Um hover, um foco e uma pressão são uma camada da cor do rótulo sobre o botão. Um botão preenchido ou tonal também
-  sobe para a elevação 1 no hover.
-- O rótulo de um botão `Outline` é on-surface-variant e o contorno é outline-variant.
-- Um botão `Ghost` é o botão de texto do Material: rótulo em primary e 12dp de padding em cada lado.
-- Um botão `Link` ganha a camada de estado no hover, no foco e na pressão.
-- Um botão preenchido ou tonal desabilitado tem o container em on-surface a 0.1 e o rótulo em on-surface-variant a
-  0.38. Um botão contornado ou de texto desabilitado esmaece o rótulo e não desenha container, e o contornado mantém o contorno.
-- Um botão nunca é mais estreito que 58dp, onde eram 64.
-
-Veja [O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão).
 
 ---
 

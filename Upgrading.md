@@ -13,6 +13,58 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.3
+
+**What got simpler.**
+- **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
+
+### `ButtonTheme` states each kind as a recipe
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="VariantStyles? Container" src="src/eQuantic.UI.Primitives" -->
+
+`LabelWeight`, `LabelTracking`, `OutlineWidth`, `OutlineColor`, `QuietFill` and `LinkPaddingX` are gone, so code that
+sets one meets CS0117. Each is a member of a part look in `Container`, and several go in one `Container`:
+
+```csharp
+// OutlineWidth = 2
+Container = new() { Outline = new() { BorderWidth = 2 } }
+
+// OutlineColor = color
+Container = new() { Outline = new() { BorderColor = color } }
+
+// QuietFill = color
+Container = new()
+{
+    Outline = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
+    Ghost = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
+}
+
+// LinkPaddingX = 12
+Container = new() { Link = new() { Padding = EdgeInsets.Symmetric(12, 0) } }
+
+// LabelWeight = weight, LabelTracking = tracking (the label's size is the ladder's)
+Container = new() { All = new() { Type = TypeStyle.OfSize(13, weight, tracking) } }
+```
+
+An app that set none of the six writes nothing. Under `PhotonTheme`, or a theme of its own that answers no `Button`
+slot, its buttons look as they did.
+
+An app on `MaterialTheme` sees these changes on screen:
+
+- A `Secondary` button is the filled tonal one.
+- A hover, a focus and a press are a layer of the label's colour over the button. A filled or tonal button also rises
+  to elevation 1 on hover.
+- An `Outline` button's label is on-surface-variant and its outline is outline-variant.
+- A `Ghost` button is Material's text button: a primary label and 12dp of padding at each side.
+- A `Link` button gains the state layer on hover, focus and press.
+- A disabled filled or tonal button has a container of on-surface at 0.1 and a label of on-surface-variant at 0.38. A
+  disabled outlined or text button dims its label and draws no container, and an outlined one keeps its outline.
+- A button is never narrower than 58dp, where it was 64.
+
+See [A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes).
+
+---
+
 ## To 0.3.0-preview.2
 
 **What got simpler.**
@@ -58,7 +110,6 @@ whether the upgrade was worth taking.
   ([Supported Features](SupportedFeatures#other-utilities)). (#1131)
 - **A list-detail's titles take your own content:** `ListDetail(list, detail, listTitle: () => "Inbox")` takes its titles as builders, like its panes, so a glyph beside the words or a count is a title too ([ListDetail's titles](Components#listdetails-titles-take-your-own-content)). (#2086)
 - **The focus moves by direction:** `FocusInDirection(TraversalDirection.Down)` moves the keyboard to the nearest stop below the one that has it, decided from where each stop is drawn, and Up right after it takes the same path back, on the web and on Photon alike; a `FocusScope`'s `directionalTraversalEdgeBehavior` says what such a move does at its edge ([Moving by direction](Interaction#moving-by-direction)). (#1898)
-- **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
 
 ### A container's `children` passed by position reaches `key`
 
@@ -533,51 +584,6 @@ ListDetail(list, detail, back, listTitle: () => "Inbox", title: () => open?.Titl
 the constructor and the factory take them after `onBack`, so a `style` passed by position is now passed by name. The
 wide shape shows the detail's pane with nothing chosen too, so the detail's builder also runs then, and answers for
 it: `() => open?.Title`. A builder that returns nothing draws no bar, as a null title did. (#2086)
-
-### `ButtonTheme` states each kind as a recipe
-
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="VariantStyles? Container" src="src/eQuantic.UI.Primitives" -->
-
-`LabelWeight`, `LabelTracking`, `OutlineWidth`, `OutlineColor`, `QuietFill` and `LinkPaddingX` are gone, so code that
-sets one meets CS0117. Each is a member of a part look in `Container`, and several go in one `Container`:
-
-```csharp
-// OutlineWidth = 2
-Container = new() { Outline = new() { BorderWidth = 2 } }
-
-// OutlineColor = color
-Container = new() { Outline = new() { BorderColor = color } }
-
-// QuietFill = color
-Container = new()
-{
-    Outline = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
-    Ghost = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
-}
-
-// LinkPaddingX = 12
-Container = new() { Link = new() { Padding = EdgeInsets.Symmetric(12, 0) } }
-
-// LabelWeight = weight, LabelTracking = tracking (the label's size is the ladder's)
-Container = new() { All = new() { Type = TypeStyle.OfSize(13, weight, tracking) } }
-```
-
-An app that set none of the six writes nothing. Under `PhotonTheme`, or a theme of its own that answers no `Button`
-slot, its buttons look as they did.
-
-An app on `MaterialTheme` sees these changes on screen:
-
-- A `Secondary` button is the filled tonal one.
-- A hover, a focus and a press are a layer of the label's colour over the button. A filled or tonal button also rises
-  to elevation 1 on hover.
-- An `Outline` button's label is on-surface-variant and its outline is outline-variant.
-- A `Ghost` button is Material's text button: a primary label and 12dp of padding at each side.
-- A `Link` button gains the state layer on hover, focus and press.
-- A disabled filled or tonal button has a container of on-surface at 0.1 and a label of on-surface-variant at 0.38. A
-  disabled outlined or text button dims its label and draws no container, and an outlined one keeps its outline.
-- A button is never narrower than 58dp, where it was 64.
-
-See [A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes).
 
 ---
 

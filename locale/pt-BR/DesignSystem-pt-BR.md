@@ -397,7 +397,7 @@ Calendar com as especificações do Material 3: uma barra de navegação de 80dp
 
 ### O visual inteiro de uma parte e as receitas de um botão
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record PartStyle" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record PartStyle" src="src/eQuantic.UI.Primitives" -->
 
 Um `PartStyle` declara o visual inteiro de uma parte de um componente em um só valor. Todo membro é opcional.
 

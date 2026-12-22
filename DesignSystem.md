@@ -306,7 +306,7 @@ specifications: an 80dp navigation bar of 64 by 32 indicators, a 64dp top app ba
 
 ### A part's whole look, and a button's recipes
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record PartStyle" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record PartStyle" src="src/eQuantic.UI.Primitives" -->
 
 A `PartStyle` states the whole look of one part of a component in one value. Every member is optional.
 

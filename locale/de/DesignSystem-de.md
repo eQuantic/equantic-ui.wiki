@@ -317,7 +317,7 @@ Spezifikationen von Material 3: eine 80dp hohe Navigationsleiste mit Indikatoren
 
 ### Das ganze Aussehen eines Teils und die Rezepte eines Buttons
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record PartStyle" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record PartStyle" src="src/eQuantic.UI.Primitives" -->
 
 Ein `PartStyle` legt das ganze Aussehen eines Teils einer Komponente in einem Wert fest. Jedes Member ist optional.
 

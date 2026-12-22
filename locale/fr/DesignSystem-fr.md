@@ -317,7 +317,7 @@ badge de 6dp et des jours de 40dp.
 
 ### L'apparence entière d'une partie et les recettes d'un bouton
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record PartStyle" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record PartStyle" src="src/eQuantic.UI.Primitives" -->
 
 Un `PartStyle` déclare l'apparence entière d'une partie d'un composant en une seule valeur. Chaque membre est
 facultatif.

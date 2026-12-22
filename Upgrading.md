@@ -17,6 +17,7 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **The person's settings reach every frame:** a Photon app follows its system's text size, less motion and contrast on iOS, Android and Windows, and a component reads `context.ReducedMotion` where it reads the density, on the web and on Photon ([the person's settings](DesignSystem#the-persons-settings-mode-contrast-less-motion-and-text-size)). An app built with the SDK writes nothing for it. (#499)
+- **A Mac app follows while it runs:** the macOS window takes a change of light or dark, Increase Contrast or Reduce Motion the moment the person makes it, with no restart. An app built with the SDK writes nothing for it. (#1382)
 - **A section in its own type:** a `Theme` wrapped around part of a screen whose `TextFamily` or `MonoFamily` differ from the app's sets the faces of every text under it, its code and the components built inside it included, on the web, on Photon and in an email; a family that ships files is declared by the page that uses it ([A section with its own faces](WriteOnceComponents#a-section-with-its-own-faces)). Nothing changes where a section names the app's own faces. (#2300)
 - **A button's, a field's or an action's icon:** a button's leading icon, an icon button's icon, a field's leading
   icon, the culture switcher's icon and a revealed action's icon are each a node, an icon of a pack or a component of
@@ -110,6 +111,20 @@ window.Run(root, theme, ThemeMode.Dark)   // unchanged
 ```
 
 `PhotonTester` and `ComponentTester` gain `reducedMotion` (and `PhotonTester` `contrast`), so a test states the setting a component under test reads ([Testing](Testing)).
+
+### A Photon window on a Mac says whether it follows the system's mode
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ThemeMode? mode, int maxFrames = 0" src="src/eQuantic.UI.Native.Shell.MacOS" -->
+
+An app built with the SDK changes nothing: its runner calls the window. On macOS, `PhotonWindow.Run` takes a `ThemeMode?` with no default where it took `ThemeMode mode = ThemeMode.Light`: null follows the system's light or dark while the window is open, a mode fixes it. Code that runs a window itself and passed no mode meets CS7036.
+
+```csharp
+window.Run(root, theme, ThemeMode.Light)   // was window.Run(root, theme): the window stays light
+window.Run(root, theme, mode: null)        // follows the system's light or dark
+window.Run(root, theme, ThemeMode.Dark)    // unchanged
+```
+
+Increase Contrast and Reduce Motion are followed whatever the mode. (#1382)
 
 ### `RenderChannels` takes the theme the page renders with
 

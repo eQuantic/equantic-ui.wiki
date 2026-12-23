@@ -725,6 +725,8 @@ packages, under `tools/netstandard2.0/`, and a program that fails without an err
 
 ### The runtime's core and the dev runtime
 
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 A page reaches the runtime as one bare module, `@equantic/runtime`, which the shell's import map points at
 `/_equantic/runtime/<set hash>/runtime.js`. That file is the entry of the CORE, and the core is the entry and the chunks
 it imports statically, which the browser fetches with it; how the set is built is in the section below. A second entry,
@@ -738,16 +740,6 @@ reads the runtime's own classes and `instanceof` answers true.
 - **What a page loads first**: the core, and none of the component library, whose modules come with the page that reaches them. [Performance](Performance) has the core measured at each step since 0.2.0-preview.80 and what each page of the dashboard sample downloads.
 - **Size**: a budget, not a number quoted here. `ServedRuntimeBudgetTests` gzips each file of the core as the Server embeds it (`CompressionLevel.SmallestSize`), adds them up and compares the sum with the record in `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: growth past 1% fails, and so does a shrink past 5%, which locks a win in. A change past either writes its own delta beside the base, `Budgets/served-runtime/<branch>.json`, with `EQ_UPDATE_RUNTIME_BUDGET=1` and `EQ_RUNTIME_BOUGHT` saying what the bytes bought, and a release folds the deltas into the base (`./scripts/fold-runtime-budget.sh`), so two pull requests never rewrite one number
 
-*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
-
-Two builds of the Server from one checkout, in any two configurations (`dotnet watch` rebuilding Debug beside
-`dotnet test -c Release`), write the set one at a time. `eqc runtime-set` holds its scratch folder and `wwwroot/runtime/`
-for its whole run, however a build names them, through a link or in another case, and the second build waits, saying
-"another build is writing the runtime's set", then finds the set in place. A build that cannot hold them within ten
-minutes fails, naming the folder and the process holding it.
-
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="RuntimeSetLock" src="src/eQuantic.UI.Compiler" -->
-
 The page modules are the opposite case. eqc runs bun with `--splitting`, so what two or more modules
 share is a chunk named after one of them with a hash (`NotFoundScreen-<hash>.js` in the
 dashboard sample is its console shell, not a second type of that name), and it loads once, with the
@@ -758,6 +750,15 @@ bun computes that hash from what the chunk holds and from each of its modules' p
 folder bun runs in. So eqc runs bun in the project's folder, wherever eqc itself runs, and a chunk
 keeps its name from one build to the next as long as what it holds stays the same.
 
+#### Two builds of the Server at once
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="RuntimeSetLock" src="src/eQuantic.UI.Compiler" -->
+
+Two builds of the Server from one checkout, in any two configurations (`dotnet watch` rebuilding Debug beside
+`dotnet test -c Release`), write the set one at a time. `eqc runtime-set` holds its scratch folder and `wwwroot/runtime/`
+for its whole run, however a build names them, through a link or in another case, and the second build waits, saying
+"another build is writing the runtime's set", then finds the set in place. A build that cannot hold them within ten
+minutes fails, naming the folder and the process holding it.
 
 ## The runtime is a set of modules (*Since 0.3.0-preview.1*)
 

@@ -102,12 +102,12 @@ coisa dele mudou: uma seta não é uma edição, e uma barra de status escuta o 
 
 ### Um keymap, duas superfícies, duas tradições
 
+*Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="enum KeyboardConvention" src="src/eQuantic.UI.Primitives" -->
+
 O `CodeKeymap.Handle(editor, key, modifiers, convention, clipboard)` é onde um NOME de tecla vira um
 comando. Ele é C# puro, então transpila junto com todo o resto e as duas superfícies chamam a mesma
 função: um host do Photon a partir do evento de tecla dele, o browser a partir do `keydown` dele. Nada
 sobre o que ⌥← ou ⇧Tab significam é decidido num realizador.
-
-*Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="enum KeyboardConvention" src="src/eQuantic.UI.Primitives" -->
 
 Ele fala as duas tradições de teclado, porque elas discordam exatamente nas teclas de que um editor
 vive: ⌘← é "início da linha" num Mac e Ctrl+← é "uma palavra para trás" em todo o resto. O host diz em
@@ -219,6 +219,12 @@ O `⌘F` (Ctrl+F) abre uma barra sobre o canto superior direito, sobre e não ac
 quando você abre a busca perdeu a linha que você estava olhando. Todo resultado é lavado e o ATUAL é
 contornado, porque um "próximo resultado" que move algo invisível não te disse nada.
 
+Uma IDE com a própria interface de busca pula tudo isso e define `Search` / `SearchMatchCase`
+diretamente: os resultados dela são marcados enquanto a barra do próprio editor está fechada ou com o
+campo vazio.
+
+#### O teclado na barra de busca
+
 *Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="CloseFind" src="src/eQuantic.UI.Components" -->
 
 - **O campo fica com o teclado** quando a barra abre, e não o larga: Enter e as setas percorrem os
@@ -229,10 +235,6 @@ contornado, porque um "próximo resultado" que move algo invisível não te diss
 - **O Escape fecha a barra** onde quer que o teclado esteja, na barra ou no código, e devolve o teclado
   ao código.
 - O botão de fechar é nomeado no idioma da interface (`SdkStrings.CloseFind`).
-
-Uma IDE com a própria interface de busca pula tudo isso e define `Search` / `SearchMatchCase`
-diretamente: os resultados dela são marcados enquanto a barra do próprio editor está fechada ou com o
-campo vazio.
 
 ### Chaves e colchetes
 
@@ -265,31 +267,6 @@ Um `CodeEditor` LIMITADO constrói só as linhas que o viewport consegue mostrar
 lado para que uma rolagem de uma linha não construa nada. Acima e abaixo da janela fica um espaçador
 cada, então o conteúdo continua tão alto quanto o arquivo e a barra de rolagem diz a verdade.
 
-*Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="public SizeValue Height" src="src/eQuantic.UI.Components/CodeEditor.cs" -->
-
-O `Height` diz quão alto o editor é. O `Hug`, o padrão, é tão alto quanto o código, até o `MaxHeight`
-quando há um; o `Fill` pega a altura que o lugar dele dá, que é como o painel de uma IDE o usa; e uma
-altura fixa é essa quantidade de dp. Qualquer coisa que não seja um `Hug` sem teto é limitada, e um
-editor limitado com um `MaxHeight` pega a altura do lugar dele até o teto. Sem um limite não há viewport
-nem janela, e cada toque de tecla constrói todas as linhas.
-
-O código de um editor limitado preenche o viewport por mais curto que seja o arquivo: um toque abaixo
-da última fileira põe o cursor no fim do documento, como em qualquer editor de código, e um arrasto a
-partir dali seleciona de volta até onde ele para. Os preenchimentos de um diff depois da última linha
-também são fileiras, e um toque num deles cai nessa linha, na coluna dele, como em qualquer
-preenchimento. *Desde 0.2.0-preview.61*.
-
-*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
-
-O código preenche o viewport pelo LAYOUT, desde o primeiro quadro, e nunca faz o editor rolar sozinho:
-um arquivo curto não rola nada, com números de linha ou sem eles, onde quer que uma barra de rolagem
-ocupe espaço. As duas views de rolagem preenchem os viewports delas (veja
-[Um espaço de coordenadas](CodeEditorInternals-pt-BR#um-espaço-de-coordenadas)), então o código é tão
-alto quanto o espaço sob a barra lateral, que o navegador deixa fora da caixa de conteúdo de um rolador.
-
-O `Fill` segue a regra do layout: num pai sem limite próprio, uma página que rola por exemplo, ele é tão
-alto quanto o código, nos dois alvos. Dê a ele um lugar com altura.
-
 Todo o resto que uma construção desenha também fica restrito à janela, como as linhas: as faixas da
 seleção, os resultados de uma busca (achados uma vez por busca, não por construção) e toda outra marca
 são feitos só para as linhas à vista, e a linha mais larga, que define a largura do código, é medida uma
@@ -312,6 +289,35 @@ não tem nenhum dos dois e constrói tudo, o que está certo para um trecho; o s
 estreita. No web o viewport é medido assim que o render foi escrito, e de novo sempre que ele muda de
 tamanho sem render nenhum (a janela redimensionada, um divisor arrastado), então um editor `Fill` num
 painel que cresceu constrói as linhas que o painel agora mostra.
+
+#### A altura do editor
+
+*Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="public SizeValue Height" src="src/eQuantic.UI.Components/CodeEditor.cs" -->
+
+O `Height` diz quão alto o editor é. O `Hug`, o padrão, é tão alto quanto o código, até o `MaxHeight`
+quando há um; o `Fill` pega a altura que o lugar dele dá, que é como o painel de uma IDE o usa; e uma
+altura fixa é essa quantidade de dp. Qualquer coisa que não seja um `Hug` sem teto é limitada, e um
+editor limitado com um `MaxHeight` pega a altura do lugar dele até o teto. Sem um limite não há viewport
+nem janela, e cada toque de tecla constrói todas as linhas.
+
+O código de um editor limitado preenche o viewport por mais curto que seja o arquivo: um toque abaixo
+da última fileira põe o cursor no fim do documento, como em qualquer editor de código, e um arrasto a
+partir dali seleciona de volta até onde ele para. Os preenchimentos de um diff depois da última linha
+também são fileiras, e um toque num deles cai nessa linha, na coluna dele, como em qualquer
+preenchimento. *Desde 0.2.0-preview.61*.
+
+O `Fill` segue a regra do layout: num pai sem limite próprio, uma página que rola por exemplo, ele é tão
+alto quanto o código, nos dois alvos. Dê a ele um lugar com altura.
+
+#### Um arquivo curto preenche o viewport
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
+
+O código preenche o viewport pelo LAYOUT, desde o primeiro quadro, e nunca faz o editor rolar sozinho:
+um arquivo curto não rola nada, com números de linha ou sem eles, onde quer que uma barra de rolagem
+ocupe espaço. As duas views de rolagem preenchem os viewports delas (veja
+[Um espaço de coordenadas](CodeEditorInternals-pt-BR#um-espaço-de-coordenadas)), então o código é tão
+alto quanto o espaço sob a barra lateral, que o navegador deixa fora da caixa de conteúdo de um rolador.
 
 ### Pedir o teclado
 

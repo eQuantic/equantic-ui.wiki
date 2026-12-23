@@ -355,7 +355,8 @@ facultatif.
 | `Hover`, `Focus`, `Pressed`, `Disabled` | un `PartDiff` : ce que cet état change au remplissage, à l'encre, au contour, à l'élévation et à l'opacité |
 
 `PartStyle.Merge(under, over)` pose une apparence sur une autre membre par membre, chaque diff aussi. Une apparence
-qui nomme un `Role` sans `Type` écarte le `Type` du dessous. `ApplyTo(box, theme, variant, disabled)` pose une
+qui nomme un `Role` sans `Type` écarte le `Type` du dessous, et une qui nomme un `Shape` sans `CornerRadius` écarte
+les coins du dessous. `ApplyTo(box, theme, variant, disabled)` pose une
 apparence sur un `BoxStyle` : ce que l'apparence déclare l'emporte, et ce qu'elle laisse nul reste celui de la boîte.
 Un composant à vous dessine une partie de la même façon :
 

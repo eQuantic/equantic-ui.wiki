@@ -354,7 +354,8 @@ Ein `PartStyle` legt das ganze Aussehen eines Teils einer Komponente in einem We
 | `Hover`, `Focus`, `Pressed`, `Disabled` | ein `PartDiff`: was dieser Zustand an Füllung, Tinte, Umriss, Erhebung und Deckkraft ändert |
 
 `PartStyle.Merge(under, over)` legt ein Aussehen Member für Member über ein anderes, auch jeden Diff. Ein Aussehen,
-das eine `Role` und keinen `Type` nennt, verwirft den `Type` darunter. `ApplyTo(box, theme, variant, disabled)` legt
+das eine `Role` und keinen `Type` nennt, verwirft den `Type` darunter, und eines, das ein `Shape` und keinen
+`CornerRadius` nennt, die Ecken darunter. `ApplyTo(box, theme, variant, disabled)` legt
 ein Aussehen über einen `BoxStyle`: Was das Aussehen festlegt, gewinnt, und was es null lässt, bleibt das der Box.
 Eine eigene Komponente zeichnet einen Teil genauso:
 

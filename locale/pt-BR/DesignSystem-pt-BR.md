@@ -109,9 +109,32 @@ public override VisualNode Build(ComponentContext context)
 }
 ```
 
-É `false` no servidor, que não pode saber a configuração da pessoa, a resposta do navegador na web depois que a página hidratou, e a do sistema no Photon. Uma página hidrata com o movimento como o servidor o escreveu e depois se ajusta à resposta do navegador num único render, como faz com a densidade. Quando a resposta muda, todo componente que a leu é construído de novo (um stateful ouve `OnDependenciesChanged` primeiro) e um componente que não leu nada não é. Uma mudança do modo ou do contraste não constrói componente algum, pois nenhum build lê nenhum dos dois: uma cor é um token, resolvido quando o frame é pintado.
+É `false` no servidor, que não pode saber a configuração da pessoa, a resposta do navegador na web depois que a página hidratou, e a do sistema no Photon. Uma página hidrata com o movimento como o servidor o escreveu e depois se ajusta à resposta do navegador num único render, como faz com a densidade. Quando a resposta muda, todo componente que a leu é construído de novo (um stateful ouve `OnDependenciesChanged` primeiro) e um componente que não leu nada não é. Uma mudança do contraste não constrói componente algum, e uma mudança do modo constrói só o que [mostra o modo](#um-componente-mostra-o-modo): uma cor é um token, resolvido quando o frame é pintado.
 
 A web pergunta ao navegador uma vez só: o runtime guarda uma única consulta e segue o seu evento de mudança, então quem liga a configuração com uma página aberta a vê descansar na hora.
+
+### Um componente mostra o modo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode AppMode" src="src/eQuantic.UI.Primitives" -->
+
+Um seletor de claro e escuro mostra em qual dos dois o app está. Ele lê `context.AppMode` e pede outro ao `IThemeController`:
+
+```csharp
+public sealed class ThemeSwitch(IThemeController? theme = null) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        SegmentedControl(["Light", "Dark"], context.AppMode == ThemeMode.Dark ? 1 : 0,
+            picked => theme?.Apply(picked == 1 ? ThemeMode.Dark : ThemeMode.Light));
+}
+```
+
+`AppMode` é a escolha do próprio app enquanto ele tem uma, e a do sistema quando não tem. Quando ele muda, quem quer que o tenha mudado (este seletor, outra parte do app, o sistema da pessoa), os componentes que o leram são construídos de novo e nada mais é. O seletor não guarda campo próprio e não assina nada.
+
+`theme.Apply(null)` encerra a escolha do app e volta a seguir o sistema, que é o que um terceiro segmento, "Sistema", pede. Um modo que o app aplicou vale até o app aplicar outro, em todo alvo: o sistema passar do dia para a noite não o retira.
+
+O servidor desenha uma página que segue o sistema com `AppMode` claro, pois não enxerga o sistema da pessoa. A página hidrata como foi servida e se ajusta à resposta do navegador num único render.
+
+**Nunca escolha uma cor por ele.** Um `ColorToken` guarda os dois modos e cada alvo o resolve onde pinta. Na web, uma mudança do modo repinta a página sem build algum, então uma cor escolhida num build seria a do outro modo até algo construir o componente de novo. Nenhum componente que o SDK entrega lê `AppMode`.
 
 ## Fidelidade à spec é testada, não desejada
 
@@ -185,10 +208,11 @@ de elevação, opacidade de desabilitado, e o documento em volta dos componentes
 [O documento é do tema](#o-documento-é-do-tema)), selecionada via `AddUI(...).UseTheme(...)` e
 transportada do SSR para o cliente.
 
-**Trocar claro/escuro em tempo de execução é um SERVIÇO**: `IThemeController` (`Mode` + `Apply`) é
-tomado por construtor como qualquer capacidade, e o componente nunca aprende qual alvo respondeu. O
+**Trocar claro/escuro em tempo de execução é um SERVIÇO**: `IThemeController`
+é tomado por construtor como qualquer capacidade, e o componente nunca aprende qual alvo respondeu. O
 runner nativo repinta a janela contra a outra paleta; o browser vira uma declaração `color-scheme`
-(a paleta web inteira é autorada como pares `light-dark()`, então a troca não custa re-render).
+(a paleta web inteira é autorada como pares `light-dark()`, então a troca constrói só o que
+[mostra o modo](#um-componente-mostra-o-modo)).
 `ITextClipboard` é oferecido do mesmo jeito para o botão de copiar de uma página. Duas
 implementações acompanham: **PhotonTheme** (o padrão) e **MaterialTheme** (Material 3 de verdade:
 baseline `MaterialTheme.Instance` ou cor dinâmica `FromSeed(cor)` via um port CAM16/HCT validado
@@ -224,6 +248,8 @@ Um token do próprio app sobe do mesmo jeito, declare o tema um par More ou não
 escreve um token com par More com os dois pares, cada um atrás de um interruptor que a mesma
 consulta vira, então um texto, uma borda ou um ladrilho tingido por ele pinta as cores More na web
 como no Photon.
+
+#### Um nível do meio
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="WithMedium" src="src/eQuantic.UI.Primitives" -->
 
@@ -537,7 +563,7 @@ O código do próprio Compose se afasta dos seus arquivos de tokens em três val
 
 ### Espaçamento
 
-*Desde a **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
 
 Um `Space` é uma distância que é um **passo** da escala do tema ou um número **literal**: `Gap(12)` é o literal 12dp, e um passo é um degrau dos dez que o tema nomeia, `S1` a `S16`, cada um com o seu valor em dp. `IAppTheme.Spacing` devolve essa `SpaceScale`; um tema que não declara nenhuma recebe `SpaceScale.Default`, a grade de 4dp, e `SpaceScale.OnGrid(unit)` cria a escala de outra grade: cada degrau é o número do seu passo vezes a unidade. As dez constantes `Space.S1` a `Space.S16` e `Space.Gutter` mantêm nomes e valores, então nenhuma tela se mexe.
 

@@ -394,13 +394,6 @@ on demande à un auteur qui doit en choisir un de savoir quels nombres tout le r
 L'élévation dit *à quelle hauteur*, le réalisateur décide *comment cela s'écrit*, et le chrome n'est
 pas sur la même échelle que le contenu.
 
-*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
-
-Sous Photon, un en-tête épinglé est peint après les autres enfants de son parent, et un flottant après
-eux : il est dessiné au-dessus des lignes qui défilent dessous et reçoit les appuis posés sur lui. Ses
-contrôles gardent leur place pour la touche Tab, ses raccourcis la leur pour un accord, et ses régions
-vivantes la leur pour qui écoute.
-
 Une exception à *une déclaration, une classe*, et ce n'en est pas une du tout une fois nommée : un
 **préfixe de fournisseur n'est pas une déclaration à lui**, c'est la même écrite pour un autre
 moteur. La paire partage une classe dont la règle les nomme toutes deux, la propriété standard en
@@ -421,6 +414,15 @@ les huit, et l'anneau rendu côté serveur pulserait sur place au lieu de tourne
 écrite en propriétés longues, et une garde affirme que rien sinon Reduce Motion ne déclare le retard
 d'une barre. La même forme que le préfixe de fournisseur ci-dessus : la classe est calculée, hachée,
 émise, posée sur l'élément, et autre chose gagne.
+
+#### Un en-tête épinglé sous Photon
+
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
+
+Sous Photon, un en-tête épinglé est peint après les autres enfants de son parent, et un flottant après
+eux : il est dessiné au-dessus des lignes qui défilent dessous et reçoit les appuis posés sur lui. Ses
+contrôles gardent leur place pour la touche Tab, ses raccourcis la leur pour un accord, et ses régions
+vivantes la leur pour qui écoute.
 
 ### La police du code
 

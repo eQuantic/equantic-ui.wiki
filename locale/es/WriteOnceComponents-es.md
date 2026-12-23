@@ -27,9 +27,11 @@ Más los tipos de valor (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `
 
 **Los estilos no tienen plano CSS.** Mira el motor de estilos atómico en [DesignSystem](DesignSystem-es): cada declaración de estilo se convierte en una clase atómica deduplicada, idéntica byte a byte entre SSR (C#) e hidratación (TS).
 
-La paridad de layout es un contrato: el motor flex de C# (nativo) y el flex de CSS (web) implementan la misma especificación: `Flexible` reparte el sobrante por peso, el contrato de truncado (el texto se encoge hasta la elipsis antes de empujar a sus hermanos), stretch rellena solo lo automático.
+### Paridad de layout
 
 *Desde **0.2.0-preview.6***  <!-- eq:since 0.2.0-preview.6 symbol="?" note="layout parity predates the first tag; no single symbol pins it" -->
+
+La paridad de layout es un contrato: el motor flex de C# (nativo) y el flex de CSS (web) implementan la misma especificación: `Flexible` reparte el sobrante por peso, el contrato de truncado (el texto se encoge hasta la elipsis antes de empujar a sus hermanos), stretch rellena solo lo automático.
 
 ### Paneles responsivos: `Flexible` con una base
 
@@ -127,6 +129,36 @@ Es el `TweenAnimationBuilder` de Flutter con el nombre que busca un desarrollado
 
 `Simulation` (`X`, `Dx` e `IsDone` en un instante en segundos) y `CurveSimulation` (una duración sobre una `Curve`, con su repetición) son públicas, escritas una vez en C# e iguales en ambos destinos, de modo que una app puede ejecutar una por su cuenta.
 
+### Dar vida a un hijo en bucle: `LoopMotion`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="float phase = 0" src="src/eQuantic.UI.Primitives" -->
+
+Un punto en vivo que late, los puntos de un indicador de escritura, un brillo: el hijo se mueve mientras está en pantalla, y nada tiene que iniciarlo ni detenerlo. `LoopMotion(child, effect, from, to, durationMs)` repite el movimiento de su hijo con un `LoopEffect`: `SlideX` lo desplaza una fracción de su propio ancho, `Scale` lo escala alrededor de su centro, y `Fade` fija la opacidad de todo el subárbol, compuesto como un solo grupo. `from` y `to` están en la unidad del efecto: `-0.35f` es el 35% del ancho hacia la izquierda, `1` es el hijo a su tamaño, `0` es transparente.
+
+```csharp
+// Un anillo que crece y se desvanece alrededor de un punto en vivo: dos efectos son dos bucles, uno dentro del otro.
+Stack(align: Alignment.Center, children: [
+    LoopMotion(LoopMotion(Ring(), LoopEffect.Scale, 1, 2.2f, 1600, Curve.Decelerate, hideAtRest: true),
+        LoopEffect.Fade, 0.6f, 0, 1600, Curve.Decelerate, hideAtRest: true),
+    Dot(),
+])
+
+// Tres puntos que se desvanecen por turnos, a un tercio de periodo uno del otro.
+Row(gap: Space.S1, children: [
+    LoopMotion(Dot(), LoopEffect.Fade, 0.3f, 1, 900, repeat: AnimationRepeat.Reverse),
+    LoopMotion(Dot(), LoopEffect.Fade, 0.3f, 1, 900, repeat: AnimationRepeat.Reverse, phase: 1f / 3),
+    LoopMotion(Dot(), LoopEffect.Fade, 0.3f, 1, 900, repeat: AnimationRepeat.Reverse, phase: 2f / 3),
+])
+```
+
+`curve:` es la `Curve` sobre la que se mueve cada periodo, lineal cuando no se da ninguna. `repeat:` es `AnimationRepeat.Restart`, que empieza cada periodo de nuevo desde `from`, o `Reverse`, que vuelve; un bucle nunca se detiene, así que `None` se rechaza. `phase:` pone a los hermanos por turnos: es cuánto de su periodo va adelantado un bucle, al menos 0 y por debajo de 1. Dos efectos a la vez son dos bucles, uno dentro del otro.
+
+Con Reducir movimiento activado, un bucle dibuja su hijo sin desplazar, sin escalar y opaco, o no lo dibuja donde se fija `hideAtRest: true`, así que el anillo de arriba desaparece y el punto se queda.
+
+Photon lee el valor del bucle de la `CurveSimulation` que ejecuta un `AnimatedBuilder`, en el tiempo del fotograma. La web lo convierte en keyframes CSS que el navegador ejecuta fuera del hilo principal, con los propios puntos de control de la curva como `cubic-bezier()`, la fase como un retraso negativo y `Reverse` como `alternate`, así que los dos destinos dibujan la misma curva. Los bucles dibujados en una misma pasada empiezan juntos en la web, y uno añadido después empieza allí su propio reloj, como cualquier animación CSS, mientras que Photon ejecuta todos los bucles con un solo reloj.
+
+Es lo que Flutter arma con `ScaleTransition` y `FadeTransition` sobre un `AnimationController` que se repite, con un `Interval` para el escalonado, y no hay ningún controller que crear ni que desechar.
+
 ### Disponer hijos con su propio layout: `CustomMultiChildLayout` y `CustomSingleChildLayout`
 
 Un layout que los demás nodos no tienen, una cuadrícula masonry, un menú radial, una línea de tiempo cuyas tarjetas se evitan, es un `CustomMultiChildLayout`. Cada hijo es un `LayoutId(id, child)`, y el layout es un `MultiChildLayoutDelegate` que usted escribe en C#, con los pasos y los nombres de Flutter:
@@ -215,6 +247,13 @@ Photon reporta por defecto (tu logger si tienes uno, stderr si no), y
 Nada se recuerda. Un componente que deja de lanzar (un reintento, props nuevas, un hot reload)
 simplemente se construye otra vez en la siguiente pasada.
 
+El CONTRATO propio de un componente no es un fallo de tiempo de render y no pertenece aquí:
+decláralo donde se escribe el error (`init => field = value.Count > 3 ? throw … : value`), para que
+quien lo escribe reciba una excepción en la línea que se equivocó y no un panel rojo una vez por
+frame.
+
+### Un componente que se construye a sí mismo
+
 *Desde **0.2.0-preview.55***  <!-- eq:since 0.2.0-preview.55 symbol="ExpandContained" src="src/eQuantic.UI.Primitives/Contracts/ComponentBoundary.cs" -->
 
 Un componente cuyo `Build` se devuelve a sí mismo, o dos que se devuelven el uno al otro, queda
@@ -232,11 +271,6 @@ y el navegador con cada render: un componente que se construye a sí mismo, o un
 cuesta allí también solo su propio subárbol y se informa una vez: el dibujo sigue las posiciones que
 el árbol construyó, en el servidor y en el navegador como en una ventana, así que una página así no se
 lleva consigo el proceso del servidor ni congela la pestaña del navegador.
-
-El CONTRATO propio de un componente no es un fallo de tiempo de render y no pertenece aquí:
-decláralo donde se escribe el error (`init => field = value.Count > 3 ? throw … : value`), para que
-quien lo escribe reciba una excepción en la línea que se equivocó y no un panel rojo una vez por
-frame.
 
 ## La biblioteca la provee el runtime
 

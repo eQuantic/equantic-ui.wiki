@@ -16,26 +16,8 @@ se valeu a pena atualizar.
 ## Para 0.3.0-preview.3
 
 **O que ficou mais simples.**
-- **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
-
-### `GradientSink.Add` responde o id com que um gradiente é declarado
-
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public string Add(VectorPaint paint)" src="src/eQuantic.UI.Web" -->
-
-Para um realizador do próprio app. `GradientSink.Add` recebe a pintura e responde o id, onde antes recebia um id feito
-por quem chamava. `WebRealizer.GradientId` não é mais público: o sink da página é dono dos ids, então um id nomeia
-sempre um único gradiente. (#1947)
-
-```csharp
-var id = gradients.Add(paint);   // antes: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
-```
-
----
-
-## Para 0.3.0-preview.3
-
-**O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -63,6 +45,18 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### `GradientSink.Add` responde o id com que um gradiente é declarado
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public string Add(VectorPaint paint)" src="src/eQuantic.UI.Web" -->
+
+Para um realizador do próprio app. `GradientSink.Add` recebe a pintura e responde o id, onde antes recebia um id feito
+por quem chamava. `WebRealizer.GradientId` não é mais público: o sink da página é dono dos ids, então um id nomeia
+sempre um único gradiente. (#1947)
+
+```csharp
+var id = gradients.Add(paint);   // antes: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
+```
 
 ---
 

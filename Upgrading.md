@@ -16,31 +16,8 @@ whether the upgrade was worth taking.
 ## To 0.3.0-preview.3
 
 **What got simpler.**
-- **A Photon frame costs what it paints:** each draw shades only the pixels its command can reach, where it shaded the whole surface, on Metal and on Vulkan alike. An app writes nothing for it. (#2608)
-
-### A draw of the RHI is handed its scissor
-
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct RhiScissor" src="src/eQuantic.UI.Native.Engine" -->
-
-For a backend of the app's own. `IRhiCommandList.Draw` takes an `RhiScissor` beside the uniforms: the pixels the draw
-may shade, so a frame costs what it paints and not the whole surface for each command. An implementation sets it as
-the pass's scissor before it draws. The rectangle always holds a pixel and lies inside the pass's target, since the
-renderer draws nothing for a command that reaches none. (#2608)
-
-```csharp
-public void Draw(in DrawUniforms uniforms, in RhiScissor scissor)
-{
-    SetScissor(scissor.X, scissor.Y, scissor.Width, scissor.Height);   // the API's own scissor, in pixels of the target
-    DrawFullscreenTriangle(in uniforms);
-}
-```
-
----
-
-## To 0.3.0-preview.3
-
-**What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **A Photon frame costs what it paints:** each draw shades only the pixels its command can reach, where it shaded the whole surface, on Metal and on Vulkan alike. An app writes nothing for it. (#2608)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -68,6 +45,23 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### A draw of the RHI is handed its scissor
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct RhiScissor" src="src/eQuantic.UI.Native.Engine" -->
+
+For a backend of the app's own. `IRhiCommandList.Draw` takes an `RhiScissor` beside the uniforms: the pixels the draw
+may shade, so a frame costs what it paints and not the whole surface for each command. An implementation sets it as
+the pass's scissor before it draws. The rectangle always holds a pixel and lies inside the pass's target, since the
+renderer draws nothing for a command that reaches none. (#2608)
+
+```csharp
+public void Draw(in DrawUniforms uniforms, in RhiScissor scissor)
+{
+    SetScissor(scissor.X, scissor.Y, scissor.Width, scissor.Height);   // the API's own scissor, in pixels of the target
+    DrawFullscreenTriangle(in uniforms);
+}
+```
 
 ---
 

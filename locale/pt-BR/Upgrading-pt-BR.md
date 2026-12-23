@@ -16,31 +16,8 @@ se valeu a pena atualizar.
 ## Para 0.3.0-preview.3
 
 **O que ficou mais simples.**
-- **Um quadro do Photon custa o que ele pinta:** cada desenho sombreia só os pixels que o seu comando alcança, onde antes sombreava a superfície inteira, no Metal e no Vulkan. O app não escreve nada para isso. (#2608)
-
-### Um desenho do RHI recebe o seu scissor
-
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct RhiScissor" src="src/eQuantic.UI.Native.Engine" -->
-
-Para um backend do próprio app. `IRhiCommandList.Draw` recebe um `RhiScissor` ao lado dos uniforms: os pixels que o
-desenho pode colorir, então um frame custa o que ele pinta, e não a superfície inteira a cada comando. Uma
-implementação o define como o scissor da passada antes de desenhar. O retângulo sempre tem algum pixel e fica dentro
-do alvo da passada, porque o renderizador não desenha nada para um comando que não alcança nenhum. (#2608)
-
-```csharp
-public void Draw(in DrawUniforms uniforms, in RhiScissor scissor)
-{
-    SetScissor(scissor.X, scissor.Y, scissor.Width, scissor.Height);   // o scissor da própria API, em pixels do alvo
-    DrawFullscreenTriangle(in uniforms);
-}
-```
-
----
-
-## Para 0.3.0-preview.3
-
-**O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **Um quadro do Photon custa o que ele pinta:** cada desenho sombreia só os pixels que o seu comando alcança, onde antes sombreava a superfície inteira, no Metal e no Vulkan. O app não escreve nada para isso. (#2608)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -68,6 +45,23 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### Um desenho do RHI recebe o seu scissor
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct RhiScissor" src="src/eQuantic.UI.Native.Engine" -->
+
+Para um backend do próprio app. `IRhiCommandList.Draw` recebe um `RhiScissor` ao lado dos uniforms: os pixels que o
+desenho pode colorir, então um frame custa o que ele pinta, e não a superfície inteira a cada comando. Uma
+implementação o define como o scissor da passada antes de desenhar. O retângulo sempre tem algum pixel e fica dentro
+do alvo da passada, porque o renderizador não desenha nada para um comando que não alcança nenhum. (#2608)
+
+```csharp
+public void Draw(in DrawUniforms uniforms, in RhiScissor scissor)
+{
+    SetScissor(scissor.X, scissor.Y, scissor.Width, scissor.Height);   // o scissor da própria API, em pixels do alvo
+    DrawFullscreenTriangle(in uniforms);
+}
+```
 
 ---
 

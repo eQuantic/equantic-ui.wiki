@@ -146,13 +146,16 @@ O motor nativo é julgado contra o browser, porque o gêmeo web renderiza a mesm
 
 - **O Fill herda a indeterminação**: num eixo em que o pai se dimensiona pelo conteúdo, um filho `Fill` não tem o que preencher e passa a pergunta adiante; o que sobra não é distribuído nesse eixo.
 - **Semântica de bloco na largura, e uma altura DECIDIDA se entrega ao filho**: uma caixa cuja largura foi decidida estica um filho CONTÊINER de tamanho automático por ela (o filho div de uma div ocupa a largura toda), enquanto um **botão, link ou input se aperta** ali: eles são inline-block, e só um esticamento de FLEX atravessa por eles (`StretchKind`). A metade da altura está logo abaixo.
+- **flex-shrink com piso de min-content**: uma linha que não cabe encolhe os itens em vez de transbordar, e nunca abaixo do min-content de cada item (a palavra mais longa de um texto, a soma dos filhos de uma linha), exceto um `Flexible`, cujo mínimo é zero como o `min-width: 0` da web (`min-height: 0` numa coluna) o faz: ele devolve espaço além do min-content do filho, e um filho de tamanho fixo transborda dele. Numa coluna de uma linha só, uma caixa ou um contêiner flex que preenche a coluna sem altura fixa, e um scroller ou uma table viewport sem altura fixa, encolhem até o mínimo que a web escreve para eles, e qualquer outro item mantém a altura do seu min-content, então um texto nunca é cortado. O piso importa em dobro porque o clip guarda pixels E ponteiro: uma região de toque cortada não pode ser tocada.
+- **Refluxo de Min/Max**: quando um limite muda a extensão de uma caixa, o filho dela se remede contra o tamanho final.
+
+### Uma altura decidida se repassa
 
 *Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="hands that height to its child" src="src/eQuantic.UI.Native.Framework" -->
+
 Uma caixa cuja altura foi DECIDIDA (fixa, preenchida ou limitada) a entrega ao filho único, nos
 dois alvos, então uma Row dentro de um Box de 64dp alcança o fundo da própria barra sem um
 `Height = Fill` dela.
-- **flex-shrink com piso de min-content**: uma linha que não cabe encolhe os itens em vez de transbordar, e nunca abaixo do min-content de cada item (a palavra mais longa de um texto, a soma dos filhos de uma linha), exceto um `Flexible`, cujo mínimo é zero como o `min-width: 0` da web (`min-height: 0` numa coluna) o faz: ele devolve espaço além do min-content do filho, e um filho de tamanho fixo transborda dele. Numa coluna de uma linha só, uma caixa ou um contêiner flex que preenche a coluna sem altura fixa, e um scroller ou uma table viewport sem altura fixa, encolhem até o mínimo que a web escreve para eles, e qualquer outro item mantém a altura do seu min-content, então um texto nunca é cortado. O piso importa em dobro porque o clip guarda pixels E ponteiro: uma região de toque cortada não pode ser tocada.
-- **Refluxo de Min/Max**: quando um limite muda a extensão de uma caixa, o filho dela se remede contra o tamanho final.
 
 ## O cursor, e o que uma seleção tem que mostrar
 

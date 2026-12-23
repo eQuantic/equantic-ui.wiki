@@ -175,6 +175,8 @@ Ausdrückliche Registrierungen über `WithAssetProvider<T>()` haben Vorrang vor 
 
 ## Beispiel aus der Praxis: CodeBlock
 
+*Seit **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="record ScriptAsset" -->
+
 Die Komponente `CodeBlock` zeigt das ganze Muster:
 
 ```csharp
@@ -208,9 +210,9 @@ public class CodeBlock : StatelessComponent, IRequireAssets
 
 Wer entwickelt, nutzt einfach `new CodeBlock(code, "csharp")`, und die Skripte von Prism.js, das CSS, das Umschalten des Themes und die Hilfsfunktionen werden alle automatisch erledigt.
 
-*Seit **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="record ScriptAsset" -->
-
 ## Das Anwendungs-Icon, in C# gezeichnet (`IAppIcon`)
+
+*Seit **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
 
 Das Icon ist eine Komponente wie jede andere, im selben Vokabular, damit es sich nicht von der Marke
 entfernt, mit der die Anwendung bereits zeichnet. Es liegt in `Assets/AppIcon.cs` und wird geschrieben
@@ -234,8 +236,6 @@ Browsers, wo ein zweiter Schnitt der Marke, transparent und mit breiteren Strich
 das volle Quadrat des Launchers ein Fleck wäre. Eine Anwendung mit einer einzigen Grafik liest nichts
 von `use` und zeichnet sie für beides. Ein PNG eines Designers, `Assets/AppIcon.png` mit 1024 mal 1024,
 dient ebenfalls beidem.
-
-*Seit **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
 
 Zwei Grenzen für das des Launchers, beide vom Medium und nicht vom Framework:
 

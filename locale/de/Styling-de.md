@@ -409,13 +409,6 @@ einer Autorin, die eines wählen muss, wird verlangt zu wissen, welche Zahlen al
 hat. Die Elevation sagt *wie hoch*, der Realisierer entscheidet *wie das geschrieben wird*, und
 Chrome liegt nicht auf derselben Skala wie der Inhalt.
 
-*Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
-
-Unter Photon wird eine angeheftete Kopfzeile nach den übrigen Kindern ihres Elternelements gemalt, und
-eine schwebende nach diesen: Sie liegt über den Zeilen, die darunter scrollen, und nimmt die Drücke auf ihr
-an. Ihre Bedienelemente behalten ihren Platz für Tab, ihre Tastenkürzel den ihren für eine
-Tastenkombination und ihre Live-Regionen den ihren für alle, die zuhören.
-
 Eine Ausnahme von *eine Deklaration, eine Klasse*, und es ist überhaupt keine, sobald sie benannt ist:
 Ein **Herstellerpräfix ist keine eigene Deklaration**, es ist dieselbe, für eine andere Engine
 geschrieben. Das Paar teilt eine Klasse, deren Regel beide nennt, die Standardeigenschaft zuletzt.
@@ -438,6 +431,15 @@ Platz pulsieren, statt sich zu drehen. Darum steht diese Regel in Langformen, un
 behauptet, dass nichts außer Reduce Motion den Verzug eines Balkens deklariert. Dieselbe Form wie das
 Herstellerpräfix oben: Die Klasse wird berechnet, gehasht, ausgegeben, auf das Element gesetzt, und
 etwas anderes gewinnt.
+
+#### Eine angeheftete Kopfzeile unter Photon
+
+*Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
+
+Unter Photon wird eine angeheftete Kopfzeile nach den übrigen Kindern ihres Elternelements gemalt, und
+eine schwebende nach diesen: Sie liegt über den Zeilen, die darunter scrollen, und nimmt die Drücke auf ihr
+an. Ihre Bedienelemente behalten ihren Platz für Tab, ihre Tastenkürzel den ihren für eine
+Tastenkombination und ihre Live-Regionen den ihren für alle, die zuhören.
 
 ### Die Code-Schrift
 

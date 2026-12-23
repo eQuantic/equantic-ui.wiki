@@ -393,13 +393,6 @@ que precisa escolher um está sendo obrigado a saber quais números todo o resto
 diz *quão alto*, o realizador decide *como isso se soletra*, e chrome não está na mesma escala que
 conteúdo.
 
-*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
-
-No Photon um cabeçalho fixado é pintado depois dos outros filhos do pai, e um flutuante depois
-deles: é desenhado sobre as linhas que rolam por baixo e recebe os toques sobre ele. Seus controles
-mantêm o lugar para o Tab, seus atalhos o deles para um acorde, e suas regiões vivas o delas para quem
-ouve.
-
 Uma exceção ao *uma declaração, uma classe*, e ela deixa de ser exceção assim que é nomeada: um
 **prefixo de fabricante não é uma declaração própria**, é a mesma escrita para outro motor. O par
 divide uma classe cuja regra nomeia os dois, com a propriedade padrão por último. Sozinho numa regra,
@@ -420,6 +413,15 @@ oito em silêncio, e o anel renderizado no servidor pulsaria no lugar em vez de 
 regra é escrita em longhands, e uma guarda afirma que nada além do Reduce Motion declara o delay de
 uma barra. A mesma forma do prefixo de fabricante acima: a classe é computada, hasheada, emitida,
 posta no elemento, e outra coisa vence.
+
+#### Um cabeçalho fixado no Photon
+
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
+
+No Photon um cabeçalho fixado é pintado depois dos outros filhos do pai, e um flutuante depois
+deles: é desenhado sobre as linhas que rolam por baixo e recebe os toques sobre ele. Seus controles
+mantêm o lugar para o Tab, seus atalhos o deles para um acorde, e suas regiões vivas o delas para quem
+ouve.
 
 ### A face de código
 

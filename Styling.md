@@ -375,12 +375,6 @@ That is why `Pinned` has no `Layer` and never will. A z-index is CSS vocabulary,
 has to pick one is being asked to know which numbers everything else chose. Elevation says *how
 high*, the realizer decides *how that is spelled*, and chrome is not on the same scale as content.
 
-*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
-
-On Photon a pinned header is painted after its parent's other children, and a floating one after
-those: it is drawn over the rows that scroll under it and takes the presses on it. Its controls keep
-their place for Tab, its shortcuts theirs for a chord, and its live regions theirs for a reader.
-
 One exception to *one declaration, one class*, and it is not an exception at all once named: a
 **vendor prefix is not a declaration of its own**, it is the same one written for another engine.
 The pair shares a class whose rule names both, standard property last. Alone in a rule,
@@ -401,6 +395,14 @@ all eight, and the server-rendered ring would pulse in place instead of turning.
 written in longhands, and a guard asserts nothing but Reduce Motion declares a bar's delay. The same
 shape as the vendor prefix above: the class is computed, hashed, emitted, put on the element, and
 something else wins.
+
+#### A pinned header on Photon
+
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
+
+On Photon a pinned header is painted after its parent's other children, and a floating one after
+those: it is drawn over the rows that scroll under it and takes the presses on it. Its controls keep
+their place for Tab, its shortcuts theirs for a chord, and its live regions theirs for a reader.
 
 ### The code face
 

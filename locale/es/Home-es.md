@@ -113,13 +113,19 @@ fija la respuesta.
 Dónde está la marca es lo que cubre:
 
 - **Bajo un encabezado**, cubre esa sección, hasta el siguiente encabezado del mismo nivel o
-  superior.
+  superior. Es lo primero bajo el encabezado, y la única marca allí.
 - **Antes de cualquier encabezado**, cubre la página entera, que es como una página que no existía
   en una versión anterior lo dice. `Storage`, `Analytics`, `Markdown` y `Mermaid` lo hacen hoy.
 - **`<!-- eq:releases -->` antes de cualquier encabezado** hace de cada encabezado `## <version>` la
   marca de su propia sección, sin línea en cursiva, porque el encabezado ya nombra la versión. Solo el
   [Changelog](Changelog) lo usa, y un test rompe el build cuando el Changelog no tiene entrada para la
   versión con la que se construye el sitio.
+
+Lo que una versión posterior añade a una sección es una subsección propia, con su encabezado y su
+marca, y el texto anterior queda encima como estaba. El sitio le da la sección entera a la última marca
+que hay en ella, esté donde esté, así que una marca a mitad de la sección le dice a quien lee en una
+versión anterior que el texto de encima no está en la suya. Un test lee cada página en cada idioma, y
+rompe el build nombrando cada marca que está en cualquier otro sitio.
 
 El sitio las lee; un test rompe el build cuando el comentario y la línea en cursiva no coinciden.
 Las marcas escritas dentro de una frase o en una celda de tabla son solo prosa, y todavía nada

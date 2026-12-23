@@ -138,6 +138,8 @@ token con par More con los dos pares, cada uno detrás de un interruptor que la 
 cambia, así que un texto, un borde o un mosaico teñido por él pinta sus colores More en la web como
 en Photon.
 
+#### Un nivel intermedio
+
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="WithMedium" src="src/eQuantic.UI.Primitives" -->
 
 `ContrastLevel` tiene tres miembros: `Standard`, `Medium` y `More`. Un lenguaje que define un nivel

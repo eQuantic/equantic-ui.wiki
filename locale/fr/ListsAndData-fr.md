@@ -874,8 +874,9 @@ suivante. Un montant plus large qu'une colonne alignée à la fin est coupé à 
 visibles.
 
 Ce qu'une cellule ouvre n'est pas coupé avec elle : un menu, une liste ou une infobulle se voit en entier au-dessus des
-lignes, et l'anneau de focus d'un contrôle aussi. Une case de la colonne de sélection garde toute sa zone tactile. Un
-contrôle à vous dans une cellule se presse à l'intérieur de sa cellule.
+lignes, et l'anneau de focus d'un contrôle aussi. Les cases de la colonne de sélection gardent les 48 dp donnés à un
+doigt, et celle de l'en-tête 44, là où le bord supérieur de la table l'arrête. Un contrôle à vous dans une cellule se
+presse à l'intérieur de sa cellule.
 
 Un nom se lit mieux terminé par des points de suspension que coupé au milieu d'une lettre. Donnez à la cellule un texte
 d'une ligne, qui se raccourcit jusqu'à sa colonne :

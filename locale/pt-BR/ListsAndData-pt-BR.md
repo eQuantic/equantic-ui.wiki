@@ -844,8 +844,8 @@ cortado ali, um título incluído, na web e no Photon: nenhum texto passa por ci
 do que uma coluna alinhada ao fim é cortado no fim, então os seus primeiros algarismos continuam a aparecer.
 
 O que uma célula abre não é cortado com ela: um menu, uma lista ou uma dica aparece inteiro por cima das linhas, e o anel
-de foco de um controle também. Uma caixa de seleção da coluna de seleção mantém toda a sua área de toque. Um controle seu
-numa célula é pressionado dentro da sua célula.
+de foco de um controle também. As caixas de seleção da coluna de seleção mantêm os 48 dp que se dão a um dedo, e a do
+cabeçalho 44, onde a borda de cima da tabela a termina. Um controle seu numa célula é pressionado dentro da sua célula.
 
 Um nome lê-se melhor terminado em reticências do que cortado no meio de uma letra. Dê à célula um texto de uma linha, que
 encurta até a sua coluna:

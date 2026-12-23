@@ -834,8 +834,8 @@ web and on Photon: no text runs over the next column. An amount wider than a col
 end, so its first digits still show.
 
 What a cell opens is not cut with it: a menu, a list or a tooltip shows whole over the rows, and so does the focus ring
-of a control. A checkbox of the selection column keeps its whole touch target. A control of your own in a cell is
-pressed inside its cell.
+of a control. The checkboxes of the selection column keep the 48 dp a finger is given, and the heading's 44, where the
+table's top edge ends it. A control of your own in a cell is pressed inside its cell.
 
 A name reads better ending in an ellipsis than cut in the middle of a letter. Give the cell a text of one line, which
 shortens to its column:

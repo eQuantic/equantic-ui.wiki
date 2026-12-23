@@ -881,8 +881,9 @@ Spalte hinaus zeichnet, wird dort abgeschnitten, eine Überschrift eingeschlosse
 seine ersten Ziffern bleiben also zu sehen.
 
 Was eine Zelle öffnet, wird nicht mit ihr abgeschnitten: Ein Menü, eine Liste oder ein Tooltip steht ganz über den Zeilen,
-und der Fokusring eines Steuerelements ebenso. Ein Kontrollkästchen der Auswahlspalte behält seine ganze Berührungsfläche.
-Ein eigenes Steuerelement in einer Zelle wird innerhalb seiner Zelle gedrückt.
+und der Fokusring eines Steuerelements ebenso. Die Kontrollkästchen der Auswahlspalte behalten die 48 dp, die ein Finger
+bekommt, und das der Überschrift 44, wo die Oberkante der Tabelle sie beendet. Ein eigenes Steuerelement in einer Zelle
+wird innerhalb seiner Zelle gedrückt.
 
 Ein Name liest sich besser, wenn er mit Auslassungspunkten endet, als wenn er mitten in einem Buchstaben abgeschnitten
 ist. Geben Sie der Zelle einen einzeiligen Text, der sich auf seine Spalte kürzt:

@@ -863,8 +863,9 @@ encabezado incluido, en la web y en Photon: ningún texto pasa por encima de la 
 que una columna alineada al final se corta por el final, así que sus primeras cifras se siguen viendo.
 
 Lo que una celda abre no se corta con ella: un menú, una lista o una ayuda emergente se ve entero sobre las filas, y
-también el anillo de foco de un control. Una casilla de la columna de selección mantiene toda su zona táctil. Un control
-tuyo en una celda se pulsa dentro de su celda.
+también el anillo de foco de un control. Las casillas de la columna de selección mantienen los 48 dp que se le dan a un
+dedo, y la del encabezado 44, donde la termina el borde superior de la tabla. Un control tuyo en una celda se pulsa
+dentro de su celda.
 
 Un nombre se lee mejor terminado en puntos suspensivos que cortado en mitad de una letra. Dale a la celda un texto de una
 línea, que se acorta hasta su columna:

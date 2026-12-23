@@ -57,9 +57,32 @@ public override VisualNode Build(ComponentContext context)
 }
 ```
 
-Es `false` en el servidor, que no puede saber el ajuste de la persona, la respuesta del navegador en la web una vez que la página se hidrató, y la del sistema en Photon. Una página se hidrata con el movimiento como lo escribió el servidor y luego se ajusta a la respuesta del navegador en un solo render, como hace con la densidad. Cuando la respuesta cambia, todo componente que la leyó se construye de nuevo (uno stateful oye `OnDependenciesChanged` primero) y uno que no leyó nada no. Un cambio del modo o del contraste no construye ningún componente, porque ningún build lee ninguno de los dos: un color es un token, resuelto cuando se pinta el frame.
+Es `false` en el servidor, que no puede saber el ajuste de la persona, la respuesta del navegador en la web una vez que la página se hidrató, y la del sistema en Photon. Una página se hidrata con el movimiento como lo escribió el servidor y luego se ajusta a la respuesta del navegador en un solo render, como hace con la densidad. Cuando la respuesta cambia, todo componente que la leyó se construye de nuevo (uno stateful oye `OnDependenciesChanged` primero) y uno que no leyó nada no. Un cambio del contraste no construye ningún componente, y un cambio del modo construye solo lo que [muestra el modo](#un-componente-muestra-el-modo): un color es un token, resuelto cuando se pinta el frame.
 
 La web le pregunta al navegador una sola vez: el runtime guarda una única consulta y sigue su evento de cambio, así que quien activa el ajuste con una página abierta la ve descansar al instante.
+
+### Un componente muestra el modo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode AppMode" src="src/eQuantic.UI.Primitives" -->
+
+Un selector de claro y oscuro muestra en cuál de los dos está la app. Lee `context.AppMode` y le pide otro a `IThemeController`:
+
+```csharp
+public sealed class ThemeSwitch(IThemeController? theme = null) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        SegmentedControl(["Light", "Dark"], context.AppMode == ThemeMode.Dark ? 1 : 0,
+            picked => theme?.Apply(picked == 1 ? ThemeMode.Dark : ThemeMode.Light));
+}
+```
+
+`AppMode` es la elección propia de la app mientras tiene una, y la del sistema cuando no. Cuando cambia, sea quien sea quien lo cambió (este selector, otra parte de la app, el sistema de la persona), los componentes que lo leyeron se construyen de nuevo y nada más. El selector no guarda ningún campo propio y no se suscribe a nada.
+
+`theme.Apply(null)` termina la elección de la app y vuelve a seguir el sistema, que es lo que pide un tercer segmento, «Sistema». Un modo que la app aplicó vale hasta que la app aplique otro, en todos los destinos: que el sistema pase del día a la noche no lo retira.
+
+El servidor dibuja una página que sigue el sistema con `AppMode` claro, pues no puede ver el sistema de la persona. La página se hidrata como se sirvió y se ajusta a la respuesta del navegador en un solo render.
+
+**Nunca elijas un color por él.** Un `ColorToken` guarda los dos modos y cada destino lo resuelve donde pinta. En la web, un cambio del modo repinta la página sin ningún build, así que un color elegido en un build sería el del otro modo hasta que algo construyera el componente de nuevo. Ningún componente que el SDK entrega lee `AppMode`.
 
 ## La fidelidad a la especificación se prueba, no se aspira a ella
 
@@ -105,7 +128,7 @@ Los pseudoestados bajan a reglas atómicas de pseudovariante (`:hover`/`:focus-v
 
 Una interfaz (colores como pares `ColorToken` claro/oscuro, roles tipográficos, escala de forma, especificaciones de elevación, opacidad de deshabilitado, y el documento alrededor de los componentes: ver [El documento es del tema](#el-documento-es-del-tema)), seleccionada vía `AddUI(...).UseTheme(...)` y puenteada de SSR a cliente.
 
-**Cambiar claro/oscuro en tiempo de ejecución es un SERVICIO**: `IThemeController` (`Mode` + `Apply`) se toma por constructor como cualquier capacidad, y el componente nunca se entera de qué destino respondió. El ejecutor nativo repinta la ventana contra la otra paleta, el navegador invierte una sola declaración `color-scheme` (toda la paleta web está escrita como pares `light-dark()`, así que el cambio no cuesta re-renderizado). `ITextClipboard` se ofrece del mismo modo para el botón Copiar de una página. Se entregan dos implementaciones: **PhotonTheme** (la predeterminada) y **MaterialTheme** (Material 3 real: línea base `MaterialTheme.Instance` o color dinámico `FromSeed(color)` mediante un port de CAM16/HCT validado contra los valores de Google). La forma la dirige el tema; el mismo árbol de componentes cambia de marca con una línea.
+**Cambiar claro/oscuro en tiempo de ejecución es un SERVICIO**: `IThemeController` se toma por constructor como cualquier capacidad, y el componente nunca se entera de qué destino respondió. El ejecutor nativo repinta la ventana contra la otra paleta, el navegador invierte una sola declaración `color-scheme` (toda la paleta web está escrita como pares `light-dark()`, así que el cambio construye solo lo que [muestra el modo](#un-componente-muestra-el-modo)). `ITextClipboard` se ofrece del mismo modo para el botón Copiar de una página. Se entregan dos implementaciones: **PhotonTheme** (la predeterminada) y **MaterialTheme** (Material 3 real: línea base `MaterialTheme.Instance` o color dinámico `FromSeed(color)` mediante un port de CAM16/HCT validado contra los valores de Google). La forma la dirige el tema; el mismo árbol de componentes cambia de marca con una línea.
 
 ### Niveles de contraste
 

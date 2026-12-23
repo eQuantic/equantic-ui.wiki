@@ -467,6 +467,12 @@ cuando el hijo baja solo a contenido de texto corrido (texto, sus tramos, un gli
 con `role="heading"` y `aria-level` cuando contiene una caja; Photon escribe un texto estático con ese nivel de
 encabezado.
 
+Un título que no dice nada no es un encabezado en ningún destino: uno vacío, uno de espacios o uno hecho solo de
+controles, como un selector de cuenta. Ponga un título así en un `Group` con un `Label`, y la etiqueta es el encabezado,
+con los controles como paradas después de él. Un texto con un enlace dentro nombra el encabezado con todas sus palabras,
+y el enlace sigue siendo una parada después de él.
+*Desde 0.3.0-preview.3*.
+
 ### Una parte nombra o describe lo que tiene al lado
 
 *Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->

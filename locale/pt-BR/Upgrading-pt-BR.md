@@ -16,6 +16,7 @@ se valeu a pena atualizar.
 ## Para 0.3.0-preview.3
 
 **O que ficou mais simples.**
+- **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
 - **O editor de código busca por padrão e substitui:** a barra de busca aceita diferenciar maiúsculas, palavra inteira
   e uma expressão regular na sintaxe do .NET, o ⌥⌘F (Ctrl+H) a abre com um campo de substituição, e substituir todos é
   um passo só de desfazer, na web e no Photon ([Editor de código](CodeEditor-pt-BR#buscar-por-padrão-e-substituir)). Um
@@ -28,6 +29,33 @@ se valeu a pena atualizar.
   e refatorações que o seu serviço de linguagem oferece, o ⇧⌥F formata o documento e o ⌘K ⌘F a seleção, cada um num passo
   só de desfazer, na web e no Photon ([Editor de código](CodeEditor-pt-BR#o-que-dá-para-fazer-no-cursor)). Um app entrega
   os serviços em `ActionProviders` e `FormattingProviders`, e sem nenhum as teclas continuam dele. (#1122)
+
+### O modo é lido do contexto, e o `IThemeController` só aplica um
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Apply(ThemeMode? mode)" src="src/eQuantic.UI.Primitives" -->
+
+`IThemeController.Mode` sai, e um componente que o lia encontra CS1061. Ele respondia claro no Photon antes de a
+janela abrir, e nada avisava um componente quando ele mudava. Leia `context.AppMode` no `Build`, e tire o campo que
+guardava o modo e o `SetState` que o movia:
+
+```csharp
+// era: private bool _dark = theme.Mode == ThemeMode.Dark;
+//      …  SetState(() => _dark = !_dark);  theme.Apply(_dark ? ThemeMode.Dark : ThemeMode.Light);
+var dark = context.AppMode == ThemeMode.Dark;
+Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Light : ThemeMode.Dark));
+```
+
+- `Apply` recebe um `ThemeMode?`: null encerra a escolha do app e volta a seguir o sistema. Uma classe do próprio app
+  que implementa `IThemeController` encontra CS0535 até o seu `Apply` receber o anulável, e perde o seu `Mode`.
+- Um `IThemeController` registrado no servidor para responder um modo a cada requisição vira uma linha,
+  `options.UseInitialThemeMode(http => …)` ([Um modo para cada requisição](ServerIntegration-pt-BR#um-modo-para-cada-requisição)). As
+  cores da página nunca perguntaram àquele controller, e seguem esta.
+- **O que um app vê mudar sem erro algum:** no Windows um modo que o app aplicou era substituído na próxima vez que o
+  sistema mudava o dele, e agora vale. No iOS e no Android ele não mudava nada na tela, e agora é desenhado. Um app que
+  quer o do sistema de volta diz `Apply(null)`.
+- `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
+
+Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
 
 ### O `Search` do editor de código é um `CodeSearch`
 
@@ -50,6 +78,8 @@ editor.FindNext(new CodeSearch("total"), backward: true);
 
 O ⌘F, o ⌥⌘F e as outras combinações da busca agora são comandos do mapa de teclas, então um app que guardava uma delas
 para si dentro do editor a liga a `CodeCommand.None` em `KeyBindings`. (#1120)
+
+---
 
 ## Para 0.3.0-preview.2
 

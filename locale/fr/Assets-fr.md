@@ -175,6 +175,8 @@ Les enregistrements explicites via `WithAssetProvider<T>()` ont la priorité sur
 
 ## Exemple du monde réel : CodeBlock
 
+*Depuis **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="record ScriptAsset" -->
+
 Le composant `CodeBlock` démontre le motif complet :
 
 ```csharp
@@ -208,9 +210,9 @@ public class CodeBlock : StatelessComponent, IRequireAssets
 
 Qui développe utilise simplement `new CodeBlock(code, "csharp")`, et les scripts de Prism.js, le CSS, la bascule de thème et les fonctions utilitaires sont tous gérés automatiquement.
 
-*Depuis **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="record ScriptAsset" -->
-
 ## L'icône de l'application, dessinée en C# (`IAppIcon`)
+
+*Depuis **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
 
 L'icône est un composant comme un autre, dans le même vocabulaire, donc elle ne s'écarte pas de la
 marque que l'application dessine déjà. Elle vit dans `Assets/AppIcon.cs` et s'écrit comme n'importe
@@ -233,8 +235,6 @@ une barre des tâches ou une invitation à installer. `AppIconUse.Small` est l'o
 une seconde découpe de la marque, transparente et aux traits plus larges, se lit encore là où le carré
 entier du launcher serait une tache. Une application avec un seul artwork ne lit rien de `use` et le
 dessine pour les deux. Un PNG de designer, `Assets/AppIcon.png` en 1024 sur 1024, sert aussi aux deux.
-
-*Depuis **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
 
 Deux limites pour celle du launcher, toutes deux du support et non du framework :
 

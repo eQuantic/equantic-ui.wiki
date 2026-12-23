@@ -26,7 +26,8 @@ whether the upgrade was worth taking.
 
 A mark or a picture an app placed past its cell's edge, over the next column, is no longer drawn there. Put it in the
 column it covers, or give its own column the width. A control's touch target ends with its cell too. A box of your own with
-`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. (#2681)
+`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. One with a
+transform, a blur or a backdrop blur, on it or on a box between it and the menu, still does (#2806). (#2681)
 
 ---
 

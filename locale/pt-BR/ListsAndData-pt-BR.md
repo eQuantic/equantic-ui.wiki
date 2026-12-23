@@ -856,3 +856,5 @@ new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 
 Escopo: uma coluna a que as outras não deixam largura não mostra nada. Dê menos às colunas fixas, ou mostre menos delas,
 numa janela estreita. A [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) faz uma tabela assim rolar de lado.
+Na web, um menu aberto dentro de uma caixa sua com um transform, um desfoque ou um desfoque de fundo, numa célula, ainda é
+cortado na borda da célula ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).

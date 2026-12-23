@@ -687,8 +687,8 @@ Reihenfolge der Kultur, mit den Namen ihrer Monate und ihren Wörtern für Vormi
 Was die Kultur der Seite selbst schreibt, wird in ihr auch gelesen, mit ihren Zeichen, ihren Trennzeichen und ihrer Uhr:
 `2024年1月31日` auf Japanisch, `31.1.2024 13.30` auf Finnisch. Ein Code, der kein Datum ist, `A10-12`, ist Text.
 
-Ein Monat und eine Zahl sind ein Tag, wo die Kultur den Monat zuerst schreibt, `Jan 24` in `en-US`, und ein Jahr, wo sie den Tag
-zuerst schreibt, `Jan 24` in `de-DE`. Ein Datum, das ohne Jahr getippt wird, liegt im laufenden Jahr der Uhr der Maschine.
+Ein Monat und eine Zahl sind ein Jahr, wo die Kultur den Tag vor dem Monat und den Monat vor dem Jahr schreibt, `Jan 24` in
+`de-DE`, und in jeder anderen ein Tag, `Jan 24` in `en-US`. Ein Datum, das ohne Jahr getippt wird, liegt im laufenden Jahr der Uhr der Maschine.
 
 ### Eine Formel kopieren
 

@@ -653,8 +653,8 @@ months' names and its words for the morning and the afternoon:
 What the page's culture writes is read back in it, with its own characters, marks and clock: `2024年1月31日` in Japanese,
 `31.1.2024 13.30` in Finnish. A code that is no date, `A10-12`, is text.
 
-A month and one number are a day where the culture writes the month first, `Jan 24` in `en-US`, and a year where it writes the
-day first, `jan/24` in `pt-BR`. A date typed without a year is of the current year on the clock of the machine.
+A month and one number are a year where the culture writes a day before its month and a month before its year, `jan/24` in
+`pt-BR`, and a day in any other, `Jan 24` in `en-US`. A date typed without a year is of the current year on the clock of the machine.
 
 ### Copying a formula
 

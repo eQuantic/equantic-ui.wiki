@@ -662,8 +662,8 @@ nomes dos meses dela e as suas palavras para a manhã e a tarde:
 O que a cultura da página escreve é lido de volta nela, com os seus caracteres, as suas marcas e o seu relógio:
 `2024年1月31日` em japonês, `31.1.2024 13.30` em finlandês. Um código que não é data, `A10-12`, é texto.
 
-Um mês e um número são um dia onde a cultura escreve o mês primeiro, `Jan 24` em `en-US`, e um ano onde ela escreve o dia
-primeiro, `jan/24` em `pt-BR`. Uma data digitada sem o ano é do ano corrente no relógio da máquina.
+Um mês e um número são um ano onde a cultura escreve o dia antes do mês e o mês antes do ano, `jan/24` em `pt-BR`, e um dia em
+qualquer outra, `Jan 24` em `en-US`. Uma data digitada sem o ano é do ano corrente no relógio da máquina.
 
 ### Copiar uma fórmula
 

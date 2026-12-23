@@ -681,8 +681,8 @@ culture, avec les noms de ses mois et ses mots pour le matin et l'après-midi :
 Ce que la culture de la page écrit y est relu, avec ses caractères, ses marques et son horloge : `2024年1月31日` en japonais,
 `31.1.2024 13.30` en finnois. Un code qui n'est pas une date, `A10-12`, est du texte.
 
-Un mois et un nombre sont un jour là où la culture écrit d'abord le mois, `Jan 24` en `en-US`, et une année là où elle écrit
-d'abord le jour, `janv. 24` en `fr-FR`. Une date saisie sans année est de l'année en cours à l'horloge de la machine.
+Un mois et un nombre sont une année là où la culture écrit le jour avant le mois et le mois avant l'année, `janv. 24` en
+`fr-FR`, et un jour dans toute autre, `Jan 24` en `en-US`. Une date saisie sans année est de l'année en cours à l'horloge de la machine.
 
 ### Copier une formule
 

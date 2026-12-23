@@ -85,6 +85,8 @@ options.ScanAssembly(typeof(Program).Assembly)
 
 ### WithSsr
 
+*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
+
 Liga ou desliga a renderização no servidor globalmente. O padrão é `true`.
 
 ```csharp
@@ -92,9 +94,9 @@ options.WithSsr();           // Liga (padrão)
 options.WithSsr(false);      // Desliga
 ```
 
-*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
-
 ### UseInitialThemeMode
+
+*Desde **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
 
 O modo claro/escuro em que o **servidor** renderiza, que é o que o browser pinta antes de qualquer
 JavaScript rodar. `Light` se não for definido.
@@ -112,8 +114,6 @@ chegaria no modo padrão e seria corrigida na hidratação, que é justamente o 
 
 Um valor de cookie não reconhecido é ignorado em vez de confiado: ele é texto fornecido pelo usuário,
 e essa pergunta tem exatamente duas respostas.
-
-*Desde **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
 
 ### O cookie de tema é configurável, inclusive desligado
 
@@ -338,6 +338,8 @@ a requisição, nunca o esquema, então é a mesma atrás de um proxy que termin
 | `AddStyles(string)` | CSS do próprio app, depois da folha de estilo do tema (escape hatch) |
 | `AddHeadTag(HtmlTag)` | Um elemento do head, como dado |
 
+### O que o `<head>` contém
+
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="AddStyles(string css)" src="src/eQuantic.UI.Server" -->
 
 O `<head>` de uma página traz, nesta ordem:
@@ -359,6 +361,13 @@ pedido, para que a política admita os elementos do próprio SDK e nada mais. É
 é um `HtmlTag` e nunca markup: o shell a renderiza a cada pedido e a carimba quando é um script ou um
 style. Sem política, nada lê um nonce, e nenhum é escrito.
 
+O `AddStyles` é o escape hatch para o que um tema ainda não sabe dizer. Cada chamada acrescenta, e o
+CSS vem depois do SDK, então uma regra do app ganha todo empate e nunca apaga as do SDK sem querer.
+Nada substitui o bloco do próprio SDK: as regras do documento são do tema, então não sobra nada para
+um app substituir.
+
+### Os dados de um tema são um arquivo próprio
+
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
 Os dados de um tema que o runtime ainda não traz não são escritos em cada documento. São um arquivo
@@ -370,6 +379,8 @@ responde a um visitante, e sai comprimido só para uma requisição que não lev
 markup, as classes atômicas, o estado e as strings) e a folha de estilo do shell. Uma folha linkada
 seguraria a primeira pintura até chegar, uma ida e volta depois da do documento, então toda página a
 leva e pinta sem esperar por nada.
+
+### A folha de estilos como link, depois da primeira página
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
 
@@ -391,11 +402,6 @@ compra e o que custa:
   (`UseCookiePolicy`) sem consentimento dado, nada é escrito e toda página leva a folha;
 - o documento varia por esse cookie, então uma CDN que guarda documentos em cache tem de variá-los
   por ele.
-
-O `AddStyles` é o escape hatch para o que um tema ainda não sabe dizer. Cada chamada acrescenta, e o
-CSS vem depois do SDK, então uma regra do app ganha todo empate e nunca apaga as do SDK sem querer.
-Nada substitui o bloco do próprio SDK: as regras do documento são do tema, então não sobra nada para
-um app substituir.
 
 ## MapPage: uma rota declarada ao lado de todo outro endpoint
 
@@ -419,6 +425,8 @@ primeiro link no cliente para ela recarrega o documento inteiro sem razão visí
 
 Um tipo que não é componente lança no arranque se nomeando, em vez de na primeira requisição a uma
 rota que ninguém consegue servir.
+
+### Duas páginas com um mesmo nome
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="Task<ServerRenderResult> RenderPageAsync(Type pageType" src="src/eQuantic.UI.Server" -->
 
@@ -602,6 +610,8 @@ Não há `UseTailwind()` nem `UseLucideIcons()`, e a razão vale conhecer em vez
 
 ### UseServerEvents
 
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="UseServerEvents" src="src/eQuantic.UI.Server" -->
+
 Deixa um componente ouvir o que o servidor publica num tópico tipado, por uma conexão por página, e
 diz quem pode ouvir cada tópico. O `MapUI()` mapeia os endpoints. Veja
 [Eventos do servidor](ServerEvents-pt-BR).
@@ -614,8 +624,6 @@ builder.Services.AddUI(options =>
         .Topic("room:{roomId}", rule => rule.RequireAuthorization("RoomMember")));
 });
 ```
-
-*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="UseServerEvents" src="src/eQuantic.UI.Server" -->
 
 ### UseChartJs / UseApexCharts
 
@@ -726,6 +734,8 @@ redor).
 
 ## Renderização no servidor (SSR)
 
+*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IServerPrefetch" -->
+
 Quando o SSR está ligado, o framework:
 
 1. Encontra o componente `[Page]` que casa com a rota
@@ -735,8 +745,6 @@ Quando o SSR está ligado, o framework:
 5. Renderiza a árvore de componentes para HTML
 6. Serializa o estado para a hidratação no cliente
 7. Serve a página HTML completa
-
-*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IServerPrefetch" -->
 
 ### Dados do servidor no primeiro render (`IServerPrefetch`)
 
@@ -1039,6 +1047,8 @@ nativos não têm status para responder e o ignoram; a árvore é a mesma de qua
 
 ### SEO e metadados
 
+*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IHandleMetadata" -->
+
 Os componentes implementam `IHandleMetadata` para SEO dinâmico:
 
 ```csharp
@@ -1069,8 +1079,6 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `Robots(bool, bool)`        | Diretivas de index/follow |
 | `OpenGraph(string, string)` | Propriedade OG          |
 | `Twitter(string, string)`   | Propriedade de card do Twitter |
-
-*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IHandleMetadata" -->
 
 #### Padrões para o app inteiro, e uma página sobrepondo-os
 

@@ -150,13 +150,16 @@ El motor nativo se juzga contra el navegador, porque el gemelo web renderiza el 
 
 - **Fill hereda la indeterminación**: en un eje en el que el padre se dimensiona por contenido, un hijo `Fill` no tiene nada que llenar y pasa la pregunta adelante; lo que sobra no se distribuye en un eje así.
 - **Semántica de bloque en el ancho, y una altura DECIDIDA se entrega hacia abajo**: una caja cuyo ancho está decidido estira a un hijo CONTENEDOR de tamaño automático por todo él (el hijo div de un div es de ancho completo), mientras que un **botón, un enlace o un input se ajustan** ahí: son inline-block, y solo un estirado FLEX los atraviesa (`StretchKind`). La mitad de la altura está abajo.
+- **flex-shrink con un suelo de min-content**: una línea que no cabe encoge sus elementos en vez de desbordar, y nunca por debajo del min-content de cada elemento (la palabra más larga de un texto, la suma de los hijos de una fila), salvo un `Flexible`, cuyo mínimo es cero como lo hace el `min-width: 0` de la web (`min-height: 0` en una columna): devuelve espacio más allá del min-content de su hijo, y un hijo de tamaño fijo lo desborda. En una columna de una sola línea, una caja o un contenedor flex que llena la columna sin altura fija, y un scroller o una table viewport sin altura fija, se encogen hasta el mínimo que la web escribe para ellos, y cualquier otro elemento conserva la altura de su min-content, así que un texto nunca se corta. El suelo importa doblemente porque el recorte guarda los píxeles Y el puntero: una región de presión recortada no se puede presionar.
+- **Reflujo por Min/Max**: cuando una cota cambia la extensión de una caja, su hijo vuelve a medirse contra el tamaño final.
+
+### Una altura decidida se transmite
 
 *Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="hands that height to its child" src="src/eQuantic.UI.Native.Framework" -->
+
 Una caja cuya altura está DECIDIDA (fija, llenada o acotada) se la entrega a su único hijo, en los dos
 destinos, así que una Row dentro de un Box de 64dp llega al fondo de su propia barra sin un
 `Height = Fill` propio.
-- **flex-shrink con un suelo de min-content**: una línea que no cabe encoge sus elementos en vez de desbordar, y nunca por debajo del min-content de cada elemento (la palabra más larga de un texto, la suma de los hijos de una fila), salvo un `Flexible`, cuyo mínimo es cero como lo hace el `min-width: 0` de la web (`min-height: 0` en una columna): devuelve espacio más allá del min-content de su hijo, y un hijo de tamaño fijo lo desborda. En una columna de una sola línea, una caja o un contenedor flex que llena la columna sin altura fija, y un scroller o una table viewport sin altura fija, se encogen hasta el mínimo que la web escribe para ellos, y cualquier otro elemento conserva la altura de su min-content, así que un texto nunca se corta. El suelo importa doblemente porque el recorte guarda los píxeles Y el puntero: una región de presión recortada no se puede presionar.
-- **Reflujo por Min/Max**: cuando una cota cambia la extensión de una caja, su hijo vuelve a medirse contra el tamaño final.
 
 ## El caret, y lo que una selección tiene que mostrar
 

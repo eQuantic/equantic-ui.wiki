@@ -435,7 +435,8 @@ Um `PartStyle` declara o visual inteiro de uma parte de um componente em um só 
 | `Hover`, `Focus`, `Pressed`, `Disabled` | um `PartDiff`: o que esse estado muda no preenchimento, na tinta, no contorno, na elevação e na opacidade |
 
 `PartStyle.Merge(under, over)` põe um visual sobre outro membro a membro, cada diff também. Um visual que nomeia um
-`Role` e nenhum `Type` descarta o `Type` que está embaixo. `ApplyTo(box, theme, variant, disabled)` põe um visual
+`Role` e nenhum `Type` descarta o `Type` que está embaixo, e um que nomeia um `Shape` e nenhum `CornerRadius`
+descarta os cantos que estão embaixo. `ApplyTo(box, theme, variant, disabled)` põe um visual
 sobre um `BoxStyle`: o que o visual declara vence, e o que ele deixa nulo continua o da caixa. Um componente seu
 desenha uma parte do mesmo jeito:
 

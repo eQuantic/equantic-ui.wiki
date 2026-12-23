@@ -343,7 +343,8 @@ A `PartStyle` states the whole look of one part of a component in one value. Eve
 | `Hover`, `Focus`, `Pressed`, `Disabled` | a `PartDiff`: what that state changes in the fill, ink, outline, elevation and opacity |
 
 `PartStyle.Merge(under, over)` lays one look over another member by member, each diff too. A look that names a
-`Role` and no `Type` drops the `Type` under it. `ApplyTo(box, theme, variant, disabled)` lays a look over a
+`Role` and no `Type` drops the `Type` under it, and one that names a `Shape` and no `CornerRadius` drops the
+corners under it. `ApplyTo(box, theme, variant, disabled)` lays a look over a
 `BoxStyle`: what the look states wins, and what it leaves null stays the box's. A component of your own draws a
 part the same way:
 

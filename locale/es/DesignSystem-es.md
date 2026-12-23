@@ -351,7 +351,8 @@ Un `PartStyle` declara el aspecto entero de una parte de un componente en un sol
 | `Hover`, `Focus`, `Pressed`, `Disabled` | un `PartDiff`: lo que ese estado cambia en el relleno, la tinta, el contorno, la elevación y la opacidad |
 
 `PartStyle.Merge(under, over)` pone un aspecto sobre otro miembro a miembro, cada diff también. Un aspecto que nombra
-un `Role` y ningún `Type` descarta el `Type` que está debajo. `ApplyTo(box, theme, variant, disabled)` pone un aspecto
+un `Role` y ningún `Type` descarta el `Type` que está debajo, y uno que nombra un `Shape` y ningún `CornerRadius`
+descarta las esquinas que están debajo. `ApplyTo(box, theme, variant, disabled)` pone un aspecto
 sobre un `BoxStyle`: lo que el aspecto declara gana, y lo que deja nulo sigue siendo lo de la caja. Un componente
 propio dibuja una parte del mismo modo:
 

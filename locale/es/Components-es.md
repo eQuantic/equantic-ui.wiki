@@ -179,6 +179,8 @@ return new AdaptiveNode(
 
 #### Los mismos destinos para cualquier ancho de ventana
 
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
+
 La barra y el rail son los mismos destinos para dos anchos de ventana: entrega una lista de
 `NavItem` a los dos dentro de un `AdaptiveNode`, como arriba, y el shell sigue a la ventana, la barra
 abajo en un teléfono y el rail en el borde inicial de una tableta, sin ningún listener y sin un
@@ -187,21 +189,19 @@ segundo estado. La barra admite de 3 a 5 destinos y el rail de 3 a 7; más allá
 destino, son nodos tuyos, no strings ni glifos del catálogo ([La navegación recibe tu propio
 contenido](FieldsAndStyles-es#la-navegación-recibe-tu-propio-contenido)).
 
-*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
-
 #### Dónde se colocan los destinos del rail
+
+*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
 
 Los destinos del rail se colocan donde diga su `Alignment`: arriba por defecto, donde los pone
 Material, o en el centro bajo una cabecera.
 
-*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
-
 #### ListDetail: una lista junto a un detalle
+
+*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
 `ListDetail` es la tercera forma, y el primer componente del catálogo que es él mismo ADAPTATIVO:
 una lista al lado de un detalle en una ventana ancha, un panel a la vez en un teléfono.
-
-*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
 La aplicación es dueña de los DATOS: un builder para la lista, y otro para el detalle una vez que se
 elige algo. El componente es dueño de la REGLA, que es la parte que cada aplicación estaba a punto de
@@ -318,13 +318,13 @@ en un `listbox`, que necesitaría la parada única que `List` todavía no da.
 
 #### La altura de una fila y su divisor
 
+*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
+
 Una fila mide 52, 68 u 88 de alto para una, dos y tres líneas (`SubtitleLines = 2` pide la tercera,
 para que un subtítulo de ajustes pueda ocupar una segunda frase), y la `List` sangra cada divisor
 hasta donde la fila de arriba empieza su texto, para que la línea nunca cruce un icono. Lo lee del
 hueco: un `Icon` lleva su tamaño y un `Avatar` su escalón, y solo un hueco que la app construyó por
 su cuenta declara un `LeadingWidth`.
-
-*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
 
 ### Táctil
 

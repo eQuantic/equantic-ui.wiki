@@ -85,6 +85,8 @@ options.ScanAssembly(typeof(Program).Assembly)
 
 ### WithSsr
 
+*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
+
 Enables or disables Server-Side Rendering globally. Default is `true`.
 
 ```csharp
@@ -92,9 +94,9 @@ options.WithSsr();           // Enable (default)
 options.WithSsr(false);      // Disable
 ```
 
-*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
-
 ### UseInitialThemeMode
+
+*Since **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
 
 The light/dark mode a page is served in, which is what the browser paints before any JavaScript
 runs. Unset, the page follows the person's system.
@@ -112,8 +114,6 @@ the page would arrive in the default mode and be corrected at hydration, which i
 removes.
 
 An unrecognised cookie value is ignored rather than trusted: it is user-supplied text.
-
-*Since **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
 
 ### A mode for each request
 
@@ -346,6 +346,8 @@ request, never its scheme, so it is the same behind a proxy that ends TLS.
 | `AddStyles(string)`    | CSS of the app's own, after the theme's stylesheet (escape hatch) |
 | `AddHeadTag(HtmlTag)`  | A head element, as data                                        |
 
+### What the `<head>` holds
+
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="AddStyles(string css)" src="src/eQuantic.UI.Server" -->
 
 A page's `<head>` holds, in this order:
@@ -367,6 +369,13 @@ per request, so the policy can admit the SDK's own elements and nothing else. Th
 is an `HtmlTag` and never markup: the shell renders it for each request, and stamps it when it is a
 script or a style. With no policy, nothing reads a nonce, and none is written.
 
+`AddStyles` is the escape hatch for what a theme cannot say yet. Each call appends, and the CSS comes
+after the SDK's, so an app's rule wins every tie and can never wipe the SDK's by accident. Nothing
+replaces the SDK's own block: the document's rules are the theme's, so there is nothing left for an
+app to replace.
+
+### The data of a theme is a file of its own
+
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
 The data of a theme the runtime does not already carry is not written into each document. It is a
@@ -378,6 +387,8 @@ itself answers one visitor, and leaves compressed only for a request that carrie
 markup, its atomic classes, its state and its strings) and the shell's stylesheet. A linked sheet
 would hold the first paint until it arrived, a round trip after the document's own, so every page
 carries it and paints without waiting for anything.
+
+### The stylesheet as a link, after the first page
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
 
@@ -397,11 +408,6 @@ and what it costs:
   may have to declare in its privacy notice. Under a cookie consent policy (`UseCookiePolicy`) that
   has not been given, nothing is written and every page carries the sheet;
 - the document varies by that cookie, so a CDN that caches documents has to vary them by it.
-
-`AddStyles` is the escape hatch for what a theme cannot say yet. Each call appends, and the CSS comes
-after the SDK's, so an app's rule wins every tie and can never wipe the SDK's by accident. Nothing
-replaces the SDK's own block: the document's rules are the theme's, so there is nothing left for an
-app to replace.
 
 ## MapPage: a route declared beside every other endpoint
 
@@ -425,6 +431,8 @@ it reloads the whole document for no visible reason.
 
 A type that is not a component throws at startup naming itself, rather than on the first request to
 a route nobody can serve.
+
+### Two pages with one name
 
 *Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="Task<ServerRenderResult> RenderPageAsync(Type pageType" src="src/eQuantic.UI.Server" -->
 
@@ -606,6 +614,8 @@ guessing at:
 
 ### UseServerEvents
 
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="UseServerEvents" src="src/eQuantic.UI.Server" -->
+
 Lets a component hear what the server publishes to a typed topic, over one connection per page, and
 says who may hear each topic. `MapUI()` maps the endpoints. See [Server events](ServerEvents).
 
@@ -617,8 +627,6 @@ builder.Services.AddUI(options =>
         .Topic("room:{roomId}", rule => rule.RequireAuthorization("RoomMember")));
 });
 ```
-
-*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="UseServerEvents" src="src/eQuantic.UI.Server" -->
 
 ### UseChartJs / UseApexCharts
 
@@ -724,6 +732,8 @@ block included (see [Debug](Debug) for what still maps to the statement around i
 
 ## Server-Side Rendering (SSR)
 
+*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IServerPrefetch" -->
+
 When SSR is enabled, the framework:
 
 1. Finds the matching `[Page]` component for the route
@@ -733,8 +743,6 @@ When SSR is enabled, the framework:
 5. Renders the component tree to HTML
 6. Serializes state for client-side hydration
 7. Serves the complete HTML page
-
-*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IServerPrefetch" -->
 
 ### Server data on the first render (`IServerPrefetch`)
 
@@ -1036,6 +1044,8 @@ hosts have no status to answer with and ignore it; the tree is the same either w
 
 ### SEO & Metadata
 
+*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IHandleMetadata" -->
+
 Components implement `IHandleMetadata` for dynamic SEO:
 
 ```csharp
@@ -1066,8 +1076,6 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `Robots(bool, bool)`        | Index/follow directives |
 | `OpenGraph(string, string)` | OG property             |
 | `Twitter(string, string)`   | Twitter card property   |
-
-*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IHandleMetadata" -->
 
 #### App-wide defaults, and a page overriding them
 

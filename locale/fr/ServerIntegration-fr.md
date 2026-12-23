@@ -85,6 +85,8 @@ options.ScanAssembly(typeof(Program).Assembly)
 
 ### WithSsr
 
+*Depuis **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
+
 Active ou désactive le rendu côté serveur globalement. La valeur par défaut est `true`.
 
 ```csharp
@@ -92,9 +94,9 @@ options.WithSsr();           // Activer (par défaut)
 options.WithSsr(false);      // Désactiver
 ```
 
-*Depuis **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
-
 ### UseInitialThemeMode
+
+*Depuis **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
 
 Le mode clair ou sombre dans lequel une page est servie, et c'est ce que le navigateur peint avant
 qu'aucun JavaScript ne tourne. Sans le poser, la page suit le système de la personne.
@@ -112,8 +114,6 @@ serveur n'en voit pas un mot, donc la page arriverait dans le mode par défaut e
 l'hydratation, ce qui est le scintillement que ceci enlève.
 
 Une valeur de cookie non reconnue est ignorée plutôt que crue : c'est du texte fourni par l'utilisateur.
-
-*Depuis **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
 
 ### Un mode pour chaque requête
 
@@ -352,6 +352,8 @@ requête, jamais son schéma, donc elle est la même derrière un proxy qui term
 | `AddStyles(string)` | Le CSS propre de l'app, après la feuille de style du thème (escape hatch) |
 | `AddHeadTag(HtmlTag)` | Un élément du head, en tant que donnée |
 
+### Ce que contient le `<head>`
+
 *Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="AddStyles(string css)" src="src/eQuantic.UI.Server" -->
 
 Le `<head>` d'une page contient, dans cet ordre :
@@ -373,6 +375,13 @@ une fois par requête, pour que la politique admette les éléments du SDK lui-m
 pourquoi une balise du head est un `HtmlTag` et jamais du markup : le shell la rend à chaque requête et
 la marque quand c'est un script ou un style. Sans politique, rien ne lit de nonce, et aucun n'est écrit.
 
+`AddStyles` est l'escape hatch pour ce qu'un thème ne sait pas encore dire. Chaque appel ajoute, et le
+CSS vient après celui du SDK, donc une règle de l'app l'emporte à chaque égalité et ne peut jamais
+effacer celles du SDK par accident. Rien ne remplace le bloc du SDK : les règles du document sont au
+thème, il ne reste donc rien qu'une app doive remplacer.
+
+### Les données d'un thème sont un fichier à part
+
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
 Les données d'un thème que le runtime ne porte pas déjà ne sont pas écrites dans chaque document. Ce
@@ -384,6 +393,8 @@ ne porte aucun identifiant ([ConfigureCompression](#configurecompression)), donc
 reste est propre à la page (son markup, ses classes atomiques, son état et ses textes), plus la
 feuille de style du shell. Une feuille liée retiendrait le premier rendu jusqu'à son arrivée, un
 aller-retour après celui du document, donc chaque page la porte et s'affiche sans rien attendre.
+
+### La feuille de style en lien, après la première page
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
 
@@ -408,20 +419,6 @@ répond. Ce que cela apporte et ce que cela coûte :
 - le document varie selon ce cookie, donc un CDN qui met des documents en cache doit les faire varier
   selon lui.
 
-`AddStyles`, dans l'ordre où il a été ajouté.
-4. **Les balises du head de l'app.**
-
-Chaque `<script>` et chaque `<style>` que le shell écrit, dans le head et sous la page, porte le
-nonce de la requête : 128 bits aléatoires, faits une fois par requête, pour qu'une
-Content-Security-Policy admette les éléments du SDK lui-même et rien d'autre. C'est pourquoi une
-balise du head est un `HtmlTag` et jamais du markup : le shell la rend à chaque requête et la marque
-quand c'est un script ou un style.
-
-`AddStyles` est l'escape hatch pour ce qu'un thème ne sait pas encore dire. Chaque appel ajoute, et le
-CSS vient après celui du SDK, donc une règle de l'app l'emporte à chaque égalité et ne peut jamais
-effacer celles du SDK par accident. Rien ne remplace le bloc du SDK : les règles du document sont au
-thème, il ne reste donc rien qu'une app doive remplacer.
-
 ## MapPage : une route déclarée à côté de tout autre point de terminaison
 
 *Depuis **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="public static IEndpointRouteBuilder MapPage<TPage>" -->
@@ -445,6 +442,8 @@ le premier lien côté client vers elle recharge le document entier sans raison 
 
 Un type qui n'est pas un composant lève au démarrage en se nommant, plutôt qu'à la première requête
 vers une route que personne ne peut servir.
+
+### Deux pages d'un même nom
 
 *Depuis **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="Task<ServerRenderResult> RenderPageAsync(Type pageType" src="src/eQuantic.UI.Server" -->
 
@@ -631,6 +630,8 @@ devinée :
 
 ### UseServerEvents
 
+*Depuis **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="UseServerEvents" src="src/eQuantic.UI.Server" -->
+
 Laisse un composant entendre ce que le serveur publie vers un topic typé, sur une connexion par page,
 et dit qui peut entendre chaque topic. `MapUI()` mappe les points de terminaison. Voir
 [Événements serveur](ServerEvents-fr).
@@ -643,8 +644,6 @@ builder.Services.AddUI(options =>
         .Topic("room:{roomId}", rule => rule.RequireAuthorization("RoomMember")));
 });
 ```
-
-*Depuis **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="UseServerEvents" src="src/eQuantic.UI.Server" -->
 
 ### UseChartJs / UseApexCharts
 
@@ -762,6 +761,8 @@ l'instruction autour).
 
 ## Rendu côté serveur (SSR)
 
+*Depuis **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IServerPrefetch" -->
+
 Quand le SSR est actif, le framework :
 
 1. Trouve le composant `[Page]` qui correspond à la route
@@ -771,8 +772,6 @@ Quand le SSR est actif, le framework :
 5. Rend l'arbre de composants en HTML
 6. Sérialise l'état pour l'hydratation côté client
 7. Sert la page HTML complète
-
-*Depuis **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IServerPrefetch" -->
 
 ### Les données du serveur au premier rendu (`IServerPrefetch`)
 
@@ -1087,6 +1086,8 @@ dans les deux cas.
 
 ### SEO et métadonnées
 
+*Depuis **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IHandleMetadata" -->
+
 Les composants implémentent `IHandleMetadata` pour du SEO dynamique :
 
 ```csharp
@@ -1117,8 +1118,6 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `Robots(bool, bool)`        | Directives d'indexation et de suivi |
 | `OpenGraph(string, string)` | Propriété OG            |
 | `Twitter(string, string)`   | Propriété de carte Twitter |
-
-*Depuis **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IHandleMetadata" -->
 
 #### Les défauts de toute l'app, et une page qui les écrase
 

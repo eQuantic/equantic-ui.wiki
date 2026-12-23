@@ -158,6 +158,8 @@ An app's own token steps up the same way, whether or not its theme states a More
 web writes a token with a More pair with both pairs, each behind a toggle the same query flips, so a
 text, a border or a tile tinted by it paints its More colours on the web as on Photon.
 
+#### A middle level
+
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="WithMedium" src="src/eQuantic.UI.Primitives" -->
 
 `ContrastLevel` has three members: `Standard`, `Medium` and `More`. A language that defines a middle

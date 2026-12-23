@@ -16,30 +16,9 @@ whether the upgrade was worth taking.
 ## To 0.3.0-preview.3
 
 **What got simpler.**
+- **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
 - **A scroll view opens where it is told on every target:** `ScrollView.Offset` is where a view starts, on Photon as on
   the web, and a view the person or a `Request` moved stays where it stands when it is built again. (#2641)
-
-### A Photon scroll view's `Offset` starts it, and `Request` moves it
-
-`ScrollView.Offset` is where a view starts, read when it is first drawn, on every target. On Photon a view nobody had
-scrolled yet also followed an `Offset` it was built with later, so an app that moved its view that way moved it on
-desktop and mobile and not on the web. Ask with a `Request` of a new version, which moves the view on every target:
-
-```csharp
-new ScrollView(rows) { Request = new ScrollRequest(version) { Offset = 500 } }
-// was: new ScrollView(rows) { Offset = 500 }, built again over a view that stood at 0
-```
-
-A view opened past the end of what it holds stands at that end, and stays there when more content arrives, as in a
-browser. For a shell of your own, `ScrollRegion.Fallback` and the `fallback` of `ScrollClock.ScrollBy` are gone: the
-view's position holds its offset from the first frame. (#2641)
-
----
-
-## To 0.3.0-preview.3
-
-**What got simpler.**
-- **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -67,6 +46,21 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### A Photon scroll view's `Offset` starts it, and `Request` moves it
+
+`ScrollView.Offset` is where a view starts, read when it is first drawn, on every target. On Photon a view nobody had
+scrolled yet also followed an `Offset` it was built with later, so an app that moved its view that way moved it on
+desktop and mobile and not on the web. Ask with a `Request` of a new version, which moves the view on every target:
+
+```csharp
+new ScrollView(rows) { Request = new ScrollRequest(version) { Offset = 500 } }
+// was: new ScrollView(rows) { Offset = 500 }, built again over a view that stood at 0
+```
+
+A view opened past the end of what it holds stands at that end, and stays there when more content arrives, as in a
+browser. For a shell of your own, `ScrollRegion.Fallback` and the `fallback` of `ScrollClock.ScrollBy` are gone: the
+view's position holds its offset from the first frame. (#2641)
 
 ---
 

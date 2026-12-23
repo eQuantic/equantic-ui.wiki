@@ -175,6 +175,8 @@ Los registros explícitos vía `WithAssetProvider<T>()` tienen prioridad sobre l
 
 ## Ejemplo del mundo real: CodeBlock
 
+*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="record ScriptAsset" -->
+
 El componente `CodeBlock` demuestra el patrón completo:
 
 ```csharp
@@ -208,9 +210,9 @@ public class CodeBlock : StatelessComponent, IRequireAssets
 
 Quien programa solo usa `new CodeBlock(code, "csharp")`, y los scripts de Prism.js, el CSS, el cambio de tema y las funciones de utilidad se manejan todos automáticamente.
 
-*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="record ScriptAsset" -->
-
 ## El icono de la aplicación, dibujado en C# (`IAppIcon`)
+
+*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
 
 El icono es un componente como cualquier otro, en el mismo vocabulario, así que no se aparta de la
 marca que la aplicación ya dibuja. Vive en `Assets/AppIcon.cs` y se escribe como cualquier otro
@@ -234,8 +236,6 @@ navegador, donde un segundo corte de la marca, transparente y con trazos más an
 donde el cuadrado entero del launcher sería un borrón. Una aplicación con un solo arte no lee nada de
 `use` y lo dibuja para ambos. Un PNG de diseñador, `Assets/AppIcon.png` de 1024 por 1024, también
 sirve para ambos.
-
-*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
 
 Dos límites para el del launcher, ambos del medio y no del framework:
 

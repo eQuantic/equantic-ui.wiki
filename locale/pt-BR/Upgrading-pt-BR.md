@@ -21,6 +21,13 @@ se valeu a pena atualizar.
   Um menu, uma lista ou uma dica aberta numa célula continua a aparecer inteira
   ([O que não cabe na coluna é cortado](ListsAndData-pt-BR#o-que-não-cabe-na-coluna-é-cortado)). Um app não escreve nada
   para isso. (#2681)
+- **Uma tabela lê-se inteira num telefone:** uma `DataTable` mais larga do que o seu espaço rola de lado, os títulos e as
+  linhas juntos, na web e no Photon, e uma coluna flexível mantém uma largura mínima em vez de encolher até nada
+  ([Uma tabela mais larga do que o seu espaço rola de lado](ListsAndData-pt-BR#uma-tabela-mais-larga-do-que-o-seu-espaço-rola-de-lado)).
+  Um app não escreve nada para isso. (#2722)
+- **Uma coluna flexível de grade com largura mínima:** `GridTrack.Flex(1, min: 320)`
+  ([Uma coluna flexível que mantém uma largura mínima](LayoutLinksAndOverlays-pt-BR#uma-coluna-flexível-que-mantém-uma-largura-mínima)).
+  (#2722)
 
 ### Uma célula que desenhava para além da coluna de propósito é cortada
 
@@ -28,6 +35,20 @@ Uma marca ou uma imagem que um app punha para além da borda da célula, por cim
 Ponha-a na coluna que ela cobre, ou dê a largura à própria coluna. A área de toque de um controle também acaba com a sua
 célula. Uma caixa sua com `Clip = true` já não corta, na web, um menu ou uma dica abertos dentro dela, como nunca cortou no
 Photon. (#2681)
+
+### Uma coluna flexível de uma tabela tem pelo menos 64 dp
+
+`DataColumn.MinWidth` passa a ser também a menor largura de uma coluna flexível, e é de 64 dp a menos que você diga outra.
+Uma tabela cujas colunas fixas ocupavam o espaço todo espremia essa coluna até nada, e agora rola de lado. Dê à coluna a
+menor largura em que o seu texto se lê bem, ou deixe-a encolher como antes:
+
+```csharp
+new DataColumn("Cliente", GridTrack.Flex(), MinWidth: 200)   // a tabela rola onde 200 dp não cabem
+new DataColumn("Nota", GridTrack.Flex(), MinWidth: 0)        // encolhe até nada, como antes
+```
+
+Um `ScrollView` que você tenha posto em volta de uma tabela para a rolar de lado já não é preciso. Deixá-lo não muda nada
+do que uma pessoa vê. (#2722)
 
 ---
 

@@ -822,8 +822,8 @@ new DataTable(_columns, rows)
 - **Redimensionar uma coluna.** Enquanto `OnColumnResized` estiver definido, toda coluna cuja trilha é uma largura
   (`GridTrack.Fixed`) tem uma alça na borda do título: arraste-a e a largura segue o ponteiro, ou foque-a e as setas
   a mudam de 16 em 16 dp. Uma coluna fica entre a sua `MinWidth` (64 dp) e a sua `MaxWidth` (1024 dp). Uma coluna
-  cuja largura o layout decide (`Flex`, `Auto`) não tem alça e fica com o que as outras deixam. Um leitor de tela
-  ouve a alça como um separador com a sua largura, na web e no Photon.
+  cuja largura o layout decide (`Flex`, `Auto`) não tem alça e fica com o que as outras deixam, uma flexível com a sua
+  `MinWidth` pelo menos. Um leitor de tela ouve a alça como um separador com a sua largura, na web e no Photon.
 
 Uma tabela que seleciona nomeia as caixas de seleção da sua coluna de seleção para um leitor de tela, na cultura
 do app: "Selecionar todas as linhas" na do cabeçalho, e "Selecionar a linha 2" na de uma linha, pela sua posição
@@ -839,9 +839,9 @@ Escopo: no Photon um título que não ordena só é movido por um ponteiro, já 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool cut = true" src="src/eQuantic.UI.Components/DataTable.cs" -->
 
 Uma coluna mantém a largura que recebeu, seja o que for que as suas células tenham, e uma flexível (`GridTrack.Flex`)
-fica com o que as outras deixam, até nada. O que uma célula desenha para além da borda da sua coluna é cortado ali, um
-título incluído, na web e no Photon: nenhum texto passa por cima da coluna seguinte. Um valor mais largo do que uma
-coluna alinhada ao fim é cortado no fim, então os seus primeiros algarismos continuam a aparecer.
+fica com o que as outras deixam, até a sua `MinWidth`. O que uma célula desenha para além da borda da sua coluna é
+cortado ali, um título incluído, na web e no Photon: nenhum texto passa por cima da coluna seguinte. Um valor mais largo
+do que uma coluna alinhada ao fim é cortado no fim, então os seus primeiros algarismos continuam a aparecer.
 
 O que uma célula abre não é cortado com ela: um menu, uma lista ou uma dica aparece inteiro por cima das linhas, e o anel
 de foco de um controle também. Uma caixa de seleção da coluna de seleção mantém toda a sua área de toque. Um controle seu
@@ -854,5 +854,27 @@ encurta até a sua coluna:
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
 
-Escopo: uma coluna a que as outras não deixam largura não mostra nada. Dê menos às colunas fixas, ou mostre menos delas,
-numa janela estreita. A [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) faz uma tabela assim rolar de lado.
+### Uma tabela mais larga do que o seu espaço rola de lado
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeastWidth" src="src/eQuantic.UI.Components/DataTable.cs" -->
+
+Uma tabela nunca é mais estreita do que as suas colunas precisam: a largura de cada coluna fixa, a `MinWidth` de cada uma
+das outras (64 dp, a menos que você diga outra), a coluna de seleção e a borda. Num espaço pelo menos dessa largura ela
+ocupa o espaço todo. Num mais estreito, o de um telefone ou de um painel lateral, ela rola de lado, os títulos e as linhas
+juntos, na web e no Photon. Você não escreve nada para isso além da menor largura em que uma coluna se lê bem:
+
+```csharp
+new DataTable(
+[
+    new DataColumn("Customer", GridTrack.Flex(), MinWidth: 200),
+    new DataColumn("Date", GridTrack.Fixed(120)),
+    new DataColumn("Amount", GridTrack.Fixed(140), TextAlignment.End),
+], rows)
+```
+
+Um dedo, um trackpad e o teclado rolam a tabela, e um controle para além da borda aparece quando o Tab chega a ele. O que a
+tabela mostra quando não tem linhas (`Empty`) mantém a largura do espaço. Uma coluna flexível que pode encolher até nada diz
+`MinWidth: 0`.
+
+Escopo: nenhuma coluna fica no lugar enquanto as outras rolam, nem a de seleção. Uma `TableView` fixa colunas
+([TableView](TableView-pt-BR)).

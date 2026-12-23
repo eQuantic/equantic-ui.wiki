@@ -858,8 +858,8 @@ new DataTable(_columns, rows)
   Breite ist (`GridTrack.Fixed`), einen Griff am Rand ihrer Überschrift: Ziehen Sie ihn und die Breite folgt dem
   Zeiger, oder fokussieren Sie ihn und die Pfeile ändern sie in Schritten von 16 dp. Eine Spalte bleibt zwischen
   ihrer `MinWidth` (64 dp) und ihrer `MaxWidth` (1024 dp). Eine Spalte, deren Breite das Layout bestimmt (`Flex`,
-  `Auto`), hat keinen Griff und nimmt, was die anderen lassen. Ein Screenreader hört den Griff als Trenner mit seiner
-  Breite, im Web und auf Photon.
+  `Auto`), hat keinen Griff und nimmt, was die anderen lassen, eine flexible mindestens ihre `MinWidth`. Ein
+  Screenreader hört den Griff als Trenner mit seiner Breite, im Web und auf Photon.
 
 Eine Tabelle, die auswählt, benennt die Kontrollkästchen ihrer Auswahlspalte für einen Screenreader, in der
 Kultur der App: "Select all rows" das der Kopfzeile, und "Select row 2" das einer Zeile, nach ihrem Platz unter
@@ -875,10 +875,10 @@ Steuerelement hat ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599))
 *Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool cut = true" src="src/eQuantic.UI.Components/DataTable.cs" -->
 
 Eine Spalte behält die Breite, die sie bekommen hat, was auch immer ihre Zellen enthalten, und eine flexible
-(`GridTrack.Flex`) nimmt, was die anderen lassen, bis hin zu nichts. Was eine Zelle über den Rand ihrer Spalte hinaus
-zeichnet, wird dort abgeschnitten, eine Überschrift eingeschlossen, im Web und auf Photon: Kein Text läuft über die
-nächste Spalte. Ein Betrag, der breiter ist als eine am Ende ausgerichtete Spalte, wird am Ende abgeschnitten, seine
-ersten Ziffern bleiben also zu sehen.
+(`GridTrack.Flex`) nimmt, was die anderen lassen, bis hinunter zu ihrer `MinWidth`. Was eine Zelle über den Rand ihrer
+Spalte hinaus zeichnet, wird dort abgeschnitten, eine Überschrift eingeschlossen, im Web und auf Photon: Kein Text läuft
+über die nächste Spalte. Ein Betrag, der breiter ist als eine am Ende ausgerichtete Spalte, wird am Ende abgeschnitten,
+seine ersten Ziffern bleiben also zu sehen.
 
 Was eine Zelle öffnet, wird nicht mit ihr abgeschnitten: Ein Menü, eine Liste oder ein Tooltip steht ganz über den Zeilen,
 und der Fokusring eines Steuerelements ebenso. Ein Kontrollkästchen der Auswahlspalte behält seine ganze Berührungsfläche.
@@ -891,6 +891,27 @@ ist. Geben Sie der Zelle einen einzeiligen Text, der sich auf seine Spalte kürz
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
 
-Umfang: Eine Spalte, der die anderen keine Breite lassen, zeigt nichts. Geben Sie den festen Spalten weniger, oder zeigen
-Sie in einem schmalen Fenster weniger davon. [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) lässt eine solche
-Tabelle seitwärts scrollen.
+### Eine Tabelle, die breiter ist als ihr Platz, scrollt seitwärts
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeastWidth" src="src/eQuantic.UI.Components/DataTable.cs" -->
+
+Eine Tabelle ist nie schmaler, als ihre Spalten es brauchen: die Breite jeder festen Spalte, die `MinWidth` jeder anderen
+(64 dp, wenn Sie nichts anderes sagen), die Auswahlspalte und der Rahmen. Auf einem mindestens so breiten Platz füllt sie
+ihn. Auf einem schmaleren, dem eines Telefons oder einer Seitenleiste, scrollt sie seitwärts, Überschriften und Zeilen
+gemeinsam, im Web und auf Photon. Sie schreiben dafür nichts außer der kleinsten Breite, bei der sich eine Spalte gut liest:
+
+```csharp
+new DataTable(
+[
+    new DataColumn("Customer", GridTrack.Flex(), MinWidth: 200),
+    new DataColumn("Date", GridTrack.Fixed(120)),
+    new DataColumn("Amount", GridTrack.Fixed(140), TextAlignment.End),
+], rows)
+```
+
+Ein Finger, ein Trackpad und die Tastatur scrollen sie, und ein Steuerelement hinter dem Rand kommt ins Bild, wenn Tab es
+erreicht. Was die Tabelle zeigt, wenn sie keine Zeilen hat (`Empty`), behält die Breite des Platzes. Eine flexible Spalte,
+die bis auf nichts schrumpfen darf, sagt `MinWidth: 0`.
+
+Umfang: Keine Spalte bleibt stehen, während die anderen scrollen, auch die Auswahlspalte nicht. Eine `TableView` heftet
+Spalten an ([TableView](TableView-de)).

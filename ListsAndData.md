@@ -813,8 +813,8 @@ new DataTable(_columns, rows)
 - **Resizing a column.** While `OnColumnResized` is set, every column whose track is a width (`GridTrack.Fixed`)
   has a handle at its heading's edge: drag it and the width follows the pointer, or focus it and the arrows step
   it by 16 dp. A column keeps between its `MinWidth` (64 dp) and `MaxWidth` (1024 dp). A column whose width the
-  layout decides (`Flex`, `Auto`) has no handle and takes what the others leave. A reader hears the handle as a
-  separator with its width, on the web and on Photon.
+  layout decides (`Flex`, `Auto`) has no handle and takes what the others leave, a flexible one its `MinWidth`
+  at least. A reader hears the handle as a separator with its width, on the web and on Photon.
 
 A table that selects names the checkboxes of its selection column for a reader, in the app's culture: "Select
 all rows" on the header's, and "Select row 2" on a row's, by its place among the rows. They draw no words beside
@@ -829,9 +829,9 @@ Scope: on Photon a heading that does not sort is moved by a pointer only, since 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool cut = true" src="src/eQuantic.UI.Components/DataTable.cs" -->
 
 A column keeps the width it was given, whatever its cells hold, and a flexible one (`GridTrack.Flex`) takes what the
-others leave, down to nothing. What a cell draws past its column's edge is cut there, a heading included, on the web and
-on Photon: no text runs over the next column. An amount wider than a column aligned to its end is cut at its end, so its
-first digits still show.
+others leave, down to its `MinWidth`. What a cell draws past its column's edge is cut there, a heading included, on the
+web and on Photon: no text runs over the next column. An amount wider than a column aligned to its end is cut at its
+end, so its first digits still show.
 
 What a cell opens is not cut with it: a menu, a list or a tooltip shows whole over the rows, and so does the focus ring
 of a control. A checkbox of the selection column keeps its whole touch target. A control of your own in a cell is
@@ -844,5 +844,27 @@ shortens to its column:
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
 
-Scope: a column the others leave no width shows nothing. Give the fixed columns less, or show fewer of them, in a narrow
-window. [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) makes such a table scroll sideways.
+### A table wider than its room scrolls sideways
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeastWidth" src="src/eQuantic.UI.Components/DataTable.cs" -->
+
+A table is never narrower than its columns need: the width of each fixed column, the `MinWidth` of each other one (64 dp
+unless you say so), the selection column and the border. In a room at least that wide it fills the room. In a narrower
+one, a phone's or a side panel's, it scrolls sideways, its headings and its rows together, on the web and on Photon. You
+write nothing for it but the least width a column reads well at:
+
+```csharp
+new DataTable(
+[
+    new DataColumn("Customer", GridTrack.Flex(), MinWidth: 200),
+    new DataColumn("Date", GridTrack.Fixed(120)),
+    new DataColumn("Amount", GridTrack.Fixed(140), TextAlignment.End),
+], rows)
+```
+
+A finger, a trackpad and the keyboard scroll it, and a control past the edge comes into view when Tab reaches it. What the
+table shows when it has no rows (`Empty`) keeps the room's width. A flexible column that may shrink to nothing says
+`MinWidth: 0`.
+
+Scope: no column stays in place while the others scroll, the selection column included. A `TableView` pins columns
+([TableView](TableView)).

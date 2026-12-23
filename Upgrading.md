@@ -21,12 +21,33 @@ whether the upgrade was worth taking.
   a tooltip opened in a cell still shows whole
   ([What does not fit its column is cut](ListsAndData#what-does-not-fit-its-column-is-cut)). An app writes nothing for it.
   (#2681)
+- **A table is read whole on a phone:** a `DataTable` wider than its room scrolls sideways, headings and rows together, on
+  the web and on Photon, and a flexible column keeps a least width instead of shrinking to nothing
+  ([A table wider than its room scrolls sideways](ListsAndData#a-table-wider-than-its-room-scrolls-sideways)). An app
+  writes nothing for it. (#2722)
+- **A flexible grid column with a least width:** `GridTrack.Flex(1, min: 320)`
+  ([A flexible column that keeps a least width](LayoutLinksAndOverlays#a-flexible-column-that-keeps-a-least-width)).
+  (#2722)
 
 ### A cell that drew past its column on purpose is cut
 
 A mark or a picture an app placed past its cell's edge, over the next column, is no longer drawn there. Put it in the
 column it covers, or give its own column the width. A control's touch target ends with its cell too. A box of your own with
 `Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. (#2681)
+
+### A table's flexible column is 64 dp wide at least
+
+`DataColumn.MinWidth` is now the least width of a flexible column too, and it is 64 dp unless you say so. A table whose
+fixed columns took the whole room squeezed that column to nothing, and now scrolls sideways instead. Give the column the
+least width its text reads well at, or let it shrink as it did:
+
+```csharp
+new DataColumn("Customer", GridTrack.Flex(), MinWidth: 200)   // the table scrolls where 200 dp do not fit
+new DataColumn("Note", GridTrack.Flex(), MinWidth: 0)         // shrinks to nothing, as before
+```
+
+A `ScrollView` you put around a table to scroll it sideways is no longer needed. Leaving it changes nothing a person
+sees. (#2722)
 
 ---
 

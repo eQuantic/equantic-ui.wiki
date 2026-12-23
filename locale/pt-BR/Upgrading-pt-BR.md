@@ -18,7 +18,8 @@ se valeu a pena atualizar.
 **O que ficou mais simples.**
 - **Um atalho com Option responde no Mac:** `Shortcut(child, new KeyChord("c", KeyModifiers.Command | KeyModifiers.Alt), Copy)`
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
-  caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. (#2629)
+  caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
+  uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
 
 ### O `HandleKey` de uma superfície de código recebe a tecla que o Option mudou
 

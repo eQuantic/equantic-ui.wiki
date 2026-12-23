@@ -18,7 +18,8 @@ whether the upgrade was worth taking.
 **What got simpler.**
 - **A chord with Option answers on a Mac:** `Shortcut(child, new KeyChord("c", KeyModifiers.Command | KeyModifiers.Alt), Copy)`
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
-  character, `ç` or `©`. A second `Shortcut` written for that character can go. (#2629)
+  character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
+  punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
 
 ### `HandleKey` of a code surface takes the key Option changed
 

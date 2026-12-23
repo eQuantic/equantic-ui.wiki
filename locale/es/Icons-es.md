@@ -51,6 +51,8 @@ sobre un nombre: no hay búsqueda que perder.
 
 ## Glifos de paquete, escritura única
 
+*Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="MaterialSymbols" -->
+
 Un paquete de iconos es un **catálogo de `IconGlyph`**: datos de trazado neutrales al destino, así
 que la misma entrada sirve al realizador web como SVG en línea y al atlas nativo como geometría de
 glifo. Dibuja uno con `Icon`:
@@ -73,8 +75,6 @@ libera la caja del cuadrado.
 página que usa dos glifos de Material Symbols emite un módulo de 627 bytes, de un catálogo cuya
 fuente son ~8 MB. El tamaño del paquete es un costo de compilación, no de descarga.
 
-*Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="MaterialSymbols" -->
-
 ### Una nota sobre Material Symbols
 
 Google entrega Material Symbols como una **fuente** variable con ejes `FILL`, `wght`, `GRAD` y
@@ -88,6 +88,8 @@ Es además el paquete más pesado que el framework publica (~13 MB de ensamblado
 Phosphor), y una app recortada no carga con ese peso. Ver abajo.
 
 ## Un paquete entrega los glifos que tu app nombra
+
+*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="public static IconGlyph AArrowDown => new(" src="src/eQuantic.UI.Lucide" -->
 
 Una app publicada lleva los iconos que USA, no el paquete que referenció. Medido sobre el más
 grande: el ensamblado del paquete pasa de **14 558 720 bytes a 7680**, y una publicación que lo
@@ -113,8 +115,6 @@ paquete se entrega entero, así que «elige un paquete más pequeño» es el con
 sin recorte. Con él, el tamaño del paquete deja de ser una razón para
 elegir un conjunto sobre otro: elige los iconos que se vean bien.
 
-*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="public static IconGlyph AArrowDown => new(" src="src/eQuantic.UI.Lucide" -->
-
 ## Arte de un archivo `.svg`
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class Drawing" src="src/eQuantic.UI.Primitives" -->
@@ -139,20 +139,6 @@ Un número conserva la **proporción propia del arte** (un icono es cuadrado por
 lo que un icono es; un logo achatado es un logo equivocado). Da los dos para enmarcar o estirar a
 propósito.
 
-**Al ancho de su columna.** El ancho es un `SizeValue`, así que `SizeValue.Fill` toma el ancho que
-ofrece el padre y la proporción del arte decide la altura: un mapa en una columna adaptable, que
-ningún número dice para toda ventana. La web escribe `width: 100%` y `aspect-ratio`; Photon resuelve
-el ancho como resuelve el de un lienzo y pinta en la caja que maquetó. Una altura que des sigue
-ganando. Un fill sobre un ancho que el padre dimensiona desde su propio contenido no tiene nada que
-llenar y es de ancho cero, como lo es un lienzo, y un dibujo rechaza `SizeValue.Hug`, ya que no
-tiene contenido al que ajustarse.
-
-```csharp
-column.Add(new Drawing(Vectors.Mark, SizeValue.Fill, label: "eQuantic"));
-```
-
-*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public Drawing(VectorDrawing artwork, SizeValue width" src="src/eQuantic.UI.Primitives" -->
-
 **Tinte.** Una forma que el archivo dejó como `currentColor` es el arte pidiendo que se le dé tinte,
 así que pasa `tint:` y lo sigue, mientras que toda forma que eligió su propio color lo ignora. En la
 web la palabra `currentColor` llega al marcado y el tinte se fija como `color` de CSS, así que la
@@ -171,6 +157,22 @@ propiedades escritas en un atributo `style`, y los colores como `#rgb` / `#rrggb
 patrones, `clipPath`, `mask`, `filter`, `use`, `image` y `text`: cada uno necesita un servidor de
 pintura para el que este modelo no tiene espacio, o una fuente. Esas formas llegan AUSENTES en vez de
 rellenas con un color que nadie eligió, y la compilación dice qué archivo omitió.
+
+### Al ancho de su columna
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public Drawing(VectorDrawing artwork, SizeValue width" src="src/eQuantic.UI.Primitives" -->
+
+El ancho es un `SizeValue`, así que `SizeValue.Fill` toma el ancho que
+ofrece el padre y la proporción del arte decide la altura: un mapa en una columna adaptable, que
+ningún número dice para toda ventana. La web escribe `width: 100%` y `aspect-ratio`; Photon resuelve
+el ancho como resuelve el de un lienzo y pinta en la caja que maquetó. Una altura que des sigue
+ganando. Un fill sobre un ancho que el padre dimensiona desde su propio contenido no tiene nada que
+llenar y es de ancho cero, como lo es un lienzo, y un dibujo rechaza `SizeValue.Hug`, ya que no
+tiene contenido al que ajustarse.
+
+```csharp
+column.Add(new Drawing(Vectors.Mark, SizeValue.Fill, label: "eQuantic"));
+```
 
 ### Una serie de colores
 

@@ -138,6 +138,8 @@ Le web écrit un jeton doté d'une paire More avec ses deux paires, chacune derr
 que la même requête bascule, donc un texte, une bordure ou une tuile teintés par lui peignent leurs
 couleurs More sur le web comme sur Photon.
 
+#### Un niveau intermédiaire
+
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="WithMedium" src="src/eQuantic.UI.Primitives" -->
 
 `ContrastLevel` a trois membres : `Standard`, `Medium` et `More`. Un langage qui définit un niveau

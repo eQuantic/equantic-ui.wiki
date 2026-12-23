@@ -110,12 +110,19 @@ nome não é único, e `note` substitui `symbol` quando nenhum símbolo sozinho 
 Onde a marca fica é o que ela cobre:
 
 - **Sob um título**, cobre aquela seção, até o próximo título do mesmo nível ou superior.
+  É a primeira coisa sob o título, e a única marca ali.
 - **Antes de qualquer título**, cobre a página inteira: é assim que uma página que não existia
   num release antigo diz isso. `Storage`, `Analytics`, `Markdown` e `Mermaid` fazem isso hoje.
 - **`<!-- eq:releases -->` antes de qualquer título** faz de cada título `## <versão>` a marca da
   própria seção, sem linha em itálico, já que o título já nomeia o release. Só o
   [Changelog](Changelog) usa isso, e um teste falha o build quando o Changelog não tem entrada para o
   release a partir do qual o site é construído.
+
+O que um release posterior acrescenta a uma seção é uma subseção própria, com o próprio título e a
+própria marca, e o texto antigo continua acima dela como estava. O site dá a seção inteira à última
+marca que há nela, onde quer que essa marca esteja, então uma marca no meio da seção diz a um leitor
+de um release antigo que o texto acima dela não está no dele. Um teste lê cada página em cada idioma,
+e falha o build nomeando cada marca que está em qualquer outro lugar.
 
 O site lê essas marcas; um teste falha o build quando o comentário e a linha em itálico discordam.
 Marcas escritas dentro de uma frase ou numa célula de tabela são só prosa, e nada filtra por elas

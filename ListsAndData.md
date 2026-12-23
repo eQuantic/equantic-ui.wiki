@@ -663,6 +663,27 @@ with no calculator copies the cells' text as typed. The sheet also remembers wha
 the formulas with their relative references moved and the anchored ones held (`#REF!` off the grid), while text pasted
 from another application is written as typed. See [Formulas](Formulas#references-that-follow-the-grid).
 
+### Inserting, deleting and copying at Excel's size
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` and `Delete` answer whether they did anything. An insert that would push a cell that holds
+something off the sheet's last row or column changes nothing and answers `false`, as Excel refuses it, and the app says so
+in its own words:
+
+```csharp
+var sheet = new SheetController(rows: 1_048_576, cols: 16_384);
+var inserted = sheet.Insert(SheetAxis.Columns, at: 0); // false where XFD holds something
+```
+
+A delete takes the lines the sheet has, so a band that reaches past the last one ends there. The undo of either gives back
+the cells, the lines and their sizes. A sheet is never larger than Excel's 1,048,576 rows by 16,384 columns.
+
+A copy costs what the selection holds, whatever the sheet's size. A selection that reaches the sheet's last row or column,
+a whole column or ⌘A, is written to the clipboard as far as its last cell in use, as Excel writes it, and a paste in the
+same sheet still covers the whole selection, emptying what its empty cells land on. An empty cell copies as an empty
+line, so pasting it clears a cell. A cut is spent by its first paste, on a sheet with no calculator too.
+
 ## Sortable: lists a pointer puts in order
 
 *Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->

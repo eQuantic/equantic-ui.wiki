@@ -437,6 +437,22 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
 
+### Uma inserção ou exclusão da planilha responde se fez alguma coisa
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` e `SheetController.Delete` respondem um `bool`, e uma chamada que o ignora compila como antes. Uma
+inserção que empurraria uma célula para fora da última linha ou coluna da planilha escrevia por cima de outra célula, e
+agora não muda nada, então um app que insere a pedido de uma pessoa lê a resposta:
+
+```csharp
+if (!sheet.Insert(SheetAxis.Rows, at: 0)) ShowNotice(); // era: sheet.Insert(SheetAxis.Rows, at: 0);
+```
+
+**O que um app vê mudar sem erro algum:** a cópia de uma célula vazia põe uma linha vazia na área de transferência, onde não
+punha nada, e um recorte numa planilha sem calculadora se gasta na primeira colagem, como já era numa com calculadora
+([os comandos da planilha](ListsAndData-pt-BR#inserir-apagar-e-copiar-no-tamanho-do-excel)). (#2268, #2269)
+
 ---
 
 ## Para 0.3.0-preview.2

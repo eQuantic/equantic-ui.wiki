@@ -429,6 +429,22 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
 
+### An insert or a delete of a sheet answers whether it did anything
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` and `SheetController.Delete` answer a `bool`, and a call that ignores it compiles as it did. An
+insert that would push a cell off the sheet's last row or column used to write it over another cell, and changes nothing
+now, so an app that inserts for a person reads the answer:
+
+```csharp
+if (!sheet.Insert(SheetAxis.Rows, at: 0)) ShowNotice(); // was: sheet.Insert(SheetAxis.Rows, at: 0);
+```
+
+**What an app sees change with no error:** a copy of an empty cell puts an empty line on the clipboard, where it put
+nothing, and a cut in a sheet with no calculator is spent by its first paste, as it was in one with a calculator
+([the sheet's commands](ListsAndData#inserting-deleting-and-copying-at-excels-size)). (#2268, #2269)
+
 ---
 
 ## To 0.3.0-preview.2

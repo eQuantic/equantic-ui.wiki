@@ -698,6 +698,29 @@ kopiert hat, sodass ein Einfügen im Blatt die Formeln mit verschobenen relative
 schreibt (`#REF!` außerhalb des Gitters), während aus einer anderen Anwendung eingefügter Text so geschrieben wird, wie
 er getippt wurde. Siehe [Formulas](Formulas-de).
 
+### Einfügen, Löschen und Kopieren in Excels Größe
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` und `Delete` antworten, ob sie etwas getan haben. Ein Einfügen, das eine gefüllte Zelle über die
+letzte Zeile oder Spalte des Blatts hinausschieben würde, ändert nichts und antwortet `false`, wie Excel es ablehnt, und die
+App sagt es mit eigenen Worten:
+
+```csharp
+var sheet = new SheetController(rows: 1_048_576, cols: 16_384);
+var inserted = sheet.Insert(SheetAxis.Columns, at: 0); // false, wenn XFD etwas enthält
+```
+
+Ein Löschen nimmt die Zeilen oder Spalten, die das Blatt hat, sodass ein Band, das über die letzte hinausreicht, dort endet.
+Das Rückgängigmachen von beidem gibt die Zellen, die Zeilen und Spalten und deren Größen zurück. Ein Blatt ist nie größer
+als das von Excel, 1.048.576 Zeilen mal 16.384 Spalten.
+
+Ein Kopieren kostet, was die Auswahl enthält, wie groß das Blatt auch ist. Eine Auswahl, die die letzte Zeile oder Spalte
+erreicht, eine ganze Spalte oder ⌘A, wird bis zu ihrer letzten benutzten Zelle in die Zwischenablage geschrieben, wie Excel
+sie schreibt, und ein Einfügen im selben Blatt deckt weiterhin die ganze Auswahl ab und leert, worauf ihre leeren Zellen
+fallen. Eine leere Zelle wird als leere Zeile kopiert, sodass ihr Einfügen eine Zelle leert. Ein Ausschneiden ist mit dem
+ersten Einfügen verbraucht, auch in einem Blatt ohne Rechner.
+
 ## Sortable: Listen, die ein Zeiger ordnet
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->

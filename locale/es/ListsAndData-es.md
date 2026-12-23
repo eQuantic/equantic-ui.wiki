@@ -687,6 +687,29 @@ sin calculadora copia el texto de las celdas tal como se escribió. La hoja tamb
 ella escribe las fórmulas con las referencias relativas movidas y las ancladas mantenidas (`#REF!` fuera de la
 cuadrícula), mientras que el texto pegado desde otra aplicación se escribe tal como se tecleó. Véase [Formulas](Formulas-es).
 
+### Insertar, eliminar y copiar al tamaño de Excel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` y `Delete` responden si hicieron algo. Una inserción que empujaría una celda con contenido más allá
+de la última fila o columna de la hoja no cambia nada y responde `false`, como Excel la rechaza, y la aplicación lo dice con
+sus propias palabras:
+
+```csharp
+var sheet = new SheetController(rows: 1_048_576, cols: 16_384);
+var inserted = sheet.Insert(SheetAxis.Columns, at: 0); // false cuando XFD guarda algo
+```
+
+Una eliminación toma las líneas que tiene la hoja, así que una banda que pasa de la última termina en ella. Deshacer
+cualquiera de las dos devuelve las celdas, las líneas y sus tamaños. Una hoja nunca es mayor que la de Excel, 1.048.576
+filas por 16.384 columnas.
+
+Una copia cuesta lo que guarda la selección, sea cual sea el tamaño de la hoja. Una selección que llega a la última fila o
+columna, una columna entera o ⌘A, se escribe en el portapapeles hasta su última celda en uso, como la escribe Excel, y un
+pegado en la misma hoja sigue cubriendo toda la selección y vacía las celdas donde caen las vacías. Una celda vacía se copia
+como una línea vacía, así que pegarla limpia una celda. Un corte se gasta con su primer pegado, también en una hoja sin
+calculadora.
+
 ## Sortable: listas que un puntero pone en orden
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->

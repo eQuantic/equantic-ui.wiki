@@ -179,6 +179,8 @@ return new AdaptiveNode(
 
 #### Dieselben Ziele für jede Fensterbreite
 
+*Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
+
 Die Leiste und die Schiene sind dieselben Ziele für zwei Fensterbreiten: Geben Sie beiden eine
 `NavItem`-Liste innerhalb eines `AdaptiveNode`, wie oben, und die Shell folgt dem Fenster, die Leiste
 unten auf einem Telefon und die Schiene am Anfangsrand eines Tablets, ohne Listener und ohne zweiten
@@ -187,21 +189,19 @@ beiden ein `Drawer`. Titel, Anfangsplatz und Aktionen der App-Leiste sowie das I
 Knoten Ihrer Wahl, keine Strings und keine Glyphen des Katalogs ([Die Navigation nimmt deinen
 eigenen Inhalt](FieldsAndStyles-de#die-navigation-nimmt-deinen-eigenen-inhalt)).
 
-*Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
-
 #### Wo die Ziele der Schiene sitzen
+
+*Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
 
 Die Ziele der Schiene sitzen dort, wo ihr `Alignment` es sagt: standardmäßig oben, wo Material sie
 hinsetzt, oder in der Mitte unter einem Header.
 
-*Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
-
 #### ListDetail: eine Liste neben einem Detail
+
+*Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
 `ListDetail` ist die dritte Form und die erste Komponente im Katalog, die selbst ADAPTIV ist: eine
 Liste neben einem Detail auf einem breiten Fenster, ein Bereich auf einmal auf einem Telefon.
-
-*Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
 Die Anwendung besitzt die DATEN: einen Builder für die Liste und einen für das Detail, sobald etwas
 gewählt ist. Die Komponente besitzt die REGEL, und das ist der Teil, den jede Anwendung gerade erneut
@@ -310,13 +310,13 @@ eine Folge einzelner Tab-Stopps, kein einziger Stopp mit ↑/↓ und Leertaste. 
 
 #### Die Höhe einer Zeile und ihr Trenner
 
+*Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
+
 Eine Zeile ist 52, 68 oder 88 hoch für eine, zwei und drei Zeilen (`subtitleLines: 2` verlangt die
 dritte, damit ein Einstellungs-Untertitel einen zweiten Satz fassen kann), und die `List` rückt jeden
 Trenner bis dorthin ein, wo die Zeile darüber ihren Text beginnt, damit die Haarlinie nie ein Icon
 schneidet. Sie liest das aus dem Platz: Ein `Icon` trägt seine Größe und ein `Avatar` seine Stufe, und
 nur ein Platz, den die App selbst gebaut hat, gibt eine `LeadingWidth` an.
-
-*Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
 
 ### Berührung
 

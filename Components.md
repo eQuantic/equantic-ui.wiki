@@ -174,6 +174,8 @@ return new AdaptiveNode(
 
 #### One set of destinations for every window width
 
+*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
+
 The bar and the rail are the same destinations for two window widths: hand one `NavItem` list to
 both inside an `AdaptiveNode`, as above, and the shell follows the window, the bar along the bottom of a
 phone and the rail down the leading edge of a tablet, with no listener and no second state. The bar takes 3 to
@@ -181,21 +183,19 @@ phone and the rail down the leading edge of a tablet, with no listener and no se
 title, leading slot and actions, and a destination's icon, are nodes of your own, not strings or
 catalog glyphs ([Navigation takes your own content](FieldsAndStyles#navigation-takes-your-own-content)).
 
-*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
-
 #### Where the rail's destinations sit
+
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
 
 The rail's destinations sit where its `Alignment` says: at the top by default, where Material puts
 them, or in the centre under a header.
 
-*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
-
 #### ListDetail: a list beside a detail
+
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
 `ListDetail` is the third shape, and the first component in the catalog that is itself ADAPTIVE: a
 list beside a detail on a wide window, one pane at a time on a phone.
-
-*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
 The app owns the DATA: a builder for the list, and one for the detail once something is chosen. The
 component owns the RULE, which is the part every app was about to write again, and would have
@@ -300,13 +300,13 @@ navigation destination, and not `aria-selected` in a `listbox`, which would need
 
 #### A row's height and its divider
 
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
+
 A row is 52, 68 or 88 tall for one, two and three lines (`subtitleLines: 2` asks for the third, so
 a settings subtitle can take a second sentence), and the `List` insets each divider to where the row
 above starts its text, so a hairline never cuts across an icon. It reads that from the slot: an
 `Icon` carries its size and an `Avatar` its tier, and only a slot the app built itself states a
 `LeadingWidth`.
-
-*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
 
 ### Touch
 

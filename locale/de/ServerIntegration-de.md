@@ -98,8 +98,8 @@ options.WithSsr(false);      // Ausschalten
 
 *Seit **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
 
-Der helle oder dunkle Modus, in dem der **Server** rendert, und das ist, was der Browser malt, bevor
-irgendein JavaScript läuft. `Light`, sofern nicht gesetzt.
+Der helle oder dunkle Modus, in dem eine Seite ausgeliefert wird, und das ist, was der Browser malt,
+bevor irgendein JavaScript läuft. Ohne ihn zu setzen, folgt die Seite dem System der Person.
 
 ```csharp
 options.UseInitialThemeMode(ThemeMode.Dark);
@@ -113,8 +113,37 @@ sondern **es dem Server sagen**. Sich in `localStorage` zu erinnern funktioniert
 Server sieht kein Wort davon, also käme die Seite im Vorgabemodus an und würde bei der Hydration
 korrigiert, und das ist das Aufblitzen, das dies entfernt.
 
-Ein nicht erkannter Cookie-Wert wird ignoriert statt geglaubt: er ist vom Nutzer gelieferter Text, und
-diese Frage hat genau zwei Antworten.
+Ein nicht erkannter Cookie-Wert wird ignoriert statt geglaubt: er ist vom Nutzer gelieferter Text.
+
+### Ein Modus je Anfrage
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+
+Eine App, die den Modus an einem eigenen Ort hält, im Profil der angemeldeten Person oder in einem
+Header, beantwortet ihn je Anfrage, und null folgt dem System:
+
+```csharp
+options.UseInitialThemeMode(http => http.User.FindFirst("theme")?.Value switch
+{
+    "dark" => ThemeMode.Dark,
+    "light" => ThemeMode.Light,
+    _ => null,
+});
+```
+
+Die Farben der Seite und ihre Komponenten lesen diese eine Antwort: Eine Komponente, die
+[den Modus zeigt](DesignSystem-de#eine-komponente-zeigt-den-modus), liest sie als `context.AppMode`.
+
+Ein Besucher, der den Modus an sein System zurückgibt (`Apply(null)`), wird im Cookie als `system` gemerkt, und das
+gewinnt gegen diese Antwort, wie es ein gewählter Modus tut.
+
+**Einen Modus auf dem Server anzuwenden tut nichts.** Eine Komponente, die einen Umschalter anbietet,
+nimmt `IThemeController` über ihren Konstruktor und bekommt auch auf dem Server einen, wo `Apply`
+wirkungslos ist: Es gibt keine Seite auf einem Bildschirm, die umzuschalten wäre, und der Controller ist
+ein **Singleton**, also ginge ein darin gehaltener Modus an den nächsten Besucher. Der Modus einer Anfrage
+hat eine einzige Quelle, das Cookie des Besuchers und danach `UseInitialThemeMode`, und eine Komponente
+liest ihn aus ihrem Kontext. Im Browser setzt der Controller das `color-scheme` der Seite, schreibt das
+Cookie, und der Umschalter wird neu gebaut, wo immer er steht.
 
 ### Das Theme-Cookie ist konfigurierbar, auch aus
 
@@ -141,26 +170,6 @@ sie nur nicht, also beginnt jeder Besuch bei `UseInitialThemeMode` oder beim Bet
 Beachte die Grenze: dies ist ein Schalter zur **Build-Zeit**. Eine App, die in dem Moment zu speichern
 beginnen will, in dem ein Besucher ein Banner annimmt, braucht ihre eigene Hand am Schreiben: das
 Framework bietet noch keinen Einwilligungs-Haken zur Laufzeit.
-
-Dies existiert, damit nichts raten muss. Eine Komponente, die eine Theme-Umschaltung anbietet, löst
-`IThemeController` auf; im Browser ist das der Controller, der `data-theme` stempelt, aber während des
-SSR gibt es keinen Browser, und eine Komponente, die nichts auflöst, müsste einen Modus annehmen, eine
-Annahme, die über das Markup entscheidet, das der Leser zuerst sieht, also bedeutet falsch zu raten,
-dass die erste Malung das falsche Theme ist und die Hydration es vor ihm korrigiert.
-
-> **Was die Umschaltung LIEST, zählt so viel wie das, was sie schreibt.** Eine Umschaltung fragt den
-> Controller nach dem aktuellen Modus und wendet den anderen an, also wendet ein Controller, der den
-> falschen Modus meldet, den Modus an, in dem die Seite schon ist: der erste Klick tut nichts und der
-> Besucher klickt zweimal. Der Controller des Browsers liest daher in dieser Reihenfolge: seinen
-> eigenen Inline-Stil (eine lebende Wahl), dann das **berechnete** `color-scheme` (so kommt ein vom
-> Server deklarierter Modus an, als Stylesheet-Regel, die nie in `element.style` erscheint), dann das
-> Betriebssystem. *Seit **0.2.0-preview.12***
-
-Einen Modus auf dem Server anzuwenden ist absichtlich wirkungslos, und der Modus wird **je Anfrage**
-gelesen statt festgehalten: der Controller ist ein **Singleton**, also würde ein festgehaltener Wert
-die Wahl eines Besuchers der ersten Malung des nächsten übergeben.
-Eine App, die Gedächtnis je Anfrage will (ein Cookie, einen Header), registriert ihren eigenen
-`IThemeController`, und dieser ist mit `TryAdd` registriert, also gewinnt deiner.
 
 Einzelne Seiten können sich herausnehmen:
 

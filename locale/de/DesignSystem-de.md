@@ -365,6 +365,19 @@ Was jedes Ziel mit einer Skala macht:
 
 Kein Member nimmt ein `Space`: `EdgeInsets`, die Abstände und die inneren Abstände der Komponenten sind Zahlen, und `Space.S4` ist die Konstante 16. Eine Skala deklariert also ihre Variablen und beantwortet `Resolve`, wo man sie fragt, und nichts, was ein Bildschirm zeichnet, bewegt sich mit ihr.
 
+### Die Bewegung eines Themes
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record MotionRoles" src="src/eQuantic.UI.Primitives" -->
+
+Eine Designsprache gibt ihren Bewegungen eine Zeit, und ein Theme sagt, welche. `IAppTheme.MotionRoles` ist ein Record mit einer `MotionSpec` für jede Rolle, die ein Theme angeben kann, und `Flight` ist die eines Elements, das zwischen zwei Bildschirmen fliegt (ein [`Hero`](WriteOnceComponents-de#ein-element-das-zwischen-zwei-bildschirmen-fliegt-hero)): standardmäßig 300 ms auf der Standardkurve, und 500 ms in `MaterialTheme`.
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(
+    PhotonTheme.Instance.With(motion: new MotionRoles { Flight = new MotionSpec(400, Curve.Decelerate) })));
+```
+
+`With(motion:)` legt den Record über das Theme, das es umschließt, für die ganze App oder für einen Teilbaum unter einem `Theme`. Ein Hero mit einem eigenen `motion:` behält es.
+
 ### Die eigenen Records eines Themes
 
 *Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ThemeValues" src="src/eQuantic.UI.Primitives" -->

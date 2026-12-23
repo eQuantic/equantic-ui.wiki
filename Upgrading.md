@@ -17,6 +17,7 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **A picture flies from a list to the page it opens:** wrap both in a `Hero` with the same tag, and a page navigation or any build that swaps two screens flies it, on the web and on Photon. The theme says how long a flight takes, and a Hero takes a path, what flies and what stands in its place ([An element that flies between two screens](WriteOnceComponents#an-element-that-flies-between-two-screens-hero)). (#1561)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -44,6 +45,14 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### `Hero` is in scope in every file
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Hero" src="src/eQuantic.UI.Primitives" -->
+
+`UI.Hero(tag, child, …)` joins the factories every file has in scope, so an app that declares its own `Hero` component
+meets an ambiguity (CS0121) where it calls one after upgrading: rename the app's component, or call it as
+`MyApp.Hero(...)`. `IVisualNodeVisitor` gains a member for the new node; an app that implements the visitor adds it. (#1561)
 
 ---
 

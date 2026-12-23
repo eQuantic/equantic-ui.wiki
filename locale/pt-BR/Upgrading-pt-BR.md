@@ -17,6 +17,7 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **Uma imagem voa de uma lista para a página que ela abre:** envolva as duas num `Hero` com a mesma tag, e uma navegação de página ou qualquer build que troca duas telas a faz voar, na web e no Photon. O tema diz quanto dura um voo, e um Hero recebe um caminho, o que voa e o que fica no seu lugar ([Um elemento que voa entre duas telas](WriteOnceComponents-pt-BR#um-elemento-que-voa-entre-duas-telas-hero)). (#1561)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -44,6 +45,15 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### `Hero` está em escopo em todo arquivo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Hero" src="src/eQuantic.UI.Primitives" -->
+
+`UI.Hero(tag, child, …)` junta-se às factories que todo arquivo tem em escopo, então um app que declara o seu próprio
+componente `Hero` encontra uma ambiguidade (CS0121) onde o chama depois de atualizar: renomeie o componente do app, ou
+chame-o como `MyApp.Hero(...)`. `IVisualNodeVisitor` ganha um membro para o novo nó; um app que implementa o visitor o
+adiciona. (#1561)
 
 ---
 

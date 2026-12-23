@@ -354,6 +354,19 @@ What each target does with a scale:
 
 No member takes a `Space`: `EdgeInsets`, the gaps and the components' paddings are numbers, and `Space.S4` is the constant 16. So a scale declares its variables and answers `Resolve` where it is asked, and nothing a screen draws moves with it.
 
+### A theme's motion
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record MotionRoles" src="src/eQuantic.UI.Primitives" -->
+
+A design language times its movements, and a theme says how. `IAppTheme.MotionRoles` is a record with a `MotionSpec` for each role a theme can state, and `Flight` is the one of an element that flies between two screens (a [`Hero`](WriteOnceComponents#an-element-that-flies-between-two-screens-hero)): 300 ms on the standard curve by default, and 500 ms in `MaterialTheme`.
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(
+    PhotonTheme.Instance.With(motion: new MotionRoles { Flight = new MotionSpec(400, Curve.Decelerate) })));
+```
+
+`With(motion:)` lays the record over the theme it wraps, for the whole app or for a subtree under a `Theme`. A Hero with a `motion:` of its own keeps it.
+
 ### A theme's own records
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ThemeValues" src="src/eQuantic.UI.Primitives" -->

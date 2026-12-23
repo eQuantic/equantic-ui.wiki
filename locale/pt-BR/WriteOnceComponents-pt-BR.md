@@ -32,7 +32,8 @@ Conteúdo: `Text` (papéis de tipo), `TextEntry`, `Icon` (curado + glifo de qual
 [`Mermaid`](Mermaid-pt-BR) (diagramas desenhados por ele).
 Interação e movimento: `Pressable` (contrato de alvo ≥48dp sob um dedo, 24dp sob um ponteiro), `Link` (âncoras reais no web, a costura
 de navegação do host no nativo), `DragDismiss` (o gesto da folha), `LoopMotion`, `Presence`
-(movimento de entrada/saída), `AnimatedBuilder` (um filho construído a partir de um valor que se move).
+(movimento de entrada/saída), `AnimatedBuilder` (um filho construído a partir de um valor que se move),
+`Hero` (um elemento que voa entre duas telas).
 Mais os tipos de valor (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` em
 pares claro/escuro, `StyleDiff`, `Transform2D`) e o modelo de componente (`StatelessComponent`,
 `StatefulComponent` + `SetState`, `ComponentContext` sem modo).
@@ -174,6 +175,47 @@ Com o Reduzir Movimento ligado, um loop desenha o filho sem deslocar, sem escala
 O Photon lê o valor do loop da `CurveSimulation` que um `AnimatedBuilder` executa, no tempo do quadro. A web o transforma em keyframes CSS que o navegador executa fora da thread principal, com os próprios pontos de controle da curva como `cubic-bezier()`, a fase como um atraso negativo e `Reverse` como `alternate`, então os dois alvos desenham a mesma curva. Loops desenhados na mesma passada começam juntos na web, e um adicionado depois começa o seu próprio relógio lá, como qualquer animação CSS, enquanto o Photon executa todos os loops num só relógio.
 
 É o que o Flutter monta com `ScaleTransition` e `FadeTransition` sobre um `AnimationController` que se repete, com um `Interval` para o escalonamento, e não há controller a criar nem a descartar.
+
+### Um elemento que voa entre duas telas: `Hero`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Hero" src="src/eQuantic.UI.Primitives" -->
+
+Uma fotografia pressionada numa lista abre uma página cujo cabeçalho é a mesma fotografia. Envolva as duas num `Hero` com a mesma tag, e a imagem voa da caixa de onde saiu para a caixa aonde chega, acima de tudo o que está na tela:
+
+```csharp
+// a lista, em /gallery
+Link($"/gallery/{piece.Id}", Hero($"photo-{piece.Id}", Thumbnail(piece)))
+
+// a página que ela abre, em /gallery/7
+Hero($"photo-{piece.Id}", Photograph(piece), path: FlightPath.Arc)
+```
+
+As duas telas não precisam se conhecer. Uma navegação de página no navegador faz o voo, para a frente e para trás, e o mesmo faz qualquer build que mostre outra tela no lugar desta, na web e no Photon. A tag é um texto seu, um Hero por tela para cada tag. Uma tag de um lado só não voa, e dois Heroes de uma tela com a mesma tag também não, com um aviso em desenvolvimento que diz qual é a tag.
+
+- `motion:` é a duração e a curva de um voo até este Hero. Sem ela, vale a do tema: [`IAppTheme.MotionRoles`](DesignSystem-pt-BR#o-movimento-de-um-tema).
+- `path:` é o caminho da caixa. `FlightPath.Straight` é o padrão e `FlightPath.Arc` é o arco do Material. Escreva o seu com `new FlightPath((begin, end, t) => …)`, que responde um `Rect` e roda no navegador como o C# que você escreveu.
+- `shuttle:` constrói o que voa, a cada frame. Ele recebe o `Progress`, o `Size` da caixa em voo e as duas imagens, `From` e `To`. Sem ele, voa a imagem do Hero que chega, escalada por igual nos dois eixos para cobrir a caixa e cortada nas bordas.
+- `placeholder:` constrói o que fica no lugar do Hero até o voo pousar. Ele recebe o `Size` desse lugar e a imagem do filho. Sem ele, o espaço fica vazio.
+
+Uma transição cruzada, sobre um fundo discreto:
+
+```csharp
+Hero(tag, Photograph(piece),
+    shuttle: flight => Stack(width: SizeValue.Fill, height: SizeValue.Fill, children: [
+        Positioned(flight.From, top: 0, end: 0, bottom: 0, start: 0),
+        Positioned(Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fill, Opacity = (float)flight.Progress },
+            flight.To), top: 0, end: 0, bottom: 0, start: 0),
+    ]),
+    placeholder: _ => Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fill, Background = context.Theme.SurfaceSubtle }))
+```
+
+Durante o voo, o filho que chega continua onde está, com o seu estado, o seu tamanho, o seu lugar na ordem de leitura e os seus toques: só a imagem está fora. Uma página que rola ou se move leva o voo junto, já que o destino é lido a cada frame. Uma nova navegação no meio do voo faz a imagem voltar de onde está, então um voltar pressionado logo em seguida a traz de volta sem salto. Um Hero dentro de outro voa na imagem do de fora, e sozinho quando o de fora não tem par.
+
+Um Hero que fica na mesma posição da árvore é o mesmo Hero, e não voa aonde quer que a sua caixa vá. Quando um componente mostra uma tela ou a outra no mesmo lugar, dê uma `key` a cada tela.
+
+Com Reduzir Movimento ligado nada voa: o Hero que chega aparece aos poucos no seu lugar, e nenhum dos dois builders é chamado. Um builder que lança é relatado como qualquer componente que falha, e a imagem voa sem ele.
+
+É o `Hero` do Flutter, com `path` para `createRectTween`, `shuttle` para `flightShuttleBuilder` e `placeholder` para `placeholderBuilder`. O Flutter voa entre duas rotas do seu `Navigator`. Aqui não há navigator a consultar: qualquer build que troca duas telas voa.
 
 ### Dispor filhos com o seu próprio layout: `CustomMultiChildLayout` e `CustomSingleChildLayout`
 

@@ -365,6 +365,19 @@ Ce que chaque cible fait d'une échelle :
 
 Aucun membre ne prend un `Space` : `EdgeInsets`, les écarts et les espacements internes des composants sont des nombres, et `Space.S4` est la constante 16. Une échelle déclare donc ses variables et répond à `Resolve` où on le lui demande, et rien de ce qu'un écran dessine ne bouge avec elle.
 
+### Le mouvement d'un thème
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record MotionRoles" src="src/eQuantic.UI.Primitives" -->
+
+Un langage de design fixe la durée de ses mouvements, et un thème la dit. `IAppTheme.MotionRoles` est un record avec un `MotionSpec` pour chaque rôle qu'un thème peut déclarer, et `Flight` est celui d'un élément qui vole entre deux écrans (un [`Hero`](WriteOnceComponents-fr#un-élément-qui-vole-entre-deux-écrans--hero)) : 300 ms sur la courbe standard par défaut, et 500 ms dans `MaterialTheme`.
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(
+    PhotonTheme.Instance.With(motion: new MotionRoles { Flight = new MotionSpec(400, Curve.Decelerate) })));
+```
+
+`With(motion:)` pose le record sur le thème qu'il enveloppe, pour toute l'app ou pour un sous-arbre sous un `Theme`. Un Hero avec son propre `motion:` le garde.
+
 ### Les records propres d'un thème
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ThemeValues" src="src/eQuantic.UI.Primitives" -->

@@ -22,7 +22,7 @@ The core promise of eQuantic.UI's multi-target story: **components are authored 
 
 Structure: `Box` (+`BoxStyle`: paint, opacity, transform, aspect-ratio, hover/focus diffs), `Row`/`Column` (gap-owned flex + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, the CSS Grid twin), `Stack`/`Positioned` (z-order + `Layer`), `AdaptiveNode` (window size classes, zero listeners), `LayoutBuilder` (a child built against its own box), `CustomMultiChildLayout`/`CustomSingleChildLayout` (your own layout, written in C#), `ScrollView` (+`Pinned`), `Overlay` (viewport layer, `Modal` flag), `Anchored` (floating panels: placements, outside-tap scrim, `MatchAnchorWidth`, `OpenOnHover`).
 Content: `Text` (type roles), `TextEntry`, `Icon` (curated + any pack glyph), `Image`, `Spinner`, [`Markdown`](Markdown) (a document rendered as the design system), [`Mermaid`](Mermaid) (diagrams drawn by it).
-Interaction & motion: `Pressable` (≥48dp hit contract under a finger, 24dp under a pointer), `Link` (real anchors on web, the host navigation seam on native), `DragDismiss` (the sheet gesture), `LoopMotion`, `Presence` (enter/exit motion), `AnimatedBuilder` (a child built from a value that moves).
+Interaction & motion: `Pressable` (≥48dp hit contract under a finger, 24dp under a pointer), `Link` (real anchors on web, the host navigation seam on native), `DragDismiss` (the sheet gesture), `LoopMotion`, `Presence` (enter/exit motion), `AnimatedBuilder` (a child built from a value that moves), `Hero` (an element that flies between two screens).
 Plus value types (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` light/dark pairs, `StyleDiff`, `Transform2D`) and the component model (`StatelessComponent`, `StatefulComponent` + `SetState`, mode-free `ComponentContext`).
 
 **Styling has no CSS plane.** See the atomic style engine in [DesignSystem](DesignSystem): every style declaration becomes one deduplicated atomic class, byte-identical between SSR (C#) and hydration (TS).
@@ -157,6 +157,47 @@ With Reduce Motion on, a loop draws its child unmoved, unscaled and opaque, or n
 Photon reads the loop's value from the `CurveSimulation` an `AnimatedBuilder` runs, at the frame's time. The web lowers it to CSS keyframes that the browser runs off the main thread, with the curve's own control points as `cubic-bezier()`, the phase as a negative delay and `Reverse` as `alternate`, so both targets draw the same curve. Loops drawn in one pass start together on the web, and one added later starts its own clock there, as any CSS animation does, while Photon runs every loop on one clock.
 
 It is what Flutter builds from `ScaleTransition` and `FadeTransition` on a repeating `AnimationController`, with an `Interval` for a stagger, and there is no controller to create or dispose.
+
+### An element that flies between two screens: `Hero`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Hero" src="src/eQuantic.UI.Primitives" -->
+
+A photograph pressed in a list opens a page whose header is the same photograph. Wrap both in a `Hero` with the same tag, and the picture flies from the box it left to the box it arrives at, above everything else on the screen:
+
+```csharp
+// the list, at /gallery
+Link($"/gallery/{piece.Id}", Hero($"photo-{piece.Id}", Thumbnail(piece)))
+
+// the page it opens, at /gallery/7
+Hero($"photo-{piece.Id}", Photograph(piece), path: FlightPath.Arc)
+```
+
+The two screens need not know each other. A page navigation in the browser flies it, forward and back, and so does any build that shows another screen in the place of this one, on the web and on Photon. A tag is a text of your own, one Hero to a screen for each tag. A tag on one side only does not fly, and two Heroes of one screen with the same tag do not fly either, with a notice in development that names the tag.
+
+- `motion:` is the duration and the curve of a flight to this Hero. With none it is the theme's: [`IAppTheme.MotionRoles`](DesignSystem#a-themes-motion).
+- `path:` is the way the box goes. `FlightPath.Straight` is the default and `FlightPath.Arc` is Material's arc. Write your own with `new FlightPath((begin, end, t) => …)`, which answers a `Rect` and runs in the browser as the C# you wrote.
+- `shuttle:` builds what flies, at each frame. It is handed the `Progress`, the `Size` of the box in flight and the two pictures, `From` and `To`. With none, the arriving Hero's picture flies, scaled the same on both axes to cover the box and cut at its edges.
+- `placeholder:` builds what stands in the Hero's place until the flight lands. It is handed the `Size` of that place and the picture of the child. With none, the room is empty.
+
+A crossfade, over a quiet ground:
+
+```csharp
+Hero(tag, Photograph(piece),
+    shuttle: flight => Stack(width: SizeValue.Fill, height: SizeValue.Fill, children: [
+        Positioned(flight.From, top: 0, end: 0, bottom: 0, start: 0),
+        Positioned(Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fill, Opacity = (float)flight.Progress },
+            flight.To), top: 0, end: 0, bottom: 0, start: 0),
+    ]),
+    placeholder: _ => Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fill, Background = context.Theme.SurfaceSubtle }))
+```
+
+During a flight the arriving child stays where it is, with its state, its size, its place in the reading order and its presses: only its picture is away. A page that scrolls or moves takes the flight with it, since the destination is read at every frame. A new navigation in the middle of a flight turns the picture from where it is, so a back pressed at once brings it home without a jump. A Hero inside another flies in the picture of the outer one, and on its own when the outer one has no match.
+
+A Hero that stays at the same position in the tree is the same Hero, and does not fly wherever its box goes. When one component shows either screen at the same place, give each screen a `key`.
+
+With Reduce Motion on nothing flies: the arriving Hero fades in at its place, and neither builder is called. A builder that throws is reported as any component that fails, and the picture flies without it.
+
+It is Flutter's `Hero`, with `path` for `createRectTween`, `shuttle` for `flightShuttleBuilder` and `placeholder` for `placeholderBuilder`. Flutter flies between two routes of its `Navigator`. Here there is no navigator to ask: any build that swaps two screens flies.
 
 ### Laying out children with your own layout: `CustomMultiChildLayout` and `CustomSingleChildLayout`
 

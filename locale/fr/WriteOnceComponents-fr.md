@@ -22,7 +22,7 @@ La promesse centrale du récit multi-cible d'eQuantic.UI : **les composants sont
 
 Structure : `Box` (+`BoxStyle` : peinture, opacité, transform, aspect-ratio, diffs hover/focus), `Row`/`Column` (flex dont le gap est propriétaire + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, le jumeau de CSS Grid), `Stack`/`Positioned` (ordre z + `Layer`), `AdaptiveNode` (classes de taille de fenêtre, zéro listener), `LayoutBuilder` (un enfant construit contre sa propre boîte), `CustomMultiChildLayout`/`CustomSingleChildLayout` (votre propre disposition, écrite en C#), `ScrollView` (+`Pinned`), `Overlay` (couche du viewport, drapeau `Modal`), `Anchored` (panneaux flottants : placements, scrim au tap extérieur, `MatchAnchorWidth`, `OpenOnHover`).
 Contenu : `Text` (rôles typographiques), `TextEntry`, `Icon` (glyphes curés + n'importe quel glyphe d'un pack), `Image`, `Spinner`, [`Markdown`](Markdown-fr) (un document rendu comme le design system), [`Mermaid`](Mermaid-fr) (des diagrammes qu'il dessine lui-même).
-Interaction et mouvement : `Pressable` (contrat de zone tactile ≥48dp sous un doigt, 24dp sous un pointeur), `Link` (de vraies ancres sur le web, la couture de navigation de l'hôte en natif), `DragDismiss` (le geste de la feuille), `LoopMotion`, `Presence` (mouvement d'entrée/sortie), `AnimatedBuilder` (un enfant construit à partir d'une valeur qui bouge).
+Interaction et mouvement : `Pressable` (contrat de zone tactile ≥48dp sous un doigt, 24dp sous un pointeur), `Link` (de vraies ancres sur le web, la couture de navigation de l'hôte en natif), `DragDismiss` (le geste de la feuille), `LoopMotion`, `Presence` (mouvement d'entrée/sortie), `AnimatedBuilder` (un enfant construit à partir d'une valeur qui bouge), `Hero` (un élément qui vole entre deux écrans).
 Plus les types valeur (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` en paires clair/sombre, `StyleDiff`, `Transform2D`) et le modèle de composants (`StatelessComponent`, `StatefulComponent` + `SetState`, `ComponentContext` sans modes).
 
 **Les styles n'ont pas de plan CSS.** Voir le moteur de styles atomique dans [DesignSystem](DesignSystem-fr) : chaque déclaration de style devient une classe atomique dédupliquée, identique octet pour octet entre le SSR (C#) et l'hydratation (TS).
@@ -158,6 +158,47 @@ Avec Réduire les animations activé, une boucle dessine son enfant sans le déc
 Photon lit la valeur de la boucle dans la `CurveSimulation` qu'exécute un `AnimatedBuilder`, au temps de l'image. Le web la traduit en keyframes CSS que le navigateur exécute hors du thread principal, avec les points de contrôle de la courbe en `cubic-bezier()`, la phase en délai négatif et `Reverse` en `alternate`, si bien que les deux cibles dessinent la même courbe. Les boucles dessinées dans une même passe démarrent ensemble sur le web, et une boucle ajoutée plus tard y démarre sa propre horloge, comme toute animation CSS, tandis que Photon fait tourner toutes les boucles sur une seule horloge.
 
 C'est ce que Flutter construit avec `ScaleTransition` et `FadeTransition` sur un `AnimationController` qui se répète, avec un `Interval` pour le décalage, et il n'y a aucun controller à créer ni à libérer.
+
+### Un élément qui vole entre deux écrans : `Hero`
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Hero" src="src/eQuantic.UI.Primitives" -->
+
+Une photographie pressée dans une liste ouvre une page dont l'en-tête est la même photographie. Enveloppez les deux dans un `Hero` avec la même étiquette, et l'image vole de la boîte qu'elle a quittée à la boîte où elle arrive, au-dessus de tout le reste de l'écran :
+
+```csharp
+// la liste, à /gallery
+Link($"/gallery/{piece.Id}", Hero($"photo-{piece.Id}", Thumbnail(piece)))
+
+// la page qu'elle ouvre, à /gallery/7
+Hero($"photo-{piece.Id}", Photograph(piece), path: FlightPath.Arc)
+```
+
+Les deux écrans n'ont pas à se connaître. Une navigation de page dans le navigateur la fait voler, en avant et en arrière, et il en va de même de tout build qui montre un autre écran à la place de celui-ci, sur le web et sur Photon. L'étiquette est un texte à vous, un seul Hero par écran pour chaque étiquette. Une étiquette présente d'un seul côté ne vole pas, et deux Heroes d'un écran avec la même étiquette non plus, avec un avis en développement qui nomme l'étiquette.
+
+- `motion:` est la durée et la courbe d'un vol vers ce Hero. Sans elle, c'est celle du thème : [`IAppTheme.MotionRoles`](DesignSystem-fr#le-mouvement-dun-thème).
+- `path:` est le chemin de la boîte. `FlightPath.Straight` est la valeur par défaut et `FlightPath.Arc` est l'arc de Material. Écrivez le vôtre avec `new FlightPath((begin, end, t) => …)`, qui répond un `Rect` et s'exécute dans le navigateur comme le C# que vous avez écrit.
+- `shuttle:` construit ce qui vole, à chaque image. Il reçoit le `Progress`, le `Size` de la boîte en vol et les deux images, `From` et `To`. Sans lui, c'est l'image du Hero qui arrive qui vole, mise à la même échelle sur les deux axes pour couvrir la boîte et coupée à ses bords.
+- `placeholder:` construit ce qui tient la place du Hero jusqu'à l'atterrissage. Il reçoit le `Size` de cette place et l'image de l'enfant. Sans lui, l'espace reste vide.
+
+Un fondu enchaîné, sur un fond discret :
+
+```csharp
+Hero(tag, Photograph(piece),
+    shuttle: flight => Stack(width: SizeValue.Fill, height: SizeValue.Fill, children: [
+        Positioned(flight.From, top: 0, end: 0, bottom: 0, start: 0),
+        Positioned(Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fill, Opacity = (float)flight.Progress },
+            flight.To), top: 0, end: 0, bottom: 0, start: 0),
+    ]),
+    placeholder: _ => Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fill, Background = context.Theme.SurfaceSubtle }))
+```
+
+Pendant un vol, l'enfant qui arrive reste où il est, avec son état, sa taille, sa place dans l'ordre de lecture et ses pressions : seule son image est ailleurs. Une page qui défile ou qui bouge emmène le vol avec elle, puisque la destination est lue à chaque image. Une nouvelle navigation au milieu d'un vol fait repartir l'image d'où elle est, donc un retour pressé aussitôt la ramène sans saut. Un Hero dans un autre vole dans l'image de celui qui l'entoure, et seul quand celui-ci n'a pas de correspondant.
+
+Un Hero qui reste à la même position de l'arbre est le même Hero, et ne vole pas où que sa boîte aille. Quand un composant montre l'un ou l'autre écran à la même place, donnez une `key` à chaque écran.
+
+Avec Réduire les animations activé, rien ne vole : le Hero qui arrive apparaît en fondu à sa place, et aucun des deux builders n'est appelé. Un builder qui lève une exception est signalé comme tout composant qui échoue, et l'image vole sans lui.
+
+C'est le `Hero` de Flutter, avec `path` pour `createRectTween`, `shuttle` pour `flightShuttleBuilder` et `placeholder` pour `placeholderBuilder`. Flutter vole entre deux routes de son `Navigator`. Ici il n'y a pas de navigator à interroger : tout build qui échange deux écrans vole.
 
 ### Disposer des enfants avec votre propre disposition : `CustomMultiChildLayout` et `CustomSingleChildLayout`
 

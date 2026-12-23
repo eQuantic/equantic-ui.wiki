@@ -362,6 +362,19 @@ Lo que hace cada destino con una escala:
 
 Ningún miembro toma un `Space`: `EdgeInsets`, los espacios entre elementos y los espaciados internos de los componentes son números, y `Space.S4` es la constante 16. Así que una escala declara sus variables y responde a `Resolve` donde se le pregunta, y nada de lo que dibuja una pantalla se mueve con ella.
 
+### El movimiento de un tema
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record MotionRoles" src="src/eQuantic.UI.Primitives" -->
+
+Un lenguaje de diseño fija el tiempo de sus movimientos, y un tema dice cuál es. `IAppTheme.MotionRoles` es un record con un `MotionSpec` para cada papel que un tema puede declarar, y `Flight` es el de un elemento que vuela entre dos pantallas (un [`Hero`](WriteOnceComponents-es#un-elemento-que-vuela-entre-dos-pantallas-hero)): 300 ms en la curva estándar por defecto, y 500 ms en `MaterialTheme`.
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(
+    PhotonTheme.Instance.With(motion: new MotionRoles { Flight = new MotionSpec(400, Curve.Decelerate) })));
+```
+
+`With(motion:)` pone el record sobre el tema que envuelve, para toda la app o para un subárbol bajo un `Theme`. Un Hero con su propio `motion:` lo conserva.
+
 ### Los records propios de un tema
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ThemeValues" src="src/eQuantic.UI.Primitives" -->

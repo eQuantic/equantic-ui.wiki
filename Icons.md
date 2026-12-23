@@ -51,6 +51,8 @@ name: there is no lookup to lose.
 
 ## Pack glyphs, write-once
 
+*Since **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="MaterialSymbols" -->
+
 An icon package is a **catalog of `IconGlyph`**: target-neutral path data, so the same entry serves
 the web realizer as inline SVG and the native atlas as glyph geometry. Draw one with `Icon`:
 
@@ -70,8 +72,6 @@ without the icon contract, and a `height:` argument frees the box from the squar
 two Material Symbols glyphs emits a 627-byte module, out of a catalog whose source is ~8 MB. Pack
 size is a build-time cost, not a download.
 
-*Since **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="MaterialSymbols" -->
-
 ### A note on Material Symbols
 
 Google ships Material Symbols as a variable **font** with `FILL`, `wght`, `GRAD` and `opsz` axes,
@@ -85,6 +85,8 @@ It is also the heaviest pack the framework publishes (~13 MB of assembly against
 a trimmed app does not carry that weight. See below.
 
 ## A pack ships the glyphs your app names
+
+*Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="public static IconGlyph AArrowDown => new(" src="src/eQuantic.UI.Lucide" -->
 
 A published app carries the icons it USES, not the pack it referenced. Measured on the biggest one:
 the pack assembly goes from **14,558,720 bytes to 7,680**, and a publish that carried it from
@@ -108,8 +110,6 @@ public static IconGlyph Camera => new("camera", "M14.5 4h-5L7 7", …);
 ships whole, so "choose a smaller pack" is the advice for an untrimmed publish. With it, pack size
 stops being a reason to choose one set over another — pick the icons that look right.
 
-*Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="public static IconGlyph AArrowDown => new(" src="src/eQuantic.UI.Lucide" -->
-
 ## Artwork from a `.svg` file
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class Drawing" src="src/eQuantic.UI.Primitives" -->
@@ -132,19 +132,6 @@ compile error when it is wrong, and `Drawing("mark.svg")` is a blank space at ru
 One number keeps the **artwork's own aspect** (an icon defaults to a square because that is what an
 icon is; a squashed logo is a wrong logo). Give both to letterbox or stretch deliberately.
 
-**At the width of its column.** The width is a `SizeValue`, so `SizeValue.Fill` takes the width
-the parent offers and the artwork's aspect decides the height: a map in a responsive column, which
-no number says for every window. The web writes `width: 100%` and `aspect-ratio`; Photon resolves
-the width as it resolves a canvas's and paints at the box it laid out. A height you give still wins.
-A fill on a width the parent sizes from its own content has nothing to fill and is zero wide, as a
-canvas is, and a drawing refuses `SizeValue.Hug`, since it has no content to hug.
-
-```csharp
-column.Add(new Drawing(Vectors.Mark, SizeValue.Fill, label: "eQuantic"));
-```
-
-*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public Drawing(VectorDrawing artwork, SizeValue width" src="src/eQuantic.UI.Primitives" -->
-
 **Tinting.** A shape the file left as `currentColor` is the artwork asking to be tinted, so pass
 `tint:` and it follows, while every shape that chose its own colour ignores it. On the web the word
 `currentColor` reaches the markup and the tint is set as CSS `color`, so the cascade can answer it;
@@ -163,6 +150,21 @@ a `style` attribute, and colours as `#rgb` / `#rrggbb` / `#rrggbbaa` / `rgb()` /
 `use`, `image` and `text`: each needs a paint server this model has no room for, or a font. Those
 shapes arrive MISSING rather than filled with a colour nobody chose, and the build says which file
 it skipped.
+
+### At the width of its column
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public Drawing(VectorDrawing artwork, SizeValue width" src="src/eQuantic.UI.Primitives" -->
+
+The width is a `SizeValue`, so `SizeValue.Fill` takes the width
+the parent offers and the artwork's aspect decides the height: a map in a responsive column, which
+no number says for every window. The web writes `width: 100%` and `aspect-ratio`; Photon resolves
+the width as it resolves a canvas's and paints at the box it laid out. A height you give still wins.
+A fill on a width the parent sizes from its own content has nothing to fill and is zero wide, as a
+canvas is, and a drawing refuses `SizeValue.Hug`, since it has no content to hug.
+
+```csharp
+column.Add(new Drawing(Vectors.Mark, SizeValue.Fill, label: "eQuantic"));
+```
 
 ### A run of colours
 

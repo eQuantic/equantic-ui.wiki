@@ -193,6 +193,8 @@ de focalisé derrière lui. Sur les deux cibles, le contrôle qui a le focus ré
 
 Quand l'élément qui a ouvert la couche n'existe plus à sa fermeture (la boîte de confirmation a supprimé la ligne dont le bouton l'a ouverte), le focus va au contrôle qui occupe maintenant sa place parmi ceux que Tab atteint sous la couche : le même contrôle de la ligne suivante, ou le dernier quand c'était la dernière ligne, comme le motif de dialogue de WAI-ARIA demande un élément logique. Une ligne qui ne part qu'après la fermeture du dialogue, quand une server action répond, passe alors le focus à sa place, sauf si l'utilisateur l'a déplacé entre-temps, et de deux dialogues qui se ferment ensemble, celui qui a ouvert celui du dessous reçoit le focus. Photon fait tout cela comme le web : une couche modale qui s'ouvre prend le focus, sur le contrôle marqué `InitialFocus` ou sur le premier, et le rend à sa fermeture, l'anneau n'étant visible que si le clavier l'a ouverte (*Depuis 0.2.0-preview.72*). Une boîte de dialogue ouverte par un élément de menu rend le focus au déclencheur du menu : un élément laisse le clavier sur le déclencheur quand on l'active, comme les flèches l'y laissent pendant qu'elles parcourent les éléments, si bien que la boîte enregistre le déclencheur même si l'élément part avec son menu.
 
+#### Son nom, et ce qui reçoit le focus en premier
+
 *Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
 La couche énonce aussi son NOM (`Overlay.Label`, puisque le `Dialog` passe son titre comme
@@ -220,6 +222,20 @@ lequel on tape maintenant, et avec le clavier dans aucun des deux le navigateur 
 recherche. Les `Shortcuts` de Flutter répondent toujours au focus : celui-ci est de cette sorte, à
 côté de celui qui vaut pour toute la page.
 
+De deux raccourcis d'un même accord dont l'un enveloppe l'autre, c'est celui de l'intérieur qui
+répond, sur le web et sur Photon, comme les raccourcis les plus proches du focus répondent d'abord
+dans Flutter : dans un dialogue, l'Escape de la barre de recherche ferme la barre, et l'Escape
+suivant ferme le dialogue.
+
+Un raccourci d'Escape attend l'éditeur de code ou le tableur où se trouve le clavier, sur le web et
+sur Photon, tant qu'il a quelque chose à lui à fermer : une liste de complétion, une carte, un snippet
+que l'on parcourt, un second curseur, une cellule en cours d'édition. Dans un dialogue, l'Escape ferme
+la liste ou annule l'édition et le dialogue reste ouvert ; l'Escape suivant ferme le dialogue. Tout
+autre raccourci répond toujours avant l'éditeur, si bien que le ⌘K d'une palette reste celui de l'app
+dans l'éditeur aussi, et le retour d'Android ferme le dialogue quoi que l'éditeur ait d'ouvert.
+
+#### Un accord qui n'est pas toujours vivant
+
 *Depuis **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="bool Enabled" src="src/eQuantic.UI.Primitives" -->
 
 Un accord qui ne vaut que pendant que quelque chose est à l'écran reste dans l'arbre et dit s'il est
@@ -237,22 +253,12 @@ autour de l'éditeur garde son propre Escape. `Select`, `Menu`, `TimePicker` et 
 les touches de leur panneau de la même façon, donc ouvrir un panneau ne déplace rien dans l'arbre et
 le focus clavier reste où il était.
 
+#### `focusScoped` et `enabled` par la fabrique
+
 *Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
 
 La fabrique `Shortcut` prend les deux, `focusScoped:` et `enabled:`, comme son constructeur, donc un écran les
 passe en arguments et ne les fixe jamais dans un initialiseur.
-
-De deux raccourcis d'un même accord dont l'un enveloppe l'autre, c'est celui de l'intérieur qui
-répond, sur le web et sur Photon, comme les raccourcis les plus proches du focus répondent d'abord
-dans Flutter : dans un dialogue, l'Escape de la barre de recherche ferme la barre, et l'Escape
-suivant ferme le dialogue.
-
-Un raccourci d'Escape attend l'éditeur de code ou le tableur où se trouve le clavier, sur le web et
-sur Photon, tant qu'il a quelque chose à lui à fermer : une liste de complétion, une carte, un snippet
-que l'on parcourt, un second curseur, une cellule en cours d'édition. Dans un dialogue, l'Escape ferme
-la liste ou annule l'édition et le dialogue reste ouvert ; l'Escape suivant ferme le dialogue. Tout
-autre raccourci répond toujours avant l'éditeur, si bien que le ⌘K d'une palette reste celui de l'app
-dans l'éditeur aussi, et le retour d'Android ferme le dialogue quoi que l'éditeur ait d'ouvert.
 
 #### Un accord qui est l'un sur un Mac et l'autre ailleurs
 
@@ -500,6 +506,8 @@ nommable pointe vers les parties avec `aria-labelledby` et `aria-describedby`, d
 ils changent quand le texte change ; sur Photon son arrêt est nommé et décrit par le texte sous les parties, et
 VoiceOver et TalkBack lisent la description après le nom (TalkBack à partir d'Android 9 sur un contrôle qui n'est pas
 un champ).
+
+#### Un titre qui ne nomme que son conteneur
 
 *Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool namesContainer = false" src="src/eQuantic.UI.Components" -->
 
@@ -820,7 +828,7 @@ public sealed class FileSearch : StatefulComponent
     public override VisualNode Build(ComponentContext context) =>
         Column(gap: Space.S3, children:
         [
-            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), title: "Search")),
             Button("Show results", onPressed: () => _firstResult.RequestFocus()),
             FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
                 child: Column(children:

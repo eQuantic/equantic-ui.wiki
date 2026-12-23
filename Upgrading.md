@@ -16,10 +16,38 @@ whether the upgrade was worth taking.
 ## To 0.3.0-preview.3
 
 **What got simpler.**
+- **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
 - **A sheet computes 113 functions, named in the page's language:** `FormulaCatalog.Standard` adds statistics with
   conditions (`SUMIFS`, `COUNTIF`), text, dates (`EDATE`, `NETWORKDAYS`) and lookups (`VLOOKUP`, `XLOOKUP`, `INDEX`) to
   the first 42, and a person in Brazil types and reads `=SOMA(1,5;2)` where the cell holds `=SUM(1.5,2)`, on the web and
   on Photon ([Formulas](Formulas#the-other-tiers)). A sheet with `new FormulaCalculator()` writes nothing for it. (#989)
+
+### The mode is read from the context, and `IThemeController` only applies one
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Apply(ThemeMode? mode)" src="src/eQuantic.UI.Primitives" -->
+
+`IThemeController.Mode` goes, and a component that read it meets CS1061. It answered light on Photon before the
+window opened, and nothing told a component when it changed. Read `context.AppMode` in `Build`, and drop the field
+that kept the mode and the `SetState` that moved it:
+
+```csharp
+// was: private bool _dark = theme.Mode == ThemeMode.Dark;
+//      …  SetState(() => _dark = !_dark);  theme.Apply(_dark ? ThemeMode.Dark : ThemeMode.Light);
+var dark = context.AppMode == ThemeMode.Dark;
+Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Light : ThemeMode.Dark));
+```
+
+- `Apply` takes a `ThemeMode?`: null ends the app's choice and follows the system again. A class of the app's own that
+  implements `IThemeController` meets CS0535 until its `Apply` takes the nullable, and drops its `Mode`.
+- An `IThemeController` registered on the server to answer a mode for each request becomes one line,
+  `options.UseInitialThemeMode(http => …)` ([A mode for each request](ServerIntegration#a-mode-for-each-request)). The page's
+  colours never asked that controller, and they follow this one.
+- **What an app sees change with no error:** on Windows a mode the app applied used to be replaced the next time the
+  system changed its own, and now stands. On iOS and Android it used to change nothing on screen, and now it is drawn.
+  An app that wants the system's back says `Apply(null)`.
+- `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
+
+Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
 
 ### A calculator of your own computes a step in `Recalculate`
 
@@ -112,40 +140,6 @@ loads a sheet and holds the date itself writes it with `SetValue(cell, input, Sh
 
 `=IF(TRUE,1,B1)` in B1 holds 1, as in Excel, where it held 0 and was reported as a circular reference
 ([Formulas](Formulas#only-what-a-formula-reads-makes-a-cycle)). An app writes nothing for it. (#2212)
-
----
-
-## To 0.3.0-preview.3
-
-**What got simpler.**
-- **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
-
-### The mode is read from the context, and `IThemeController` only applies one
-
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Apply(ThemeMode? mode)" src="src/eQuantic.UI.Primitives" -->
-
-`IThemeController.Mode` goes, and a component that read it meets CS1061. It answered light on Photon before the
-window opened, and nothing told a component when it changed. Read `context.AppMode` in `Build`, and drop the field
-that kept the mode and the `SetState` that moved it:
-
-```csharp
-// was: private bool _dark = theme.Mode == ThemeMode.Dark;
-//      …  SetState(() => _dark = !_dark);  theme.Apply(_dark ? ThemeMode.Dark : ThemeMode.Light);
-var dark = context.AppMode == ThemeMode.Dark;
-Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Light : ThemeMode.Dark));
-```
-
-- `Apply` takes a `ThemeMode?`: null ends the app's choice and follows the system again. A class of the app's own that
-  implements `IThemeController` meets CS0535 until its `Apply` takes the nullable, and drops its `Mode`.
-- An `IThemeController` registered on the server to answer a mode for each request becomes one line,
-  `options.UseInitialThemeMode(http => …)` ([A mode for each request](ServerIntegration#a-mode-for-each-request)). The page's
-  colours never asked that controller, and they follow this one.
-- **What an app sees change with no error:** on Windows a mode the app applied used to be replaced the next time the
-  system changed its own, and now stands. On iOS and Android it used to change nothing on screen, and now it is drawn.
-  An app that wants the system's back says `Apply(null)`.
-- `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
-
-Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
 
 ---
 

@@ -16,25 +16,12 @@ whether the upgrade was worth taking.
 ## To 0.3.0-preview.3
 
 **What got simpler.**
+- **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
 - **A table's text stays in its column:** what a `DataTable`'s cell or heading draws past its column is cut at the
   column's edge, on the web and on Photon, where it used to run over the next column in a narrow window. A menu, a list or
   a tooltip opened in a cell still shows whole
   ([What does not fit its column is cut](ListsAndData#what-does-not-fit-its-column-is-cut)). An app writes nothing for it.
   (#2681)
-
-### A cell that drew past its column on purpose is cut
-
-A mark or a picture an app placed past its cell's edge, over the next column, is no longer drawn there. Put it in the
-column it covers, or give its own column the width. A control's touch target ends with its cell too. A box of your own with
-`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. One with a
-transform, a blur or a backdrop blur, on it or on a box between it and the menu, still does (#2806). (#2681)
-
----
-
-## To 0.3.0-preview.3
-
-**What got simpler.**
-- **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -62,6 +49,13 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### A cell that drew past its column on purpose is cut
+
+A mark or a picture an app placed past its cell's edge, over the next column, is no longer drawn there. Put it in the
+column it covers, or give its own column the width. A control's touch target ends with its cell too. A box of your own with
+`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. One with a
+transform, a blur or a backdrop blur, on it or on a box between it and the menu, still does (#2806). (#2681)
 
 ---
 

@@ -98,8 +98,8 @@ options.WithSsr(false);      // Desactivar
 
 *Desde **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
 
-El modo claro u oscuro en el que renderiza el **servidor**, que es lo que el navegador pinta antes de
-que corra cualquier JavaScript. `Light` salvo que se fije.
+El modo claro u oscuro en el que se sirve una página, que es lo que el navegador pinta antes de que
+corra cualquier JavaScript. Sin fijarlo, la página sigue el sistema de la persona.
 
 ```csharp
 options.UseInitialThemeMode(ThemeMode.Dark);
@@ -113,8 +113,36 @@ servidor**. Recordar en `localStorage` funciona perfectamente y el servidor no p
 de ello, así que la página llegaría en el modo por defecto y se corregiría en la hidratación, que es
 el destello que esto quita.
 
-Un valor de cookie no reconocido se ignora en vez de confiarse: es texto provisto por el usuario, y
-esta pregunta tiene exactamente dos respuestas.
+Un valor de cookie no reconocido se ignora en vez de confiarse: es texto provisto por el usuario.
+
+### Un modo para cada petición
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+
+Una app que guarda el modo en un lugar propio, el perfil de quien inició sesión o un encabezado, lo
+responde en cada petición, y null sigue el sistema:
+
+```csharp
+options.UseInitialThemeMode(http => http.User.FindFirst("theme")?.Value switch
+{
+    "dark" => ThemeMode.Dark,
+    "light" => ThemeMode.Light,
+    _ => null,
+});
+```
+
+Los colores de la página y sus componentes leen esta única respuesta: un componente que
+[muestra el modo](DesignSystem-es#un-componente-muestra-el-modo) la lee como `context.AppMode`.
+
+Un visitante que devuelve el modo a su sistema (`Apply(null)`) se recuerda en la cookie como `system`, y eso gana a
+esta respuesta como gana un modo elegido.
+
+**Aplicar un modo en el servidor no hace nada.** Un componente que ofrece un selector toma
+`IThemeController` por su constructor y recibe uno también en el servidor, donde `Apply` es inerte: no
+hay página en pantalla que cambiar, y el controlador es un **singleton**, así que un modo guardado en él
+pasaría al siguiente visitante. El modo de una petición tiene una sola fuente, la cookie del visitante y
+después `UseInitialThemeMode`, y un componente lo lee de su contexto. En el navegador el controlador fija
+el `color-scheme` de la página, escribe la cookie, y el selector se construye de nuevo esté donde esté.
 
 ### La cookie de tema es configurable, incluido apagarla
 
@@ -141,26 +169,6 @@ sobrevive, así que cada visita empieza desde `UseInitialThemeMode` o desde el S
 Nota la cerca: esto es un interruptor de **tiempo de compilación**. Una app que quiera empezar a
 persistir en el momento en que un visitante acepta un banner necesita su propia mano en la escritura:
 el framework todavía no expone un gancho de consentimiento en tiempo de ejecución.
-
-Esto existe para que nada tenga que adivinar. Un componente que ofrece un cambio de tema resuelve
-`IThemeController`; en el navegador ese es el controlador que estampa `data-theme`, pero durante el
-SSR no hay navegador, y un componente que no resolviera nada tendría que asumir un modo, una suposición
-que decide el marcado que el lector ve primero, así que adivinar mal significa que la primera pintura
-es el tema equivocado y la hidratación lo corrige delante de él.
-
-> **Lo que el cambio LEE importa tanto como lo que escribe.** Un cambio pide al controlador el modo
-> actual y aplica el otro, así que un controlador que reporta el modo equivocado aplica el modo en el
-> que la página ya está: el primer clic no hace nada y el visitante hace clic dos veces. El
-> controlador del navegador lee por tanto, en orden: su propio estilo en línea (una elección viva),
-> luego el `color-scheme` **computado** (que es como llega un modo declarado por el servidor, como
-> una regla de hoja de estilos que nunca aparece en `element.style`), y luego el SO.
-> *Desde **0.2.0-preview.12***
-
-Aplicar un modo en el servidor es deliberadamente inerte, y el modo se lee **por petición** en vez de
-capturarse: el controlador es un **singleton**, así que un valor capturado entregaría la elección de
-un visitante a la primera pintura del siguiente.
-Una app que quiera memoria por petición (una cookie, un encabezado) registra su propio
-`IThemeController`, y este se registra con `TryAdd`, así que el tuyo gana.
 
 Páginas individuales pueden quedarse fuera:
 

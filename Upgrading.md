@@ -25,7 +25,8 @@ whether the upgrade was worth taking.
 An app with `WindowChrome.Unified` that takes its pictures with `--Eq:Photon:ScreenshotPath` gets them with its window's
 insets (#2733). On a Mac the content of `SafeArea(…, SafeEdges.WindowControls)` starts 74 further in, and a plain `SafeArea`
 starts 28 lower. On Windows the first ends 138 earlier and the second starts 32 lower. A build that compares those pictures
-takes them again. A window with the system's own title bar is drawn as it was.
+takes them again. A window with the system's own title bar is drawn as it was, except in an app that applies a culture as it
+starts: the picture is drawn in that culture now, under either title bar.
 
 ---
 

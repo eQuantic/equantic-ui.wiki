@@ -27,9 +27,11 @@ Más los tipos de valor (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `
 
 **Los estilos no tienen plano CSS.** Mira el motor de estilos atómico en [DesignSystem](DesignSystem-es): cada declaración de estilo se convierte en una clase atómica deduplicada, idéntica byte a byte entre SSR (C#) e hidratación (TS).
 
-La paridad de layout es un contrato: el motor flex de C# (nativo) y el flex de CSS (web) implementan la misma especificación: `Flexible` reparte el sobrante por peso, el contrato de truncado (el texto se encoge hasta la elipsis antes de empujar a sus hermanos), stretch rellena solo lo automático.
+### Paridad de layout
 
 *Desde **0.2.0-preview.6***  <!-- eq:since 0.2.0-preview.6 symbol="?" note="layout parity predates the first tag; no single symbol pins it" -->
+
+La paridad de layout es un contrato: el motor flex de C# (nativo) y el flex de CSS (web) implementan la misma especificación: `Flexible` reparte el sobrante por peso, el contrato de truncado (el texto se encoge hasta la elipsis antes de empujar a sus hermanos), stretch rellena solo lo automático.
 
 ### Paneles responsivos: `Flexible` con una base
 
@@ -245,6 +247,13 @@ Photon reporta por defecto (tu logger si tienes uno, stderr si no), y
 Nada se recuerda. Un componente que deja de lanzar (un reintento, props nuevas, un hot reload)
 simplemente se construye otra vez en la siguiente pasada.
 
+El CONTRATO propio de un componente no es un fallo de tiempo de render y no pertenece aquí:
+decláralo donde se escribe el error (`init => field = value.Count > 3 ? throw … : value`), para que
+quien lo escribe reciba una excepción en la línea que se equivocó y no un panel rojo una vez por
+frame.
+
+### Un componente que se construye a sí mismo
+
 *Desde **0.2.0-preview.55***  <!-- eq:since 0.2.0-preview.55 symbol="ExpandContained" src="src/eQuantic.UI.Primitives/Contracts/ComponentBoundary.cs" -->
 
 Un componente cuyo `Build` se devuelve a sí mismo, o dos que se devuelven el uno al otro, queda
@@ -262,11 +271,6 @@ y el navegador con cada render: un componente que se construye a sí mismo, o un
 cuesta allí también solo su propio subárbol y se informa una vez: el dibujo sigue las posiciones que
 el árbol construyó, en el servidor y en el navegador como en una ventana, así que una página así no se
 lleva consigo el proceso del servidor ni congela la pestaña del navegador.
-
-El CONTRATO propio de un componente no es un fallo de tiempo de render y no pertenece aquí:
-decláralo donde se escribe el error (`init => field = value.Count > 3 ? throw … : value`), para que
-quien lo escribe reciba una excepción en la línea que se equivocó y no un panel rojo una vez por
-frame.
 
 ## La biblioteca la provee el runtime
 

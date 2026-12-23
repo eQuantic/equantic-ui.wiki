@@ -13,6 +13,40 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.3
+
+**What got simpler.**
+- **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+
+### The mode is read from the context, and `IThemeController` only applies one
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Apply(ThemeMode? mode)" src="src/eQuantic.UI.Primitives" -->
+
+`IThemeController.Mode` goes, and a component that read it meets CS1061. It answered light on Photon before the
+window opened, and nothing told a component when it changed. Read `context.AppMode` in `Build`, and drop the field
+that kept the mode and the `SetState` that moved it:
+
+```csharp
+// was: private bool _dark = theme.Mode == ThemeMode.Dark;
+//      …  SetState(() => _dark = !_dark);  theme.Apply(_dark ? ThemeMode.Dark : ThemeMode.Light);
+var dark = context.AppMode == ThemeMode.Dark;
+Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Light : ThemeMode.Dark));
+```
+
+- `Apply` takes a `ThemeMode?`: null ends the app's choice and follows the system again. A class of the app's own that
+  implements `IThemeController` meets CS0535 until its `Apply` takes the nullable, and drops its `Mode`.
+- An `IThemeController` registered on the server to answer a mode for each request becomes one line,
+  `options.UseInitialThemeMode(http => …)` ([A mode for each request](ServerIntegration#a-mode-for-each-request)). The page's
+  colours never asked that controller, and they follow this one.
+- **What an app sees change with no error:** on Windows a mode the app applied used to be replaced the next time the
+  system changed its own, and now stands. On iOS and Android it used to change nothing on screen, and now it is drawn.
+  An app that wants the system's back says `Apply(null)`.
+- `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
+
+Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+---
+
 ## To 0.3.0-preview.2
 
 **What got simpler.**
@@ -53,7 +87,7 @@ whether the upgrade was worth taking.
 - **A node keyed without `new`:** every factory takes the node's `key` as its last tail, the SDK's and the ones
   generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
   when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
-- **The server needs one call:** `app.MapUI()` answers the Server Actions too, wherever the app put its own middleware, and `AddUI` may be called by a library as well as by the app, one configuration for both ([The Server Actions endpoint](ServerIntegration#the-server-actions-endpoint), [AddUI may be called more than once](ServerIntegration#adddui-may-be-called-more-than-once)).
+- **The server needs one call:** `app.MapUI()` answers the Server Actions too, wherever the app put its own middleware, and `AddUI` may be called by a library as well as by the app, one configuration for both ([The Server Actions endpoint](ServerIntegration#the-server-actions-endpoint), [AddUI may be called more than once](ServerIntegration#addui-may-be-called-more-than-once)).
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
 - **A centred line keeps its start in reach:** a `Row` or a `Column` with `MainAlign.Center` or `MainAlign.End` whose
   children are longer than it starts them at its start on the web too, as on Photon, so a scroller around it reaches all

@@ -16,6 +16,8 @@ Die Größe des Kerns ist ein Budget, das `ServedRuntimeBudgetTests` erzwingt (s
 
 ### Paketierung und Auslieferung
 
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 Die Runtime reist im Paket, das sie ausliefert, **eQuantic.UI.Server**: der Server bettet die Menge ein und liefert sie
 unter `/_equantic/runtime/<set hash>/` aus, wo die Import-Map der Seite den Kern als `@equantic/runtime` nennt, und er
 trägt dieselben Dateien unter `tools/runtime/`, mit `runtime.modules.json`, dem Manifest, das sagt, welches Modul
@@ -43,8 +45,6 @@ wwwroot/_equantic/runtime/ des Konsumenten (dieselben Dateien)
 - ✅ **Die Kopie ist die ausgelieferte Runtime**: was eine App in `wwwroot/_equantic/runtime/` findet, ist Byte für Byte, was der Server unter `/_equantic/runtime/<set hash>/` ausliefert
 - ✅ **Keine Duplikate**: eine Kopie jedes Moduls, also hat jedes Modul einen Zustand
 - ✅ **Null Abhängigkeiten**: Wer sie konsumiert, bekommt die Runtime automatisch, ohne Node.js und ohne npm
-
-*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 ## ⏱️ Wann eine Zustandsänderung den Bildschirm erreicht
 

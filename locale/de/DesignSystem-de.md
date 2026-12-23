@@ -139,6 +139,8 @@ Web schreibt ein Token mit More-Paar mit beiden Paaren, jedes hinter einem Schal
 Abfrage umlegt, sodass ein Text, ein Rahmen oder eine Kachel in seiner Farbe ihre More-Farben im Web
 wie auf Photon malt.
 
+#### Eine mittlere Stufe
+
 *Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="WithMedium" src="src/eQuantic.UI.Primitives" -->
 
 `ContrastLevel` hat drei Mitglieder: `Standard`, `Medium` und `More`. Eine Sprache, die eine mittlere

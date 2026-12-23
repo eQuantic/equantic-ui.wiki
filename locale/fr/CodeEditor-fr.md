@@ -105,12 +105,12 @@ second.
 
 ### Une carte de touches, deux surfaces, deux traditions
 
+*Depuis **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="enum KeyboardConvention" src="src/eQuantic.UI.Primitives" -->
+
 `CodeKeymap.Handle(editor, key, modifiers, convention, clipboard)` est là où un NOM de touche devient
 une commande. C'est du C# ordinaire, donc cela transpile avec tout le reste et les deux surfaces
 appellent la même fonction : un hôte Photon depuis son événement de touche, le navigateur depuis son
 `keydown`. Rien de ce que signifient ⌥← ou ⇧Tab n'est décidé dans un réalisateur.
-
-*Depuis **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="enum KeyboardConvention" src="src/eQuantic.UI.Primitives" -->
 
 Elle parle les deux traditions de clavier, parce qu'elles sont en désaccord exactement sur les touches
 dont un éditeur vit : ⌘← est « début de ligne » sur un Mac et Ctrl+← est « un mot en arrière » partout
@@ -226,6 +226,12 @@ qui saute quand vous ouvrez la recherche a perdu la ligne que vous regardiez. Ch
 lavée et la COURANTE est encadrée, parce qu'un « suivant » qui déplace quelque chose d'invisible ne vous
 a rien dit.
 
+Un IDE avec sa propre interface de recherche saute tout cela et pose `Search`
+directement : ses correspondances sont marquées pendant que la barre propre de l'éditeur est fermée ou
+son champ vide.
+
+#### Le clavier dans la barre de recherche
+
 *Depuis **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="CloseFind" src="src/eQuantic.UI.Components" -->
 
 - **Le champ prend le clavier** quand la barre s'ouvre, et le garde : Entrée et les chevrons avancent
@@ -236,10 +242,6 @@ a rien dit.
 - **Échap ferme la barre** où que soit le clavier, dans la barre ou dans le code, et rend le clavier au
   code.
 - Le bouton de fermeture est nommé dans la langue de l'interface (`SdkStrings.CloseFind`).
-
-Un IDE avec sa propre interface de recherche saute tout cela et pose `Search`
-directement : ses correspondances sont marquées pendant que la barre propre de l'éditeur est fermée ou
-son champ vide.
 
 ### Chercher par motif, et remplacer
 
@@ -331,32 +333,6 @@ côté pour qu'un défilement d'une ligne ne bâtisse rien. Au-dessus et en dess
 une entretoise chacune, donc le contenu est toujours aussi haut que le fichier et la barre de
 défilement dit la vérité.
 
-*Depuis **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="public SizeValue Height" src="src/eQuantic.UI.Components/CodeEditor.cs" -->
-
-`Height` dit quelle hauteur a l'éditeur. `Hug`, la valeur par défaut, c'est aussi haut que le code,
-jusqu'à `MaxHeight` quand on en pose une ; `Fill` prend la hauteur que sa place lui donne, et c'est
-ainsi que le panneau d'un IDE l'utilise ; et une hauteur fixe fait ce nombre de dp. Tout sauf un `Hug`
-sans plafond est borné, et un éditeur borné avec un `MaxHeight` prend la hauteur de sa place jusqu'au
-plafond. Sans borne il n'y a ni viewport ni fenêtre, et chaque frappe bâtit chaque ligne.
-
-Le code d'un éditeur borné remplit son viewport, aussi court que soit le fichier : une pression sous la
-dernière rangée met le caret à la fin du document, comme dans tout éditeur de code, et un glisser
-depuis là sélectionne en arrière jusqu'où il s'arrête. Les remplissages d'un diff après sa dernière
-ligne sont des rangées aussi, et une pression sur l'un atterrit sur cette ligne à sa colonne, comme sur
-tout remplissage. *Depuis 0.2.0-preview.61*.
-
-*Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
-
-Le code remplit son viewport par la MISE EN PAGE, dès la première image, et ne fait jamais défiler
-l'éditeur de lui-même : un fichier court ne défile de rien, avec ou sans numéros de ligne, partout où une
-barre de défilement prend de la place. Les deux vues de défilement remplissent leur viewport (voir
-[Un seul espace de coordonnées](CodeEditorInternals-fr#un-seul-espace-de-coordonnées)), donc le code
-est aussi haut que l'espace sous la barre latérale, que le navigateur laisse hors de la boîte de
-contenu d'un défileur.
-
-`Fill` suit la règle de la mise en page : dans un parent sans borne à lui, une page qui défile par
-exemple, c'est aussi haut que le code, sur les deux cibles. Donnez-lui une place avec une hauteur.
-
 Tout le reste qu'une construction dessine est fenêtré avec les lignes : les bandes de la sélection, les
 correspondances d'une recherche (trouvées une fois par recherche, pas par construction) et chaque autre
 marque ne sont faites que pour les lignes en vue, et la plus longue ligne, qui fixe la largeur du code,
@@ -379,6 +355,36 @@ n'a ni l'un ni l'autre et bâtit tout, ce qui est juste pour un extrait ; la sec
 réduit. Sur le web le viewport est mesuré une fois le rendu écrit, et de nouveau dès qu'il change de
 taille sans aucun rendu (la fenêtre redimensionnée, un séparateur tiré), donc un éditeur `Fill` dans un
 panneau qui a grandi bâtit les rangées que le panneau montre maintenant.
+
+#### La hauteur de l'éditeur
+
+*Depuis **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="public SizeValue Height" src="src/eQuantic.UI.Components/CodeEditor.cs" -->
+
+`Height` dit quelle hauteur a l'éditeur. `Hug`, la valeur par défaut, c'est aussi haut que le code,
+jusqu'à `MaxHeight` quand on en pose une ; `Fill` prend la hauteur que sa place lui donne, et c'est
+ainsi que le panneau d'un IDE l'utilise ; et une hauteur fixe fait ce nombre de dp. Tout sauf un `Hug`
+sans plafond est borné, et un éditeur borné avec un `MaxHeight` prend la hauteur de sa place jusqu'au
+plafond. Sans borne il n'y a ni viewport ni fenêtre, et chaque frappe bâtit chaque ligne.
+
+Le code d'un éditeur borné remplit son viewport, aussi court que soit le fichier : une pression sous la
+dernière rangée met le caret à la fin du document, comme dans tout éditeur de code, et un glisser
+depuis là sélectionne en arrière jusqu'où il s'arrête. Les remplissages d'un diff après sa dernière
+ligne sont des rangées aussi, et une pression sur l'un atterrit sur cette ligne à sa colonne, comme sur
+tout remplissage. *Depuis 0.2.0-preview.61*.
+
+`Fill` suit la règle de la mise en page : dans un parent sans borne à lui, une page qui défile par
+exemple, c'est aussi haut que le code, sur les deux cibles. Donnez-lui une place avec une hauteur.
+
+#### Un fichier court remplit le viewport
+
+*Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
+
+Le code remplit son viewport par la MISE EN PAGE, dès la première image, et ne fait jamais défiler
+l'éditeur de lui-même : un fichier court ne défile de rien, avec ou sans numéros de ligne, partout où une
+barre de défilement prend de la place. Les deux vues de défilement remplissent leur viewport (voir
+[Un seul espace de coordonnées](CodeEditorInternals-fr#un-seul-espace-de-coordonnées)), donc le code
+est aussi haut que l'espace sous la barre latérale, que le navigateur laisse hors de la boîte de
+contenu d'un défileur.
 
 ### Demander le clavier
 

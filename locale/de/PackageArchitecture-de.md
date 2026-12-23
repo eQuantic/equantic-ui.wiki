@@ -175,7 +175,8 @@ des Konsumenten verwendet, ist diese Datei, Byte für Byte.
 
 **Enthält:**
 
-- Nur den Generator. `Sdk.props` liefert ihn als Analyzer (`PrivateAssets="all"`), er ist also eine Abhängigkeit zur Build-Zeit, und nichts von ihm geht mit der Anwendung aus
+- Nur die Generatoren, den der Factorys und den der Formulare. `Sdk.props` liefert sie als Analyzer (`PrivateAssets="all"`), sie sind also eine Abhängigkeit zur Build-Zeit, und nichts von ihnen geht mit der Anwendung aus
+- Eine Photon-App bekommt dieselben zwei aus `eQuantic.UI.Native.Generators`, aus denselben Dateien kompiliert, also bringt keines der beiden SDKs eine zweite Assembly mit
 - Abschaltbar mit `<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`. Siehe [Deklarative Oberfläche](DeclarativeSurface-de)
 
 ### eQuantic.UI.Sdk

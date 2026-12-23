@@ -174,7 +174,8 @@ do consumidor é esse arquivo, byte a byte.
 
 **Contém:**
 
-- Só o gerador. O `Sdk.props` o entrega como analisador (`PrivateAssets="all"`), então é uma dependência de tempo de build e nada dele viaja com o app
+- Só os geradores, o das fábricas e o dos formulários. O `Sdk.props` os entrega como analisador (`PrivateAssets="all"`), então são uma dependência de tempo de build e nada deles viaja com o app
+- Um app Photon recebe os mesmos dois do `eQuantic.UI.Native.Generators`, compilados dos mesmos arquivos, então nenhum dos SDKs traz um segundo assembly
 - Desligue com `<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`. Veja [Superfície declarativa](DeclarativeSurface-pt-BR)
 
 ### eQuantic.UI.Sdk

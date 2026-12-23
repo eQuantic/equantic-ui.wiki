@@ -236,6 +236,23 @@ vino de un paquete no recibe ninguna: el navegador no tiene un módulo de él qu
 app y una biblioteca declaran un componente con el mismo nombre, el de la app conserva la factory, y
 EQ3102 nombra al otro. La superficie se queda en el namespace de tu app.
 
+### También en una app de Photon
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+```csharp
+// Screens/HomeScreen.cs de una app de Photon: el StatTile de arriba, sin using, sin new
+Row(gap: Space.S3, children: [
+    StatTile("Count", $"{_count}"),
+    StatTile("Doubled", $"{_count * 2}"),
+])
+```
+
+Una app construida con `eQuantic.UI.Sdk.Native` recibe sus factories con las mismas reglas: las de sus propios
+componentes y las de los públicos de los proyectos que referencia. Así, un archivo que compilan una app web y una
+app de Photon se lee igual en las dos. Una clase `[FormModel]` también recibe su formulario, como cuenta
+[Formularios](Forms-es). El interruptor de abajo deja fuera las factories, y los formularios se quedan.
+
 ### Qué constructor se refleja
 
 El **más ancho**, la misma regla que aplica el transpilador cuando colapsa las sobrecargas de

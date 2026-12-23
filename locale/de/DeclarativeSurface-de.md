@@ -240,6 +240,23 @@ Regeln liest. Eine Komponente aus einem Paket bekommt keine: Der Browser hat kei
 bauen. Deklarieren die App und eine Bibliothek eine Komponente gleichen Namens, behält die der App die
 Factory, und EQ3102 nennt die andere. Die Oberfläche bleibt im Namespace Ihrer App.
 
+### Auch in einer Photon-App
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+```csharp
+// Screens/HomeScreen.cs einer Photon-App: das StatTile von oben, ohne using, ohne new
+Row(gap: Space.S3, children: [
+    StatTile("Count", $"{_count}"),
+    StatTile("Doubled", $"{_count * 2}"),
+])
+```
+
+Eine App, die mit `eQuantic.UI.Sdk.Native` gebaut wird, bekommt ihre Factorys nach denselben Regeln: für ihre eigenen
+Komponenten und für die öffentlichen der Projekte, die sie referenziert. Eine Datei, die eine Web-App und eine
+Photon-App kompilieren, liest sich also in beiden gleich. Eine `[FormModel]`-Klasse bekommt dort auch ihr Formular,
+wie [Formulare](Forms-de) beschreibt. Der Schalter unten lässt die Factorys weg, und die Formulare bleiben.
+
 ### Welcher Konstruktor gespiegelt wird
 
 Der **breiteste**, dieselbe Regel, die der Transpiler anwendet, wenn er Konstruktor-Überladungen

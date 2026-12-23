@@ -229,6 +229,23 @@ veio de um pacote não ganha nenhuma: o browser não tem módulo dele para const
 biblioteca declaram um componente com o mesmo nome, o do app mantém a fábrica, e o EQ3102 nomeia o
 outro. A superfície continua no namespace do seu app.
 
+### Num app Photon também
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+```csharp
+// Screens/HomeScreen.cs de um app Photon: o StatTile acima, sem using, sem new
+Row(gap: Space.S3, children: [
+    StatTile("Count", $"{_count}"),
+    StatTile("Doubled", $"{_count * 2}"),
+])
+```
+
+Um app construído com `eQuantic.UI.Sdk.Native` ganha as fábricas dele pelas mesmas regras: os componentes do próprio
+app e os públicos dos projetos que ele referencia. Assim, um arquivo que um app web e um app Photon compilam
+lê-se igual nos dois. Uma classe `[FormModel]` também ganha o formulário dela, como [Formulários](Forms-pt-BR)
+descreve. A chave abaixo deixa as fábricas de fora, e os formulários ficam.
+
 ### Qual construtor é espelhado
 
 O **mais largo**, a mesma regra que o transpilador aplica quando colapsa sobrecargas de construtor,

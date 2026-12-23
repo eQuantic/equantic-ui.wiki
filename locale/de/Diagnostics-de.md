@@ -309,7 +309,7 @@ Eine Komponente, die einen eigenen Service der App über ihren Konstruktor erhä
 ## EQ3101–EQ3108: die Quellgeneratoren und ihre Analyzer
 
 Die generierte Fabrikfläche und die Formularmodelle, und was die Analyzer der Generatoren in jedem
-Build und im Editor beim Tippen lesen. EQ3106 und EQ3107 kommen aus beiden SDKs: Eine Photon-App
+Build und im Editor beim Tippen lesen. Sie kommen aus beiden SDKs: Eine Photon-App
 trifft sie wie eine Web-App.
 
 | Code | Bedeutung |

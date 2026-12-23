@@ -230,6 +230,23 @@ package gets none: the browser has no module of it to build. When the app and a 
 component of one name, the app's keeps the factory, and EQ3102 names the other. The surface stays in
 your app's namespace.
 
+### In a Photon app too
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+```csharp
+// Screens/HomeScreen.cs of a Photon app: the StatTile above, no using, no new
+Row(gap: Space.S3, children: [
+    StatTile("Count", $"{_count}"),
+    StatTile("Doubled", $"{_count * 2}"),
+])
+```
+
+An app built with `eQuantic.UI.Sdk.Native` gets its factories by the same rules: its own components, and the public
+ones of the projects it references. So a file that a web app and a Photon app both compile reads the same in each.
+A `[FormModel]` class gets its form there too, as [Forms](Forms) says. The switch below leaves the factories out,
+and the forms stay.
+
 ### Which constructor is mirrored
 
 The **widest**, the same rule the transpiler applies when it collapses constructor overloads, so

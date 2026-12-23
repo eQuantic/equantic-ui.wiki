@@ -311,7 +311,7 @@ Un composant qui reçoit un service propre à l'app par son constructeur le reç
 ## EQ3101–EQ3108 : les générateurs de source et leurs analyseurs
 
 La surface de fabrique générée et les modèles de formulaire, et ce que les analyseurs des générateurs
-lisent à chaque compilation et dans l'éditeur pendant la saisie. EQ3106 et EQ3107 viennent des deux
+lisent à chaque compilation et dans l'éditeur pendant la saisie. Ils viennent des deux
 SDK : une app Photon les rencontre comme une app web.
 
 | Code | Signification |

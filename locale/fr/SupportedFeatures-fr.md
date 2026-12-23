@@ -494,7 +494,7 @@ Chaque construction se résout par l'un de trois mécanismes (voir `docs/DOTNET-
      construction d'un type de .NET qu'aucune stratégie ne construit (`new Random()`), chacun refusé là où
      le code l'écrit, en le nommant (*Depuis 0.2.0-preview.64*).
      Un tirage de la source partagée, `Random.Shared.NextDouble()` et `Next` sous ses trois formes, traverse
-     vers celle du navigateur (*Depuis 0.3.0-preview.3*), sauf dans la clé d'un tri :
+     vers celle du navigateur (*Depuis 0.3.0-preview.3*), sauf dans la clé d'un tri, de `MinBy` ou de `MaxBy` :
      `items.OrderBy(_ => Random.Shared.Next())` est `EQ2004`, et les clés sont tirées avant,
      `items.Select(item => (item, key: Random.Shared.Next())).OrderBy(drawn => drawn.key)`.
    - La frontière client/serveur (`EQ21xx`) : un appel, une lecture, une construction, un groupe de méthodes ou

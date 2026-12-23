@@ -499,7 +499,7 @@ Toda construção resolve por um de três mecanismos (veja `docs/DOTNET-COVERAGE
      que nenhuma estratégia constrói (`new Random()`), cada um recusado onde o código o escreve,
      nomeando-o (*Desde 0.2.0-preview.64*).
      Um sorteio da fonte compartilhada, `Random.Shared.NextDouble()` e `Next` nas suas três formas, atravessa
-     para a do browser (*Desde 0.3.0-preview.3*), menos dentro da chave de uma ordenação:
+     para a do browser (*Desde 0.3.0-preview.3*), menos dentro da chave de uma ordenação, de `MinBy` ou de `MaxBy`:
      `items.OrderBy(_ => Random.Shared.Next())` é `EQ2004`, e as chaves são sorteadas antes,
      `items.Select(item => (item, key: Random.Shared.Next())).OrderBy(drawn => drawn.key)`.
    - A fronteira cliente/servidor (`EQ21xx`): uma chamada, uma leitura, uma construção, um grupo de métodos ou

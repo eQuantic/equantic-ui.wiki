@@ -225,6 +225,8 @@ escreve um token com par More com os dois pares, cada um atrás de um interrupto
 consulta vira, então um texto, uma borda ou um ladrilho tingido por ele pinta as cores More na web
 como no Photon.
 
+#### Um nível do meio
+
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="WithMedium" src="src/eQuantic.UI.Primitives" -->
 
 `ContrastLevel` tem três membros: `Standard`, `Medium` e `More`. Uma linguagem que define um nível do
@@ -397,7 +399,7 @@ Calendar com as especificações do Material 3: uma barra de navegação de 80dp
 
 ### Espaçamento
 
-*Desde a **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
 
 Um `Space` é uma distância que é um **passo** da escala do tema ou um número **literal**: `Gap(12)` é o literal 12dp, e um passo é um degrau dos dez que o tema nomeia, `S1` a `S16`, cada um com o seu valor em dp. `IAppTheme.Spacing` devolve essa `SpaceScale`; um tema que não declara nenhuma recebe `SpaceScale.Default`, a grade de 4dp, e `SpaceScale.OnGrid(unit)` cria a escala de outra grade: cada degrau é o número do seu passo vezes a unidade. As dez constantes `Space.S1` a `Space.S16` e `Space.Gutter` mantêm nomes e valores, então nenhuma tela se mexe.
 

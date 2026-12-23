@@ -806,7 +806,7 @@ public sealed class FileSearch : StatefulComponent
     public override VisualNode Build(ComponentContext context) =>
         Column(gap: Space.S3, children:
         [
-            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), title: "Search")),
             Button("Show results", onPressed: () => _firstResult.RequestFocus()),
             FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
                 child: Column(children:

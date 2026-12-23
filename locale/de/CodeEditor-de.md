@@ -107,12 +107,12 @@ hört auf das zweite.
 
 ### Eine Tastenkarte, zwei Oberflächen, zwei Traditionen
 
+*Seit **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="enum KeyboardConvention" src="src/eQuantic.UI.Primitives" -->
+
 `CodeKeymap.Handle(editor, key, modifiers, convention, clipboard)` ist der Ort, an dem ein
 Tasten-NAME zu einem Befehl wird. Es ist schlichtes C#, also transpiliert es mit allem anderen und
 beide Oberflächen rufen dieselbe Funktion: ein Photon-Host aus seinem Tastenereignis, der Browser aus
 seinem `keydown`. Nichts darüber, was ⌥← oder ⇧Tab bedeuten, wird in einem Realisierer entschieden.
-
-*Seit **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="enum KeyboardConvention" src="src/eQuantic.UI.Primitives" -->
 
 Sie spricht beide Tastaturtraditionen, denn sie sind sich genau über die Tasten uneinig, von denen ein
 Editor lebt: ⌘← ist auf einem Mac „Zeilenanfang“ und Strg+← ist überall sonst „ein Wort zurück“. Der
@@ -229,6 +229,12 @@ springt, wenn du die Suche öffnest, hat die Zeile verloren, die du angesehen ha
 gewaschen und der AKTUELLE ist umrandet, denn ein „nächster Treffer“, der etwas Unsichtbares bewegt,
 hat dir nichts gesagt.
 
+Eine IDE mit eigener Suchoberfläche überspringt all das und setzt `Search` / `SearchMatchCase` direkt:
+ihre Treffer werden markiert, während die eigene Leiste des Editors geschlossen oder ihr Feld leer
+ist.
+
+#### Die Tastatur in der Suchleiste
+
 *Seit **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="CloseFind" src="src/eQuantic.UI.Components" -->
 
 - **Das Feld nimmt die Tastatur**, wenn die Leiste öffnet, und behält sie: Enter und die Pfeilspitzen
@@ -239,10 +245,6 @@ hat dir nichts gesagt.
 - **Escape schließt die Leiste**, wo auch die Tastatur ist, in der Leiste oder im Code, und gibt die
   Tastatur dem Code zurück.
 - Der Schließknopf ist in der Sprache der Oberfläche benannt (`SdkStrings.CloseFind`).
-
-Eine IDE mit eigener Suchoberfläche überspringt all das und setzt `Search` / `SearchMatchCase` direkt:
-ihre Treffer werden markiert, während die eigene Leiste des Editors geschlossen oder ihr Feld leer
-ist.
 
 ### Klammern
 
@@ -276,32 +278,6 @@ jeder Seite, damit ein Scrollen um eine Zeile nichts baut. Über und unter dem F
 Abstandhalter, also ist der Inhalt weiterhin so hoch wie die Datei und die Scrollleiste sagt die
 Wahrheit.
 
-*Seit **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="public SizeValue Height" src="src/eQuantic.UI.Components/CodeEditor.cs" -->
-
-`Height` sagt, wie hoch der Editor ist. `Hug`, die Vorgabe, ist so hoch wie der Code, bis zu
-`MaxHeight`, wenn eines gesetzt ist; `Fill` nimmt die Höhe, die sein Platz ihm gibt, und so verwendet
-der Bereich einer IDE es; und eine feste Höhe sind so viele dp. Alles außer einem ungedeckelten `Hug`
-ist begrenzt, und ein begrenzter Editor mit einem `MaxHeight` nimmt die Höhe seines Platzes bis zur
-Deckelung. Ohne Grenze gibt es keinen Viewport und kein Fenster, und jeder Tastendruck baut jede
-Zeile.
-
-Der Code eines begrenzten Editors füllt seinen Viewport, wie kurz die Datei auch ist: ein Druck unter
-der letzten Zeile setzt das Caret an das Ende des Dokuments, wie in jedem Code-Editor, und ein Ziehen
-von dort wählt zurück bis dorthin, wo es anhält. Die Füller eines Diffs nach seiner letzten Zeile sind
-ebenfalls Zeilen, und ein Druck auf einen landet auf dieser Zeile an ihrer Spalte, wie auf jedem
-Füller. *Seit 0.2.0-preview.61*.
-
-*Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
-
-Der Code füllt seinen Viewport durch das LAYOUT, ab dem ersten Frame, und lässt den Editor nie von selbst
-scrollen: Eine kurze Datei scrollt um nichts, mit Zeilennummern oder ohne, wo immer eine Scrollleiste
-Platz einnimmt. Beide Scroll-Ansichten füllen ihren Viewport (siehe
-[Ein Koordinatenraum](CodeEditorInternals-de#ein-koordinatenraum)), also ist der Code so hoch wie der
-Raum unter der seitlichen Leiste, den der Browser aus der Inhaltsbox eines Scrollers herauslässt.
-
-`Fill` folgt der Layoutregel: in einem Elternteil ohne eigene Grenze, etwa einer Seite, die scrollt,
-ist es so hoch wie der Code, auf beiden Zielen. Gib ihm einen Platz mit einer Höhe.
-
 Alles andere, was ein Build zeichnet, ist mit den Zeilen gefenstert: die Bänder der Auswahl, die
 Treffer einer Suche (einmal je Suche gefunden, nicht je Build) und jede andere Marke werden nur für
 die Zeilen im Blick gemacht, und die breiteste Zeile, die die Breite des Codes festlegt, wird einmal
@@ -324,6 +300,36 @@ keines von beidem und baut alles, was für einen Ausschnitt richtig ist; das zwe
 engt ein. Im Web wird der Viewport gemessen, sobald das Rendern geschrieben ist, und erneut, wann
 immer er seine Größe ohne jedes Rendern ändert (das Fenster wurde skaliert, ein Teiler gezogen), also
 baut ein `Fill`-Editor in einem Bereich, der gewachsen ist, die Zeilen, die der Bereich jetzt zeigt.
+
+#### Die Höhe des Editors
+
+*Seit **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="public SizeValue Height" src="src/eQuantic.UI.Components/CodeEditor.cs" -->
+
+`Height` sagt, wie hoch der Editor ist. `Hug`, die Vorgabe, ist so hoch wie der Code, bis zu
+`MaxHeight`, wenn eines gesetzt ist; `Fill` nimmt die Höhe, die sein Platz ihm gibt, und so verwendet
+der Bereich einer IDE es; und eine feste Höhe sind so viele dp. Alles außer einem ungedeckelten `Hug`
+ist begrenzt, und ein begrenzter Editor mit einem `MaxHeight` nimmt die Höhe seines Platzes bis zur
+Deckelung. Ohne Grenze gibt es keinen Viewport und kein Fenster, und jeder Tastendruck baut jede
+Zeile.
+
+Der Code eines begrenzten Editors füllt seinen Viewport, wie kurz die Datei auch ist: ein Druck unter
+der letzten Zeile setzt das Caret an das Ende des Dokuments, wie in jedem Code-Editor, und ein Ziehen
+von dort wählt zurück bis dorthin, wo es anhält. Die Füller eines Diffs nach seiner letzten Zeile sind
+ebenfalls Zeilen, und ein Druck auf einen landet auf dieser Zeile an ihrer Spalte, wie auf jedem
+Füller. *Seit 0.2.0-preview.61*.
+
+`Fill` folgt der Layoutregel: in einem Elternteil ohne eigene Grenze, etwa einer Seite, die scrollt,
+ist es so hoch wie der Code, auf beiden Zielen. Gib ihm einen Platz mit einer Höhe.
+
+#### Eine kurze Datei füllt den Viewport
+
+*Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
+
+Der Code füllt seinen Viewport durch das LAYOUT, ab dem ersten Frame, und lässt den Editor nie von selbst
+scrollen: Eine kurze Datei scrollt um nichts, mit Zeilennummern oder ohne, wo immer eine Scrollleiste
+Platz einnimmt. Beide Scroll-Ansichten füllen ihren Viewport (siehe
+[Ein Koordinatenraum](CodeEditorInternals-de#ein-koordinatenraum)), also ist der Code so hoch wie der
+Raum unter der seitlichen Leiste, den der Browser aus der Inhaltsbox eines Scrollers herauslässt.
 
 ### Die Tastatur verlangen
 

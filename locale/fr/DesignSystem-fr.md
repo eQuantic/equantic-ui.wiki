@@ -57,9 +57,32 @@ public override VisualNode Build(ComponentContext context)
 }
 ```
 
-C'est `false` sur le serveur, qui ne peut pas connaître le réglage de la personne, la réponse du navigateur sur le web une fois la page hydratée, et celle du système sur Photon. Une page s'hydrate avec le mouvement tel que le serveur l'a écrit, puis se règle sur la réponse du navigateur en un seul rendu, comme pour la densité. Quand la réponse change, chaque composant qui l'a lue est construit de nouveau (un stateful entend `OnDependenciesChanged` d'abord) et un composant qui n'a rien lu ne l'est pas. Un changement du mode ou du contraste ne construit aucun composant, puisque aucun build ne lit l'un ni l'autre : une couleur est un jeton, résolu quand le frame est peint.
+C'est `false` sur le serveur, qui ne peut pas connaître le réglage de la personne, la réponse du navigateur sur le web une fois la page hydratée, et celle du système sur Photon. Une page s'hydrate avec le mouvement tel que le serveur l'a écrit, puis se règle sur la réponse du navigateur en un seul rendu, comme pour la densité. Quand la réponse change, chaque composant qui l'a lue est construit de nouveau (un stateful entend `OnDependenciesChanged` d'abord) et un composant qui n'a rien lu ne l'est pas. Un changement du contraste ne construit aucun composant, et un changement du mode ne construit que ce qui [montre le mode](#un-composant-montre-le-mode) : une couleur est un jeton, résolu quand le frame est peint.
 
 Le web interroge le navigateur une seule fois : le runtime garde une seule requête et suit son événement de changement, si bien que la personne qui active le réglage pendant qu'une page est ouverte la voit se reposer aussitôt.
+
+### Un composant montre le mode
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode AppMode" src="src/eQuantic.UI.Primitives" -->
+
+Un sélecteur clair et sombre montre dans lequel des deux se trouve l'app. Il lit `context.AppMode` et en demande un autre à `IThemeController` :
+
+```csharp
+public sealed class ThemeSwitch(IThemeController? theme = null) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        SegmentedControl(["Light", "Dark"], context.AppMode == ThemeMode.Dark ? 1 : 0,
+            picked => theme?.Apply(picked == 1 ? ThemeMode.Dark : ThemeMode.Light));
+}
+```
+
+`AppMode` est le choix propre de l'app tant qu'elle en a un, et celui du système sinon. Quand il change, qui que ce soit qui l'ait changé (ce sélecteur, une autre partie de l'app, le système de la personne), les composants qui l'ont lu sont construits de nouveau et rien d'autre ne l'est. Le sélecteur ne garde aucun champ à lui et ne s'abonne à rien.
+
+`theme.Apply(null)` met fin au choix de l'app et suit de nouveau le système, ce que demande un troisième segment, « Système ». Un mode que l'app a appliqué tient jusqu'à ce que l'app en applique un autre, sur chaque cible : le système qui passe du jour à la nuit ne le reprend pas.
+
+Le serveur dessine une page qui suit le système avec `AppMode` clair, puisqu'il ne peut pas voir le système de la personne. La page s'hydrate telle qu'elle a été servie et se règle sur la réponse du navigateur en un seul rendu.
+
+**Ne choisissez jamais une couleur d'après lui.** Un `ColorToken` porte les deux modes et chaque cible le résout là où elle peint. Sur le web, un changement du mode repeint la page sans aucun build, donc une couleur choisie dans un build serait celle de l'autre mode jusqu'à ce que quelque chose construise de nouveau le composant. Aucun composant livré par le SDK ne lit `AppMode`.
 
 ## La fidélité à la spécification est testée, pas espérée
 
@@ -105,7 +128,7 @@ Les pseudo-états s'abaissent en règles atomiques de pseudo-variante (`:hover`/
 
 Une interface (couleurs en paires `ColorToken` clair/sombre, rôles typographiques, échelle de forme, spécifications d'élévation, opacité de désactivé, et le document autour des composants : voir [Le document est au thème](#le-document-est-au-thème)), sélectionnée via `AddUI(...).UseTheme(...)` et pontée du SSR au client.
 
-**Basculer clair/sombre à l'exécution est un SERVICE** : `IThemeController` (`Mode` + `Apply`) se prend par constructeur comme toute capacité, et le composant n'apprend jamais quelle cible a répondu. L'exécuteur natif repeint la fenêtre contre l'autre palette, le navigateur inverse une seule déclaration `color-scheme` (toute la palette web est écrite en paires `light-dark()`, donc l'échange ne coûte aucun rendu). `ITextClipboard` est offert de la même façon pour le bouton Copier d'une page. Deux implémentations sont livrées : **PhotonTheme** (celle par défaut) et **MaterialTheme** (du vrai Material 3 : ligne de base `MaterialTheme.Instance` ou couleur dynamique `FromSeed(color)` via un portage CAM16/HCT validé contre les valeurs de Google). La forme est pilotée par le thème ; le même arbre de composants change de marque en une ligne.
+**Basculer clair/sombre à l'exécution est un SERVICE** : `IThemeController` se prend par constructeur comme toute capacité, et le composant n'apprend jamais quelle cible a répondu. L'exécuteur natif repeint la fenêtre contre l'autre palette, le navigateur inverse une seule déclaration `color-scheme` (toute la palette web est écrite en paires `light-dark()`, donc l'échange ne construit que ce qui [montre le mode](#un-composant-montre-le-mode)). `ITextClipboard` est offert de la même façon pour le bouton Copier d'une page. Deux implémentations sont livrées : **PhotonTheme** (celle par défaut) et **MaterialTheme** (du vrai Material 3 : ligne de base `MaterialTheme.Instance` ou couleur dynamique `FromSeed(color)` via un portage CAM16/HCT validé contre les valeurs de Google). La forme est pilotée par le thème ; le même arbre de composants change de marque en une ligne.
 
 ### Niveaux de contraste
 
@@ -137,6 +160,8 @@ Un jeton propre à l'app monte de la même façon, que son thème déclare une p
 Le web écrit un jeton doté d'une paire More avec ses deux paires, chacune derrière un interrupteur
 que la même requête bascule, donc un texte, une bordure ou une tuile teintés par lui peignent leurs
 couleurs More sur le web comme sur Photon.
+
+#### Un niveau intermédiaire
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="WithMedium" src="src/eQuantic.UI.Primitives" -->
 

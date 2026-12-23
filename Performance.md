@@ -59,6 +59,8 @@ the tree the client builds name one class for one style, and hydration rewrites 
 
 ### What a page downloads, measured
 
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 Measured on 2026-12-12 on `main` at `b0bda507e`. The runtime a page loads first is its core, `runtime.js` and the
 chunks it imports statically; each file is measured alone and the sizes added up (raw, `gzip -9`, `brotli -q 11`):
 
@@ -134,5 +136,3 @@ The benchmark app's documents on the wire, served in Production on Kestrel (byte
 A signed-in visitor still receives the first column. Brotli is written at its quality 4: at its quality 1, fed in the
 pieces of about 4 KB that ASP.NET Core's response compression writes, `/` left in 21,147 bytes and `/grid` in 209,987,
 larger than gzip, and every browser takes Brotli first.
-
-*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

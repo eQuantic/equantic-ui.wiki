@@ -728,6 +728,8 @@ dele (veja a ordem de execução acima).
 
 ### O núcleo do runtime e o runtime de dev
 
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 Uma página chega ao runtime como um único módulo, `@equantic/runtime`, que o import map do shell aponta para
 `/_equantic/runtime/<set hash>/runtime.js`. Esse arquivo é a entrada do NÚCLEO, e o núcleo é a entrada e os chunks que
 ela importa estaticamente, que o navegador busca junto com ela; a seção abaixo diz como o conjunto é construído. Uma
@@ -742,16 +744,6 @@ responde verdadeiro.
 - **O que uma página carrega primeiro**: o núcleo, e nada da biblioteca de componentes, cujos módulos chegam com a página que os alcança. [Performance](Performance-pt-BR) tem o núcleo medido a cada passo desde a 0.2.0-preview.80 e o que cada página do sample do dashboard baixa.
 - **Tamanho**: um orçamento, não um número citado aqui. O `ServedRuntimeBudgetTests` comprime em gzip cada arquivo do núcleo como o Server o embarca (`CompressionLevel.SmallestSize`), soma-os e compara a soma com o registro em `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: crescer mais de 1% falha, e encolher mais de 5% também, o que trava um ganho. Uma mudança que passa de um dos dois grava o próprio delta ao lado da base, `Budgets/served-runtime/<branch>.json`, com `EQ_UPDATE_RUNTIME_BUDGET=1` e `EQ_RUNTIME_BOUGHT` dizendo o que os bytes compraram, e uma release soma os deltas na base (`./scripts/fold-runtime-budget.sh`), então dois pull requests nunca reescrevem o mesmo número
 
-*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
-
-Dois builds do Server a partir de um mesmo checkout, em quaisquer duas configurações (o `dotnet watch` recompilando
-o Debug ao lado de um `dotnet test -c Release`), escrevem o conjunto um de cada vez. O `eqc runtime-set` segura a sua
-pasta de rascunho e `wwwroot/runtime/` durante toda a execução, seja como for que um build as nomeie, por um link ou
-noutra caixa, e o segundo build espera, dizendo "another build is writing the runtime's set", e depois encontra o
-conjunto no lugar. Um build que não consegue segurá-las em dez minutos falha, nomeando a pasta e o processo que a segura.
-
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="RuntimeSetLock" src="src/eQuantic.UI.Compiler" -->
-
 Os módulos de página são o caso oposto. O eqc roda o bun com `--splitting`, então o que dois ou mais
 módulos compartilham é um chunk com o nome de um deles e um hash (`NotFoundScreen-<hash>.js`
 no sample do dashboard é o shell do console dele, não um segundo tipo com esse nome), e ele carrega uma
@@ -763,6 +755,15 @@ O bun calcula esse hash a partir do que o chunk contém e do caminho de cada mó
 pasta em que o bun roda. Por isso o eqc roda o bun na pasta do projeto, onde quer que o próprio eqc
 rode, e um chunk mantém o nome de um build para o outro enquanto o que ele contém não muda.
 
+#### Dois builds do Server ao mesmo tempo
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="RuntimeSetLock" src="src/eQuantic.UI.Compiler" -->
+
+Dois builds do Server a partir de um mesmo checkout, em quaisquer duas configurações (o `dotnet watch` recompilando
+o Debug ao lado de um `dotnet test -c Release`), escrevem o conjunto um de cada vez. O `eqc runtime-set` segura a sua
+pasta de rascunho e `wwwroot/runtime/` durante toda a execução, seja como for que um build as nomeie, por um link ou
+noutra caixa, e o segundo build espera, dizendo "another build is writing the runtime's set", e depois encontra o
+conjunto no lugar. Um build que não consegue segurá-las em dez minutos falha, nomeando a pasta e o processo que a segura.
 
 ## O runtime é um conjunto de módulos (*Since 0.3.0-preview.1*)
 

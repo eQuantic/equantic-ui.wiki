@@ -54,6 +54,8 @@ momento peor.
 
 ### El hilo desde el que se puede tocar una UI
 
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IUiDispatcher" src="src/eQuantic.UI.Primitives" -->
+
 Una pantalla se construye, se maqueta y se dibuja en UN solo hilo: el hilo principal de la
 plataforma en cada destino nativo, y el único hilo que hay en un navegador. Todo lo demás que hace
 una aplicación ocurre en otra parte: un escáner que recorre un disco, una descarga, una lectura de
@@ -79,9 +81,9 @@ debajo de ella. Lo que el dispatcher sí le da a esa guarda es una garantía que
 `SetState` que LEVANTA una bandera se ejecuta en línea cuando viene del hilo de UI, así que la
 bandera ya está arriba antes de que empiece el trabajo.
 
-*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IUiDispatcher" src="src/eQuantic.UI.Primitives" -->
-
 ### El reloj de frames
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
 
 `IClock` es periódico a propósito (cientos de milisegundos en adelante), y su propia valla dice por
 qué la animación por frame no se ofreció a través de él. `IFrameTicker` es ese otro contrato: un
@@ -104,8 +106,6 @@ se dispara.
 solo (vea [Photon](Photon-es#movimiento-que-significa-lo-que-dice)); el ticker es para lo que un estilo no
 puede expresar: física, una simulación, geometría recalculada en cada frame a partir de datos que
 nunca se detienen.
-
-*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
 
 ### Cuando la aplicación sale de la vista
 
@@ -204,6 +204,8 @@ nueva: el fin de la antigua nunca se oye como la app deteniéndose bajo una pant
 
 ### Un enlace hacia dentro de la aplicación
 
+*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IDeepLinks" src="src/eQuantic.UI.Primitives" -->
+
 El `acme://activate?key=…` de un correo de licencia, un enlace de vuelta desde un inicio de sesión
 en el navegador, un colega que pega un enlace a una pantalla. Declarar el esquema es
 `builder.Bundle.UrlScheme("acme")` (vea
@@ -251,9 +253,9 @@ manifiesto.
 
 Solo Photon: en la web un deep link es la barra de direcciones y el router ya es su dueño.
 
-*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IDeepLinks" src="src/eQuantic.UI.Primitives" -->
-
 ### Elegir archivos
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IFilePicker" src="src/eQuantic.UI.Primitives" -->
 
 `IFilePicker` le pide a una persona archivos para leer o enviar, y un `DropTarget` recibe los que se
 sueltan sobre un área. Ambos responden con `PickedFile`: un nombre, un tipo MIME, un tamaño y el
@@ -319,9 +321,9 @@ Web y Windows (*Desde 0.2.0-preview.80*). macOS llega en [#1216](https://github.
 [#782](https://github.com/eQuantic/equantic-ui/issues/782): hasta entonces el selector se resuelve a `null` allí, y un área de soltar dibuja su
 hijo y no recibe nada.
 
-*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IFilePicker" src="src/eQuantic.UI.Primitives" -->
-
 ### Guardar un archivo que hizo la página
+
+*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="interface IFileSaver" src="src/eQuantic.UI.Primitives" -->
 
 `IFileSaver` es la dirección contraria: un archivo que la página HIZO, entregado a la persona para que
 lo guarde. Códigos de recuperación mostrados una vez, un informe exportado de una tabla, un dibujo: el
@@ -371,9 +373,9 @@ capacidad, y uno que recibe `IFileSaver?` recibe `null`. Un renderizado en el se
 persona a quien ofrecerle un archivo, así que allí una llamada lanza con ese motivo
 ([Renderizar en el servidor](#renderizar-en-el-servidor)).
 
-*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="interface IFileSaver" src="src/eQuantic.UI.Primitives" -->
-
 ### Pedirle un archivo a una persona
+
+*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IFileDialogs" src="src/eQuantic.UI.Primitives" -->
 
 La única forma en que una aplicación en sandbox toca algo que no se le dio, y la razón por la que
 existe `PhotonEntitlements.UserSelectedFiles`.
@@ -399,9 +401,9 @@ seguridad (security-scoped bookmark), que es otra moneda y todavía no se ofrece
 guarda la ruta y la lee en el siguiente arranque es rechazada sin explicación. Solo escritorio: el
 selector de un teléfono responde con una URL con ámbito y no con una ruta.
 
-*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IFileDialogs" src="src/eQuantic.UI.Primitives" -->
-
 ### Entregarle un archivo al sistema
+
+*Desde **0.2.0-preview.49***  <!-- eq:since 0.2.0-preview.49 symbol="interface IWorkspace" src="src/eQuantic.UI.Primitives" -->
 
 La otra mitad de `IFileDialogs`: aquel le pide una ruta a una persona, este le devuelve una ruta al
 sistema. Lo que hace un escáner de disco después de encontrar al culpable, lo que hace una aplicación
@@ -420,9 +422,9 @@ seleccionados en el explorador de archivos sin abrirlos; `OpenFile` toma un ARCH
 quien es dueño de su tipo. Solo escritorio, por la misma razón que los diálogos: un teléfono tiene
 una hoja de compartir y un proveedor de documentos, que no son esto.
 
-*Desde **0.2.0-preview.49***  <!-- eq:since 0.2.0-preview.49 symbol="interface IWorkspace" src="src/eQuantic.UI.Primitives" -->
-
 ### Abrir un enlace
+
+*Desde **0.2.0-preview.64***  <!-- eq:since 0.2.0-preview.64 symbol="interface IUrlLauncher" src="src/eQuantic.UI.Primitives" -->
 
 Un enlace se le entrega al sistema igual en un escritorio y en un teléfono: una pantalla de ajustes
 con un enlace a su propia página de privacidad, un botón "Contactar con soporte", la dirección de una
@@ -445,9 +447,9 @@ navegador ya lo enruta. Es un contrato propio, aparte de `IWorkspace`, porque un
 también muestra un archivo en un explorador de archivos es uno que un teléfono nunca podría
 registrar.
 
-*Desde **0.2.0-preview.64***  <!-- eq:since 0.2.0-preview.64 symbol="interface IUrlLauncher" src="src/eQuantic.UI.Primitives" -->
-
 #### Qué enlaces abre
+
+*Desde **0.2.0-preview.50***  <!-- eq:since 0.2.0-preview.50 symbol="class OpenUrlPolicy" src="src/eQuantic.UI.Primitives" -->
 
 **Una URL se entrega por esquema, y solo por los esquemas que tu aplicación abre.** Entregar una URL
 al sistema operativo la entrega a quien reclame su esquema: `https` llega a un navegador, que es lo
@@ -472,8 +474,6 @@ política, así que un botón condicionado por él desaparece justo para los enl
 rechazaría. `file` no se puede habilitar: un archivo tiene puertas tipadas, `OpenFile` y `Reveal`,
 que comprueban que la ruta existe y nunca lanzan una carpeta. Una aplicación con reglas propias
 registra su propia `OpenUrlPolicy` antes de `Build()`, y la del builder se aparta.
-
-*Desde **0.2.0-preview.50***  <!-- eq:since 0.2.0-preview.50 symbol="class OpenUrlPolicy" src="src/eQuantic.UI.Primitives" -->
 
 #### En un teléfono
 

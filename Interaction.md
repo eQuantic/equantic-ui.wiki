@@ -195,7 +195,7 @@ initial focus prefers the SAFE action: the `Dialog` marks its Ghost button
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
 
-A layer starts on the first control in it that asks for the focus with `Focus(autofocus: true)`, around a control of any kind: a `Pressable`, a `Link`, a field, a component of your own. With none it starts on its first control, and with no control on the layer itself. `Button.InitialFocus` and `Pressable.InitialFocus` are gone, and the `Dialog` wraps its Ghost button in the same `Focus` an app writes.
+A layer starts on the first control in it that asks for the focus with `Focus(autofocus: true)`, around a control of any kind: a `Pressable`, a `Link`, a field, a component of your own. With none it starts on its first control, and with no control on the layer itself. `Button.InitialFocus` and `Pressable.InitialFocus` are gone, and the `Dialog` wraps its Ghost button in the same `Focus` an app writes. A text field with its own `autofocus: true` keeps the keyboard it takes, so a dialog with a field to type in starts in the field, not on the Ghost button.
 
 ```csharp
 public class RenameDialog(string name, Action<string> renamed, Action close) : StatelessComponent

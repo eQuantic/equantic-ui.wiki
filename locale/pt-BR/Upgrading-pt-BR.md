@@ -17,6 +17,7 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **Um diálogo seu começa e termina onde deve, com uma palavra:** `Focus(autofocus: true)` em volta de qualquer controle diz onde uma camada começa, e a web e o Photon devolvem o foco pelas mesmas regras, inclusive ao botão que ficou no lugar do que o diálogo apagou ou desabilitou ([Uma camada começa onde o `Focus` diz](Interaction-pt-BR#uma-camada-começa-onde-o-focus-diz)). (#1899)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -44,6 +45,23 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### Uma camada começa em `Focus(autofocus: true)`, e o `InitialFocus` sai
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+`Button.InitialFocus` e `Pressable.InitialFocus` saem, e o código que definia um deles encontra CS0117. Envolva o
+controle em `Focus(autofocus: true)`, que vale para qualquer controle, um link ou um componente seu inclusive:
+
+```csharp
+// antes: new Button("Rename", onPressed: rename) { InitialFocus = true }
+Focus(autofocus: true, child: Button("Rename", onPressed: rename))
+```
+
+- Um `Dialog` continua começando na ação segura, e não pede nada de você.
+- **O que muda para o app sem erro nenhum:** no Photon, uma camada que fecha com o foco em um controle fora dela deixa o
+  foco ali, como a web já fazia. Um diálogo que abre quando outro fecha, o passo seguinte de um assistente, devolve o
+  foco a quem abriu o primeiro. Um `Dialog` desenhado no fluxo (`InFlow`) não toma foco nenhum.
 
 ---
 

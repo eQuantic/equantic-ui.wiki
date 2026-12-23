@@ -196,7 +196,7 @@ então Enter apertado por reflexo cancela em vez de destruir.
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
 
-Uma camada começa no primeiro controle dentro dela que pede o foco com `Focus(autofocus: true)`, em volta de um controle de qualquer tipo: um `Pressable`, um `Link`, um campo, um componente seu. Sem nenhum, ela começa no primeiro controle, e sem controle algum, na própria camada. `Button.InitialFocus` e `Pressable.InitialFocus` saíram, e o `Dialog` envolve o botão Ghost dele no mesmo `Focus` que um app escreve.
+Uma camada começa no primeiro controle dentro dela que pede o foco com `Focus(autofocus: true)`, em volta de um controle de qualquer tipo: um `Pressable`, um `Link`, um campo, um componente seu. Sem nenhum, ela começa no primeiro controle, e sem controle algum, na própria camada. `Button.InitialFocus` e `Pressable.InitialFocus` saíram, e o `Dialog` envolve o botão Ghost dele no mesmo `Focus` que um app escreve. Um campo de texto com o próprio `autofocus: true` fica com o teclado que toma, então um diálogo com um campo para digitar começa no campo, não no botão Ghost.
 
 ```csharp
 public class RenameDialog(string name, Action<string> renamed, Action close) : StatelessComponent

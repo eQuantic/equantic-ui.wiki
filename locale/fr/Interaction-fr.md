@@ -206,7 +206,7 @@ La couche énonce aussi son NOM (`Overlay.Label`, puisque le `Dialog` passe son 
 
 *Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
 
-Une couche commence sur le premier contrôle qu'elle contient et qui demande le focus avec `Focus(autofocus: true)`, autour d'un contrôle de n'importe quel type : un `Pressable`, un `Link`, un champ, un composant à vous. Sans aucun, elle commence sur son premier contrôle, et sans contrôle, sur la couche elle-même. `Button.InitialFocus` et `Pressable.InitialFocus` ont disparu, et le `Dialog` enveloppe son bouton Ghost dans le même `Focus` qu'une app écrit.
+Une couche commence sur le premier contrôle qu'elle contient et qui demande le focus avec `Focus(autofocus: true)`, autour d'un contrôle de n'importe quel type : un `Pressable`, un `Link`, un champ, un composant à vous. Sans aucun, elle commence sur son premier contrôle, et sans contrôle, sur la couche elle-même. `Button.InitialFocus` et `Pressable.InitialFocus` ont disparu, et le `Dialog` enveloppe son bouton Ghost dans le même `Focus` qu'une app écrit. Un champ de texte avec son propre `autofocus: true` garde le clavier qu'il prend, donc une boîte de dialogue avec un champ à remplir commence dans ce champ, pas sur le bouton Ghost.
 
 ```csharp
 public class RenameDialog(string name, Action<string> renamed, Action close) : StatelessComponent

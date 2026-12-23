@@ -210,7 +210,7 @@ zerstören.
 
 *Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
 
-Eine Ebene beginnt bei dem ersten Steuerelement darin, das den Fokus mit `Focus(autofocus: true)` verlangt, um ein Steuerelement jeder Art: ein `Pressable`, ein `Link`, ein Feld, eine eigene Komponente. Ohne eines beginnt sie bei ihrem ersten Steuerelement, und ganz ohne Steuerelement bei der Ebene selbst. `Button.InitialFocus` und `Pressable.InitialFocus` gibt es nicht mehr, und der `Dialog` umschließt seinen Ghost-Button mit demselben `Focus`, den eine App schreibt.
+Eine Ebene beginnt bei dem ersten Steuerelement darin, das den Fokus mit `Focus(autofocus: true)` verlangt, um ein Steuerelement jeder Art: ein `Pressable`, ein `Link`, ein Feld, eine eigene Komponente. Ohne eines beginnt sie bei ihrem ersten Steuerelement, und ganz ohne Steuerelement bei der Ebene selbst. `Button.InitialFocus` und `Pressable.InitialFocus` gibt es nicht mehr, und der `Dialog` umschließt seinen Ghost-Button mit demselben `Focus`, den eine App schreibt. Ein Textfeld mit eigenem `autofocus: true` behält die Tastatur, die es nimmt, also beginnt ein Dialog mit einem Eingabefeld in diesem Feld und nicht beim Ghost-Button.
 
 ```csharp
 public class RenameDialog(string name, Action<string> renamed, Action close) : StatelessComponent

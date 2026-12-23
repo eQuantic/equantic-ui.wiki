@@ -202,7 +202,7 @@ La capa también declara su NOMBRE (`Overlay.Label`, ya que el `Dialog` pasa su 
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
 
-Una capa empieza en el primer control de su interior que pide el foco con `Focus(autofocus: true)`, alrededor de un control de cualquier tipo: un `Pressable`, un `Link`, un campo, un componente propio. Sin ninguno, empieza en su primer control, y sin controles, en la propia capa. `Button.InitialFocus` y `Pressable.InitialFocus` ya no existen, y el `Dialog` envuelve su botón Ghost en el mismo `Focus` que escribe una app.
+Una capa empieza en el primer control de su interior que pide el foco con `Focus(autofocus: true)`, alrededor de un control de cualquier tipo: un `Pressable`, un `Link`, un campo, un componente propio. Sin ninguno, empieza en su primer control, y sin controles, en la propia capa. `Button.InitialFocus` y `Pressable.InitialFocus` ya no existen, y el `Dialog` envuelve su botón Ghost en el mismo `Focus` que escribe una app. Un campo de texto con su propio `autofocus: true` conserva el teclado que toma, así que un diálogo con un campo donde escribir empieza en el campo, no en el botón Ghost.
 
 ```csharp
 public class RenameDialog(string name, Action<string> renamed, Action close) : StatelessComponent

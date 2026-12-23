@@ -163,6 +163,7 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
   - **Filtragem por tipo**:
     - `Cast<T>()` → repasse (o JavaScript tem tipagem dinâmica)
     - `OfType<T>()` → `filter(($x) => typeof $x === 'type')` para primitivos, `filter(($x) => $x instanceof Type)` para objetos
+      - desde a 0.3.0-preview.3 o teste é o que `x is T` escreve, e `Cast<T>()` converte o que um cast converte (veja `OfType<T>()` pergunta o que `is T` pergunta, abaixo)
 - **Async/await**: mapeamento de `Task` para `Promise` e suporte nativo a `await`.
 - **Operadores modernos do C#**: suporte aos operadores e palavras-chave modernos
   - **Atribuição null-coalescing**: `x ??= value` → `x ?? (x = value)` - atribui só se for nulo/indefinido
@@ -259,6 +260,15 @@ let next = ($o => (caret = $o.caret, $o.$))(document.replace(range, text));
 
 O `out` sai da lista de parâmetros do JS (ele não é passado PARA DENTRO); o `ref` fica, porque é lido
 antes de ser escrito. `out _` não atribui nada.
+
+#### Os `out` de um método do SDK e o `Deconstruct` de um record
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IsTheCompilers" src="src/eQuantic.UI.Compiler" -->
+
+Um método do próprio SDK que os tem, `SheetReference.TryParse(text, rows, cols, out var range)`, é desembrulhado do mesmo
+jeito onde um app o chama. O `Deconstruct` de um record é escrito pelo compilador de C# e não tem método no gêmeo, então
+uma chamada explícita, `pair.Deconstruct(out var a, out var b)`, lê os membros do record, como `var (a, b) = pair` faz. O
+grupo de método dele não tem função que ser, e falha o build (EQ2004).
 
 ### Variáveis de expressão são declaradas onde o C# as declara
 
@@ -865,6 +875,49 @@ filterByType() {
     const booleans = primitives.filter(x => typeof x === 'boolean'); // [true]
 }
 ```
+
+#### `OfType<T>()` pergunta o que `is T` pergunta
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TypeCheck(ExpressionSyntax typeSyntax, ITypeSymbol? input" src="src/eQuantic.UI.Compiler" -->
+
+`OfType<T>()` mantém os elementos que `x is T` aceita, pelo mesmo teste de tipo, seja qual for o `T`: um `long`, um
+`decimal`, um `char`, um enum, uma exceção, uma interface ou um tipo anulável. `Cast<T>()` lê cada elemento como o cast
+`(T)(object)x` lê, e recusa com `InvalidCastException` onde esse cast recusa. Os dois correm quando a consulta é
+percorrida, um elemento de cada vez.
+
+```csharp
+public enum Tone { Warm, Cool }
+
+private void ReadByType()
+{
+    object[] mixed = { 1L, 2, "x", Tone.Cool, new InvalidOperationException("late") };
+
+    var longs = mixed.OfType<long>().ToList();                      // 1
+    var tones = mixed.OfType<Tone>().ToList();                      // Cool
+    var late = mixed.OfType<InvalidOperationException>().ToList();  // the exception
+    var numbers = Enum.GetValues<Tone>().Cast<int>().ToList();      // 0, 1
+}
+```
+
+```typescript
+const longs = $eq.linq.toArray($eq.query.where(mixed, ($x) => typeof $x === 'bigint'));
+```
+
+Um `int` e um `double` de mesmo valor inteiro são um só número no navegador, então, sobre um `object[]` que guarda os
+dois, `OfType<double>()` mantém também os ints, como `is double`. Sobre um `List<int>` o resultado é vazio, porque a
+lista diz o que guarda. `OfType` de um enum ou de um `float` sobre uma sequência sem tipo de elemento, como
+`IEnumerable` ou `Array`, é um erro de build (EQ1004): use uma tipada, como `Enum.GetValues<Tone>()`. Também é
+um erro de build o `OfType` de um tipo para o qual o navegador não tem teste, como um `Guid` ou um delegate, sobre um
+`object[]`.
+
+Um array de inteiros é lido como o .NET o lê: `new[] { 1, 0 }.OfType<Tone>()` dá `Cool` e `Warm`, e `OfType<uint>()` dá os
+números como uints, enquanto o mesmo sobre um `List<int>` dá uma sequência vazia. Um `IEnumerable<int>` pode ser qualquer um
+dos dois, então essa chamada sobre um deles é um erro de build, e também o é pedir a um `List<int[]>` os seus `uint[]` ou os
+seus `IEnumerable<uint>`. Uma tupla de valor guardada como `object` é um array JavaScript, como uma lista, então
+`OfType<List<int>>()` e `is List<int>` também a aceitam, assim como uma lista de qualquer outro tipo.
+
+Nenhum array no navegador diz o que guarda, então um teste de tipo de um array só tem resposta onde o tipo do valor o diz:
+`numbers is int[]` compila sobre um `IEnumerable<int>`, e sobre um `object` é um erro de build (EQ2004).
 
 ### Operadores modernos do C#
 

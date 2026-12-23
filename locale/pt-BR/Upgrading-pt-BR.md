@@ -13,6 +13,30 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.3
+
+**O que ficou mais simples.**
+- **Um toque fica onde você o põe na web:** um `Pressable` dentro de um `Positioned` está no deslocamento que você deu, em
+  cada borda, e um `Box` em volta de um tem a altura do que o toque contém, como no Photon. (#2763)
+- **Um cartão é agarrado por qualquer parte dele:** na web, um `Sortable`, um `DragItem`, um `Draggable` ou um reconhecedor do
+  próprio app segue um mouse que começa numa imagem ou num link. Antes o navegador tomava esse toque para um arrasto
+  dele. (#2757)
+
+### Uma caixa em volta de um toque perde até 4 px na web
+
+Lá, um `Pressable` ficava numa linha de texto, então um `Box` sem altura em volta de um tinha a altura dessa linha, até 4 px a
+mais que o toque (#2763). Agora tem a altura do toque, que é o que o Photon desenha. Um app que empurrava um toque de volta para
+o lugar, com um deslocamento menor ou uma margem abaixo de zero, tira esse ajuste.
+
+Na marcação que um app escreve à mão com `HtmlElement`, um toque ao lado de um texto ou de outro toque fica numa linha só sua.
+Um `Row` em volta deles os põe lado a lado:
+
+```csharp
+Row(gap: Space.S2, children: [ Pressable(first, OpenFirst), Pressable(second, OpenSecond) ])
+```
+
+---
+
 ## Para 0.3.0-preview.2
 
 **O que ficou mais simples.**

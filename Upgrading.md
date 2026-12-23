@@ -13,6 +13,29 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.3
+
+**What got simpler.**
+- **A press stands where you put it on the web:** a `Pressable` inside a `Positioned` is at the offset you gave, at every
+  edge, and a `Box` around one is as tall as what the press holds, as on Photon. (#2763)
+- **A card is grabbed by any part of it:** on the web a `Sortable`, a `DragItem`, a `Draggable` or a recognizer of the app's
+  own follows a mouse that starts on a picture or a link. The browser used to take that press for a drag of its own. (#2757)
+
+### A box around a press loses up to 4 px on the web
+
+A `Pressable` was laid on a line of text there, so a `Box` with no height around one was as tall as that line, up to 4 px more
+than the press (#2763). It is as tall as the press now, which is what Photon draws. An app that nudged a press back to its place,
+an offset made smaller or a margin below zero, takes the nudge out.
+
+In markup an app writes by hand with `HtmlElement`, a press beside a text or beside another press stands on a line of its own.
+A `Row` around them puts them side by side:
+
+```csharp
+Row(gap: Space.S2, children: [ Pressable(first, OpenFirst), Pressable(second, OpenSecond) ])
+```
+
+---
+
 ## To 0.3.0-preview.2
 
 **What got simpler.**

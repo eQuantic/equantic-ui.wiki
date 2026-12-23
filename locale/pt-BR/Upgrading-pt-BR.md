@@ -32,6 +32,40 @@ var id = gradients.Add(paint);   // antes: var id = WebRealizer.GradientId(run);
 
 ---
 
+## Para 0.3.0-preview.3
+
+**O que ficou mais simples.**
+- **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+
+### O modo é lido do contexto, e o `IThemeController` só aplica um
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Apply(ThemeMode? mode)" src="src/eQuantic.UI.Primitives" -->
+
+`IThemeController.Mode` sai, e um componente que o lia encontra CS1061. Ele respondia claro no Photon antes de a
+janela abrir, e nada avisava um componente quando ele mudava. Leia `context.AppMode` no `Build`, e tire o campo que
+guardava o modo e o `SetState` que o movia:
+
+```csharp
+// era: private bool _dark = theme.Mode == ThemeMode.Dark;
+//      …  SetState(() => _dark = !_dark);  theme.Apply(_dark ? ThemeMode.Dark : ThemeMode.Light);
+var dark = context.AppMode == ThemeMode.Dark;
+Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Light : ThemeMode.Dark));
+```
+
+- `Apply` recebe um `ThemeMode?`: null encerra a escolha do app e volta a seguir o sistema. Uma classe do próprio app
+  que implementa `IThemeController` encontra CS0535 até o seu `Apply` receber o anulável, e perde o seu `Mode`.
+- Um `IThemeController` registrado no servidor para responder um modo a cada requisição vira uma linha,
+  `options.UseInitialThemeMode(http => …)` ([Um modo para cada requisição](ServerIntegration-pt-BR#um-modo-para-cada-requisição)). As
+  cores da página nunca perguntaram àquele controller, e seguem esta.
+- **O que um app vê mudar sem erro algum:** no Windows um modo que o app aplicou era substituído na próxima vez que o
+  sistema mudava o dele, e agora vale. No iOS e no Android ele não mudava nada na tela, e agora é desenhado. Um app que
+  quer o do sistema de volta diz `Apply(null)`.
+- `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
+
+Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+---
+
 ## Para 0.3.0-preview.2
 
 **O que ficou mais simples.**

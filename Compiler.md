@@ -161,6 +161,7 @@ Currently, the compiler supports a wide range of C# constructs:
   - **Type Filtering**:
     - `Cast<T>()` → passthrough (JavaScript is dynamically typed)
     - `OfType<T>()` → `filter(($x) => typeof $x === 'type')` for primitives, `filter(($x) => $x instanceof Type)` for objects
+      - since 0.3.0-preview.3 the test is the one `x is T` writes, and `Cast<T>()` converts what a cast converts (see `OfType<T>()` asks what `is T` asks, below)
 - **Async/Await**: Mapping of `Task` to `Promise` and native `await` support.
 - **Modern C# Operators**: Support for modern C# operators and keywords
   - **Null-coalescing assignment**: `x ??= value` → `x ?? (x = value)` - Assign only if null/undefined
@@ -256,6 +257,15 @@ let next = ($o => (caret = $o.caret, $o.$))(document.replace(range, text));
 
 `out` leaves the JS parameter list (it is not passed IN); `ref` stays, because it is read before it
 is written. `out _` assigns nothing.
+
+#### An SDK method's outs, and a record's `Deconstruct`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IsTheCompilers" src="src/eQuantic.UI.Compiler" -->
+
+A method of the SDK's own that has them, `SheetReference.TryParse(text, rows, cols, out var range)`, unwraps the same way
+where an app calls it. A record's own `Deconstruct` is written by the C# compiler and has no method on its twin, so an
+explicit call, `pair.Deconstruct(out var a, out var b)`, reads the record's members, as `var (a, b) = pair` does. Its
+method group has no function to be, and fails the build (EQ2004).
 
 ### Expression variables are declared where C# declares them
 
@@ -853,6 +863,48 @@ filterByType() {
     const booleans = primitives.filter(x => typeof x === 'boolean'); // [true]
 }
 ```
+
+#### `OfType<T>()` asks what `is T` asks
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TypeCheck(ExpressionSyntax typeSyntax, ITypeSymbol? input" src="src/eQuantic.UI.Compiler" -->
+
+`OfType<T>()` keeps the elements `x is T` accepts, through the same type test, whatever `T` is: a `long`, a
+`decimal`, a `char`, an enum, an exception, an interface or a nullable type. `Cast<T>()` reads each element as the cast
+`(T)(object)x` does, and refuses with an `InvalidCastException` where that cast does. Both run when the query is
+walked, one element at a time.
+
+```csharp
+public enum Tone { Warm, Cool }
+
+private void ReadByType()
+{
+    object[] mixed = { 1L, 2, "x", Tone.Cool, new InvalidOperationException("late") };
+
+    var longs = mixed.OfType<long>().ToList();                      // 1
+    var tones = mixed.OfType<Tone>().ToList();                      // Cool
+    var late = mixed.OfType<InvalidOperationException>().ToList();  // the exception
+    var numbers = Enum.GetValues<Tone>().Cast<int>().ToList();      // 0, 1
+}
+```
+
+```typescript
+const longs = $eq.linq.toArray($eq.query.where(mixed, ($x) => typeof $x === 'bigint'));
+```
+
+An `int` and a `double` of one whole value are one number in the browser, so over an `object[]` that holds both,
+`OfType<double>()` keeps the ints too, as `is double` does. Over a `List<int>` it is empty, since the list says what it
+holds. `OfType` of an enum or a `float` over a sequence with no element type, such as `IEnumerable` or `Array`, is a
+build error (EQ1004): use a typed one, such as `Enum.GetValues<Tone>()`. So is `OfType` of a type the browser
+has no test for, such as a `Guid` or a delegate, over an `object[]`.
+
+An array of integers is read as .NET reads it: `new[] { 1, 0 }.OfType<Tone>()` gives `Cool` and `Warm`, and `OfType<uint>()`
+gives the numbers as uints, where the same over a `List<int>` is empty. An `IEnumerable<int>` may be either, so that call
+is a build error over one, and so is a `List<int[]>` asked for its `uint[]` or its `IEnumerable<uint>`. A value tuple held
+as `object` is a JavaScript array, as a list is, so `OfType<List<int>>()` and `is List<int>` take it too, and a list of any
+other type.
+
+No array in the browser says what it holds, so a type test of one is answered where the type of the value says it:
+`numbers is int[]` builds over an `IEnumerable<int>`, and over an `object` it is a build error (EQ2004).
 
 ### Modern C# Operators
 

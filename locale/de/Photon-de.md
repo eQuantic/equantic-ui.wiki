@@ -339,7 +339,7 @@ Canvas(painter => DrawSelection(painter, selection),
 
 *Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
 
-Jede Shell nennt beim Start der App alle vier Einstellungen von [`SystemSettings`](DesignSystem-de#die-einstellungen-der-person-modus-kontrast-weniger-bewegung-und-textgröße) und folgt jeder, die ihre Plattform ankündigt, solange die App läuft, ohne Neustart und ohne Zustandsverlust. Die App schreibt nichts. Das Einzige, was sie festlegen kann, ist der Modus (`PhotonOptions.Mode`), den der des Systems nie ersetzt, und ein Modus, auf den die App über `IThemeController` gewechselt hat, bleibt, wenn die Person eine andere Einstellung ändert.
+Jede Shell nennt beim Start der App alle vier Einstellungen von [`SystemSettings`](DesignSystem-de#die-einstellungen-der-person-modus-kontrast-weniger-bewegung-und-textgröße) und folgt jeder, die ihre Plattform ankündigt, solange die App läuft, ohne Neustart und ohne Zustandsverlust. Die App schreibt nichts. Das Einzige, was sie festlegen kann, ist der Modus (`PhotonOptions.Mode`), den der des Systems nie ersetzt, und ein Modus, auf den die App über `IThemeController` gewechselt hat, gilt, bis die App wieder wechselt: Weder der eigene Moduswechsel des Systems noch die Änderung einer anderen Einstellung nimmt ihn zurück, und `Apply(null)` folgt wieder dem System. Eine Komponente, die den Modus zeigt, liest ihn als `context.AppMode` ([Eine Komponente zeigt den Modus](DesignSystem-de#eine-komponente-zeigt-den-modus)).
 
 | | Modus | Kontrast | Weniger Bewegung | Textgröße |
 |---|---|---|---|---|

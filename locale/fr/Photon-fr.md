@@ -269,6 +269,8 @@ téléphones sont une recette à la main. Ce qui marche, et les pièges à conna
 
 ## Dessiner vos propres pixels : `Canvas`
 
+*Depuis **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class Canvas" src="src/eQuantic.UI.Primitives" -->
+
 Tout le reste du vocabulaire est composé de nœuds, ce qui est juste pour une interface utilisateur et
 faux pour une visualisation : un sunburst d'un million de fichiers, un ensemble de bulles mené par la
 physique, un graphique dont la géométrie est recalculée depuis des données qui n'arrêtent pas. Ce sont
@@ -291,16 +293,30 @@ et ne prétend pas savoir ce qui a été dessiné là. Une pression capture, don
 boîte appartient encore au canevas ; un canevas sans gestionnaires n'enregistre aucune région, donc
 l'ornement pur n'avale jamais la pression en dessous.
 
-**Un glissement sur un écran tactile appartient au canevas.** Un canevas dont les handlers suivent
+**Le vocabulaire du peintre est celui du MOTEUR**, rectangles arrondis, cercles, secteurs annulaires,
+traits, et il n'y a pas de tracés arbitraires, parce que Photon est un rastériseur SDF et qu'un moteur
+de tracés est une barrière de v2. Cette contrainte est ce qui achète une seconde cible gratuitement :
+les mêmes appels deviennent du SVG en ligne sur le web, donc une visualisation s'écrit une fois. Une
+entrée dégénérée ne dessine rien par les règles propres du moteur (un rayon extérieur non positif, un
+angle de fin au début ou avant, un rayon intérieur qui rejoint l'extérieur), et les deux cibles sont
+épinglées contre ces règles plutôt que l'une contre l'autre.
+
+### Un glissement sur un écran tactile appartient au canevas
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
+
+Un canevas dont les handlers suivent
 un glissement, un `onPointerDown` et un `onPointerMove`, réclame le doigt sur le web (`touch-action:
 none`), donc un téléphone ne fait pas défiler la page sous le glissement et n'annule pas le flux de
 pointeur que les handlers suivent. Un canevas qui ne fait que survoler (l'infobulle d'un graphique)
 ou ne prend qu'un appui laisse le doigt à la page, donc un graphique aussi large que l'écran ne
 piège jamais son défilement. Photon route déjà le toucher vers la région du canevas.
 
-*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
+### Un appui qui finit sans relâchement est annulé
 
-**Un appui qui finit sans relâchement est annulé.** Un appui que le canevas a pris peut finir sans relâchement : le
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives/Nodes/CanvasNode.cs" -->
+
+Un appui que le canevas a pris peut finir sans relâchement : le
 système lui retire le pointeur, un autre appui descend pendant que le premier est encore suivi, ou le navigateur
 transforme un toucher en défilement, ou, sur le web, l'appui perd sa capture, entre autres quand l'élément du
 canevas quitte la page. `onPointerCancel` est appelé une fois, à la place du relâchement, et aucun
@@ -315,18 +331,6 @@ Canvas(painter => DrawSelection(painter, selection),
     onPointerUp: _ => Commit(selection),
     onPointerCancel: () => selection = null)
 ```
-
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives/Nodes/CanvasNode.cs" -->
-
-**Le vocabulaire du peintre est celui du MOTEUR**, rectangles arrondis, cercles, secteurs annulaires,
-traits, et il n'y a pas de tracés arbitraires, parce que Photon est un rastériseur SDF et qu'un moteur
-de tracés est une barrière de v2. Cette contrainte est ce qui achète une seconde cible gratuitement :
-les mêmes appels deviennent du SVG en ligne sur le web, donc une visualisation s'écrit une fois. Une
-entrée dégénérée ne dessine rien par les règles propres du moteur (un rayon extérieur non positif, un
-angle de fin au début ou avant, un rayon intérieur qui rejoint l'extérieur), et les deux cibles sont
-épinglées contre ces règles plutôt que l'une contre l'autre.
-
-*Depuis **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class Canvas" src="src/eQuantic.UI.Primitives" -->
 
 ## Ce qu'une app Photon suit du système
 
@@ -350,6 +354,8 @@ Chaque shell déclare les quatre réglages de [`SystemSettings`](DesignSystem-fr
 Chaque rôle de texte grandit selon l'échelle de texte jusqu'au plafond que son thème déclare, si bien qu'une taille de texte plus grande ne mène jamais un rôle au-delà de ce que son thème permet. Un composant lit le réglage dont il a besoin comme `context.ReducedMotion` et `context.TypeScale`.
 
 ## Un mouvement qui veut dire ce qu'il dit
+
+*Depuis **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="static class CurveEvaluator" src="src/eQuantic.UI.Primitives" -->
 
 Un `BoxStyle.Transition` glisse sur Photon comme il le fait sur le web. Les couleurs, l'opacité, les
 composantes de la transformation, l'ombre d'élévation et une taille fixe interpolent toutes sous la
@@ -382,8 +388,6 @@ navigateurs, donc `Motion.Press` est le `cubic-bezier(.2,0,0,1)` de CSS sur Phot
 le runtime n'en livre aucun jumeau, et un composant qui le nomme casse la compilation avec `EQ2010`
 (*depuis 0.2.0-preview.61*).
 
-*Depuis **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="static class CurveEvaluator" src="src/eQuantic.UI.Primitives" -->
-
 ## Livrer une app macOS : le bundle `.app`
 
 *Depuis **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="_EqRuntimesPayload" src="src/eQuantic.UI.Sdk.Native" -->
@@ -397,6 +401,8 @@ en ad hoc sous cet identifiant. Retirez-vous avec
 `<EqMacAppBundle>false</EqMacAppBundle>`.
 
 ### Signer une app que vous pouvez vraiment livrer
+
+*Depuis **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class PhotonEntitlementAttribute" src="src/eQuantic.UI.Primitives" -->
 
 L'ad hoc est juste pour le développement et honnête sur ce qu'il est : il ne prouve rien sur l'origine.
 Une compilation PUBLIÉE dit qui elle est, et au moment où elle le fait, macOS applique le runtime
@@ -448,8 +454,6 @@ recette : personne n'a mesuré celle-là.
 À connaître parce que rien sans certificat de signature n'exerce le runtime durci du tout, donc ceci
 survit à une suite entièrement verte et apparaît à votre première livraison notarisée.
 
-*Depuis **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class PhotonEntitlementAttribute" src="src/eQuantic.UI.Primitives" -->
-
 Trois règles gardent la signature honnête :
 
 - **Le bundle est la charge.** `Contents/MacOS` est rebâti depuis la sortie de compilation chaque fois,
@@ -463,6 +467,8 @@ Trois règles gardent la signature honnête :
   signature.
 
 ### L'app que vous livrez vient de `dotnet publish`
+
+*Depuis **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->
 
 Le bundle atterrit DANS le répertoire de publication, à côté des fichiers en vrac, là où MAUI met le
 sien et donc là où l'outillage regarde déjà, et chaque décision de publication l'atteint : découpe,
@@ -478,9 +484,9 @@ qu'il a ajouté, annote les coutures par lesquelles le conteneur atteint, et all
 liaison de configuration dans l'assemblage qui lie ses réglages. Une app découpée se publie sans aucun
 avertissement de découpe.
 
-*Depuis **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->
-
 ### Native AOT : la matrice, ligne par ligne
+
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="aot-windows" src=".github/workflows" -->
 
 Une app Photon se publie en image native avec `PublishAot`, et la CI la tient. Le projet dit une ligne, et le SDK fait
 le reste :
@@ -512,9 +518,9 @@ démarré, ou jamais dessiné, est un échec.
 pas, et son bundle de développement a besoin de `UseAppHost` sous `PublishAot`), iOS, Android et Linux (Photon n'a pas
 encore de shell Linux). Chacune est une ligne à part, et aucune n'est promise par celle-ci.
 
-*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="aot-windows" src=".github/workflows" -->
-
 ### Dire ce que le système lit de votre app
+
+*Depuis **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="class PhotonBundleBuilder" src="src/eQuantic.UI.Native.Hosting" -->
 
 L'Info.plist s'écrit en C#, sur le même builder que tout le reste :
 
@@ -536,9 +542,9 @@ Une chose que le SDK corrige sans demander : la version d'Apple fait un à trois
 de préversion .NET n'en fait pas, donc un bundle qui la porte est refusé par la notarisation.
 `0.2.0-preview.46` devient `0.2.0`, et la compilation le dit une fois.
 
-*Depuis **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="class PhotonBundleBuilder" src="src/eQuantic.UI.Native.Hosting" -->
-
 ### La notarisation et une image disque
+
+*Depuis **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->
 
 Apple scannant l'app signée et émettant un ticket, sans lequel une app téléchargée est refusée avec
 « impossible de l'ouvrir car le développeur ne peut pas être vérifié ». Ce sont toujours les trois
@@ -565,8 +571,6 @@ identifiant qui n'existe pas, et aucun bundle n'a réellement été notarisé pa
 n'a encore de certificat *Developer ID Application*, et c'est ce dont la dernière ligne de ceci a
 besoin plutôt que de plus de code. Dit clairement parce qu'une page décrivant une fonctionnalité que
 personne n'a lancée est une page qui devrait le dire.
-
-*Depuis **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->
 
 ## Accessibilité : l'arbre de sémantique
 
@@ -805,6 +809,8 @@ comme ce qu'ils sont, avec les mots que le web leur donne : `tablist`, `radiogro
 - **UIKit n'a de trait pour aucun des quatre conteneurs.** Il dit une barre d'onglets et une vue modale
   avec une propriété d'un CONTENEUR qui n'est pas lui-même un élément, que le pont iOS ne bâtit pas,
   donc il les entend comme un groupe portant le nom.
+
+#### Un champ de texte d'où s'ouvre une liste
 
 *Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="EditableComboBox" src="src/eQuantic.UI.Primitives" -->
 

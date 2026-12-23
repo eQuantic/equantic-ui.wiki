@@ -225,6 +225,8 @@ escreve um token com par More com os dois pares, cada um atrás de um interrupto
 consulta vira, então um texto, uma borda ou um ladrilho tingido por ele pinta as cores More na web
 como no Photon.
 
+#### Um nível do meio
+
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="WithMedium" src="src/eQuantic.UI.Primitives" -->
 
 `ContrastLevel` tem três membros: `Standard`, `Medium` e `More`. Uma linguagem que define um nível do

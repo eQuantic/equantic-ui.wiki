@@ -177,7 +177,7 @@ en la pista nativa llega después de la 1.0.
 
 *Desde **0.2.0-preview.27***  <!-- eq:since 0.2.0-preview.27 symbol="ICultureController" -->
 
-`ICultureController` es la mano de la aplicación sobre el IDIOMA, con la forma de
+`ICultureController` es la mano de la aplicación sobre el IDIOMA, un servicio como
 `IThemeController`, resuelto por nombre de interfaz, así que un componente que ofrece un switcher
 nunca llega a saber qué destino respondió. Habla **nombres** BCP-47, nunca `CultureInfo`: el contrato
 cruza a un navegador donde ese tipo no existe, y un nombre es la única moneda que comparten .NET, la

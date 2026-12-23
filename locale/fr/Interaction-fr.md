@@ -485,6 +485,12 @@ l'enfant ne se réduit qu'à du contenu de texte courant (texte, ses segments, u
 `div` avec `role="heading"` et `aria-level` quand il contient une boîte ; Photon écrit un texte statique avec ce
 niveau de titre.
 
+Un titre qui ne dit rien n'est un titre sur aucune cible : un titre vide, un titre d'espaces, ou un titre fait seulement
+de contrôles, comme un sélecteur de compte. Placez un tel titre dans un `Group` avec un `Label`, et le libellé est le
+titre, les contrôles restant des arrêts après lui. Un texte qui contient un lien nomme le titre par tous ses mots, et le
+lien reste un arrêt après lui.
+*Depuis 0.3.0-preview.3*.
+
 ### Une partie nomme ou décrit ce qui est à côté d'elle
 
 *Depuis **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->

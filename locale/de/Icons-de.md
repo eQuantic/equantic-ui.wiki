@@ -51,6 +51,8 @@ Namen nie uneinig sein: es gibt keine Suche, die verloren gehen könnte.
 
 ## Pack-Glyphen, write-once
 
+*Seit **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="MaterialSymbols" -->
+
 Ein Icon-Paket ist ein **Katalog von `IconGlyph`**: zielneutrale Pfaddaten, also dient derselbe
 Eintrag dem Web-Realisierer als inline SVG und dem nativen Atlas als Glyphengeometrie. Zeichne eine
 mit `Icon`:
@@ -73,8 +75,6 @@ referenziert: eine Seite, die zwei Material-Symbols-Glyphen verwendet, gibt ein 
 aus, aus einem Katalog, dessen Quelle ~8 MB groß ist. Die Packgröße ist eine Kosten der Build-Zeit,
 kein Download.
 
-*Seit **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="MaterialSymbols" -->
-
 ### Eine Anmerkung zu Material Symbols
 
 Google liefert Material Symbols als variable **Schrift** mit den Achsen `FILL`, `wght`, `GRAD` und
@@ -88,6 +88,8 @@ Es ist außerdem das schwerste Pack, das das Framework veröffentlicht (~13 MB A
 8), und eine getrimmte App trägt dieses Gewicht nicht. Siehe unten.
 
 ## Ein Pack liefert die Glyphen, die deine App benennt
+
+*Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="public static IconGlyph AArrowDown => new(" src="src/eQuantic.UI.Lucide" -->
 
 Eine veröffentlichte App trägt die Icons, die sie VERWENDET, nicht das Pack, das sie referenziert
 hat. Am größten gemessen: die Assembly des Packs geht von **14.558.720 Byte auf 7.680**, und eine
@@ -113,8 +115,6 @@ ganz ausgeliefert, also ist „wähle ein kleineres Pack“ der Rat für eine
 Veröffentlichung ohne Trimmen. Mit ihm hört die Packgröße auf, ein Grund zu sein, einen Satz einem
 anderen vorzuziehen: nimm die Icons, die richtig aussehen.
 
-*Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="public static IconGlyph AArrowDown => new(" src="src/eQuantic.UI.Lucide" -->
-
 ## Grafik aus einer `.svg`-Datei
 
 *Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class Drawing" src="src/eQuantic.UI.Primitives" -->
@@ -139,21 +139,6 @@ Eine Zahl behält das **eigene Seitenverhältnis der Grafik** (ein Icon ist stan
 weil ein Icon das ist; ein gequetschtes Logo ist ein falsches Logo). Gib beide, um absichtlich zu
 umrahmen oder zu strecken.
 
-**In der Breite seiner Spalte.** Die Breite ist ein `SizeValue`, also nimmt `SizeValue.Fill` die
-Breite, die der Elternteil anbietet, und das Seitenverhältnis der Grafik entscheidet die Höhe: eine
-Karte in einer anpassungsfähigen Spalte, was keine Zahl für jedes Fenster sagt. Das Web schreibt
-`width: 100%` und `aspect-ratio`; Photon löst die Breite auf, wie es die eines Canvas auflöst, und
-malt in der Box, die es gelayoutet hat. Eine Höhe, die du gibst, gewinnt weiterhin. Ein Fill auf
-einer Breite, die der Elternteil aus seinem eigenen Inhalt bemisst, hat nichts zu füllen und ist null
-breit, wie es ein Canvas ist, und eine Zeichnung lehnt `SizeValue.Hug` ab, da sie keinen Inhalt hat,
-den sie umschließen könnte.
-
-```csharp
-column.Add(new Drawing(Vectors.Mark, SizeValue.Fill, label: "eQuantic"));
-```
-
-*Seit **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public Drawing(VectorDrawing artwork, SizeValue width" src="src/eQuantic.UI.Primitives" -->
-
 **Tönen.** Eine Form, die die Datei als `currentColor` gelassen hat, ist die Grafik, die um Tönung
 bittet, also übergib `tint:` und sie folgt, während jede Form, die ihre eigene Farbe gewählt hat, es
 ignoriert. Im Web erreicht das Wort `currentColor` das Markup und die Tönung wird als CSS-`color`
@@ -173,6 +158,23 @@ new Drawing(Vectors.Mark, 240, tint: theme.TextPrimary)   // die monochrome Häl
 `filter`, `use`, `image` und `text`: jedes braucht einen Malserver, für den dieses Modell keinen
 Platz hat, oder eine Schrift. Diese Formen kommen FEHLEND an statt mit einer Farbe gefüllt, die
 niemand gewählt hat, und der Build sagt, welche Datei er übersprungen hat.
+
+### In der Breite seiner Spalte
+
+*Seit **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public Drawing(VectorDrawing artwork, SizeValue width" src="src/eQuantic.UI.Primitives" -->
+
+Die Breite ist ein `SizeValue`, also nimmt `SizeValue.Fill` die
+Breite, die der Elternteil anbietet, und das Seitenverhältnis der Grafik entscheidet die Höhe: eine
+Karte in einer anpassungsfähigen Spalte, was keine Zahl für jedes Fenster sagt. Das Web schreibt
+`width: 100%` und `aspect-ratio`; Photon löst die Breite auf, wie es die eines Canvas auflöst, und
+malt in der Box, die es gelayoutet hat. Eine Höhe, die du gibst, gewinnt weiterhin. Ein Fill auf
+einer Breite, die der Elternteil aus seinem eigenen Inhalt bemisst, hat nichts zu füllen und ist null
+breit, wie es ein Canvas ist, und eine Zeichnung lehnt `SizeValue.Hug` ab, da sie keinen Inhalt hat,
+den sie umschließen könnte.
+
+```csharp
+column.Add(new Drawing(Vectors.Mark, SizeValue.Fill, label: "eQuantic"));
+```
 
 ### Eine Folge von Farben
 

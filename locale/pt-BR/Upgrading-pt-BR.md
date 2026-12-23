@@ -32,6 +32,10 @@ Assert.True(tester.Find("Income").Selected);   // antes: Assert.Null(…)
 
 Um botão que não alterna nada continua respondendo null.
 
+No Windows, um botão desses oferece o Toggle do UI Automation no lugar do Invoke, como um botão de alternância do sistema. Um
+script de UI Automation que invoca um chip de filtro ou uma página de um `Pagination` passa a usar o Toggle. O VoiceOver e o
+TalkBack ouvem que um botão está selecionado, e nada dizem de um que está desligado.
+
 ---
 
 ## Para 0.3.0-preview.2

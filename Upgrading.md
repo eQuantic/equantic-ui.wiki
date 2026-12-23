@@ -31,6 +31,10 @@ Assert.True(tester.Find("Income").Selected);   // was: Assert.Null(…)
 
 A button that toggles nothing still answers null.
 
+On Windows such a button offers UI Automation's Toggle in place of Invoke, as a toggle button of the system does. A UI
+Automation script that invokes a filter chip or a page of a `Pagination` toggles it instead. VoiceOver and TalkBack hear that a
+button is selected, and say nothing of one that is off.
+
 ---
 
 ## To 0.3.0-preview.2

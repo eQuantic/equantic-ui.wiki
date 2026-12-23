@@ -332,7 +332,7 @@ angle de fin au début ou avant, un rayon intérieur qui rejoint l'extérieur), 
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
 
-Chaque shell déclare les quatre réglages de [`SystemSettings`](DesignSystem-fr#les-réglages-de-la-personne-mode-contraste-moins-de-mouvement-et-taille-du-texte) au démarrage de l'app, et suit chacun de ceux que sa plateforme annonce pendant que l'app tourne, sans redémarrage et sans perte d'état. L'app n'écrit rien. La seule chose qu'elle peut fixer est le mode (`PhotonOptions.Mode`), que celui du système ne remplace jamais, et un mode vers lequel l'app a basculé par `IThemeController` reste quand la personne change un autre réglage.
+Chaque shell déclare les quatre réglages de [`SystemSettings`](DesignSystem-fr#les-réglages-de-la-personne--mode-contraste-moins-de-mouvement-et-taille-du-texte) au démarrage de l'app, et suit chacun de ceux que sa plateforme annonce pendant que l'app tourne, sans redémarrage et sans perte d'état. L'app n'écrit rien. La seule chose qu'elle peut fixer est le mode (`PhotonOptions.Mode`), que celui du système ne remplace jamais, et un mode vers lequel l'app a basculé par `IThemeController` reste quand la personne change un autre réglage.
 
 | | Mode | Contraste | Moins de mouvement | Taille du texte |
 |---|---|---|---|---|

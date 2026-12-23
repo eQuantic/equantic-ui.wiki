@@ -26,9 +26,9 @@ propre page :
 | `StatelessComponent` | Ne dépend que de ses propriétés. Surchargez `Build(ComponentContext)` pour renvoyer l'arbre. |
 | `StatefulComponent` | Détient un état interne persistant ; `SetState` déclenche une reconstruction. |
 
-Savoir si la personne a demandé moins de mouvement arrive à un composant de la même façon, comme `context.ReducedMotion` ([Un composant demande moins de mouvement](DesignSystem-fr#un-composant-demande-moins-de-mouvement)).
+Savoir si la personne a demandé moins de mouvement arrive à un composant de la même façon, comme `context.ReducedMotion` ([Un composant demande moins de mouvement](DesignSystem-fr#un-composant-demande-moins-de-mouvement)). Le mode dans lequel l'app dessine arrive de même, comme `context.AppMode`, pour les quelques composants qui le montrent ([Un composant montre le mode](DesignSystem-fr#un-composant-montre-le-mode)).
 
-`ComponentContext` est la porte sans modes par laquelle passe tout ce qui dépend de la cible : le
+`ComponentContext` est la porte par laquelle passe tout ce qui dépend de la cible : le
 thème, la [densité](DesignSystem-fr), la mesure de texte (`MeasureText`/`MonoAdvance`) et les
 services de capacité pris par constructeur (`IThemeController`, `ITextClipboard`, les capacités de
 l'appareil). Les composants écrivent des **tokens, jamais des couleurs résolues**, si bien qu'un
@@ -179,6 +179,8 @@ return new AdaptiveNode(
 
 #### Les mêmes destinations pour toute largeur de fenêtre
 
+*Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
+
 La barre et le rail sont les mêmes destinations pour deux largeurs de fenêtre : donnez une liste de
 `NavItem` aux deux dans un `AdaptiveNode`, comme ci-dessus, et le shell suit la fenêtre, la barre en
 bas sur un téléphone et le rail le long du bord de début sur une tablette, sans listener et sans
@@ -187,21 +189,19 @@ second état. La barre prend 3 à 5 destinations et le rail 3 à 7 ; au-delà, l
 destination, sont des nœuds à vous, ni des chaînes ni des glyphes du catalogue ([La navigation
 reçoit votre propre contenu](FieldsAndStyles-fr#la-navigation-reçoit-votre-propre-contenu)).
 
-*Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
-
 #### Où se placent les destinations du rail
+
+*Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
 
 Les destinations du rail se placent là où le dit son `Alignment` : en haut par défaut, là où
 Material les met, ou au centre sous un en-tête.
 
-*Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
-
 #### ListDetail : une liste à côté d'un détail
+
+*Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
 `ListDetail` est la troisième forme, et le premier composant du catalogue qui est lui-même ADAPTATIF :
 une liste à côté d'un détail sur une fenêtre large, un volet à la fois sur un téléphone.
-
-*Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
 L'application possède les DONNÉES : un builder pour la liste, et un autre pour le détail une fois
 quelque chose choisi. Le composant possède la RÈGLE, qui est la part que chaque application était sur
@@ -239,6 +239,31 @@ Une limite honnête, à propos de l'échange du volet compact, qui est une navig
 une remise en page : le focus clavier reste où il était plutôt que de passer dans le volet qui est
 arrivé (le vocabulaire n'a pas encore de "donne le focus à ce sous-arbre" neutre vis-à-vis de la
 cible).
+
+#### Les titres de ListDetail reçoivent votre propre contenu
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
+
+Le titre de la liste et celui du détail sont des builders comme les volets, `Func<VisualNode?>?`, parce que chacun est
+dessiné dans les deux formes. Ce sont des arguments après `onBack`, à la place des chaînes `ListTitle` et `Title` de
+l'appel ci-dessus. Une chaîne se lit à travers la lambda, et tout nœud de l'application elle-même, un glyphe à côté des
+mots ou un compteur, est le titre de la barre et l'en-tête de l'écran :
+
+```csharp
+new ListDetail(
+    list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
+    detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
+    onBack: () => SetState(() => _selected = null),
+    listTitle: () => Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]),
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null)
+{
+    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."),
+}
+```
+
+Le builder du détail s'exécute aussi quand rien n'est choisi, pour le volet large qui montre le placeholder, il répond
+donc aussi de ce cas, et un builder qui ne renvoie rien ne dessine aucune barre.
 
 ### Overlays
 
@@ -294,13 +319,13 @@ suite d'arrêts de Tab séparés, et non un seul arrêt avec ↑/↓ et Espace. 
 
 #### La hauteur d'une ligne et son séparateur
 
+*Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
+
 Une ligne mesure 52, 68 ou 88 de haut pour une, deux et trois lignes (`SubtitleLines = 2` demande la
 troisième, pour qu'un sous-titre de réglage puisse tenir une deuxième phrase), et la `List` décale
 chaque séparateur jusqu'à l'endroit où la ligne du dessus commence son texte, pour que le filet ne
 coupe jamais une icône. Elle le lit dans l'emplacement : une `Icon` porte sa taille et un `Avatar` son
 palier, et seul un emplacement que l'app a construit elle-même déclare un `LeadingWidth`.
-
-*Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
 
 ### Tactile
 

@@ -193,6 +193,8 @@ de focalisé derrière lui. Sur les deux cibles, le contrôle qui a le focus ré
 
 Quand l'élément qui a ouvert la couche n'existe plus à sa fermeture (la boîte de confirmation a supprimé la ligne dont le bouton l'a ouverte), le focus va au contrôle qui occupe maintenant sa place parmi ceux que Tab atteint sous la couche : le même contrôle de la ligne suivante, ou le dernier quand c'était la dernière ligne, comme le motif de dialogue de WAI-ARIA demande un élément logique. Une ligne qui ne part qu'après la fermeture du dialogue, quand une server action répond, passe alors le focus à sa place, sauf si l'utilisateur l'a déplacé entre-temps, et de deux dialogues qui se ferment ensemble, celui qui a ouvert celui du dessous reçoit le focus. Photon fait tout cela comme le web : une couche modale qui s'ouvre prend le focus, sur le contrôle marqué `InitialFocus` ou sur le premier, et le rend à sa fermeture, l'anneau n'étant visible que si le clavier l'a ouverte (*Depuis 0.2.0-preview.72*). Une boîte de dialogue ouverte par un élément de menu rend le focus au déclencheur du menu : un élément laisse le clavier sur le déclencheur quand on l'active, comme les flèches l'y laissent pendant qu'elles parcourent les éléments, si bien que la boîte enregistre le déclencheur même si l'élément part avec son menu.
 
+#### Son nom, et ce qui reçoit le focus en premier
+
 *Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
 La couche énonce aussi son NOM (`Overlay.Label`, puisque le `Dialog` passe son titre comme
@@ -220,6 +222,20 @@ lequel on tape maintenant, et avec le clavier dans aucun des deux le navigateur 
 recherche. Les `Shortcuts` de Flutter répondent toujours au focus : celui-ci est de cette sorte, à
 côté de celui qui vaut pour toute la page.
 
+De deux raccourcis d'un même accord dont l'un enveloppe l'autre, c'est celui de l'intérieur qui
+répond, sur le web et sur Photon, comme les raccourcis les plus proches du focus répondent d'abord
+dans Flutter : dans un dialogue, l'Escape de la barre de recherche ferme la barre, et l'Escape
+suivant ferme le dialogue.
+
+Un raccourci d'Escape attend l'éditeur de code ou le tableur où se trouve le clavier, sur le web et
+sur Photon, tant qu'il a quelque chose à lui à fermer : une liste de complétion, une carte, un snippet
+que l'on parcourt, un second curseur, une cellule en cours d'édition. Dans un dialogue, l'Escape ferme
+la liste ou annule l'édition et le dialogue reste ouvert ; l'Escape suivant ferme le dialogue. Tout
+autre raccourci répond toujours avant l'éditeur, si bien que le ⌘K d'une palette reste celui de l'app
+dans l'éditeur aussi, et le retour d'Android ferme le dialogue quoi que l'éditeur ait d'ouvert.
+
+#### Un accord qui n'est pas toujours vivant
+
 *Depuis **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="bool Enabled" src="src/eQuantic.UI.Primitives" -->
 
 Un accord qui ne vaut que pendant que quelque chose est à l'écran reste dans l'arbre et dit s'il est
@@ -237,22 +253,12 @@ autour de l'éditeur garde son propre Escape. `Select`, `Menu`, `TimePicker` et 
 les touches de leur panneau de la même façon, donc ouvrir un panneau ne déplace rien dans l'arbre et
 le focus clavier reste où il était.
 
+#### `focusScoped` et `enabled` par la fabrique
+
 *Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
 
 La fabrique `Shortcut` prend les deux, `focusScoped:` et `enabled:`, comme son constructeur, donc un écran les
 passe en arguments et ne les fixe jamais dans un initialiseur.
-
-De deux raccourcis d'un même accord dont l'un enveloppe l'autre, c'est celui de l'intérieur qui
-répond, sur le web et sur Photon, comme les raccourcis les plus proches du focus répondent d'abord
-dans Flutter : dans un dialogue, l'Escape de la barre de recherche ferme la barre, et l'Escape
-suivant ferme le dialogue.
-
-Un raccourci d'Escape attend l'éditeur de code ou le tableur où se trouve le clavier, sur le web et
-sur Photon, tant qu'il a quelque chose à lui à fermer : une liste de complétion, une carte, un snippet
-que l'on parcourt, un second curseur, une cellule en cours d'édition. Dans un dialogue, l'Escape ferme
-la liste ou annule l'édition et le dialogue reste ouvert ; l'Escape suivant ferme le dialogue. Tout
-autre raccourci répond toujours avant l'éditeur, si bien que le ⌘K d'une palette reste celui de l'app
-dans l'éditeur aussi, et le retour d'Android ferme le dialogue quoi que l'éditeur ait d'ouvert.
 
 ### Les champs disent aux technologies d'assistance leur nom, et leur erreur
 
@@ -457,6 +463,12 @@ l'enfant ne se réduit qu'à du contenu de texte courant (texte, ses segments, u
 `div` avec `role="heading"` et `aria-level` quand il contient une boîte ; Photon écrit un texte statique avec ce
 niveau de titre.
 
+Un titre qui ne dit rien n'est un titre sur aucune cible : un titre vide, un titre d'espaces, ou un titre fait seulement
+de contrôles, comme un sélecteur de compte. Placez un tel titre dans un `Group` avec un `Label`, et le libellé est le
+titre, les contrôles restant des arrêts après lui. Un texte qui contient un lien nomme le titre par tous ses mots, et le
+lien reste un arrêt après lui.
+*Depuis 0.3.0-preview.3*.
+
 ### Une partie nomme ou décrit ce qui est à côté d'elle
 
 *Depuis **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
@@ -486,6 +498,8 @@ nommable pointe vers les parties avec `aria-labelledby` et `aria-describedby`, d
 ils changent quand le texte change ; sur Photon son arrêt est nommé et décrit par le texte sous les parties, et
 VoiceOver et TalkBack lisent la description après le nom (TalkBack à partir d'Android 9 sur un contrôle qui n'est pas
 un champ).
+
+#### Un titre qui ne nomme que son conteneur
 
 *Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool namesContainer = false" src="src/eQuantic.UI.Components" -->
 
@@ -806,7 +820,7 @@ public sealed class FileSearch : StatefulComponent
     public override VisualNode Build(ComponentContext context) =>
         Column(gap: Space.S3, children:
         [
-            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), title: "Search")),
             Button("Show results", onPressed: () => _firstResult.RequestFocus()),
             FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
                 child: Column(children:
@@ -868,6 +882,86 @@ Le bord de la racine appartient à chaque cible :
   l'`input` ou le lien brut d'un `HtmlElement`, un `iframe`, dont le Tab du navigateur parcourt le document avant de
   revenir, et un `select` natif.
 
-Portée : le parcours suit l'ordre de lecture seulement. Le déplacement par direction (`FocusInDirection`, #1898), le
-focus initial d'une couche et le retour du clavier à sa fermeture comme ceux d'une portée (#1899), et le focus propre
-des surfaces de texte et d'édition (#1900) sont les prochaines tranches.
+### Se déplacer par direction
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool FocusInDirection" src="src/eQuantic.UI.Primitives" -->
+
+`FocusInDirection(TraversalDirection)` amène le clavier à l'arrêt le plus proche au-dessus, à droite, au-dessous ou à
+gauche de celui qui l'a, parmi les arrêts de sa portée, après la prochaine écriture, comme le fait `NextFocus()`. La
+décision revient à l'unique gestionnaire sur les deux cibles, prise d'après l'endroit où chaque arrêt est dessiné,
+comme la prend la politique directionnelle de Flutter :
+
+- un arrêt compte quand son centre se trouve au-delà du bord de l'arrêt focalisé dans ce sens ;
+- les arrêts de la colonne de l'arrêt focalisé (vers le haut ou vers le bas) ou de sa ligne (vers la gauche ou vers la
+  droite) l'emportent, le plus proche d'abord ;
+- s'il n'y en a aucun, l'emporte l'arrêt dont le bord le plus proche est le moins éloigné en travers du mouvement.
+
+Vers le bas depuis le 7 d'un pavé numérique, on atteint le 0 large qui est dessous, ce que l'ordre de Tab ne ferait
+jamais. Vers le haut juste après vers le bas reprend le même chemin en sens inverse, jusqu'à la touche que le mouvement
+vers le bas a quittée, tant que le clavier reste là où il l'a mis : un clic ou un Tab entre les deux recommence
+l'historique. Sans rien de focalisé, le premier arrêt dans ce sens prend le clavier, le plus haut vers le bas.
+
+Rien n'associe les flèches par défaut. Sur chaque cible elles appartiennent déjà à ce qui a le clavier (les lignes d'une
+liste, un curseur, le point d'insertion d'un champ), et sur le web au défilement de la page. Un composant les associe là
+où sa mise en page a deux dimensions :
+
+```csharp
+public sealed class Keypad : StatefulComponent
+{
+    private static readonly string[] Names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+    private readonly FocusNode[] _keys = [.. Names.Select(_ => new FocusNode())];
+    private string _typed = "";
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        VisualNode keypad = Column(gap: Space.S2, children:
+        [
+            Row(gap: Space.S2, children: [KeyCap(0), KeyCap(1), KeyCap(2)]),
+            Row(gap: Space.S2, children: [KeyCap(3), KeyCap(4), KeyCap(5)]),
+            Row(gap: Space.S2, children: [KeyCap(6), KeyCap(7), KeyCap(8)]),
+            KeyCap(9),
+        ]);
+        keypad = Shortcut(keypad, KeyChord.ArrowUp, () => Move(TraversalDirection.Up), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowRight, () => Move(TraversalDirection.Right), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowLeft, () => Move(TraversalDirection.Left), focusScoped: true);
+        return Column(gap: Space.S3, children:
+        [
+            FocusScope(keypad, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope),
+            Text(_typed),
+        ]);
+    }
+
+    private VisualNode KeyCap(int key) =>
+        Focus(focusNode: _keys[key],
+            child: Button(Names[key], Variant.Secondary, onPressed: () => SetState(() => _typed += Names[key])));
+
+    private void Move(TraversalDirection direction)
+    {
+        foreach (var key in _keys)
+        {
+            if (!key.HasPrimaryFocus) continue;
+            key.FocusInDirection(direction);
+            return;
+        }
+    }
+}
+```
+
+La portée du pavé déclare `ParentScope` pour Tab, donc Tab continue après la dernière touche. La valeur par défaut d'un
+`FocusScope` fait boucler Tab à l'intérieur, comme le veut une boîte de dialogue, et retiendrait le clavier dans le
+pavé.
+
+Quand aucun arrêt de la portée ne se trouve dans ce sens, son `DirectionalTraversalEdgeBehavior` décide :
+
+- `Stop`, la valeur par défaut, comme celle de Flutter, laisse le clavier où il est, et `FocusInDirection` répond false.
+- `ClosedLoop` atteint l'arrêt le plus éloigné dans l'autre sens.
+- `ParentScope` continue parmi les arrêts de la portée englobante, la page étant la portée qui englobe la plus
+  extérieure.
+
+`FocusScope(directionalTraversalEdgeBehavior: …)` le règle, comme `traversalEdgeBehavior` règle celui de Tab. Une couche
+modale garde le mouvement en elle. L'écran `/focus` du dashboard a un pavé numérique dont les flèches déplacent le
+clavier par direction.
+
+Portée : le focus initial d'une couche et le retour du clavier à sa fermeture comme ceux d'une portée (#1899), et le
+focus propre des surfaces de texte et d'édition (#1900), sont les prochaines tranches.

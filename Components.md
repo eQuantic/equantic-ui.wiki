@@ -24,9 +24,9 @@ This page is the component model and the catalog. What the components share has 
 | `StatelessComponent` | Depends only on its properties. Override `Build(ComponentContext)` to return the tree. |
 | `StatefulComponent` | Holds persistent internal state; `SetState` triggers a rebuild. |
 
-Whether the person asked for less motion reaches a component the same way, as `context.ReducedMotion` ([A component asks for less motion](DesignSystem#a-component-asks-for-less-motion)).
+Whether the person asked for less motion reaches a component the same way, as `context.ReducedMotion` ([A component asks for less motion](DesignSystem#a-component-asks-for-less-motion)). So does the mode the app draws in, as `context.AppMode`, for the few components that show it ([A component shows the mode](DesignSystem#a-component-shows-the-mode)).
 
-`ComponentContext` is the mode-free door everything target-dependent comes through: the theme,
+`ComponentContext` is the door everything target-dependent comes through: the theme,
 [Density](DesignSystem), text measurement (`MeasureText`/`MonoAdvance`), and capability services
 taken by constructor (`IThemeController`, `ITextClipboard`, device capabilities). Components author
 **tokens, never resolved colors**, so one built tree realizes in light or dark.
@@ -174,6 +174,8 @@ return new AdaptiveNode(
 
 #### One set of destinations for every window width
 
+*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
+
 The bar and the rail are the same destinations for two window widths: hand one `NavItem` list to
 both inside an `AdaptiveNode`, as above, and the shell follows the window, the bar along the bottom of a
 phone and the rail down the leading edge of a tablet, with no listener and no second state. The bar takes 3 to
@@ -181,21 +183,19 @@ phone and the rail down the leading edge of a tablet, with no listener and no se
 title, leading slot and actions, and a destination's icon, are nodes of your own, not strings or
 catalog glyphs ([Navigation takes your own content](FieldsAndStyles#navigation-takes-your-own-content)).
 
-*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
-
 #### Where the rail's destinations sit
+
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
 
 The rail's destinations sit where its `Alignment` says: at the top by default, where Material puts
 them, or in the centre under a header.
 
-*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
-
 #### ListDetail: a list beside a detail
+
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
 `ListDetail` is the third shape, and the first component in the catalog that is itself ADAPTIVE: a
 list beside a detail on a wide window, one pane at a time on a phone.
-
-*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
 The app owns the DATA: a builder for the list, and one for the detail once something is chosen. The
 component owns the RULE, which is the part every app was about to write again, and would have
@@ -229,6 +229,31 @@ system's, which leaves the app.
 One honest fence, about the compact pane swap, which is a navigation and not just a re-layout:
 keyboard focus stays where it was rather than moving into the pane that arrived (the vocabulary has
 no target-neutral "focus this subtree" yet).
+
+#### ListDetail's titles take your own content
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
+
+The list's title and the detail's are builders like the panes, `Func<VisualNode?>?`, because each is drawn in both
+shapes. They are arguments after `onBack`, in place of the `ListTitle` and `Title` strings of the call above. A string
+reads through the lambda, and any node of the app's own, a glyph beside the words or a count, is the bar's title and
+the screen's heading:
+
+```csharp
+new ListDetail(
+    list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
+    detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
+    onBack: () => SetState(() => _selected = null),
+    listTitle: () => Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]),
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null)
+{
+    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."),
+}
+```
+
+The detail's builder also runs with nothing chosen, for the wide pane that holds the placeholder, so it answers for
+that too, and a builder that returns nothing draws no bar.
 
 ### Overlays
 
@@ -284,13 +309,13 @@ navigation destination, and not `aria-selected` in a `listbox`, which would need
 
 #### A row's height and its divider
 
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
+
 A row is 52, 68 or 88 tall for one, two and three lines (`SubtitleLines = 2` asks for the third, so
 a settings subtitle can take a second sentence), and the `List` insets each divider to where the row
 above starts its text, so a hairline never cuts across an icon. It reads that from the slot: an
 `Icon` carries its size and an `Avatar` its tier, and only a slot the app built itself states a
 `LeadingWidth`.
-
-*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
 
 ### Touch
 

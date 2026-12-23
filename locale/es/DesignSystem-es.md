@@ -16,7 +16,7 @@ El sistema de diseño detrás de los [componentes de escritura única](WriteOnce
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Espaciado** (`Space.S1`–`S16`, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (una escala fija de 16/20/24/32; una constante fuera de ella hace fallar el build, `EQ3106`, y cualquier otro tamaño lanza), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
+- **Espaciado** (`Space.S1`–`S16`, los pasos de la escala `Spacing` del tema, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (una escala fija de 16/20/24/32; una constante fuera de ella hace fallar el build, `EQ3106`, y cualquier otro tamaño lanza), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
 
 ## Densidad: el mismo botón, 32dp bajo un pulgar y 26dp bajo un ratón
 
@@ -57,9 +57,32 @@ public override VisualNode Build(ComponentContext context)
 }
 ```
 
-Es `false` en el servidor, que no puede saber el ajuste de la persona, la respuesta del navegador en la web una vez que la página se hidrató, y la del sistema en Photon. Una página se hidrata con el movimiento como lo escribió el servidor y luego se ajusta a la respuesta del navegador en un solo render, como hace con la densidad. Cuando la respuesta cambia, todo componente que la leyó se construye de nuevo (uno stateful oye `OnDependenciesChanged` primero) y uno que no leyó nada no. Un cambio del modo o del contraste no construye ningún componente, porque ningún build lee ninguno de los dos: un color es un token, resuelto cuando se pinta el frame.
+Es `false` en el servidor, que no puede saber el ajuste de la persona, la respuesta del navegador en la web una vez que la página se hidrató, y la del sistema en Photon. Una página se hidrata con el movimiento como lo escribió el servidor y luego se ajusta a la respuesta del navegador en un solo render, como hace con la densidad. Cuando la respuesta cambia, todo componente que la leyó se construye de nuevo (uno stateful oye `OnDependenciesChanged` primero) y uno que no leyó nada no. Un cambio del contraste no construye ningún componente, y un cambio del modo construye solo lo que [muestra el modo](#un-componente-muestra-el-modo): un color es un token, resuelto cuando se pinta el frame.
 
 La web le pregunta al navegador una sola vez: el runtime guarda una única consulta y sigue su evento de cambio, así que quien activa el ajuste con una página abierta la ve descansar al instante.
+
+### Un componente muestra el modo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode AppMode" src="src/eQuantic.UI.Primitives" -->
+
+Un selector de claro y oscuro muestra en cuál de los dos está la app. Lee `context.AppMode` y le pide otro a `IThemeController`:
+
+```csharp
+public sealed class ThemeSwitch(IThemeController? theme = null) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        SegmentedControl(["Light", "Dark"], context.AppMode == ThemeMode.Dark ? 1 : 0,
+            picked => theme?.Apply(picked == 1 ? ThemeMode.Dark : ThemeMode.Light));
+}
+```
+
+`AppMode` es la elección propia de la app mientras tiene una, y la del sistema cuando no. Cuando cambia, sea quien sea quien lo cambió (este selector, otra parte de la app, el sistema de la persona), los componentes que lo leyeron se construyen de nuevo y nada más. El selector no guarda ningún campo propio y no se suscribe a nada.
+
+`theme.Apply(null)` termina la elección de la app y vuelve a seguir el sistema, que es lo que pide un tercer segmento, «Sistema». Un modo que la app aplicó vale hasta que la app aplique otro, en todos los destinos: que el sistema pase del día a la noche no lo retira.
+
+El servidor dibuja una página que sigue el sistema con `AppMode` claro, pues no puede ver el sistema de la persona. La página se hidrata como se sirvió y se ajusta a la respuesta del navegador en un solo render.
+
+**Nunca elijas un color por él.** Un `ColorToken` guarda los dos modos y cada destino lo resuelve donde pinta. En la web, un cambio del modo repinta la página sin ningún build, así que un color elegido en un build sería el del otro modo hasta que algo construyera el componente de nuevo. Ningún componente que el SDK entrega lee `AppMode`.
 
 ## La fidelidad a la especificación se prueba, no se aspira a ella
 
@@ -105,7 +128,7 @@ Los pseudoestados bajan a reglas atómicas de pseudovariante (`:hover`/`:focus-v
 
 Una interfaz (colores como pares `ColorToken` claro/oscuro, roles tipográficos, escala de forma, especificaciones de elevación, opacidad de deshabilitado, y el documento alrededor de los componentes: ver [El documento es del tema](#el-documento-es-del-tema)), seleccionada vía `AddUI(...).UseTheme(...)` y puenteada de SSR a cliente.
 
-**Cambiar claro/oscuro en tiempo de ejecución es un SERVICIO**: `IThemeController` (`Mode` + `Apply`) se toma por constructor como cualquier capacidad, y el componente nunca se entera de qué destino respondió. El ejecutor nativo repinta la ventana contra la otra paleta, el navegador invierte una sola declaración `color-scheme` (toda la paleta web está escrita como pares `light-dark()`, así que el cambio no cuesta re-renderizado). `ITextClipboard` se ofrece del mismo modo para el botón Copiar de una página. Se entregan dos implementaciones: **PhotonTheme** (la predeterminada) y **MaterialTheme** (Material 3 real: línea base `MaterialTheme.Instance` o color dinámico `FromSeed(color)` mediante un port de CAM16/HCT validado contra los valores de Google). La forma la dirige el tema; el mismo árbol de componentes cambia de marca con una línea.
+**Cambiar claro/oscuro en tiempo de ejecución es un SERVICIO**: `IThemeController` se toma por constructor como cualquier capacidad, y el componente nunca se entera de qué destino respondió. El ejecutor nativo repinta la ventana contra la otra paleta, el navegador invierte una sola declaración `color-scheme` (toda la paleta web está escrita como pares `light-dark()`, así que el cambio construye solo lo que [muestra el modo](#un-componente-muestra-el-modo)). `ITextClipboard` se ofrece del mismo modo para el botón Copiar de una página. Se entregan dos implementaciones: **PhotonTheme** (la predeterminada) y **MaterialTheme** (Material 3 real: línea base `MaterialTheme.Instance` o color dinámico `FromSeed(color)` mediante un port de CAM16/HCT validado contra los valores de Google). La forma la dirige el tema; el mismo árbol de componentes cambia de marca con una línea.
 
 ### Niveles de contraste
 
@@ -137,6 +160,8 @@ Un token propio de la app sube igual, declare su tema un par More o no. La web e
 token con par More con los dos pares, cada uno detrás de un interruptor que la misma consulta
 cambia, así que un texto, un borde o un mosaico teñido por él pinta sus colores More en la web como
 en Photon.
+
+#### Un nivel intermedio
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="WithMedium" src="src/eQuantic.UI.Primitives" -->
 
@@ -311,6 +336,31 @@ el componente. El estilo del documento renderizado también es un slot, `Markdow
 [Components](Components-es)). MaterialTheme llena Navigation, List, Badge y Calendar con las
 especificaciones de Material 3: una barra de navegación de 80dp con indicadores de 64 por 32, una
 barra superior de 64dp, elementos de lista de 56dp, un badge pequeño de 6dp y días de 40dp.
+
+### Espaciado
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
+
+Un `Space` es una distancia que es un **paso** de la escala del tema o un número **literal**: `Gap(12)` es el literal 12dp, y un paso es un peldaño de los diez que nombra el tema, `S1` a `S16`, cada uno con su valor en dp. `IAppTheme.Spacing` devuelve esa `SpaceScale`; un tema que no declara ninguna recibe `SpaceScale.Default`, la cuadrícula de 4dp, y `SpaceScale.OnGrid(unit)` crea la escala de otra cuadrícula: cada peldaño es el número de su paso por la unidad. Las diez constantes `Space.S1` a `Space.S16` y `Space.Gutter` conservan nombres y valores, así que ninguna pantalla se mueve.
+
+```csharp
+// The app's scale on a 6dp grid: its S4 rung is 24dp and its S8 rung is 48dp.
+builder.Services.AddUI(ui => ui.UseTheme(
+    PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(6))));
+
+// The scale of one section, under the app's own.
+new Theme(PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(8)), child)
+```
+
+`With(spacing:)` coloca la escala sobre el tema que envuelve, como `With` hace con cada slot. Un paso se resuelve contra el tema **más cercano**: un subárbol bajo un `Theme` con otra escala se resuelve por esa escala, y el resto de la página conserva la de la app.
+
+Lo que hace cada destino con una escala:
+
+- **Web**: las diez variables `--eq-space-*` se declaran en `:root` a partir del tema de la app, y de nuevo en el elemento propio de la sección (la clase `eq-space-scope`) donde la escala de un `Theme` difiere de la vigente. Un paso se escribe como `var(--eq-space-s4)`, así que la cascada lo resuelve allí.
+- **Photon**: la medición guarda la escala del tema vigente donde está el nodo, y tiene el resolvedor de un paso.
+- **Correo**: el recorrido tiene también el resolvedor, en píxeles, porque un correo no tiene variables.
+
+Ningún miembro toma un `Space`: `EdgeInsets`, los espacios entre elementos y los espaciados internos de los componentes son números, y `Space.S4` es la constante 16. Así que una escala declara sus variables y responde a `Resolve` donde se le pregunta, y nada de lo que dibuja una pantalla se mueve con ella.
 
 ### Los records propios de un tema
 

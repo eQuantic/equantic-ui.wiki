@@ -41,11 +41,13 @@ pares claro/escuro, `StyleDiff`, `Transform2D`) e o modelo de componente (`State
 [DesignSystem](DesignSystem-pt-BR): cada declaração de estilo vira uma classe atômica deduplicada,
 byte-idêntica entre SSR (C#) e hidratação (TS).
 
+### Paridade de layout
+
+*Desde **0.2.0-preview.6***  <!-- eq:since 0.2.0-preview.6 symbol="?" note="layout parity predates the first tag; no single symbol pins it" -->
+
 A paridade de layout é um contrato: o engine flex em C# (nativo) e o flex do CSS (web) implementam a
 mesma spec: `Flexible` distribuindo a sobra por peso, o contrato de truncamento (o texto encolhe até
 a elipse antes de empurrar os irmãos), stretch preenchendo só o que é automático.
-
-*Desde **0.2.0-preview.6***  <!-- eq:since 0.2.0-preview.6 symbol="?" note="layout parity predates the first tag; no single symbol pins it" -->
 
 ### Painéis responsivos: `Flexible` com uma base
 
@@ -143,6 +145,36 @@ Um valor é um número. Qualquer outra coisa se move por um progresso de 0 a 1 q
 
 `Simulation` (`X`, `Dx` e `IsDone` num instante em segundos) e `CurveSimulation` (uma duração sobre uma `Curve`, com a sua repetição) são públicas, escritas uma vez em C# e iguais nos dois alvos, de modo que um app pode executar uma por conta própria.
 
+### Dar vida a um filho em loop: `LoopMotion`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="float phase = 0" src="src/eQuantic.UI.Primitives" -->
+
+Um ponto ao vivo que pulsa, os pontos de um indicador de digitação, um brilho: o filho se move enquanto está na tela, e nada precisa iniciá-lo nem pará-lo. `LoopMotion(child, effect, from, to, durationMs)` repete o movimento do filho por um `LoopEffect`: `SlideX` o desloca por uma fração da própria largura, `Scale` o escala em torno do centro, e `Fade` define a opacidade da subárvore inteira, composta como um grupo só. `from` e `to` estão na unidade do efeito: `-0.35f` é 35% da largura para a esquerda, `1` é o filho no seu tamanho, `0` é transparente.
+
+```csharp
+// Um anel que cresce e se apaga em volta de um ponto ao vivo: dois efeitos são dois loops, um dentro do outro.
+Stack(align: Alignment.Center, children: [
+    LoopMotion(LoopMotion(Ring(), LoopEffect.Scale, 1, 2.2f, 1600, Curve.Decelerate, hideAtRest: true),
+        LoopEffect.Fade, 0.6f, 0, 1600, Curve.Decelerate, hideAtRest: true),
+    Dot(),
+])
+
+// Três pontos que se apagam à vez, a um terço de período um do outro.
+Row(gap: Space.S1, children: [
+    LoopMotion(Dot(), LoopEffect.Fade, 0.3f, 1, 900, repeat: AnimationRepeat.Reverse),
+    LoopMotion(Dot(), LoopEffect.Fade, 0.3f, 1, 900, repeat: AnimationRepeat.Reverse, phase: 1f / 3),
+    LoopMotion(Dot(), LoopEffect.Fade, 0.3f, 1, 900, repeat: AnimationRepeat.Reverse, phase: 2f / 3),
+])
+```
+
+`curve:` é a `Curve` em que cada período se move, linear quando nenhuma é dada. `repeat:` é `AnimationRepeat.Restart`, que recomeça cada período a partir de `from`, ou `Reverse`, que volta; um loop nunca para, então `None` é recusado. `phase:` põe irmãos à vez: é quanto do período um loop está adiantado, no mínimo 0 e abaixo de 1. Dois efeitos ao mesmo tempo são dois loops, um dentro do outro.
+
+Com o Reduzir Movimento ligado, um loop desenha o filho sem deslocar, sem escalar e opaco, ou não o desenha onde `hideAtRest: true` está definido, então o anel acima desaparece e o ponto fica.
+
+O Photon lê o valor do loop da `CurveSimulation` que um `AnimatedBuilder` executa, no tempo do quadro. A web o transforma em keyframes CSS que o navegador executa fora da thread principal, com os próprios pontos de controle da curva como `cubic-bezier()`, a fase como um atraso negativo e `Reverse` como `alternate`, então os dois alvos desenham a mesma curva. Loops desenhados na mesma passada começam juntos na web, e um adicionado depois começa o seu próprio relógio lá, como qualquer animação CSS, enquanto o Photon executa todos os loops num só relógio.
+
+É o que o Flutter monta com `ScaleTransition` e `FadeTransition` sobre um `AnimationController` que se repete, com um `Interval` para o escalonamento, e não há controller a criar nem a descartar.
+
 ### Dispor filhos com o seu próprio layout: `CustomMultiChildLayout` e `CustomSingleChildLayout`
 
 Um layout que os outros nós não têm, uma grade masonry, um menu radial, uma linha do tempo cujos cartões se evitam, é um `CustomMultiChildLayout`. Cada filho é um `LayoutId(id, child)`, e o layout é um `MultiChildLayoutDelegate` que você escreve em C#, com os passos e os nomes do Flutter:
@@ -237,6 +269,12 @@ logger se tiver um, stderr caso contrário), e `PhotonApplication.ContainedRepor
 Nada é lembrado. Um componente que para de lançar (uma nova tentativa, novas props, um hot reload)
 simplesmente constrói de novo na próxima passada.
 
+O CONTRATO do próprio componente não é uma falha de render e não pertence aqui: declare-o onde o erro
+é escrito (`init => field = value.Count > 3 ? throw … : value`), para que o autor receba uma exceção
+na linha que errou em vez de um painel vermelho uma vez por frame.
+
+### Um componente que constrói a si mesmo
+
 *Desde **0.2.0-preview.55***  <!-- eq:since 0.2.0-preview.55 symbol="ExpandContained" src="src/eQuantic.UI.Primitives/Contracts/ComponentBoundary.cs" -->
 
 Um componente cujo `Build` devolve ele mesmo, ou dois que devolvem um ao outro, é contido do mesmo
@@ -253,10 +291,6 @@ navegador em todo render: um componente que constrói a si mesmo, ou uma caixa e
 também só a própria subárvore e é relatado uma vez: o desenho segue as posições que a árvore
 construiu, no servidor e no navegador como numa janela, então uma página assim não derruba o processo
 do servidor nem congela a aba do navegador.
-
-O CONTRATO do próprio componente não é uma falha de render e não pertence aqui: declare-o onde o erro
-é escrito (`init => field = value.Count > 3 ? throw … : value`), para que o autor receba uma exceção
-na linha que errou em vez de um painel vermelho uma vez por frame.
 
 ## A biblioteca é fornecida pelo runtime
 

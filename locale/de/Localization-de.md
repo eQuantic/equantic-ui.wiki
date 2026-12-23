@@ -177,7 +177,7 @@ links auf der nativen Spur kommt nach 1.0.
 
 *Seit **0.2.0-preview.27***  <!-- eq:since 0.2.0-preview.27 symbol="ICultureController" -->
 
-`ICultureController` ist die Hand der Anwendung an der SPRACHE, in der Form von `IThemeController`,
+`ICultureController` ist die Hand der Anwendung an der SPRACHE, ein Dienst wie `IThemeController`,
 nach Schnittstellenname aufgelöst, sodass eine Komponente, die einen Umschalter anbietet, nie
 erfährt, welches Ziel geantwortet hat. Sie spricht BCP-47-**Namen**, nie `CultureInfo`: Der Kontrakt
 überquert in einen Browser, in dem es diesen Typ nicht gibt, und ein Name ist die eine Währung, die

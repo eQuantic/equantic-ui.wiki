@@ -13,10 +13,45 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.3
+
+**What got simpler.**
+- **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+
+### The mode is read from the context, and `IThemeController` only applies one
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Apply(ThemeMode? mode)" src="src/eQuantic.UI.Primitives" -->
+
+`IThemeController.Mode` goes, and a component that read it meets CS1061. It answered light on Photon before the
+window opened, and nothing told a component when it changed. Read `context.AppMode` in `Build`, and drop the field
+that kept the mode and the `SetState` that moved it:
+
+```csharp
+// was: private bool _dark = theme.Mode == ThemeMode.Dark;
+//      …  SetState(() => _dark = !_dark);  theme.Apply(_dark ? ThemeMode.Dark : ThemeMode.Light);
+var dark = context.AppMode == ThemeMode.Dark;
+Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Light : ThemeMode.Dark));
+```
+
+- `Apply` takes a `ThemeMode?`: null ends the app's choice and follows the system again. A class of the app's own that
+  implements `IThemeController` meets CS0535 until its `Apply` takes the nullable, and drops its `Mode`.
+- An `IThemeController` registered on the server to answer a mode for each request becomes one line,
+  `options.UseInitialThemeMode(http => …)` ([A mode for each request](ServerIntegration#a-mode-for-each-request)). The page's
+  colours never asked that controller, and they follow this one.
+- **What an app sees change with no error:** on Windows a mode the app applied used to be replaced the next time the
+  system changed its own, and now stands. On iOS and Android it used to change nothing on screen, and now it is drawn.
+  An app that wants the system's back says `Apply(null)`.
+- `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
+
+Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+---
+
 ## To 0.3.0-preview.2
 
 **What got simpler.**
 - **The person's settings reach every frame:** a Photon app follows its system's text size, less motion and contrast on iOS, Android and Windows, and a component reads `context.ReducedMotion` where it reads the density, on the web and on Photon ([the person's settings](DesignSystem#the-persons-settings-mode-contrast-less-motion-and-text-size)). An app built with the SDK writes nothing for it. (#499)
+- **A Mac app follows while it runs:** the macOS window takes a change of light or dark, Increase Contrast or Reduce Motion the moment the person makes it, with no restart. An app built with the SDK writes nothing for it. (#1382)
 - **A section in its own type:** a `Theme` wrapped around part of a screen whose `TextFamily` or `MonoFamily` differ from the app's sets the faces of every text under it, its code and the components built inside it included, on the web, on Photon and in an email; a family that ships files is declared by the page that uses it ([A section with its own faces](WriteOnceComponents#a-section-with-its-own-faces)). Nothing changes where a section names the app's own faces. (#2300)
 - **A button's, a field's or an action's icon:** a button's leading icon, an icon button's icon, a field's leading
   icon, the culture switcher's icon and a revealed action's icon are each a node, an icon of a pack or a component of
@@ -38,20 +73,32 @@ whether the upgrade was worth taking.
   over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
   digits, on the web and on Photon, with no controller to create or dispose
   ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
+- **A loop that pulses, fades or runs in turn:** `LoopMotion` scales and fades as well as slides, on a curve, back and
+  forth and a phase ahead of its siblings, so a live dot's pulse and a typing indicator are a few nodes with no
+  controller, the same on the web and on Photon
+  ([Bringing a child to life in a loop](WriteOnceComponents#bringing-a-child-to-life-in-a-loop-loopmotion)). (#713)
 - **An opt-in package needs no version:** `<PackageReference Include="eQuantic.UI.Lucide" />` restores at the SDK's own
   version, and every name an app sets reads `Eq…`, one root in `appsettings` (`Eq:ServerActions`, `Eq:Photon`)
   ([Package Architecture](PackageArchitecture#the-sdk-pins-its-siblings-to-its-own-version)).
+- **A draggable, an adjustable, a stepper or a picker is one call:** `Draggable(sheet, axis: DragAxis.Horizontal, min: -96)`,
+  `Stepper(count, Set, min: 1, max: 9)` and `DatePicker(day, Pick, disabled: true)`, where a screen wrote an
+  initializer. (#2144, #2149)
 - **A grid builds only the rows in view:** `SliverGrid(count, gridDelegate, itemBuilder)` lays tiles of one size in a `CustomScrollView` beside other slivers, with Flutter's two delegates, a fixed count of columns and a maximum width of a tile, and builds only the rows in view and in the cache around them, on the web and on Photon ([Lists and Data](ListsAndData#slivergrid-a-grid-that-builds-only-the-rows-in-view)). (#2066)
 - **A node keyed without `new`:** every factory takes the node's `key` as its last tail, the SDK's and the ones
   generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
   when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
-- **The server needs one call:** `app.MapUI()` answers the Server Actions too, wherever the app put its own middleware, and `AddUI` may be called by a library as well as by the app, one configuration for both ([The Server Actions endpoint](ServerIntegration#the-server-actions-endpoint), [AddUI may be called more than once](ServerIntegration#adddui-may-be-called-more-than-once)).
+- **The server needs one call:** `app.MapUI()` answers the Server Actions too, wherever the app put its own middleware, and `AddUI` may be called by a library as well as by the app, one configuration for both ([The Server Actions endpoint](ServerIntegration#the-server-actions-endpoint), [AddUI may be called more than once](ServerIntegration#addui-may-be-called-more-than-once)).
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
+- **A centred line keeps its start in reach:** a `Row` or a `Column` with `MainAlign.Center` or `MainAlign.End` whose
+  children are longer than it starts them at its start on the web too, as on Photon, so a scroller around it reaches all
+  of them. What fits stands where it stood, and a wrapper written to work around it can go. (#2596)
 - **A regular expression answers as .NET's:** `Regex`, its matches, groups, replacements and `Split` cross to the
   browser, where a pattern used to be refused by the build or, in `Regex.IsMatch(text, pattern)`, read as JavaScript
   reads one: `\w` takes `é` and `$` stops at a line feed alone on every target. A pattern the browser cannot match as
   .NET does throws `NotSupportedException` when it is built
   ([Supported Features](SupportedFeatures#other-utilities)). (#1131)
+- **A list-detail's titles take your own content:** `ListDetail(list, detail, listTitle: () => "Inbox")` takes its titles as builders, like its panes, so a glyph beside the words or a count is a title too ([ListDetail's titles](Components#listdetails-titles-take-your-own-content)). (#2086)
+- **The focus moves by direction:** `FocusInDirection(TraversalDirection.Down)` moves the keyboard to the nearest stop below the one that has it, decided from where each stop is drawn, and Up right after it takes the same path back, on the web and on Photon alike; a `FocusScope`'s `directionalTraversalEdgeBehavior` says what such a move does at its edge ([Moving by direction](Interaction#moving-by-direction)). (#1898)
 
 ### A container's `children` passed by position reaches `key`
 
@@ -109,6 +156,20 @@ window.Run(root, theme, ThemeMode.Dark)   // unchanged
 ```
 
 `PhotonTester` and `ComponentTester` gain `reducedMotion` (and `PhotonTester` `contrast`), so a test states the setting a component under test reads ([Testing](Testing)).
+
+### A Photon window on a Mac says whether it follows the system's mode
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ThemeMode? mode, int maxFrames = 0" src="src/eQuantic.UI.Native.Shell.MacOS" -->
+
+An app built with the SDK changes nothing: its runner calls the window. On macOS, `PhotonWindow.Run` takes a `ThemeMode?` with no default where it took `ThemeMode mode = ThemeMode.Light`: null follows the system's light or dark while the window is open, a mode fixes it. Code that runs a window itself and passed no mode meets CS7036.
+
+```csharp
+window.Run(root, theme, ThemeMode.Light)   // was window.Run(root, theme): the window stays light
+window.Run(root, theme, mode: null)        // follows the system's light or dark
+window.Run(root, theme, ThemeMode.Dark)    // unchanged
+```
+
+Increase Contrast and Reduce Motion are followed whatever the mode. (#1382)
 
 ### `RenderChannels` takes the theme the page renders with
 
@@ -194,7 +255,7 @@ construction compiles as before.
 
 ### A sheet's and a code surface's factories take their list and their hint
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="int highlightedOption = -1, System.Collections.Generic.IReadOnlyList<eQuantic.UI.Primitives.Positioned!>? notes = null) -> eQuantic.UI.Primitives.SheetSurface!" src="src/eQuantic.UI.Components" -->
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="int highlightedOption = -1, System.Collections.Generic.IReadOnlyList<eQuantic.UI.Primitives.Positioned!>? notes = null, string? key = null) -> eQuantic.UI.Primitives.SheetSurface!" src="src/eQuantic.UI.Components" -->
 
 `SheetSurface(...)` and `CodeSurface(...)` take `options`, `optionsOrigin`, `highlightedOption` and `notes` at the end, the
 knobs an initializer used to set. A call compiles as before; code compiled against the old factories is built again.
@@ -331,6 +392,27 @@ public void PressBegins() { }   // new: a press on the grid begins
 component, or call it as `MyApp.AnimatedBuilder(...)`. `IVisualNodeVisitor` gains a member for the new node; an app
 that implements the visitor adds it. (#1559)
 
+### A loop's endpoints are `from` and `to`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="float phase = 0" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+LoopMotion(bar, LoopEffect.SlideX, from: -0.35f, to: 1.05f, durationMs: 1200, hideAtRest: true);
+// was: new LoopMotion(bar, LoopEffect.SlideX, fromX: -0.35f, toX: 1.05f, durationMs: 1200) { HideAtRest = true }
+```
+
+A loop's endpoints are in its effect's unit now, a fraction of the width, a factor or an opacity, so `fromX` and `toX`
+are `from` and `to`: a call that named them meets CS1739, and code that read `FromX` or `ToX` meets CS1061. Every knob
+of `LoopMotion` is read-only and its constructor takes them all, so an initializer that set `HideAtRest`, `Effect` or
+`DurationMs` meets CS0200: pass `hideAtRest:` as an argument. A loop made with `repeat: AnimationRepeat.None`, or with a
+`phase` outside 0 up to 1, throws when it is made. (#713)
+
+A loop takes its child's bounds on both targets. The browser used to give it the column's
+width, so a child with a width of its own slid by a fraction of the column: it slides by a fraction of itself now, and
+a wider child, or an endpoint further out, brings the old distance back. A text or a row that
+hugs inside an `OpacityMask` takes its column's width in the browser now, as it does alone and as Photon draws it, so
+its gradient runs across that width: give the child a width of its own to keep the gradient on the words. (#713)
+
 ### A pass of the RHI is `IDisposable`
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="interface IRhiCommandList : IDisposable" src="src/eQuantic.UI.Native.Engine" -->
@@ -381,6 +463,29 @@ name stops, naming what to write instead: the SDK reads an old name only to refu
   `ProjectReference`.
 
 The old names are refused through the 0.x and 1.x lines and leave in the first preview of 2.0.
+
+### A draggable's, an adjustable's, a stepper's and a picker's knobs are arguments
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="DragAxis axis = DragAxis.Vertical" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Draggable(sheet, Settle, axis: DragAxis.Horizontal, min: -96, max: 0)
+// was: new Draggable(sheet, Settle) { Axis = DragAxis.Horizontal, Min = -96, Max = 0 }
+Adjustable(handle, Resize, role: AdjustableRole.Separator, label: "Panel width")
+// was: new Adjustable(handle, Resize) { Role = AdjustableRole.Separator, Label = "Panel width" }
+Stepper(count, Set, min: 1, max: 9, suffix: " guests")   // was: new Stepper(count, Set) { Min = 1, Max = 9, Suffix = " guests" }
+Calendar(day, Pick, label: "Check-in")                    // was: new Calendar(day, Pick) { Label = "Check-in" }
+DatePicker(day, Pick, disabled: saving)                   // was: new DatePicker(day, Pick) { Disabled = saving }
+```
+
+`Draggable`'s seven knobs (`Axis`, `Min`, `Max`, `RestOffset`, `OnMoved`, `Normalized` and `Follows`), `Adjustable`'s
+five (`Value`, `Role`, `ValueText`, `Axis` and `Label`), `Stepper`'s seven (`Min`, `Max`, `Step`, `Size`, `Disabled`,
+`Suffix` and `Label`), `Calendar.Label`, the `Disabled` of `DatePicker`, `DateTimePicker`, `TimePicker` and `Select`,
+and the `TitleHidden` of `DatePicker`, `DateTimePicker` and `Select` are read-only. Each constructor takes them as
+optional parameters after the ones it had, and its factory mirrors them, so a positional call compiles unchanged.
+`Draggable.OnReleased` and `Adjustable.OnAdjust`, already constructor parameters, are read-only too. An initializer
+that set one no longer compiles, with CS0200 for `Draggable`, `Adjustable` and `Stepper` and CS0272 for the calendar
+and the pickers, whose setters stay private: pass it by name instead. (#2144, #2149)
 
 ### `ScrollView.OnViewportChanged` reports the viewport's `Size`
 
@@ -476,6 +581,50 @@ An app on `MaterialTheme` sees four light colours change: `on-primary-container`
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
 
 `EqJson` wrote every `ColorToken` with both `MoreLight` and `MoreDark`, equal to the Standard legs when the token stated none, and the browser read their presence as a token that switches at the raised contrast level, so a token a Server Action returned hydrated to a class the server never wrote. A token now crosses with those legs only when `DiffersAtMore`; code that compared the JSON of a token with the legs present compares the new shape.
+
+### `ListDetail`'s titles are builders, in its constructor
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
+
+```csharp
+ListDetail(list, detail, back, listTitle: () => "Inbox", title: () => open?.Title)   // was ListDetail(list, detail, back) { ListTitle = "Inbox", Title = open?.Title }
+```
+
+**Migration:** `ListTitle` and `Title` are `Func<VisualNode?>?`, called once for each shape that shows the pane, and
+the constructor and the factory take them after `onBack`, so a `style` passed by position is now passed by name. The
+wide shape shows the detail's pane with nothing chosen too, so the detail's builder also runs then, and answers for
+it: `() => open?.Title`. A builder that returns nothing draws no bar, as a null title did. (#2086)
+
+### `PointerEvent` carries its `Delta`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Point Delta" src="src/eQuantic.UI.Primitives" -->
+
+`PointerEvent` gained `Delta`, how far the pointer moved since its previous event, as its third constructor parameter.
+An app that only listens writes nothing. Code that builds an event itself, a test's as a rule, passed `Kind` in that
+place and meets CS1503 and CS7036, and a `Deconstruct` lists the new member third:
+
+```csharp
+new PointerEvent(PointerPhase.Down, at, Point.Zero, PointerKind.Mouse, buttons, modifiers, 1, Point.Zero, 0)
+// was: new PointerEvent(PointerPhase.Down, at, PointerKind.Mouse, buttons, modifiers, 1, Point.Zero, 0)
+```
+
+**Migration:** pass `Point.Zero` for a down, an up, a cancel and a scroll, and the travel since the last event for a
+move ([the pointer's events](Interaction#listener-the-raw-pointer-over-any-subtree)). (#1664)
+
+### A shell's links are a `SystemLinks`, and `UrlLauncher` takes it
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="abstract class SystemLinks" src="src/eQuantic.UI.Native.Hosting" -->
+
+An app built with the SDK writes nothing: it injects `IUrlLauncher` as before. Code of the Photon track that derived
+from `UrlLauncher`, or built a `MacUrlLauncher` or a `WindowsUrlLauncher` itself, meets CS0509 or CS0246: the class is
+sealed, the two are gone, and what a shell knows of its system's links is a `SystemLinks`, whose `Hand` and `Claimed`
+are the two members the launcher used to ask of its subclass. Its maps read the same one.
+
+```csharp
+new UrlLauncher(policy, new MyLinks(), logger)   // was: new MyLauncher(policy, logger), a UrlLauncher
+```
+
+(#916)
 
 ---
 

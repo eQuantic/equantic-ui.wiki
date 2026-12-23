@@ -196,6 +196,8 @@ Editor durchlässt.
 
 Gibt es das Element, das die Ebene geöffnet hat, beim Schließen nicht mehr (der Bestätigungsdialog hat die Zeile gelöscht, deren Schaltfläche ihn geöffnet hat), geht der Fokus an das Steuerelement, das jetzt an seiner Stelle unter denen steht, die Tab unterhalb der Ebene erreicht: dasselbe Steuerelement der nächsten Zeile, oder das letzte, wenn es die letzte Zeile war, wie das Dialogmuster von WAI-ARIA ein logisches Element verlangt. Eine Zeile, die erst nach dem Schließen des Dialogs geht, wenn eine Server Action antwortet, gibt den Fokus dann an ihre Stelle weiter, außer der Nutzer hat ihn inzwischen bewegt, und von zwei Dialogen, die sich zusammen schließen, erhält der Öffner des unteren den Fokus. Photon macht all das wie das Web: Eine modale Ebene, die sich öffnet, nimmt den Fokus, auf dem mit `InitialFocus` markierten Steuerelement oder dem ersten, und gibt ihn beim Schließen zurück, der Ring nur sichtbar, wenn die Tastatur sie geöffnet hat (*Seit 0.2.0-preview.72*). Ein Dialog, den ein Menüeintrag öffnet, gibt den Fokus an den Auslöser des Menüs zurück: Ein Eintrag lässt die Tastatur beim Drücken auf dem Auslöser, wie die Pfeiltasten sie dort lassen, während sie die Einträge durchlaufen, sodass der Dialog den Auslöser notiert, auch wenn der Eintrag mit seinem Menü verschwindet.
 
+#### Ihr Name, und was den Fokus zuerst bekommt
+
 *Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
 Die Ebene nennt auch ihren NAMEN (`Overlay.Label`, da der `Dialog` seinen Titel als `aria-label`
@@ -224,6 +226,20 @@ dessen, in den jetzt getippt wird, und mit der Tastatur in keinem von beiden beh
 eigene Suche. Flutters `Shortcuts` antworten immer für den Fokus: Dieser ist von jener Sorte, neben
 dem seitenweiten.
 
+Von zwei Shortcuts eines Akkords, bei denen einer den anderen umhüllt, antwortet der innere, im Web
+und auf Photon, so wie in Flutter die Shortcuts dem Fokus am nächsten zuerst antworten: In einem
+Dialog schließt das Escape der Suchleiste die Leiste, und das nächste Escape schließt den Dialog.
+
+Ein Shortcut für Escape wartet auf den Code-Editor oder die Tabelle, in der die Tastatur ist, im Web
+und auf Photon, solange er etwas Eigenes zu schließen hat: eine Vervollständigungsliste, eine Karte,
+ein Snippet, das durchlaufen wird, einen zweiten Cursor, eine Zelle in Bearbeitung. In einem Dialog
+schließt Escape die Liste oder bricht die Bearbeitung ab, und der Dialog bleibt offen; das nächste
+Escape schließt den Dialog. Jeder andere Akkord antwortet weiterhin vor dem Editor, sodass das ⌘K
+einer Palette auch darin der App gehört, und das Zurück von Android schließt den Dialog, was der
+Editor auch offen hat.
+
+#### Ein Akkord, der nicht immer lebt
+
 *Seit **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="bool Enabled" src="src/eQuantic.UI.Primitives" -->
 
 Ein Akkord, der nur gilt, solange etwas auf dem Bildschirm ist, bleibt im Baum und sagt mit `Enabled`,
@@ -241,22 +257,12 @@ den Editor sein eigenes Escape. `Select`, `Menu`, `TimePicker` und `DatePicker` 
 ihres Panels genauso, also verschiebt das Öffnen eines Panels nichts im Baum, und der Tastaturfokus
 bleibt, wo er war.
 
+#### `focusScoped` und `enabled` über die Fabrik
+
 *Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
 
 Die Fabrik `Shortcut` nimmt beide, `focusScoped:` und `enabled:`, wie ihr Konstruktor, also übergibt ein
 Bildschirm sie als Argumente und setzt sie nie in einem Initialisierer.
-
-Von zwei Shortcuts eines Akkords, bei denen einer den anderen umhüllt, antwortet der innere, im Web
-und auf Photon, so wie in Flutter die Shortcuts dem Fokus am nächsten zuerst antworten: In einem
-Dialog schließt das Escape der Suchleiste die Leiste, und das nächste Escape schließt den Dialog.
-
-Ein Shortcut für Escape wartet auf den Code-Editor oder die Tabelle, in der die Tastatur ist, im Web
-und auf Photon, solange er etwas Eigenes zu schließen hat: eine Vervollständigungsliste, eine Karte,
-ein Snippet, das durchlaufen wird, einen zweiten Cursor, eine Zelle in Bearbeitung. In einem Dialog
-schließt Escape die Liste oder bricht die Bearbeitung ab, und der Dialog bleibt offen; das nächste
-Escape schließt den Dialog. Jeder andere Akkord antwortet weiterhin vor dem Editor, sodass das ⌘K
-einer Palette auch darin der App gehört, und das Zurück von Android schließt den Dialog, was der
-Editor auch offen hat.
 
 ### Felder nennen assistiver Technik ihren Namen und ihren Fehler
 
@@ -463,6 +469,12 @@ das Kind nur zu Fließtext-Inhalt wird (Text, seine Läufe, eine Inline-Glyphe o
 `role="heading"` und `aria-level`, wenn es eine Box enthält; Photon schreibt einen statischen Text mit dieser
 Überschriftenebene.
 
+Ein Titel, der nichts sagt, ist auf keinem Ziel eine Überschrift: ein leerer, einer aus Leerzeichen oder einer, der nur
+aus Bedienelementen besteht, etwa ein Kontowechsler. Setzen Sie einen solchen Titel in eine `Group` mit einem `Label`,
+dann ist das Label die Überschrift, und die Bedienelemente bleiben eigene Halte danach. Ein Text mit einem Link darin
+benennt die Überschrift mit all seinen Wörtern, und der Link bleibt ein eigener Halt danach.
+*Seit 0.3.0-preview.3*.
+
 ### Ein Teil benennt oder beschreibt, was neben ihm steht
 
 *Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
@@ -493,6 +505,8 @@ also benennt ein Titel daneben den Dialog um beide und nie ein Steuerelement wei
 und `aria-describedby` auf die Teile, also berechnet der Browser die Wörter und sie ändern sich mit dem Text; auf
 Photon wird sein Halt durch den Text unter den Teilen benannt und beschrieben, und VoiceOver und TalkBack lesen die
 Beschreibung nach dem Namen (TalkBack ab Android 9 bei einem Steuerelement, das kein Feld ist).
+
+#### Ein Titel, der nur seinen Container benennt
 
 *Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool namesContainer = false" src="src/eQuantic.UI.Components" -->
 
@@ -814,7 +828,7 @@ public sealed class FileSearch : StatefulComponent
     public override VisualNode Build(ComponentContext context) =>
         Column(gap: Space.S3, children:
         [
-            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), title: "Search")),
             Button("Show results", onPressed: () => _firstResult.RequestFocus()),
             FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
                 child: Column(children:
@@ -878,6 +892,86 @@ Der Rand der Wurzel gehört jedem Ziel selbst:
   `input` oder der rohe Link eines `HtmlElement`, ein `iframe`, dessen Dokument das Tab des Browsers durchläuft, bevor
   es zurückkommt, und ein natives `select`.
 
-Umfang: der Durchlauf folgt nur der Lesereihenfolge. Die Bewegung nach Richtung (`FocusInDirection`, #1898), der
-Anfangsfokus einer Ebene und die Rückgabe der Tastatur beim Schließen als die eines Bereichs (#1899) sowie der eigene
-Fokus der Text- und Bearbeitungsflächen (#1900) sind die nächsten Schritte.
+### Bewegung nach Richtung
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool FocusInDirection" src="src/eQuantic.UI.Primitives" -->
+
+`FocusInDirection(TraversalDirection)` bringt die Tastatur zum nächsten Halt über, rechts von, unter oder links von dem,
+der sie hat, unter den Halten seines Bereichs, nach dem nächsten Schreiben, wie es `NextFocus()` tut. Die Entscheidung
+trifft auf beiden Zielen der eine Manager, ausgehend davon, wo jeder Halt gezeichnet ist, wie Flutters
+Richtungsrichtlinie sie trifft:
+
+- ein Halt zählt, wenn sein Mittelpunkt in dieser Richtung jenseits der Kante des fokussierten Halts liegt;
+- die Halte in der Spalte des fokussierten (nach oben oder unten) oder in seiner Zeile (nach links oder rechts)
+  gewinnen, der nächste zuerst;
+- gibt es dort keinen, gewinnt der Halt, dessen nähere Kante quer zur Bewegung am nächsten liegt.
+
+Nach unten von der 7 eines Ziffernblocks erreicht man die breite 0 darunter, was die Reihenfolge von Tab nie täte. Nach
+oben direkt nach unten geht denselben Weg zurück, zur Taste, die die Bewegung nach unten verlassen hat, solange die
+Tastatur dort bleibt, wo diese sie hingesetzt hat: ein Klick oder ein Tab dazwischen beginnt den Verlauf neu. Ist nichts
+fokussiert, erhält der erste Halt in dieser Richtung die Tastatur, nach unten der oberste.
+
+Nichts belegt die Pfeiltasten standardmäßig. Auf jedem Ziel gehören sie bereits dem, was die Tastatur hat (den Zeilen
+einer Liste, einem Schieberegler, dem Cursor eines Felds), und im Web dem Scrollen der Seite. Eine Komponente belegt sie
+dort, wo ihr Layout zwei Dimensionen hat:
+
+```csharp
+public sealed class Keypad : StatefulComponent
+{
+    private static readonly string[] Names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+    private readonly FocusNode[] _keys = [.. Names.Select(_ => new FocusNode())];
+    private string _typed = "";
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        VisualNode keypad = Column(gap: Space.S2, children:
+        [
+            Row(gap: Space.S2, children: [KeyCap(0), KeyCap(1), KeyCap(2)]),
+            Row(gap: Space.S2, children: [KeyCap(3), KeyCap(4), KeyCap(5)]),
+            Row(gap: Space.S2, children: [KeyCap(6), KeyCap(7), KeyCap(8)]),
+            KeyCap(9),
+        ]);
+        keypad = Shortcut(keypad, KeyChord.ArrowUp, () => Move(TraversalDirection.Up), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowRight, () => Move(TraversalDirection.Right), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowLeft, () => Move(TraversalDirection.Left), focusScoped: true);
+        return Column(gap: Space.S3, children:
+        [
+            FocusScope(keypad, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope),
+            Text(_typed),
+        ]);
+    }
+
+    private VisualNode KeyCap(int key) =>
+        Focus(focusNode: _keys[key],
+            child: Button(Names[key], Variant.Secondary, onPressed: () => SetState(() => _typed += Names[key])));
+
+    private void Move(TraversalDirection direction)
+    {
+        foreach (var key in _keys)
+        {
+            if (!key.HasPrimaryFocus) continue;
+            key.FocusInDirection(direction);
+            return;
+        }
+    }
+}
+```
+
+Der Bereich des Ziffernblocks gibt für Tab `ParentScope` an, also geht Tab nach der letzten Taste weiter. Der Standard
+eines `FocusScope` lässt Tab innerhalb im Kreis laufen, wie es ein Dialog braucht, und hielte die Tastatur im
+Ziffernblock fest.
+
+Liegt kein Halt des Bereichs in dieser Richtung, entscheidet sein `DirectionalTraversalEdgeBehavior`:
+
+- `Stop`, der Standard, wie bei Flutter, lässt die Tastatur, wo sie ist, und `FocusInDirection` antwortet false.
+- `ClosedLoop` erreicht den entferntesten Halt in der anderen Richtung.
+- `ParentScope` geht unter den Halten des umgebenden Bereichs weiter, wobei die Seite der Bereich um einen äußersten
+  ist.
+
+`FocusScope(directionalTraversalEdgeBehavior: …)` legt es fest, wie `traversalEdgeBehavior` das von Tab festlegt. Eine
+modale Ebene hält die Bewegung in sich. Der Bildschirm `/focus` des Dashboards hat einen Ziffernblock, dessen
+Pfeiltasten die Tastatur nach Richtung bewegen.
+
+Umfang: der Anfangsfokus einer Ebene und die Rückgabe der Tastatur beim Schließen als die eines Bereichs (#1899) sowie
+der eigene Fokus der Text- und Bearbeitungsflächen (#1900) sind die nächsten Schritte.

@@ -74,6 +74,8 @@ reescreve nada.
 
 ### O que uma página baixa, medido
 
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 Medido em 2026-12-12 na `main` em `b0bda507e`. O runtime que uma página carrega primeiro é o núcleo dele, o
 `runtime.js` e os chunks que ele importa estaticamente; cada arquivo é medido sozinho e os tamanhos somados (cru,
 `gzip -9`, `brotli -q 11`):
@@ -149,5 +151,3 @@ Os documentos do app do benchmark no fio, servidos em Production no Kestrel (byt
 Um visitante com login continua recebendo a primeira coluna. O Brotli é escrito na qualidade 4: na qualidade 1,
 alimentado nos pedaços de cerca de 4 KB que a compressão de respostas do ASP.NET Core escreve, `/` saía com 21,147 bytes
 e `/grid` com 209,987, maiores que em gzip, e todo navegador escolhe o Brotli primeiro.
-
-*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

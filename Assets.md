@@ -175,6 +175,8 @@ Explicit registrations via `WithAssetProvider<T>()` take priority over auto-scan
 
 ## Real-World Example: CodeBlock
 
+*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="record ScriptAsset" -->
+
 The `CodeBlock` component demonstrates the full pattern:
 
 ```csharp
@@ -208,9 +210,9 @@ public class CodeBlock : StatelessComponent, IRequireAssets
 
 The developer just uses `new CodeBlock(code, "csharp")`, and Prism.js scripts, CSS, theme switching, and utility functions are all handled automatically.
 
-*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="record ScriptAsset" -->
-
 ## The app icon, drawn in C# (`IAppIcon`)
+
+*Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
 
 The icon is a component like anything else, in the same vocabulary, so it cannot drift from the brand
 the app already draws with. It lives in `Assets/AppIcon.cs`, and it is written like any other file of
@@ -233,8 +235,6 @@ an install prompt shows. `AppIconUse.Small` is a browser's tab, where a second c
 transparent and with wider strokes, still reads where the launcher's full square would be a smudge.
 An app with one artwork reads nothing of `use` and draws it for both. A designer's PNG,
 `Assets/AppIcon.png` at 1024 by 1024, serves both as well.
-
-*Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
 
 Two fences for the launcher's, both from the medium rather than the framework:
 

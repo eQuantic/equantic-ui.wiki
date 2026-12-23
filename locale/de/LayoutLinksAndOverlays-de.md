@@ -302,6 +302,8 @@ das ist, was die beiden am Abdriften hindert.
 
 ## Eine eingebettete Seite: `WebFrame`
 
+*Seit **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
+
 `WebFrame` zeigt ein Dokument, das nicht der App gehört, über seine Adresse oder als Ganzes
 übergeben, isoliert vom Baum um es herum: den Checkout eines Zahlungsanbieters, eine Karte, ein
 Video, die Vorschau des Playgrounds.
@@ -338,8 +340,6 @@ Kamera bekommen hat, fragt danach, wie die Seite es täte, und die Person kann a
 verweigert, und eine Seite gibt nur weiter, was sie hat: Ein `Permissions-Policy`-Header, den der
 Host oder ein Proxy davor sendet und der der Seite eine Fähigkeit verweigert, verweigert sie jedem
 Frame auf der Seite.
-
-*Seit **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
 
 Im Web schreiben Server und Browser den Frame auf dieselbe Weise, die Isolation in das `sandbox`
 des iframes und das, was die Seite weitergibt, in sein `allow`, sodass eine Wallet nicht erst

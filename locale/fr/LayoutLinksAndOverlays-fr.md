@@ -297,6 +297,8 @@ qui empêche les deux de dériver.
 
 ## Une page intégrée : `WebFrame`
 
+*Depuis **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
+
 `WebFrame` affiche un document qui n'est pas celui de l'app, par son adresse ou remis en entier,
 isolé de l'arbre qui l'entoure : le checkout d'un prestataire de paiement, une carte, une vidéo,
 l'aperçu du playground.
@@ -332,8 +334,6 @@ portefeuilles seulement avec. Une capacité confiée reste à la personne d'acco
 a reçu la caméra la demande comme la page le ferait, et la personne peut refuser. Le portefeuille et la passkey demandent aussi `SameOrigin`, car un document privé de son origine se
 voit refuser les deux, et une page ne confie que ce qu'elle a : un en-tête `Permissions-Policy` que
 l'hôte, ou un proxy devant lui, envoie et qui refuse une capacité à la page la refuse à tous ses frames.
-
-*Depuis **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
 
 Sur le web, le serveur et le navigateur écrivent le frame de la même façon, l'isolement dans le
 `sandbox` de l'iframe et ce que la page confie dans son `allow`, donc un portefeuille n'apparaît pas

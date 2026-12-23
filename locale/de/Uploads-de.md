@@ -117,11 +117,7 @@ es.
     "Uploads": {
       "Folder": "uploads",
       "Expiry": "1.00:00:00",
-      "MaxUnfinished": 5,
-      "MaxUploadsPerOwner": 100,
-      "MaxBytesPerOwner": 1073741824,
-      "MaxTotalUploads": 10000,
-      "MaxTotalBytes": 10737418240
+      "MaxUnfinished": 5
     }
   }
 }
@@ -137,7 +133,22 @@ HttpOnly-Cookie (`eq-uploads`). Niemand sonst setzt ihn fort, liest seinen Offse
 erhält ihn in einer Action. Eine Seite einer anderen Website wird abgelehnt, nach derselben Regel und
 demselben `Eq:ServerActions:AllowedOrigins` wie die Server Actions.
 
+### Die Grenzen, und Typ und Name einer Datei
+
 *Seit **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->
+
+```json
+{
+  "EQuantic": {
+    "Uploads": {
+      "MaxUploadsPerOwner": 100,
+      "MaxBytesPerOwner": 1073741824,
+      "MaxTotalUploads": 10000,
+      "MaxTotalBytes": 10737418240
+    }
+  }
+}
+```
 
 Was der Server aufbewahrt, ist begrenzt, für jede Person und für alle zusammen, und ein fertiger Upload
 zählt bis zu seinem Ablauf: `MaxUploadsPerOwner` (100) und `MaxBytesPerOwner` (1 GiB) für eine Person,
@@ -194,6 +205,8 @@ erlaubt.
 
 ## Eigenes zeichnen
 
+*Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IUploads" src="src/eQuantic.UI.Primitives" -->
+
 `FileUpload` ist über die [Capability](Capabilities-de) `IUploads` gezeichnet, die eine Seite nimmt, um
 etwas anderes zu zeichnen: ein Bild als Avatar, einen Fortschritt in einer Werkzeugleiste.
 
@@ -230,8 +243,6 @@ public sealed class ModelButton(IFilePicker? picker, IUploads? uploads) : Statef
 Bytes, `Error` der Grund des Fehlschlags und `Result` das `UploadedFile`, sobald er fertig ist.
 `Subscribe` hört jede Änderung und antwortet mit einem `IDisposable`, wie
 [`INetworkStatus`](Capabilities-de), damit eine Komponente es dort beendet, wo sie selbst endet.
-
-*Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IUploads" src="src/eQuantic.UI.Primitives" -->
 
 **Wo es fehlt.** Das Server-Rendering hat keinen Browser, aus dem gesendet werden könnte, und die
 nativen Shells haben noch keinen Transport: Dort ist `IsAvailable` falsch, `FileUpload` zeichnet

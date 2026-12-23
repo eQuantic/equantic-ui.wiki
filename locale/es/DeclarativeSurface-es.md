@@ -253,6 +253,28 @@ componentes y las de los públicos de los proyectos que referencia. Así, un arc
 app de Photon se lee igual en las dos. Una clase `[FormModel]` también recibe su formulario, como cuenta
 [Formularios](Forms-es). El interruptor de abajo deja fuera las factories, y los formularios se quedan.
 
+### Un miembro `required` se asigna con `new`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeavesARequiredMember" src="src/Shared" -->
+
+```csharp
+public sealed class Invoice : StatelessComponent
+{
+    public required string Number { get; init; }
+    public override VisualNode Build(ComponentContext context) => Text(Number);
+}
+
+public static class Orders
+{
+    public static VisualNode First() => new Invoice { Number = "2026-041" };
+}
+```
+
+Un componente con un miembro `required` no recibe factory, ni en una app web ni en una de Photon: la factory toma los
+parámetros del constructor, y ese miembro le toca a quien llama, en el inicializador. El build escribía una de todos modos, y
+la app se detenía en CS9035 en un archivo generado. Convierta el miembro en un parámetro del constructor para tener la
+factory, o marque con `[SetsRequiredMembers]` un constructor que lo asigne.
+
 ### Qué constructor se refleja
 
 El **más ancho**, la misma regla que aplica el transpilador cuando colapsa las sobrecargas de

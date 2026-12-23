@@ -17,6 +17,7 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **A Photon app composes its own components without `new`**, as a web app does, and those of the projects it references, so a file both apps share reads the same in each. A `[FormModel]` class gets its form there too ([In a Photon app too](DeclarativeSurface#in-a-photon-app-too)). (#2744)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -44,6 +45,18 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### A Photon app has factories of its own components
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+Nothing has to change: `new SettingRow(…)` still compiles, and can become `SettingRow(…)`. What an app may meet:
+
+- **A component named like one of the SDK's**, a `Card` of the app's own, has a factory beside the SDK's. A call that fits both
+  is CS0121, and one that fits the app's better now takes it. Say which with `UI.Card(…)` or `AppUI.Card(…)`, as in a web app.
+- **`<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`** leaves the factories out of a Photon app too. In a web app it
+  used to drop the checks `EQ3106` to `EQ3108` with them, and now leaves those on, so an app that has it may meet an error
+  that was always there.
 
 ---
 

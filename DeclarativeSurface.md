@@ -247,6 +247,28 @@ ones of the projects it references. So a file that a web app and a Photon app bo
 A `[FormModel]` class gets its form there too, as [Forms](Forms) says. The switch below leaves the factories out,
 and the forms stay.
 
+### A `required` member is set with `new`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeavesARequiredMember" src="src/Shared" -->
+
+```csharp
+public sealed class Invoice : StatelessComponent
+{
+    public required string Number { get; init; }
+    public override VisualNode Build(ComponentContext context) => Text(Number);
+}
+
+public static class Orders
+{
+    public static VisualNode First() => new Invoice { Number = "2026-041" };
+}
+```
+
+A component with a `required` member gets no factory, in a web app or a Photon one: the factory takes the constructor's
+parameters, and this member is the caller's to set, in the initializer. The build used to write one anyway, and the app
+stopped at CS9035 in a generated file. Make the member a constructor parameter to have the factory, or mark a constructor
+that sets it `[SetsRequiredMembers]`.
+
 ### Which constructor is mirrored
 
 The **widest**, the same rule the transpiler applies when it collapses constructor overloads, so

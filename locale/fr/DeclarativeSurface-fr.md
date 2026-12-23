@@ -255,6 +255,28 @@ par une app Photon se lit donc de la même façon dans les deux. Une classe `[Fo
 formulaire, comme l'explique [Formulaires](Forms-fr). Le réglage ci-dessous retire les factories, et les
 formulaires restent.
 
+### Un membre `required` se définit avec `new`
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeavesARequiredMember" src="src/Shared" -->
+
+```csharp
+public sealed class Invoice : StatelessComponent
+{
+    public required string Number { get; init; }
+    public override VisualNode Build(ComponentContext context) => Text(Number);
+}
+
+public static class Orders
+{
+    public static VisualNode First() => new Invoice { Number = "2026-041" };
+}
+```
+
+Un composant qui a un membre `required` ne reçoit pas de factory, ni dans une app web ni dans une app Photon : la factory
+prend les paramètres du constructeur, et ce membre revient à l'appelant, dans l'initialiseur. Le build en écrivait une quand
+même, et l'app s'arrêtait à CS9035 dans un fichier généré. Faites du membre un paramètre du constructeur pour avoir la
+factory, ou marquez `[SetsRequiredMembers]` un constructeur qui le définit.
+
 ### Quel constructeur est reflété
 
 Le **plus large**, la même règle que le transpileur applique quand il réduit les surcharges de

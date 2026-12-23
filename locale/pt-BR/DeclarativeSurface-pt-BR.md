@@ -246,6 +246,28 @@ app e os públicos dos projetos que ele referencia. Assim, um arquivo que um app
 lê-se igual nos dois. Uma classe `[FormModel]` também ganha o formulário dela, como [Formulários](Forms-pt-BR)
 descreve. A chave abaixo deixa as fábricas de fora, e os formulários ficam.
 
+### Um membro `required` se define com `new`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeavesARequiredMember" src="src/Shared" -->
+
+```csharp
+public sealed class Invoice : StatelessComponent
+{
+    public required string Number { get; init; }
+    public override VisualNode Build(ComponentContext context) => Text(Number);
+}
+
+public static class Orders
+{
+    public static VisualNode First() => new Invoice { Number = "2026-041" };
+}
+```
+
+Um componente com um membro `required` não ganha fábrica, nem num app web nem num app Photon: a fábrica recebe os
+parâmetros do construtor, e esse membro é de quem chama definir, no inicializador. O build escrevia uma mesmo assim, e o
+app parava em CS9035 num arquivo gerado. Faça do membro um parâmetro do construtor para ter a fábrica, ou marque com
+`[SetsRequiredMembers]` um construtor que o define.
+
 ### Qual construtor é espelhado
 
 O **mais largo**, a mesma regra que o transpilador aplica quando colapsa sobrecargas de construtor,

@@ -257,6 +257,29 @@ Komponenten und für die öffentlichen der Projekte, die sie referenziert. Eine 
 Photon-App kompilieren, liest sich also in beiden gleich. Eine `[FormModel]`-Klasse bekommt dort auch ihr Formular,
 wie [Formulare](Forms-de) beschreibt. Der Schalter unten lässt die Factorys weg, und die Formulare bleiben.
 
+### Ein `required`-Member wird mit `new` gesetzt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeavesARequiredMember" src="src/Shared" -->
+
+```csharp
+public sealed class Invoice : StatelessComponent
+{
+    public required string Number { get; init; }
+    public override VisualNode Build(ComponentContext context) => Text(Number);
+}
+
+public static class Orders
+{
+    public static VisualNode First() => new Invoice { Number = "2026-041" };
+}
+```
+
+Eine Komponente mit einem `required`-Member bekommt keine Factory, weder in einer Web-App noch in einer Photon-App: Die
+Factory nimmt die Parameter des Konstruktors, und dieses Member setzt der Aufrufer, im Initialisierer. Der Build schrieb
+trotzdem eine, und die App blieb bei CS9035 in einer generierten Datei stehen. Machen Sie das Member zu einem
+Konstruktorparameter, um die Factory zu haben, oder markieren Sie einen Konstruktor, der es setzt, mit
+`[SetsRequiredMembers]`.
+
 ### Welcher Konstruktor gespiegelt wird
 
 Der **breiteste**, dieselbe Regel, die der Transpiler anwendet, wenn er Konstruktor-Überladungen

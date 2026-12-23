@@ -222,10 +222,6 @@ paquet a livré sous `tools/net10.0/`.
 **Objet** : un paquet facultatif dont le C# est compilé AVEC chaque app, si bien qu'une app qui ne le référence pas n'en
 paie rien. [`eQuantic.UI.Sheet.Formulas`](Formulas-fr) est le premier ; tout auteur de paquet peut en écrire un autre.
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
-
-**Le paquet d'un langage de design.** [`eQuantic.UI.Material`](DesignSystem-fr#les-records-propres-dun-thème) porte ses sources de la même façon, avec un `EqSourceLibrary.marker` à côté de son fichier de projet, si bien qu'une page qui lit ses records (`context.Theme.Value<MaterialColorRoles>()`) ou construit son thème (`MaterialTheme.FromSeed(seed)`) reçoit le jumeau exact de ce qu'elle atteint. La lecture d'un record d'un paquet qui ne porte pas ses sources est une erreur de build qui nomme le paquet (EQ2020). **Pas encore pour un paquet écrit hors de ce dépôt :** l'étape qui écrit le marker et empaquette les sources est celle de ce dépôt, si bien que `dotnet pack` ne la fait pas pour le paquet d'un autre auteur tant que l'étape d'empaquetage n'atteint pas tout projet qui référence le vocabulaire (#2551).
-
 **Contient :**
 
 - Les fichiers `.cs` du paquet sous `tools/source`, comme `Components`, `Charts` et `Spreadsheets` livrent déjà les leurs
@@ -253,6 +249,12 @@ commence comme le `eQuantic.UI.Sheet` du moteur, et le seul namespace aurait fai
 
 **Ne change PAS :** le `runtime.js` servi, octet pour octet, avec le paquet et sans lui ; et une app qui ne référence pas
 le paquet n'en a aucun module.
+
+#### Le paquet d'un langage de design
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+[`eQuantic.UI.Material`](DesignSystem-fr#les-records-propres-dun-thème) porte ses sources de la même façon, avec un `EqSourceLibrary.marker` à côté de son fichier de projet, si bien qu'une page qui lit ses records (`context.Theme.Value<MaterialColorRoles>()`) ou construit son thème (`MaterialTheme.FromSeed(seed)`) reçoit le jumeau exact de ce qu'elle atteint. La lecture d'un record d'un paquet qui ne porte pas ses sources est une erreur de build qui nomme le paquet (EQ2020). **Pas encore pour un paquet écrit hors de ce dépôt :** l'étape qui écrit le marker et empaquette les sources est celle de ce dépôt, si bien que `dotnet pack` ne la fait pas pour le paquet d'un autre auteur tant que l'étape d'empaquetage n'atteint pas tout projet qui référence le vocabulaire (#2551).
 
 ### eQuantic.UI.Lucide / Heroicons / ...
 
@@ -370,7 +372,7 @@ Ainsi le consommateur déclare la version UNE fois, dans l'entrée `msbuild-sdks
 template estampille, et les frères suivent. Le SDK natif fait de même avec la valeur de repli `*-*`, pour
 qu'un SDK preview puisse restaurer ses propres frères preview.
 
-**Un paquet optionnel prend aussi la version du SDK.**
+#### Un paquet optionnel prend aussi la version du SDK
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="_EqApplyImplicitVersions" src="src/eQuantic.UI.Sdk" -->
 
@@ -383,7 +385,7 @@ celui du SDK lui-même et n'est plus quelque chose qu'une app définit : un proj
 paquet ni version, donc une référence sans version à un paquet `eQuantic.UI` y échoue avec
 [EQ4012](Diagnostics-fr), qui dit d'écrire la référence au projet, comme le font les samples.
 
-**Une seconde version fait échouer le build.**
+#### Une seconde version fait échouer le build
 
 *Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticRequireOneVersion" src="src/eQuantic.UI.Sdk" -->
 

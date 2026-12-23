@@ -152,13 +152,16 @@ Le moteur natif est jugé contre le navigateur, parce que le jumeau web rend le 
 
 - **Fill hérite de l'indétermination** : sur un axe où le parent se dimensionne par le contenu, un enfant `Fill` n'a rien à remplir et passe la question ; le reste n'est pas distribué sur un tel axe.
 - **Sémantique de bloc sur la largeur, et une hauteur DÉCIDÉE se transmet** : une boîte dont la largeur est décidée étire un enfant CONTENEUR dimensionné automatiquement sur toute sa largeur (l'enfant div d'un div fait toute la largeur), tandis qu'un **bouton, un lien ou un input épouse** là : ils sont inline-block, et seul un étirement FLEX les traverse (`StretchKind`). La moitié de la hauteur est plus bas.
+- **flex-shrink avec un plancher de min-content** : une ligne qui ne tient pas rétrécit ses éléments au lieu de déborder, et jamais sous le min-content de chaque élément (le mot le plus long d'un texte, la somme des enfants d'une rangée), sauf un `Flexible`, dont le minimum est zéro comme le fait le `min-width: 0` du web (`min-height: 0` dans une colonne) : il rend de la place au-delà du min-content de son enfant, et un enfant de taille fixe le déborde. Dans une colonne d'une seule ligne, une boîte ou un conteneur flex qui remplit la colonne sans hauteur fixe, et un scroller ou une table viewport sans hauteur fixe, rétrécissent jusqu'au minimum que le web écrit pour eux, et tout autre élément garde la hauteur de son min-content, donc un texte n'est jamais coupé. Le plancher compte doublement parce que la découpe garde les pixels ET le pointeur : une région de pression découpée ne peut pas être pressée.
+- **Reflux par Min/Max** : quand une borne change l'étendue d'une boîte, son enfant se remesure contre la taille finale.
+
+### Une hauteur décidée se transmet
 
 *Depuis **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="hands that height to its child" src="src/eQuantic.UI.Native.Framework" -->
+
 Une boîte dont la hauteur est DÉCIDÉE (fixe, remplie ou bornée) la transmet à son unique enfant, sur
 les deux cibles, donc une Row dans une Box de 64dp atteint le bas de sa propre barre sans
 `Height = Fill` à elle.
-- **flex-shrink avec un plancher de min-content** : une ligne qui ne tient pas rétrécit ses éléments au lieu de déborder, et jamais sous le min-content de chaque élément (le mot le plus long d'un texte, la somme des enfants d'une rangée), sauf un `Flexible`, dont le minimum est zéro comme le fait le `min-width: 0` du web (`min-height: 0` dans une colonne) : il rend de la place au-delà du min-content de son enfant, et un enfant de taille fixe le déborde. Dans une colonne d'une seule ligne, une boîte ou un conteneur flex qui remplit la colonne sans hauteur fixe, et un scroller ou une table viewport sans hauteur fixe, rétrécissent jusqu'au minimum que le web écrit pour eux, et tout autre élément garde la hauteur de son min-content, donc un texte n'est jamais coupé. Le plancher compte doublement parce que la découpe garde les pixels ET le pointeur : une région de pression découpée ne peut pas être pressée.
-- **Reflux par Min/Max** : quand une borne change l'étendue d'une boîte, son enfant se remesure contre la taille finale.
 
 ## Le caret, et ce qu'une sélection doit montrer
 

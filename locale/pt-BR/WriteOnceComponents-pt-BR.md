@@ -41,11 +41,13 @@ pares claro/escuro, `StyleDiff`, `Transform2D`) e o modelo de componente (`State
 [DesignSystem](DesignSystem-pt-BR): cada declaração de estilo vira uma classe atômica deduplicada,
 byte-idêntica entre SSR (C#) e hidratação (TS).
 
+### Paridade de layout
+
+*Desde **0.2.0-preview.6***  <!-- eq:since 0.2.0-preview.6 symbol="?" note="layout parity predates the first tag; no single symbol pins it" -->
+
 A paridade de layout é um contrato: o engine flex em C# (nativo) e o flex do CSS (web) implementam a
 mesma spec: `Flexible` distribuindo a sobra por peso, o contrato de truncamento (o texto encolhe até
 a elipse antes de empurrar os irmãos), stretch preenchendo só o que é automático.
-
-*Desde **0.2.0-preview.6***  <!-- eq:since 0.2.0-preview.6 symbol="?" note="layout parity predates the first tag; no single symbol pins it" -->
 
 ### Painéis responsivos: `Flexible` com uma base
 
@@ -267,6 +269,12 @@ logger se tiver um, stderr caso contrário), e `PhotonApplication.ContainedRepor
 Nada é lembrado. Um componente que para de lançar (uma nova tentativa, novas props, um hot reload)
 simplesmente constrói de novo na próxima passada.
 
+O CONTRATO do próprio componente não é uma falha de render e não pertence aqui: declare-o onde o erro
+é escrito (`init => field = value.Count > 3 ? throw … : value`), para que o autor receba uma exceção
+na linha que errou em vez de um painel vermelho uma vez por frame.
+
+### Um componente que constrói a si mesmo
+
 *Desde **0.2.0-preview.55***  <!-- eq:since 0.2.0-preview.55 symbol="ExpandContained" src="src/eQuantic.UI.Primitives/Contracts/ComponentBoundary.cs" -->
 
 Um componente cujo `Build` devolve ele mesmo, ou dois que devolvem um ao outro, é contido do mesmo
@@ -283,10 +291,6 @@ navegador em todo render: um componente que constrói a si mesmo, ou uma caixa e
 também só a própria subárvore e é relatado uma vez: o desenho segue as posições que a árvore
 construiu, no servidor e no navegador como numa janela, então uma página assim não derruba o processo
 do servidor nem congela a aba do navegador.
-
-O CONTRATO do próprio componente não é uma falha de render e não pertence aqui: declare-o onde o erro
-é escrito (`init => field = value.Count > 3 ? throw … : value`), para que o autor receba uma exceção
-na linha que errou em vez de um painel vermelho uma vez por frame.
 
 ## A biblioteca é fornecida pelo runtime
 

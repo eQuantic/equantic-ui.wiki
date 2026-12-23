@@ -113,7 +113,7 @@ die Antwort festnagelt.
 Wo die Marke steht, bestimmt, was sie abdeckt:
 
 - **Unter einer Überschrift** deckt sie diesen Abschnitt ab, bis zur nächsten Überschrift gleicher
-  oder höherer Ebene.
+  oder höherer Ebene. Sie ist das Erste unter der Überschrift, und die einzige Marke dort.
 - **Vor jeder Überschrift** deckt sie die ganze Seite ab, und so sagt eine Seite, die es in einer
   älteren Version noch nicht gab, genau das. `Storage`, `Analytics`, `Markdown` und `Mermaid` tun
   das heute.
@@ -121,6 +121,12 @@ Wo die Marke steht, bestimmt, was sie abdeckt:
   ihres eigenen Abschnitts, ohne kursive Zeile, da die Überschrift die Version schon nennt. Nur das
   [Changelog](Changelog) verwendet das, und ein Test bricht den Build, wenn das Changelog keinen
   Eintrag für die Version hat, aus der die Website gebaut wird.
+
+Was eine spätere Version einem Abschnitt hinzufügt, ist ein eigener Unterabschnitt mit eigener
+Überschrift und eigener Marke, und der ältere Text bleibt darüber, wie er war. Die Website gibt den
+ganzen Abschnitt der letzten Marke darin, wo immer sie steht, also sagt eine Marke in der Mitte einem
+Leser einer älteren Version, dass der Text darüber nicht in seiner ist. Ein Test liest jede Seite in
+jeder Sprache und bricht den Build, wobei er jede Marke nennt, die anderswo steht.
 
 Die Website liest sie; ein Test bricht den Build, wenn der Kommentar und die kursive Zeile sich
 widersprechen. Marken, die mitten in einem Satz oder in einer Tabellenzelle stehen, sind reine Prosa,

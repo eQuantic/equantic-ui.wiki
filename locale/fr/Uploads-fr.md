@@ -116,11 +116,7 @@ nomme.
     "Uploads": {
       "Folder": "uploads",
       "Expiry": "1.00:00:00",
-      "MaxUnfinished": 5,
-      "MaxUploadsPerOwner": 100,
-      "MaxBytesPerOwner": 1073741824,
-      "MaxTotalUploads": 10000,
-      "MaxTotalBytes": 10737418240
+      "MaxUnfinished": 5
     }
   }
 }
@@ -136,7 +132,22 @@ HttpOnly (`eq-uploads`). Personne d'autre ne le continue, ne lit son offset, ne 
 reçoit dans une action. Une page d'un autre site est refusée, par la même règle et le même
 `Eq:ServerActions:AllowedOrigins` que les Server Actions.
 
+### Les limites, et le type et le nom d'un fichier
+
 *Depuis **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->
+
+```json
+{
+  "EQuantic": {
+    "Uploads": {
+      "MaxUploadsPerOwner": 100,
+      "MaxBytesPerOwner": 1073741824,
+      "MaxTotalUploads": 10000,
+      "MaxTotalBytes": 10737418240
+    }
+  }
+}
+```
 
 Ce que le serveur garde est borné, pour chaque personne et pour tous ensemble, un téléversement terminé
 comptant jusqu'à son expiration : `MaxUploadsPerOwner` (100) et `MaxBytesPerOwner` (1 Gio) pour une
@@ -192,6 +203,8 @@ instant sur des instances différentes peuvent chacune prendre la dernière plac
 
 ## Dessiner le vôtre
 
+*Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IUploads" src="src/eQuantic.UI.Primitives" -->
+
 `FileUpload` est dessiné sur la [capability](Capabilities-fr) `IUploads`, qu'une page prend pour
 dessiner autre chose : une photo comme avatar, une progression dans une barre d'outils.
 
@@ -228,8 +241,6 @@ public sealed class ModelButton(IFilePicker? picker, IUploads? uploads) : Statef
 la raison de l'échec et `Result` l'`UploadedFile` une fois terminé. `Subscribe` entend chaque changement
 et répond un `IDisposable`, comme [`INetworkStatus`](Capabilities-fr), pour que le composant y mette fin
 là où il finit lui-même.
-
-*Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IUploads" src="src/eQuantic.UI.Primitives" -->
 
 **Là où il est absent.** Le rendu serveur n'a pas de navigateur d'où envoyer, et les shells natifs
 n'ont pas encore de transport : là, `IsAvailable` est faux, `FileUpload` dessine la même zone désactivée

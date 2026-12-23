@@ -26,9 +26,9 @@ eine eigene Seite:
 | `StatelessComponent` | Hängt nur von seinen Eigenschaften ab. Überschreiben Sie `Build(ComponentContext)`, um den Baum zurückzugeben. |
 | `StatefulComponent` | Hält dauerhaften internen Zustand; `SetState` löst einen Neuaufbau aus. |
 
-Ob die Person weniger Bewegung gewünscht hat, erreicht eine Komponente auf demselben Weg, als `context.ReducedMotion` ([Eine Komponente bittet um weniger Bewegung](DesignSystem-de#eine-komponente-bittet-um-weniger-bewegung)).
+Ob die Person weniger Bewegung gewünscht hat, erreicht eine Komponente auf demselben Weg, als `context.ReducedMotion` ([Eine Komponente bittet um weniger Bewegung](DesignSystem-de#eine-komponente-bittet-um-weniger-bewegung)). Ebenso kommt der Modus an, in dem die App zeichnet, als `context.AppMode`, für die wenigen Komponenten, die ihn zeigen ([Eine Komponente zeigt den Modus](DesignSystem-de#eine-komponente-zeigt-den-modus)).
 
-`ComponentContext` ist die moduslose Tür, durch die alles Zielabhängige kommt: das Theme, die
+`ComponentContext` ist die Tür, durch die alles Zielabhängige kommt: das Theme, die
 [Dichte](DesignSystem-de), die Textmessung (`MeasureText`/`MonoAdvance`) und die per Konstruktor
 genommenen Fähigkeitsdienste (`IThemeController`, `ITextClipboard`, Gerätefähigkeiten). Komponenten
 schreiben **Tokens, nie aufgelöste Farben**, sodass ein gebauter Baum sich hell oder dunkel

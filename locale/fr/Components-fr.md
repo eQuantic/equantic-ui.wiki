@@ -26,9 +26,9 @@ propre page :
 | `StatelessComponent` | Ne dépend que de ses propriétés. Surchargez `Build(ComponentContext)` pour renvoyer l'arbre. |
 | `StatefulComponent` | Détient un état interne persistant ; `SetState` déclenche une reconstruction. |
 
-Savoir si la personne a demandé moins de mouvement arrive à un composant de la même façon, comme `context.ReducedMotion` ([Un composant demande moins de mouvement](DesignSystem-fr#un-composant-demande-moins-de-mouvement)).
+Savoir si la personne a demandé moins de mouvement arrive à un composant de la même façon, comme `context.ReducedMotion` ([Un composant demande moins de mouvement](DesignSystem-fr#un-composant-demande-moins-de-mouvement)). Le mode dans lequel l'app dessine arrive de même, comme `context.AppMode`, pour les quelques composants qui le montrent ([Un composant montre le mode](DesignSystem-fr#un-composant-montre-le-mode)).
 
-`ComponentContext` est la porte sans modes par laquelle passe tout ce qui dépend de la cible : le
+`ComponentContext` est la porte par laquelle passe tout ce qui dépend de la cible : le
 thème, la [densité](DesignSystem-fr), la mesure de texte (`MeasureText`/`MonoAdvance`) et les
 services de capacité pris par constructeur (`IThemeController`, `ITextClipboard`, les capacités de
 l'appareil). Les composants écrivent des **tokens, jamais des couleurs résolues**, si bien qu'un

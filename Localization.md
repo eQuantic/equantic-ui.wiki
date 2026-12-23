@@ -168,7 +168,7 @@ direction and lays out left to right: right-to-left text on the native track com
 
 *Since **0.2.0-preview.27***  <!-- eq:since 0.2.0-preview.27 symbol="ICultureController" -->
 
-`ICultureController` is the app's hand on the LANGUAGE, in the `IThemeController` shape, resolved
+`ICultureController` is the app's hand on the LANGUAGE, a service like `IThemeController`, resolved
 by interface name, so a component offering a switcher never learns which target answered. It
 speaks BCP-47 **names**, never `CultureInfo`: the contract crosses to a browser where no such
 type exists, and a name is the one currency .NET, the web and both mobile platforms share.

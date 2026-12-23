@@ -16,38 +16,9 @@ se valeu a pena atualizar.
 ## Para 0.3.0-preview.3
 
 **O que ficou mais simples.**
+- **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
 - **Um array retangular funciona numa página:** `int[,]` e toda dimensão acima guardam cada elemento, leem e gravam
   pelos índices e respondem `Length`, `Rank` e `GetLength` como o .NET. (#2651)
-
-### `Array.Clear` de um valor do tipo `Array` falha o build
-
-`Array.Clear(held)` sobre um `Array held` não compila mais. A chamada tirava todos os elementos do array, onde o .NET
-mantém o comprimento e deixa cada elemento no valor padrão do seu tipo, e o tipo `Array` não diz quantas dimensões o array
-tem nem qual é esse valor.
-
-```csharp
-Array held = numbers;
-Array.Clear(held);
-// error EQ2004: 'Array.Clear' of 'held', a value of the type 'System.Array', has no JavaScript translation
-```
-
-**Migração:** limpe por uma variável do próprio tipo do array, `Array.Clear(numbers)`. (#2651)
-
-### `Array.Clear` mantém o comprimento do array, e `Array.Resize` deixa o array antigo como estava
-
-`Array.Clear(numbers)` esvaziava o array, e agora mantém o comprimento, com cada elemento no valor padrão do seu tipo,
-como o .NET faz. `Array.Resize(ref numbers, 5)` mudava o comprimento do próprio array, para todos os outros nomes dele, e
-agora dá a `numbers` outro array, com o valor padrão do tipo nos elementos novos.
-
-**Migração:** código que lia `numbers.Length` como 0 depois de limpar lê o comprimento que ele tinha. Esvazie uma
-`List<T>` com o `Clear()` dela, ou atribua `numbers = []`. (#2666, #2693)
-
----
-
-## Para 0.3.0-preview.3
-
-**O que ficou mais simples.**
-- **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -75,6 +46,29 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### `Array.Clear` de um valor do tipo `Array` falha o build
+
+`Array.Clear(held)` sobre um `Array held` não compila mais. A chamada tirava todos os elementos do array, onde o .NET
+mantém o comprimento e deixa cada elemento no valor padrão do seu tipo, e o tipo `Array` não diz quantas dimensões o array
+tem nem qual é esse valor.
+
+```csharp
+Array held = numbers;
+Array.Clear(held);
+// error EQ2004: 'Array.Clear' of 'held', a value of the type 'System.Array', has no JavaScript translation
+```
+
+**Migração:** limpe por uma variável do próprio tipo do array, `Array.Clear(numbers)`. (#2651)
+
+### `Array.Clear` mantém o comprimento do array, e `Array.Resize` deixa o array antigo como estava
+
+`Array.Clear(numbers)` esvaziava o array, e agora mantém o comprimento, com cada elemento no valor padrão do seu tipo,
+como o .NET faz. `Array.Resize(ref numbers, 5)` mudava o comprimento do próprio array, para todos os outros nomes dele, e
+agora dá a `numbers` outro array, com o valor padrão do tipo nos elementos novos.
+
+**Migração:** código que lia `numbers.Length` como 0 depois de limpar lê o comprimento que ele tinha. Esvazie uma
+`List<T>` com o `Clear()` dela, ou atribua `numbers = []`. (#2666, #2693)
 
 ---
 

@@ -541,6 +541,136 @@ Richtung fließt, ist auf der falschen Seite davon.
 > sind teilweise Ränder da) sind die beiden identisch. Nutzen Sie `BorderSides.All` für eine
 > gerundete Umrandung.
 
+## Die Füllung einer Box ist ein Brush
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Background`, `StyleDiff.Background` und das `Background` einer `Row` oder `Column` nehmen einen `Brush`:
+womit die Box gefüllt wird, eine Farbe, ein Verlauf, sich wiederholende Grafik oder mehrere davon übereinander. Ein
+`ColorToken` wird zu einem Brush konvertiert, daher ist `Background = theme.Surface` eine Füllung in einer Farbe.
+Die Menge der Arten ist geschlossen:
+
+| Art | So wird sie geschrieben |
+| --- | --- |
+| `SolidBrush` | Ein `ColorToken` oder `Brush.Solid(color)` |
+| `LinearGradient` | `Brush.Linear(line, stops…)` |
+| `RadialGradient` | `Brush.Radial(stops…)` oder `Brush.Radial(center, extent, stops…)` |
+| `GridPattern`, `DrawingPattern`, `ImagePattern` | Ihre Konstruktoren |
+| `LayeredBrush` | `Brush.Layered(brushes…)` |
+
+Die Kacheln aus [Gekachelte Grafik hinter einer Fläche](#gekachelte-grafik-hinter-einer-fläche) sind Brushes: Jede ist ein `Background` oder eine Schicht davon. Dasselbe gilt
+für das gekachelte Feld aus [Einen Teilbaum ausblenden](#einen-teilbaum-ausblenden).
+
+### Verläufe
+
+Ein Verlauf nimmt beliebig viele Stopps. Eine Farbe wird zu einem Stopp ohne Position konvertiert, und
+`new GradientStop(color, 0.2f)` setzt eine. Die Positionen werden so aufgelöst, wie CSS sie auflöst: Der erste Stopp
+ohne Position steht bei 0 und der letzte bei 1, ein Stopp unter einem früheren rückt zu ihm auf, eine Folge von
+Stopps ohne Position wird gleichmäßig verteilt, und zwei Stopps an derselben Position ergeben eine harte Stufe. Eine
+Position darf außerhalb von 0 bis 1 liegen. Ein Verlauf ohne Stopp oder mit einer Position, die keine endliche Zahl
+ist oder in einer Richtung über eine Million hinausgeht, wird beim Erzeugen abgelehnt. Farben mischen sich in sRGB,
+jede mit ihrem Alpha gewichtet, wie in CSS, sodass ein Ausblenden ins Transparente den Farbton behält.
+
+```csharp
+var brand = theme.Colors(Variant.Primary).Base;
+var soft = theme.Colors(Variant.Primary).Subtle;
+
+new BoxStyle { Background = Brush.Linear(GradientDirection.ToRight, brand, soft) }
+new BoxStyle { Background = Brush.Linear(GradientLine.Angle(30), brand, new GradientStop(soft, 0.2f), theme.Surface) }
+new BoxStyle { Background = Brush.Linear(GradientLine.Between(new Point(0, 0), new Point(1, 1)), brand, soft) }
+new BoxStyle { Background = Brush.Radial(brand, brand.WithOpacity(0)) }
+new BoxStyle
+{
+    Background = Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), brand, brand.WithOpacity(0)),
+}
+```
+
+Die Linie eines linearen Verlaufs hat eine von drei Formen: eine `GradientDirection` (die vier Seiten und die vier
+Ecken, wobei eine Ecke das `to bottom right` von CSS und seine Geschwister ist), `GradientLine.Angle(degrees)`, im
+Uhrzeigersinn ab „nach oben“, oder `GradientLine.Between(start, end)`, zwei Punkte als Bruchteile der Box. Die Mitte
+eines radialen Verlaufs ist ein Bruchteil der Box, standardmäßig die Mitte, und sein `RadialExtent` ist eine der
+Ausdehnungen aus [Die Ausdehnungen](#die-ausdehnungen) oder ein Kreis in einer der vier benannten Größen (`ClosestSideCircle`,
+`FarthestSideCircle`, `ClosestCornerCircle`, `FarthestCornerCircle`). Standard ist die Ellipse bis zur entferntesten
+Ecke.
+
+Ein `Text` nimmt für seine Glyphen einen linearen oder radialen Verlauf und ignoriert dann seine `color`:
+
+```csharp
+Text("Aurora", gradient: Brush.Linear(GradientDirection.ToRight, brand, soft))
+```
+
+### Mehrere Schichten in einer Füllung
+
+`Brush.Layered` malt seine Brushes in der angegebenen Reihenfolge, der letzte oben, so wie ein `Stack` seine
+Kinder ordnet. Ein geschichteter Brush, der als Schicht übergeben wird, wird in die Liste aufgelöst, und keine
+Schicht oder eine `null`-Schicht wird abgelehnt.
+
+```csharp
+new BoxStyle
+{
+    Background = Brush.Layered(
+        theme.Surface,                                                        // painted first
+        new GridPattern(56, theme.Border),
+        Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), brand, brand.WithOpacity(0)),
+        Brush.Linear(GradientDirection.ToBottom, soft.WithOpacity(0), soft)),  // on top
+}
+```
+
+Jeder Brush hat ein `Area`, wo er angelegt wird (Linie und Mitte eines Verlaufs, Ursprung einer Kachel), und ein
+`ClipTo`, wo er endet, jeweils `BoxArea.Border`, `Padding` oder `Content`. Eine Farbe und ein Verlauf werden auf der
+Rahmenbox angelegt, ein Muster auf der Padding-Box, und jeder Brush läuft standardmäßig unter dem Rahmen durch.
+`Area` oder `ClipTo` auf einem geschichteten Brush gilt für jede Schicht. `WithOpacity` skaliert das Alpha jeder
+Farbe eines Brushes und die eigene Deckkraft einer Vektorkachel; eine Rasterkachel bleibt, wie sie ist.
+
+```csharp
+new BoxStyle
+{
+    BorderWidth = 4,
+    BorderColor = theme.Border,
+    Background = Brush.Solid(brand) with { ClipTo = BoxArea.Padding },   // stops inside the border
+}
+```
+
+### Ein Zustand, der eine Füllung setzt
+
+Ein `Background` in `Hover`, `Focus`, `Pressed` oder `Scrolled` ersetzt die ganze Füllung der Box, solange der
+Zustand aktiv ist, im Web und auf Photon: Eine Farbe über einem Verlauf zeigt nur die Farbe. Eine Schicht, die
+bleiben soll, wird im Brush des Zustands erneut geschrieben.
+
+```csharp
+var grid = new GridPattern(56, theme.Border);
+
+new BoxStyle
+{
+    Background = Brush.Layered(theme.Surface, grid),
+    Hover = new StyleDiff
+    {
+        // The state's fill is the whole fill, so the grid is written again to stay under the sheen.
+        Background = Brush.Layered(theme.Surface, grid,
+            Brush.Linear(GradientDirection.ToBottom, brand.WithOpacity(0), brand.WithOpacity(0.2f))),
+    },
+}
+```
+
+### Wie sich eine Füllung ändert
+
+Mit einem `Transition` über `StyleChannels.Colors` gleitet eine Farbe in eine andere. Jeder andere Wechsel der
+Füllung gilt sofort, auf beiden Zielen. Im Web wendet eine Box, die im Ruhezustand oder in einem Zustand eine
+Füllung zeigen kann, die nicht eine einzelne Farbe ist (Verlauf, Muster oder Schichten), jeden Wechsel der Füllung
+sofort an, auch von Farbe zu Farbe, wo Photon diesen gleiten lässt. Ein Render, der eine solche Füllung durch eine
+einzelne Farbe ersetzt, blendet die Farbe im Web noch über.
+
+### Ein eingeklapptes Aussehen und eine Nachricht
+
+`Collapsed` nimmt als `Background` eine einfache Farbe, angelegt und beschnitten an der Rahmenbox. Ein Verlauf,
+ein Muster, Schichten oder eine andere Fläche werden mit einer `ArgumentException` abgelehnt, die `Background`
+nennt, dort, wo der `BoxStyle` geschrieben wird.
+
+Eine [E-Mail](EmailRealizer-de) zeichnet eine Farbe als `background-color` der Zelle. Ein Verlauf wird zweimal
+geschrieben: der Mittelwert seiner Stopps als Farbe und darüber der Verlauf als `background-image`, das ein Client,
+der es nicht lesen kann, weglässt. Eine geschichtete Füllung schreibt ihre unterste Farbe und ihren obersten
+Verlauf, und ein Muster schreibt nichts. Flächen werden nicht angewendet.
+
 ## Gekachelte Grafik hinter einer Fläche
 
 *Seit **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->

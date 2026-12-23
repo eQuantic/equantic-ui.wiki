@@ -349,7 +349,7 @@ facultatif.
 
 | Membre | Ce qu'il déclare |
 |---|---|
-| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | la boîte de la partie, comme `BoxStyle`, chaque couleur étant un `ThemeColor` |
+| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | la boîte de la partie, comme `BoxStyle`, chaque couleur étant un `ThemeColor` et le remplissage un `ThemeBrush` |
 | `Shape` | un échelon de l'échelle de formes du thème ; `CornerRadius` l'emporte |
 | `Role`, `Type`, `IconSize` | le style de texte et la taille d'icône de ce que la partie contient |
 | `Hover`, `Focus`, `Pressed`, `Disabled` | un `PartDiff` : ce que cet état change au remplissage, à l'encre, au contour, à l'élévation et à l'opacité |
@@ -393,6 +393,27 @@ où le composant se construit, donc un thème qui recolore un rôle recolore tou
 `Theme` autour d'une partie d'écran. `ThemeColor.None` retire ce qu'une apparence du dessous déclare au repos ou désactivée,
 et `BorderColor = ThemeColor.None` efface le contour : sa largeur passe à 0. Dans le diff d'un `Hover`, d'un `Focus` ou
 d'un `Pressed`, `None` laisse l'apparence au repos.
+
+#### Un remplissage qui est un pinceau
+
+Le `Background` d'une apparence, au repos et dans un `PartDiff`, est un `ThemeBrush` : un [pinceau](Styling-fr#le-remplissage-dune-boîte-est-un-pinceau)
+dont les couleurs sont des `ThemeColor`. Un `ThemeColor`, un `ColorRole` et un `ColorToken` se convertissent en un
+remplissage d'une couleur, et un `Brush` en un dégradé ou un motif avec les jetons du thème. `ThemeBrush.Of(shape,
+colors…)` est un pinceau dont les couleurs sont lues dans le thème : un `ThemeColor` pour chaque couleur que la forme
+peint, dans l'ordre où `Brush.Colors` les liste, et un autre nombre est refusé. `ThemeBrush.None` ne déclare aucun
+remplissage.
+
+```csharp
+var sheen = Brush.Linear(GradientDirection.ToRight, theme.Surface, theme.Surface);   // only its shape is used
+
+var card = new PartStyle
+{
+    Background = ThemeBrush.Of(sheen, ColorRole.Surface, ColorRole.SurfaceSubtle),   // a gradient of two roles
+};
+```
+
+Les couleurs sont résolues là où le composant se construit, donc le dégradé suit un thème qui recolore un rôle.
+Un remplissage qu'une apparence déclare remplace le remplissage entier de la boîte, couches comprises.
 
 #### Les sortes d'un bouton sont des recettes
 

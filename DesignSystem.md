@@ -337,7 +337,7 @@ A `PartStyle` states the whole look of one part of a component in one value. Eve
 
 | Member | What it states |
 |---|---|
-| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | the part's box, as `BoxStyle` does, with each colour a `ThemeColor` |
+| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | the part's box, as `BoxStyle` does, with each colour a `ThemeColor` and the fill a `ThemeBrush` |
 | `Shape` | a step of the theme's shape scale; `CornerRadius` wins over it |
 | `Role`, `Type`, `IconSize` | the type and the icon size of what the part holds |
 | `Hover`, `Focus`, `Pressed`, `Disabled` | a `PartDiff`: what that state changes in the fill, ink, outline, elevation and opacity |
@@ -381,6 +381,26 @@ effect where the component builds, so a theme that recolours a role recolours ev
 around part of a screen included. `ThemeColor.None` takes away what a look under it states at rest or disabled,
 and `BorderColor = ThemeColor.None` erases the outline: its width becomes 0. Inside the diff of a `Hover`, a `Focus` or
 a `Pressed`, `None` leaves the look at rest.
+
+#### A fill that is a brush
+
+A look's `Background`, at rest and in a `PartDiff`, is a `ThemeBrush`: a [brush](Styling#a-boxs-fill-is-a-brush) whose colours are
+`ThemeColor`s. A `ThemeColor`, a `ColorRole` and a `ColorToken` convert to a fill of one colour, and a `Brush` to
+a gradient or artwork in the theme's own tokens. `ThemeBrush.Of(shape, colors…)` is a brush with its colours read
+from the theme: one `ThemeColor` for each colour the shape paints with, in the order `Brush.Colors` lists them, and
+another count is refused. `ThemeBrush.None` states no fill.
+
+```csharp
+var sheen = Brush.Linear(GradientDirection.ToRight, theme.Surface, theme.Surface);   // only its shape is used
+
+var card = new PartStyle
+{
+    Background = ThemeBrush.Of(sheen, ColorRole.Surface, ColorRole.SurfaceSubtle),   // a gradient of two roles
+};
+```
+
+The colours are resolved where the component builds, so the gradient follows a theme that recolours a role.
+A fill a look states replaces the box's whole fill, its layers included.
 
 #### A button's kinds are recipes
 

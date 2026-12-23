@@ -348,7 +348,7 @@ Ein `PartStyle` legt das ganze Aussehen eines Teils einer Komponente in einem We
 
 | Member | Was es festlegt |
 |---|---|
-| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | die Box des Teils, wie `BoxStyle`, jede Farbe ein `ThemeColor` |
+| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | die Box des Teils, wie `BoxStyle`, jede Farbe ein `ThemeColor` und die Füllung ein `ThemeBrush` |
 | `Shape` | eine Stufe der Formenskala des Themes; `CornerRadius` gewinnt |
 | `Role`, `Type`, `IconSize` | Schrift und Icon-Größe dessen, was der Teil enthält |
 | `Hover`, `Focus`, `Pressed`, `Disabled` | ein `PartDiff`: was dieser Zustand an Füllung, Tinte, Umriss, Erhebung und Deckkraft ändert |
@@ -392,6 +392,27 @@ dort gilt, wo die Komponente gebaut wird. Ein Theme, das eine Rolle umfärbt, f�
 nennt, auch ein `Theme` um einen Teil eines Bildschirms. `ThemeColor.None` nimmt weg, was ein darunterliegendes
 Aussehen in Ruhe oder deaktiviert festlegt, und `BorderColor = ThemeColor.None` löscht den Umriss: Seine Breite wird 0.
 Im Diff eines `Hover`, `Focus` oder `Pressed` lässt `None` das Aussehen in Ruhe stehen.
+
+#### Eine Füllung, die ein Brush ist
+
+Das `Background` eines Aussehens, im Ruhezustand und in einem `PartDiff`, ist ein `ThemeBrush`: ein
+[Brush](Styling-de#die-füllung-einer-box-ist-ein-brush), dessen Farben `ThemeColor`s sind. Ein `ThemeColor`, eine `ColorRole` und ein `ColorToken`
+werden zu einer Füllung in einer Farbe konvertiert, und ein `Brush` zu einem Verlauf oder einer Grafik in den Tokens
+des Themes. `ThemeBrush.Of(shape, colors…)` ist ein Brush, dessen Farben aus dem Theme gelesen werden: ein
+`ThemeColor` für jede Farbe, mit der die Form malt, in der Reihenfolge von `Brush.Colors`, und eine andere Anzahl
+wird abgelehnt. `ThemeBrush.None` legt keine Füllung fest.
+
+```csharp
+var sheen = Brush.Linear(GradientDirection.ToRight, theme.Surface, theme.Surface);   // only its shape is used
+
+var card = new PartStyle
+{
+    Background = ThemeBrush.Of(sheen, ColorRole.Surface, ColorRole.SurfaceSubtle),   // a gradient of two roles
+};
+```
+
+Die Farben werden dort aufgelöst, wo die Komponente gebaut wird, sodass der Verlauf einem Theme folgt, das eine
+Rolle umfärbt. Eine Füllung, die ein Aussehen festlegt, ersetzt die ganze Füllung der Box, samt Schichten.
 
 #### Die Arten eines Buttons sind Rezepte
 

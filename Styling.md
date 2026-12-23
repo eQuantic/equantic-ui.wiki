@@ -502,6 +502,131 @@ on the wrong side of it.
 > rule, an accent bar, a table cell, which is what partial borders are for) the two are identical. Use
 > `BorderSides.All` for a rounded outline.
 
+## A box's fill is a brush
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Background`, `StyleDiff.Background` and the `Background` of a `Row` or a `Column` take a `Brush`: what
+the box is filled with, a colour, a gradient, repeating artwork, or several of these over one another. A
+`ColorToken` converts to a brush, so `Background = theme.Surface` is a fill of one colour. The set of kinds is closed:
+
+| Kind | How it is written |
+| --- | --- |
+| `SolidBrush` | A `ColorToken`, or `Brush.Solid(color)` |
+| `LinearGradient` | `Brush.Linear(line, stops…)` |
+| `RadialGradient` | `Brush.Radial(stops…)`, or `Brush.Radial(center, extent, stops…)` |
+| `GridPattern`, `DrawingPattern`, `ImagePattern` | Their constructors |
+| `LayeredBrush` | `Brush.Layered(brushes…)` |
+
+The tiles of [Tile artwork behind a surface](#tile-artwork-behind-a-surface) are brushes: each one is a `Background`, or a layer of
+one. The same holds for the tiled field of [Fading a subtree](#fading-a-subtree).
+
+### Gradients
+
+A gradient takes any number of stops. A colour converts to a stop with no offset, and `new GradientStop(color,
+0.2f)` places one. Offsets are resolved as CSS resolves them: the first stop without one stands at 0 and the last
+at 1, a stop below an earlier one moves up to it, a run of stops without one is spaced evenly, and two stops at one
+offset make a hard step. An offset may lie outside 0 to 1. A gradient with no stop, or with an offset that is not a
+finite number or is past a million either way, is refused when it is built. Colours mix in sRGB, each weighted by
+its alpha, as in CSS, so a fade to transparent keeps its hue.
+
+```csharp
+var brand = theme.Colors(Variant.Primary).Base;
+var soft = theme.Colors(Variant.Primary).Subtle;
+
+new BoxStyle { Background = Brush.Linear(GradientDirection.ToRight, brand, soft) }
+new BoxStyle { Background = Brush.Linear(GradientLine.Angle(30), brand, new GradientStop(soft, 0.2f), theme.Surface) }
+new BoxStyle { Background = Brush.Linear(GradientLine.Between(new Point(0, 0), new Point(1, 1)), brand, soft) }
+new BoxStyle { Background = Brush.Radial(brand, brand.WithOpacity(0)) }
+new BoxStyle
+{
+    Background = Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), brand, brand.WithOpacity(0)),
+}
+```
+
+A linear gradient's line is one of three forms: a `GradientDirection` (the four sides and the four corners, where
+a corner is CSS's `to bottom right` and its siblings), `GradientLine.Angle(degrees)`, clockwise from toward the
+top, or `GradientLine.Between(start, end)`, two points given as fractions of the box. A radial gradient's centre is
+a fraction of the box, the middle by default, and its `RadialExtent` is one of the extents listed under
+[The extents](#the-extents) or a circle of one of the four named sizes (`ClosestSideCircle`, `FarthestSideCircle`,
+`ClosestCornerCircle`, `FarthestCornerCircle`). The default is the ellipse to the farthest corner.
+
+A `Text` takes a linear or a radial gradient for its glyphs, and then ignores its `color`:
+
+```csharp
+Text("Aurora", gradient: Brush.Linear(GradientDirection.ToRight, brand, soft))
+```
+
+### Several layers in one fill
+
+`Brush.Layered` paints its brushes in the order given, the last on top, as a `Stack` orders its children. A
+layered brush given as a layer is taken apart into the list, and no layer or a `null` layer is refused.
+
+```csharp
+new BoxStyle
+{
+    Background = Brush.Layered(
+        theme.Surface,                                                        // painted first
+        new GridPattern(56, theme.Border),
+        Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), brand, brand.WithOpacity(0)),
+        Brush.Linear(GradientDirection.ToBottom, soft.WithOpacity(0), soft)),  // on top
+}
+```
+
+Every brush has an `Area`, where it is laid (a gradient's line and centre, a tile's origin), and a `ClipTo`,
+where it stops, each one of `BoxArea.Border`, `Padding` and `Content`. A colour and a gradient are laid on the
+border box, a pattern on the padding box, and every brush runs under the border by default. Setting `Area` or
+`ClipTo` on a layered brush sets it on every layer. `WithOpacity` scales the alpha of every colour of a brush,
+and a drawing tile's own opacity; a raster tile stays as it is.
+
+```csharp
+new BoxStyle
+{
+    BorderWidth = 4,
+    BorderColor = theme.Border,
+    Background = Brush.Solid(brand) with { ClipTo = BoxArea.Padding },   // stops inside the border
+}
+```
+
+### A state that sets a fill
+
+A `Background` in `Hover`, `Focus`, `Pressed` or `Scrolled` replaces the box's whole fill while the state is
+active, on the web and on Photon: a colour over a gradient shows the colour alone. A layer to keep is written
+again in the state's brush.
+
+```csharp
+var grid = new GridPattern(56, theme.Border);
+
+new BoxStyle
+{
+    Background = Brush.Layered(theme.Surface, grid),
+    Hover = new StyleDiff
+    {
+        // The state's fill is the whole fill, so the grid is written again to stay under the sheen.
+        Background = Brush.Layered(theme.Surface, grid,
+            Brush.Linear(GradientDirection.ToBottom, brand.WithOpacity(0), brand.WithOpacity(0.2f))),
+    },
+}
+```
+
+### How a fill changes
+
+With a `Transition` over `StyleChannels.Colors`, one colour that becomes another glides. Any other change of fill
+applies at once, on both targets. On the web, a box that can show a fill other than one colour (a gradient, a
+pattern or layers), at rest or in a state, applies every change of its fill at once, a colour to a colour included,
+where Photon glides that one. A render that replaces such a fill with one colour still fades the colour on the web.
+
+### A collapsed look and a message
+
+`Collapsed` takes one plain colour as its `Background`, laid and clipped at the border box. A gradient, a
+pattern, layers or another area are refused with an `ArgumentException` naming `Background`, where the `BoxStyle`
+is written.
+
+An [email](EmailRealizer) draws a colour as the cell's `background-color`. A gradient is written twice: the mean
+of its stops as the colour, and over it the gradient as a `background-image`, which a client that cannot read it
+drops. A layered fill writes its lowest colour and its topmost gradient, and a pattern writes nothing. Areas are
+not applied.
+
 ## Tile artwork behind a surface
 
 *Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->

@@ -525,6 +525,134 @@ lado está do lado errado dele.
 > (um filete, uma barra de acento, uma célula de tabela, que é para o que bordas parciais servem) os
 > dois são idênticos. Use `BorderSides.All` para um contorno arredondado.
 
+## O preenchimento de uma caixa é um pincel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Background`, `StyleDiff.Background` e o `Background` de um `Row` ou de um `Column` recebem um `Brush`:
+aquilo com que a caixa é preenchida, uma cor, um gradiente, uma arte que se repete ou vários destes uns sobre os
+outros. Um `ColorToken` converte em pincel, então `Background = theme.Surface` é um preenchimento de uma cor. O
+conjunto de tipos é fechado:
+
+| Tipo | Como se escreve |
+| --- | --- |
+| `SolidBrush` | Um `ColorToken`, ou `Brush.Solid(color)` |
+| `LinearGradient` | `Brush.Linear(line, stops…)` |
+| `RadialGradient` | `Brush.Radial(stops…)`, ou `Brush.Radial(center, extent, stops…)` |
+| `GridPattern`, `DrawingPattern`, `ImagePattern` | Seus construtores |
+| `LayeredBrush` | `Brush.Layered(brushes…)` |
+
+Os ladrilhos de [Arte em ladrilhos atrás de uma superfície](#arte-em-ladrilhos-atrás-de-uma-superfície) são pincéis: cada um é um `Background`, ou uma camada de um. O mesmo vale
+para o campo ladrilhado de [Esmaecendo uma subárvore](#esmaecendo-uma-subárvore).
+
+### Gradientes
+
+Um gradiente recebe qualquer número de paradas. Uma cor converte em uma parada sem posição, e
+`new GradientStop(color, 0.2f)` posiciona uma. As posições são resolvidas como o CSS as resolve: a primeira parada
+sem posição fica em 0 e a última em 1, uma parada abaixo de uma anterior sobe até ela, uma sequência de paradas sem
+posição é espaçada por igual, e duas paradas na mesma posição fazem um degrau. Uma posição pode ficar fora de 0 a 1.
+Um gradiente sem parada, ou com uma posição que não é um número finito ou passa de um milhão para um dos lados, é
+recusado quando é construído. As cores se misturam em sRGB, cada uma pesada pelo seu alfa, como no CSS, então um
+esmaecer até o transparente mantém o matiz.
+
+```csharp
+var brand = theme.Colors(Variant.Primary).Base;
+var soft = theme.Colors(Variant.Primary).Subtle;
+
+new BoxStyle { Background = Brush.Linear(GradientDirection.ToRight, brand, soft) }
+new BoxStyle { Background = Brush.Linear(GradientLine.Angle(30), brand, new GradientStop(soft, 0.2f), theme.Surface) }
+new BoxStyle { Background = Brush.Linear(GradientLine.Between(new Point(0, 0), new Point(1, 1)), brand, soft) }
+new BoxStyle { Background = Brush.Radial(brand, brand.WithOpacity(0)) }
+new BoxStyle
+{
+    Background = Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), brand, brand.WithOpacity(0)),
+}
+```
+
+A linha de um gradiente linear tem uma de três formas: um `GradientDirection` (os quatro lados e os quatro
+cantos, em que um canto é o `to bottom right` do CSS e os seus irmãos), `GradientLine.Angle(degrees)`, no sentido
+horário a partir de "para cima", ou `GradientLine.Between(start, end)`, dois pontos dados como frações da caixa. O
+centro de um gradiente radial é uma fração da caixa, o meio por padrão, e o seu `RadialExtent` é uma das extensões
+listadas em [As extensões](#as-extensões) ou um círculo de um dos quatro tamanhos nomeados (`ClosestSideCircle`,
+`FarthestSideCircle`, `ClosestCornerCircle`, `FarthestCornerCircle`). O padrão é a elipse até o canto mais distante.
+
+Um `Text` recebe um gradiente linear ou radial para os seus glifos, e então ignora o `color`:
+
+```csharp
+Text("Aurora", gradient: Brush.Linear(GradientDirection.ToRight, brand, soft))
+```
+
+### Várias camadas em um preenchimento
+
+`Brush.Layered` pinta os pincéis na ordem dada, o último por cima, como um `Stack` ordena os seus filhos. Um
+pincel em camadas dado como camada é desmontado na lista, e nenhuma camada ou uma camada `null` é recusada.
+
+```csharp
+new BoxStyle
+{
+    Background = Brush.Layered(
+        theme.Surface,                                                        // painted first
+        new GridPattern(56, theme.Border),
+        Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), brand, brand.WithOpacity(0)),
+        Brush.Linear(GradientDirection.ToBottom, soft.WithOpacity(0), soft)),  // on top
+}
+```
+
+Todo pincel tem um `Area`, onde é disposto (a linha e o centro de um gradiente, a origem de um ladrilho), e um
+`ClipTo`, onde para, cada um sendo `BoxArea.Border`, `Padding` ou `Content`. Uma cor e um gradiente são dispostos na
+caixa da borda, um padrão na caixa do padding, e todo pincel corre por baixo da borda por padrão. Definir `Area` ou
+`ClipTo` em um pincel em camadas define em todas as camadas. `WithOpacity` escala o alfa de cada cor de um pincel, e
+a opacidade própria de um ladrilho vetorial; um ladrilho raster fica como está.
+
+```csharp
+new BoxStyle
+{
+    BorderWidth = 4,
+    BorderColor = theme.Border,
+    Background = Brush.Solid(brand) with { ClipTo = BoxArea.Padding },   // stops inside the border
+}
+```
+
+### Um estado que define um preenchimento
+
+Um `Background` em `Hover`, `Focus`, `Pressed` ou `Scrolled` substitui o preenchimento inteiro da caixa enquanto
+o estado está ativo, na web e no Photon: uma cor sobre um gradiente mostra só a cor. Uma camada a manter é escrita
+de novo no pincel do estado.
+
+```csharp
+var grid = new GridPattern(56, theme.Border);
+
+new BoxStyle
+{
+    Background = Brush.Layered(theme.Surface, grid),
+    Hover = new StyleDiff
+    {
+        // The state's fill is the whole fill, so the grid is written again to stay under the sheen.
+        Background = Brush.Layered(theme.Surface, grid,
+            Brush.Linear(GradientDirection.ToBottom, brand.WithOpacity(0), brand.WithOpacity(0.2f))),
+    },
+}
+```
+
+### Como um preenchimento muda
+
+Com um `Transition` sobre `StyleChannels.Colors`, uma cor que vira outra desliza. Qualquer outra mudança de
+preenchimento se aplica de uma vez, nos dois alvos. Na web, uma caixa que pode mostrar um preenchimento que não é
+uma cor só (um gradiente, um padrão ou camadas), em repouso ou em um estado, aplica toda mudança de preenchimento de
+uma vez, de cor para cor inclusive, onde o Photon desliza essa. Um render que troca um preenchimento desses por uma
+cor só ainda faz a cor transicionar na web.
+
+### Um visual recolhido e uma mensagem
+
+`Collapsed` aceita uma cor lisa como `Background`, disposta e recortada na caixa da borda. Um gradiente, um
+padrão, camadas ou outra área são recusados com um `ArgumentException` que nomeia `Background`, onde o `BoxStyle` é
+escrito.
+
+Um [e-mail](EmailRealizer-pt-BR) desenha uma cor como o `background-color` da célula. Um gradiente é escrito duas
+vezes: a média das paradas como a cor, e por cima o gradiente como `background-image`, que um cliente que não o lê
+descarta. Um preenchimento em camadas escreve a sua cor mais baixa e o seu gradiente mais alto, e um padrão não
+escreve nada. As áreas não são aplicadas.
+
 ## Arte em ladrilhos atrás de uma superfície
 
 *Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->

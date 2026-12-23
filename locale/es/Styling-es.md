@@ -533,6 +533,135 @@ lado está en el lado equivocado de él.
 > radio 0 (una línea, una barra de acento, una celda de tabla, que es para lo que están los bordes
 > parciales) los dos son idénticos. Usa `BorderSides.All` para un contorno redondeado.
 
+## El relleno de una caja es un pincel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Background`, `StyleDiff.Background` y el `Background` de un `Row` o un `Column` reciben un `Brush`:
+aquello con lo que se rellena la caja, un color, un degradado, un arte que se repite o varios de estos unos sobre
+otros. Un `ColorToken` se convierte en pincel, así que `Background = theme.Surface` es un relleno de un color. El
+conjunto de tipos es cerrado:
+
+| Tipo | Cómo se escribe |
+| --- | --- |
+| `SolidBrush` | Un `ColorToken`, o `Brush.Solid(color)` |
+| `LinearGradient` | `Brush.Linear(line, stops…)` |
+| `RadialGradient` | `Brush.Radial(stops…)`, o `Brush.Radial(center, extent, stops…)` |
+| `GridPattern`, `DrawingPattern`, `ImagePattern` | Sus constructores |
+| `LayeredBrush` | `Brush.Layered(brushes…)` |
+
+Las baldosas de [Arte en mosaico detrás de una superficie](#arte-en-mosaico-detrás-de-una-superficie) son pinceles: cada una es un `Background`, o una capa de uno. Lo mismo vale
+para el campo embaldosado de [Desvanecer un subárbol](#desvanecer-un-subárbol).
+
+### Degradados
+
+Un degradado recibe cualquier número de paradas. Un color se convierte en una parada sin posición, y
+`new GradientStop(color, 0.2f)` la coloca. Las posiciones se resuelven como las resuelve CSS: la primera parada sin
+posición queda en 0 y la última en 1, una parada por debajo de una anterior sube hasta ella, una serie de paradas sin
+posición se reparte por igual, y dos paradas en la misma posición hacen un salto. Una posición puede quedar fuera de
+0 a 1. Un degradado sin paradas, o con una posición que no es un número finito o pasa de un millón hacia un lado, se
+rechaza al construirse. Los colores se mezclan en sRGB, cada uno ponderado por su alfa, como en CSS, así que un
+desvanecido hasta el transparente conserva el tono.
+
+```csharp
+var brand = theme.Colors(Variant.Primary).Base;
+var soft = theme.Colors(Variant.Primary).Subtle;
+
+new BoxStyle { Background = Brush.Linear(GradientDirection.ToRight, brand, soft) }
+new BoxStyle { Background = Brush.Linear(GradientLine.Angle(30), brand, new GradientStop(soft, 0.2f), theme.Surface) }
+new BoxStyle { Background = Brush.Linear(GradientLine.Between(new Point(0, 0), new Point(1, 1)), brand, soft) }
+new BoxStyle { Background = Brush.Radial(brand, brand.WithOpacity(0)) }
+new BoxStyle
+{
+    Background = Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), brand, brand.WithOpacity(0)),
+}
+```
+
+La línea de un degradado lineal tiene una de tres formas: un `GradientDirection` (los cuatro lados y las cuatro
+esquinas, donde una esquina es el `to bottom right` de CSS y sus hermanas), `GradientLine.Angle(degrees)`, en
+sentido horario desde "hacia arriba", o `GradientLine.Between(start, end)`, dos puntos dados como fracciones de la
+caja. El centro de un degradado radial es una fracción de la caja, el medio por omisión, y su `RadialExtent` es una
+de las extensiones listadas en [Las extensiones](#las-extensiones) o un círculo de uno de los cuatro tamaños con nombre
+(`ClosestSideCircle`, `FarthestSideCircle`, `ClosestCornerCircle`, `FarthestCornerCircle`). Por omisión es la elipse
+hasta la esquina más lejana.
+
+Un `Text` recibe un degradado lineal o radial para sus glifos, y entonces ignora su `color`:
+
+```csharp
+Text("Aurora", gradient: Brush.Linear(GradientDirection.ToRight, brand, soft))
+```
+
+### Varias capas en un relleno
+
+`Brush.Layered` pinta sus pinceles en el orden dado, el último encima, como un `Stack` ordena a sus hijos. Un
+pincel en capas dado como capa se desarma en la lista, y ninguna capa o una capa `null` se rechaza.
+
+```csharp
+new BoxStyle
+{
+    Background = Brush.Layered(
+        theme.Surface,                                                        // painted first
+        new GridPattern(56, theme.Border),
+        Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), brand, brand.WithOpacity(0)),
+        Brush.Linear(GradientDirection.ToBottom, soft.WithOpacity(0), soft)),  // on top
+}
+```
+
+Todo pincel tiene un `Area`, donde se dispone (la línea y el centro de un degradado, el origen de una baldosa), y
+un `ClipTo`, donde termina, cada uno `BoxArea.Border`, `Padding` o `Content`. Un color y un degradado se disponen en
+la caja del borde, un patrón en la caja del padding, y todo pincel corre por debajo del borde por omisión. Fijar
+`Area` o `ClipTo` en un pincel en capas lo fija en todas las capas. `WithOpacity` escala el alfa de cada color de un
+pincel, y la opacidad propia de una baldosa vectorial; una baldosa raster queda como está.
+
+```csharp
+new BoxStyle
+{
+    BorderWidth = 4,
+    BorderColor = theme.Border,
+    Background = Brush.Solid(brand) with { ClipTo = BoxArea.Padding },   // stops inside the border
+}
+```
+
+### Un estado que fija un relleno
+
+Un `Background` en `Hover`, `Focus`, `Pressed` o `Scrolled` reemplaza el relleno entero de la caja mientras el
+estado está activo, en la web y en Photon: un color sobre un degradado muestra solo el color. Una capa que se quiera
+conservar se escribe de nuevo en el pincel del estado.
+
+```csharp
+var grid = new GridPattern(56, theme.Border);
+
+new BoxStyle
+{
+    Background = Brush.Layered(theme.Surface, grid),
+    Hover = new StyleDiff
+    {
+        // The state's fill is the whole fill, so the grid is written again to stay under the sheen.
+        Background = Brush.Layered(theme.Surface, grid,
+            Brush.Linear(GradientDirection.ToBottom, brand.WithOpacity(0), brand.WithOpacity(0.2f))),
+    },
+}
+```
+
+### Cómo cambia un relleno
+
+Con un `Transition` sobre `StyleChannels.Colors`, un color que pasa a otro se desliza. Cualquier otro cambio de
+relleno se aplica de golpe, en los dos destinos. En la web, una caja que puede mostrar un relleno que no es un solo
+color (un degradado, un patrón o capas), en reposo o en un estado, aplica de golpe todo cambio de relleno, incluido
+el de un color a otro, donde Photon desliza ese. Un render que cambia un relleno así por un solo color todavía hace
+la transición del color en la web.
+
+### Un aspecto contraído y un mensaje
+
+`Collapsed` admite un color liso como `Background`, dispuesto y recortado en la caja del borde. Un degradado, un
+patrón, capas u otra área se rechazan con un `ArgumentException` que nombra `Background`, donde se escribe el
+`BoxStyle`.
+
+Un [correo](EmailRealizer-es) dibuja un color como el `background-color` de la celda. Un degradado se escribe dos
+veces: la media de sus paradas como color, y encima el degradado como `background-image`, que un cliente que no lo
+lee descarta. Un relleno en capas escribe su color más bajo y su degradado más alto, y un patrón no escribe nada.
+Las áreas no se aplican.
+
 ## Arte en mosaico detrás de una superficie
 
 *Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->

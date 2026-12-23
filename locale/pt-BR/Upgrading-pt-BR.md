@@ -18,6 +18,7 @@ se valeu a pena atualizar.
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
 - **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
+- **O preenchimento de uma caixa é um valor só:** `Background` recebe um `Brush`, uma cor, um gradiente com qualquer número de paradas em um ângulo, para um lado ou um canto ou entre dois pontos, um padrão, ou vários destes em camadas, desenhado igual na web e no Photon ([O preenchimento de uma caixa é um pincel](Styling-pt-BR#o-preenchimento-de-uma-caixa-é-um-pincel)). `Background = theme.Surface` continua como está escrito. (#2528)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -91,6 +92,74 @@ Um app no `MaterialTheme` vê estas mudanças na tela:
 - Um botão nunca é mais estreito que 58dp, onde eram 64.
 
 Veja [O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão).
+
+### O preenchimento de uma caixa é um `Brush`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Gradient`, `Glow` e `Patterns` e `StyleDiff.Gradient` saíram, e o `Background` de `BoxStyle`,
+`StyleDiff` e de um `Row` ou `Column` é um `Brush?` onde era um `ColorToken?`. Uma cor escrita ali compila sem
+mudança. `LinearGradient` e `RadialGradient` são tipos de `Brush`, classes construídas a partir de paradas.
+
+```csharp
+// Several members of a fill: one brush, in the order they were painted
+// was: Background = cream, Patterns = [tile],
+//      Glow = new RadialGradient(glow, clear, 0.5f, 0, 400, 300),
+//      Gradient = new LinearGradient(top, bottom, GradientDirection.ToBottom)
+Background = Brush.Layered(
+    cream,
+    tile,
+    Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), glow, clear),
+    Brush.Linear(GradientDirection.ToBottom, top, bottom))
+
+// One member alone needs no Layered
+Background = tile                                                    // was Patterns = [tile]
+
+// A gradient and its middle stop
+// was: new LinearGradient(a, b)
+Brush.Linear(GradientDirection.ToRight, a, b)
+// was: new LinearGradient(a, b, direction) { Via = via, ViaPosition = 0.3f }
+Brush.Linear(direction, a, new GradientStop(via, 0.3f), b)
+
+// A state's gradient, with the layers of the base it keeps
+Hover = new StyleDiff { Background = Brush.Layered(cream, tile, sheen) }   // was Gradient = sheen
+
+// A text's gradient
+Text("Aurora", gradient: Brush.Linear(GradientDirection.ToRight, a, b))
+
+// Reading a fill back
+if (style.Background is SolidBrush { Color: var colour }) { /* … */ }  // was ColorToken? colour = style.Background
+var grid = style.Background switch
+{
+    GridPattern g => g,
+    LayeredBrush layered => layered.Layers.OfType<GridPattern>().FirstOrDefault(),
+    _ => null,
+};                                                                     // was style.Patterns?.OfType<GridPattern>()
+
+// A mask's radii
+gradient.Extent.RadiiOn(gradient.Center, box)                          // was gradient.Radii(box)
+```
+
+- `From`, `To` e `Via` de `LinearGradient` são `Stops`, `Direction` é `Line.Direction`, e `ViaPosition` é a posição
+  da parada do meio. `From` e `To` de `RadialGradient` são `Stops`, `CenterX` e `CenterY` são `Center`, e `RadiusX` e
+  `RadiusY` são `Extent`.
+- `Text.Gradient` e o `gradient:` da factory `Text` recebem um `Gradient`, linear ou radial.
+- `IPatternVisitor`, `PatternKind`, `Pattern.PatternKind` e `Pattern.Accept` são `IBrushVisitor`, `BrushKind` e
+  `Brush.Accept`, com um método para cada um dos sete tipos. `Pattern.Area` e `Pattern.ClipTo` são membros de `Brush`,
+  e o código que os lê compila sem mudança.
+- `TokenCss.Gradient` e `TokenCss.Glow` saíram: um preenchimento posto em `BoxStyle.Background` é escrito pelo realizer.
+- `RadialOpacityGradient.Radii(box)` é `Extent.RadiiOn(Center, box)`.
+
+O que responde diferente:
+
+- Um estado que define um `Background` substitui o preenchimento inteiro da caixa. Um hover de uma cor sobre um
+  gradiente ou um padrão mostra só a cor, e um estado que mantém uma camada da base a escreve de novo.
+- Um gradiente é disposto na caixa da borda, então sob uma borda ele já não recomeça na web.
+- O Photon desenha a parada do meio de um gradiente, que só a web desenhava.
+- Um e-mail desenha um gradiente, como a sua cor média com o gradiente por cima.
+- Na web, uma caixa que pode mostrar um gradiente, um padrão ou camadas aplica uma mudança de preenchimento de uma vez.
+
+Veja [O preenchimento de uma caixa é um pincel](Styling-pt-BR#o-preenchimento-de-uma-caixa-é-um-pincel).
 
 ---
 

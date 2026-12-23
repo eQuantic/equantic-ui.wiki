@@ -345,7 +345,7 @@ Un `PartStyle` declara el aspecto entero de una parte de un componente en un sol
 
 | Miembro | Lo que declara |
 |---|---|
-| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | la caja de la parte, como `BoxStyle`, con cada color un `ThemeColor` |
+| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | la caja de la parte, como `BoxStyle`, con cada color un `ThemeColor` y el relleno un `ThemeBrush` |
 | `Shape` | un paso de la escala de formas del tema; `CornerRadius` gana |
 | `Role`, `Type`, `IconSize` | el tipo y el tamaño de icono de lo que la parte contiene |
 | `Hover`, `Focus`, `Pressed`, `Disabled` | un `PartDiff`: lo que ese estado cambia en el relleno, la tinta, el contorno, la elevación y la opacidad |
@@ -389,6 +389,26 @@ construye el componente, así que un tema que cambia el color de un rol cambia t
 `Theme` alrededor de parte de una pantalla. `ThemeColor.None` quita lo que un aspecto de debajo declara en reposo o deshabilitado,
 y `BorderColor = ThemeColor.None` borra el contorno: su anchura pasa a 0. Dentro del diff de un `Hover`, un `Focus` o
 un `Pressed`, `None` deja el aspecto de reposo.
+
+#### Un relleno que es un pincel
+
+El `Background` de un aspecto, en reposo y en un `PartDiff`, es un `ThemeBrush`: un [pincel](Styling-es#el-relleno-de-una-caja-es-un-pincel) cuyos
+colores son `ThemeColor`s. Un `ThemeColor`, un `ColorRole` y un `ColorToken` se convierten en un relleno de un color,
+y un `Brush` en un degradado o un arte con los tokens del propio tema. `ThemeBrush.Of(shape, colors…)` es un pincel
+con los colores leídos del tema: un `ThemeColor` por cada color con que pinta la forma, en el orden en que los lista
+`Brush.Colors`, y otra cantidad se rechaza. `ThemeBrush.None` declara que no hay relleno.
+
+```csharp
+var sheen = Brush.Linear(GradientDirection.ToRight, theme.Surface, theme.Surface);   // only its shape is used
+
+var card = new PartStyle
+{
+    Background = ThemeBrush.Of(sheen, ColorRole.Surface, ColorRole.SurfaceSubtle),   // a gradient of two roles
+};
+```
+
+Los colores se resuelven donde el componente se construye, así que el degradado sigue a un tema que recolorea un
+rol. Un relleno que un aspecto declara reemplaza el relleno entero de la caja, capas incluidas.
 
 #### Los tipos de un botón son recetas
 

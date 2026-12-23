@@ -429,7 +429,7 @@ Um `PartStyle` declara o visual inteiro de uma parte de um componente em um só 
 
 | Membro | O que declara |
 |---|---|
-| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | a caixa da parte, como o `BoxStyle`, com cada cor um `ThemeColor` |
+| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | a caixa da parte, como o `BoxStyle`, com cada cor um `ThemeColor` e o preenchimento um `ThemeBrush` |
 | `Shape` | um degrau da escala de formas do tema; `CornerRadius` vence |
 | `Role`, `Type`, `IconSize` | o tipo e o tamanho de ícone do que a parte contém |
 | `Hover`, `Focus`, `Pressed`, `Disabled` | um `PartDiff`: o que esse estado muda no preenchimento, na tinta, no contorno, na elevação e na opacidade |
@@ -473,6 +473,26 @@ componente é construído, então um tema que muda a cor de um papel muda todo v
 em volta de parte de uma tela. `ThemeColor.None` retira o que um visual embaixo declara em repouso ou desabilitado, e
 `BorderColor = ThemeColor.None` apaga o contorno: a largura passa a 0. Dentro do diff de um `Hover`, um `Focus` ou um
 `Pressed`, `None` deixa o visual de repouso.
+
+#### Um preenchimento que é um pincel
+
+O `Background` de um visual, em repouso e em um `PartDiff`, é um `ThemeBrush`: um [pincel](Styling-pt-BR#o-preenchimento-de-uma-caixa-é-um-pincel) cujas
+cores são `ThemeColor`s. Um `ThemeColor`, um `ColorRole` e um `ColorToken` convertem em um preenchimento de uma cor,
+e um `Brush` em um gradiente ou uma arte nos tokens do próprio tema. `ThemeBrush.Of(shape, colors…)` é um pincel com
+as cores lidas do tema: um `ThemeColor` para cada cor com que a forma pinta, na ordem em que `Brush.Colors` as lista,
+e outra contagem é recusada. `ThemeBrush.None` declara nenhum preenchimento.
+
+```csharp
+var sheen = Brush.Linear(GradientDirection.ToRight, theme.Surface, theme.Surface);   // only its shape is used
+
+var card = new PartStyle
+{
+    Background = ThemeBrush.Of(sheen, ColorRole.Surface, ColorRole.SurfaceSubtle),   // a gradient of two roles
+};
+```
+
+As cores são resolvidas onde o componente é construído, então o gradiente acompanha um tema que recolore um papel.
+Um preenchimento que um visual declara substitui o preenchimento inteiro da caixa, com as camadas.
 
 #### Os tipos de um botão são receitas
 

@@ -539,6 +539,137 @@ est du mauvais côté de lui.
 > rayon de 0 (un filet, une barre d'accent, une cellule de tableau, ce pour quoi les bordures
 > partielles existent) les deux sont identiques. Utilisez `BorderSides.All` pour un contour arrondi.
 
+## Le remplissage d'une boîte est un pinceau
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Background`, `StyleDiff.Background` et le `Background` d'un `Row` ou d'un `Column` prennent un `Brush` :
+ce dont la boîte est remplie, une couleur, un dégradé, un motif répété, ou plusieurs de ceux-ci les uns sur les
+autres. Un `ColorToken` se convertit en pinceau, donc `Background = theme.Surface` est un remplissage d'une couleur.
+L'ensemble des sortes est fermé :
+
+| Sorte | Comment elle s'écrit |
+| --- | --- |
+| `SolidBrush` | Un `ColorToken`, ou `Brush.Solid(color)` |
+| `LinearGradient` | `Brush.Linear(line, stops…)` |
+| `RadialGradient` | `Brush.Radial(stops…)`, ou `Brush.Radial(center, extent, stops…)` |
+| `GridPattern`, `DrawingPattern`, `ImagePattern` | Leurs constructeurs |
+| `LayeredBrush` | `Brush.Layered(brushes…)` |
+
+Les tuiles de [Un motif en tuiles derrière une surface](#un-motif-en-tuiles-derrière-une-surface) sont des pinceaux : chacune est un `Background`, ou une couche d'un. Il en va de
+même du champ carrelé de [Estomper un sous-arbre](#estomper-un-sous-arbre).
+
+### Dégradés
+
+Un dégradé prend autant d'arrêts que voulu. Une couleur se convertit en arrêt sans position, et
+`new GradientStop(color, 0.2f)` en place un. Les positions sont résolues comme CSS les résout : le premier arrêt sans
+position est à 0 et le dernier à 1, un arrêt sous un précédent remonte jusqu'à lui, une suite d'arrêts sans position
+est répartie également, et deux arrêts à la même position font un saut net. Une position peut sortir de 0 à 1. Un
+dégradé sans arrêt, ou avec une position qui n'est pas un nombre fini ou dépasse un million d'un côté, est refusé à
+sa construction. Les couleurs se mêlent en sRGB, chacune pondérée par son alpha, comme en CSS, si bien qu'un fondu
+vers le transparent garde sa teinte.
+
+```csharp
+var brand = theme.Colors(Variant.Primary).Base;
+var soft = theme.Colors(Variant.Primary).Subtle;
+
+new BoxStyle { Background = Brush.Linear(GradientDirection.ToRight, brand, soft) }
+new BoxStyle { Background = Brush.Linear(GradientLine.Angle(30), brand, new GradientStop(soft, 0.2f), theme.Surface) }
+new BoxStyle { Background = Brush.Linear(GradientLine.Between(new Point(0, 0), new Point(1, 1)), brand, soft) }
+new BoxStyle { Background = Brush.Radial(brand, brand.WithOpacity(0)) }
+new BoxStyle
+{
+    Background = Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), brand, brand.WithOpacity(0)),
+}
+```
+
+La ligne d'un dégradé linéaire prend l'une de trois formes : un `GradientDirection` (les quatre côtés et les
+quatre coins, un coin étant le `to bottom right` de CSS et ses semblables), `GradientLine.Angle(degrees)`, dans le
+sens horaire à partir de « vers le haut », ou `GradientLine.Between(start, end)`, deux points donnés en fractions de
+la boîte. Le centre d'un dégradé radial est une fraction de la boîte, le milieu par défaut, et son `RadialExtent` est
+l'une des étendues listées sous [Les étendues](#les-étendues) ou un cercle de l'une des quatre tailles nommées
+(`ClosestSideCircle`, `FarthestSideCircle`, `ClosestCornerCircle`, `FarthestCornerCircle`). Par défaut c'est
+l'ellipse jusqu'au coin le plus éloigné.
+
+Un `Text` prend un dégradé linéaire ou radial pour ses glyphes, et ignore alors son `color` :
+
+```csharp
+Text("Aurora", gradient: Brush.Linear(GradientDirection.ToRight, brand, soft))
+```
+
+### Plusieurs couches dans un remplissage
+
+`Brush.Layered` peint ses pinceaux dans l'ordre donné, le dernier au-dessus, comme un `Stack` ordonne ses
+enfants. Un pinceau à couches donné comme couche est défait dans la liste, et aucune couche ou une couche `null` est
+refusée.
+
+```csharp
+new BoxStyle
+{
+    Background = Brush.Layered(
+        theme.Surface,                                                        // painted first
+        new GridPattern(56, theme.Border),
+        Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), brand, brand.WithOpacity(0)),
+        Brush.Linear(GradientDirection.ToBottom, soft.WithOpacity(0), soft)),  // on top
+}
+```
+
+Tout pinceau a un `Area`, où il est posé (la ligne et le centre d'un dégradé, l'origine d'une tuile), et un
+`ClipTo`, où il s'arrête, chacun valant `BoxArea.Border`, `Padding` ou `Content`. Une couleur et un dégradé sont posés
+sur la boîte de la bordure, un motif sur la boîte du padding, et tout pinceau passe sous la bordure par défaut.
+Définir `Area` ou `ClipTo` sur un pinceau à couches le définit sur chaque couche. `WithOpacity` met à l'échelle
+l'alpha de chaque couleur d'un pinceau, et l'opacité propre d'une tuile vectorielle ; une tuile matricielle reste
+telle quelle.
+
+```csharp
+new BoxStyle
+{
+    BorderWidth = 4,
+    BorderColor = theme.Border,
+    Background = Brush.Solid(brand) with { ClipTo = BoxArea.Padding },   // stops inside the border
+}
+```
+
+### Un état qui fixe un remplissage
+
+Un `Background` dans `Hover`, `Focus`, `Pressed` ou `Scrolled` remplace le remplissage entier de la boîte tant que
+l'état est actif, sur le web et sur Photon : une couleur sur un dégradé ne montre que la couleur. Une couche à
+garder s'écrit de nouveau dans le pinceau de l'état.
+
+```csharp
+var grid = new GridPattern(56, theme.Border);
+
+new BoxStyle
+{
+    Background = Brush.Layered(theme.Surface, grid),
+    Hover = new StyleDiff
+    {
+        // The state's fill is the whole fill, so the grid is written again to stay under the sheen.
+        Background = Brush.Layered(theme.Surface, grid,
+            Brush.Linear(GradientDirection.ToBottom, brand.WithOpacity(0), brand.WithOpacity(0.2f))),
+    },
+}
+```
+
+### Comment un remplissage change
+
+Avec un `Transition` sur `StyleChannels.Colors`, une couleur qui en devient une autre glisse. Tout autre
+changement de remplissage s'applique d'un coup, sur les deux cibles. Sur le web, une boîte qui peut montrer un
+remplissage autre qu'une seule couleur (un dégradé, un motif ou des couches), au repos ou dans un état, applique d'un
+coup chaque changement de remplissage, d'une couleur à une autre comprise, là où Photon fait glisser celui-là. Un
+rendu qui remplace un tel remplissage par une seule couleur fait encore la transition de la couleur sur le web.
+
+### Une apparence repliée et un message
+
+`Collapsed` accepte une couleur unie comme `Background`, posée et découpée sur la boîte de la bordure. Un dégradé,
+un motif, des couches ou une autre zone sont refusés par une `ArgumentException` qui nomme `Background`, là où le
+`BoxStyle` est écrit.
+
+Un [e-mail](EmailRealizer-fr) dessine une couleur comme le `background-color` de la cellule. Un dégradé est écrit
+deux fois : la moyenne de ses arrêts comme couleur, et par-dessus le dégradé comme `background-image`, qu'un client
+qui ne le lit pas abandonne. Un remplissage à couches écrit sa couleur la plus basse et son dégradé le plus haut, et
+un motif n'écrit rien. Les zones ne sont pas appliquées.
+
 ## Un motif en tuiles derrière une surface
 
 *Depuis **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->

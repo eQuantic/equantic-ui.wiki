@@ -26,9 +26,9 @@ página própria:
 | `StatelessComponent` | Depende só das propriedades dele. Sobrescreva `Build(ComponentContext)` para devolver a árvore. |
 | `StatefulComponent` | Guarda estado interno persistente; o `SetState` dispara uma reconstrução. |
 
-Se a pessoa pediu menos movimento chega a um componente do mesmo jeito, como `context.ReducedMotion` ([Um componente pede menos movimento](DesignSystem-pt-BR#um-componente-pede-menos-movimento)).
+Se a pessoa pediu menos movimento chega a um componente do mesmo jeito, como `context.ReducedMotion` ([Um componente pede menos movimento](DesignSystem-pt-BR#um-componente-pede-menos-movimento)). Também chega assim o modo em que o app desenha, como `context.AppMode`, para os poucos componentes que o mostram ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)).
 
-O `ComponentContext` é a porta sem modos por onde entra tudo que depende do alvo: o tema, a
+O `ComponentContext` é a porta por onde entra tudo que depende do alvo: o tema, a
 [Densidade](DesignSystem-pt-BR), a medição de texto (`MeasureText`/`MonoAdvance`) e os serviços de
 capacidade tomados por construtor (`IThemeController`, `ITextClipboard`, capacidades de dispositivo).
 Os componentes autoram **tokens, nunca cores resolvidas**, então uma árvore construída realiza em

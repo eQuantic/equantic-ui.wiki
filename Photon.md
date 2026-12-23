@@ -373,6 +373,26 @@ output — `Info.plist` from the project (`ApplicationTitle`, `Version`, the bun
 that feeds the phones, the capability manifest read from the assembly — and signs it ad hoc under
 that identifier. Opt out with `<EqMacAppBundle>false</EqMacAppBundle>`.
 
+### One id on every platform
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
+
+`EqBundleId` is the app's id wherever it ships: the bundle identifier of the Mac and of the iPhone, and Android's package.
+
+```xml
+<PropertyGroup>
+  <EqBundleId>com.acme.wallet</EqBundleId>
+</PropertyGroup>
+```
+
+.NET's own name for it, `ApplicationId`, is given the same value, and an app that states only that one has the same id
+everywhere too. Two different ids stop the build ([`EQ4014`](Diagnostics)). An app that ships under another id on one
+platform gives `EqBundleId` a `Condition` on the `TargetFramework`.
+
+An app that states none is `com.equantic.` and its assembly's name in the letters both systems take: small letters, digits
+and dots, so `My_App` is `com.equantic.myapp`. The build says which it chose. Set yours before the app reaches a store,
+where an id cannot change.
+
 ### Signing an app you can actually ship
 
 *Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class PhotonEntitlementAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -531,7 +551,7 @@ else builder.Bundle.Key("CFBundleDisplayName", "Acme");
 The build reads that `if`, so each system's manifest takes the lines that run on it: the Mac's name above never reaches
 the phone, and the phone's never reaches the Mac. It reads `!`, `&&`, `||` and `else`, and not a `return` above the call.
 
-Three keys come from the project's file and are left out when stated by name: `CFBundleIdentifier` (`ApplicationId`),
+Three keys come from the project's file and are left out when stated by name: `CFBundleIdentifier` (`EqBundleId`),
 `MinimumOSVersion` (`SupportedOSPlatformVersion`) and `CFBundleExecutable` (`AssemblyName`). A line that states one of
 them, or a key only a Mac reads, by its name is a warning in an iPhone's build ([`EQ3009`](Diagnostics)), which the
 same guard answers.

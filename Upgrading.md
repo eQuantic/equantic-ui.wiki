@@ -20,6 +20,8 @@ whether the upgrade was worth taking.
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
+- **A native app states its id once:** `EqBundleId` reaches the Mac, the iPhone and Android, and an app that states none
+  builds on each of them ([One id on every platform](Photon#one-id-on-every-platform)). (#2798)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -71,6 +73,18 @@ answers it. A build that treats warnings as errors fails on the line until then.
 The build now reads that guard for every fact on `builder.Bundle`, URL schemes included. A line under
 `if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
 need it. (#878)
+
+### A native app has one id
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
+
+- **`EqBundleId` and `ApplicationId` with different values** stop the build with [`EQ4014`](Diagnostics). Keep the one your
+  app has in its store. An app that is known by one id on the Mac and by another on a phone gives `EqBundleId` a
+  `Condition`: `Condition="$(TargetFramework.Contains('-ios'))"`.
+- **An app that stated only `ApplicationId`** now has that id on the Mac too, where it had the default.
+- **A Mac app that states no id, with a `_` or a `-` in its assembly's name**, has another default: `com.equantic.my_app` is
+  now `com.equantic.myapp`. Set `EqBundleId` to the old one if the app was given to anyone, since macOS keeps what a person
+  allowed an app by its id.
 
 ---
 

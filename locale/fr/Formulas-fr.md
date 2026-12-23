@@ -136,7 +136,10 @@ ligne ou la colonne de la formule elle-même, donc `=LEN(A1:A3)` en D2 est la lo
 
 **Limites.** `&` et `CONCATENATE` coupent là un texte plus long que les 32 767 caractères que contient une cellule, et toute autre
 fonction répond `#VALUE!`. Une date qu'une formule mène au-delà du 31 décembre 9999, ou avant le premier jour du calendrier, s'affiche `####`, comme dans Excel.
-Un argument calculé cellule par cellule sur plus de 4 194 304 cellules est `#NUM!`.
+Un argument calculé cellule par cellule sur plus de 4 194 304 cellules est `#NUM!`, les cellules étant comptées jusqu'à la dernière
+ligne et la dernière colonne qui contiennent quelque chose, donc une colonne entière coûte ce qu'elle contient. `EXP`, `LN`, `LOG`,
+`LOG10` et `^` sont l'arithmétique de la plateforme elle-même, donc le dernier chiffre de l'un d'eux peut différer entre le
+serveur et un navigateur.
 
 ## La fonction propre d'une app
 

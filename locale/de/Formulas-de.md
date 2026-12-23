@@ -135,7 +135,10 @@ der Zeile oder Spalte der Formel selbst, also ist `=LEN(A1:A3)` in D2 die Länge
 
 **Grenzen.** `&` und `CONCATENATE` schneiden einen Text nach den 32 767 Zeichen ab, die eine Zelle hält, und jede andere Funktion
 antwortet `#VALUE!`. Ein Datum, das eine Formel über den 31. Dezember 9999 hinaus oder vor den ersten Tag des Kalenders bringt,
-wird wie in Excel als `####` angezeigt. Ein Argument, das Zelle für Zelle über mehr als 4 194 304 Zellen berechnet wird, ist `#NUM!`.
+wird wie in Excel als `####` angezeigt. Ein Argument, das Zelle für Zelle über mehr als 4 194 304 Zellen berechnet wird, ist `#NUM!`,
+gezählt bis zur letzten Zeile und Spalte, die etwas enthalten, sodass eine ganze Spalte kostet, was sie enthält. `EXP`, `LN`,
+`LOG`, `LOG10` und `^` sind die Arithmetik der Plattform selbst, sodass die letzte Ziffer zwischen dem Server und einem
+Browser abweichen kann.
 
 ## Die eigene Funktion einer App
 

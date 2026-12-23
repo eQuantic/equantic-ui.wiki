@@ -132,7 +132,9 @@ formula's own row or column, so `=LEN(A1:A3)` in D2 is the length of A2.
 
 **Limits.** A text longer than the 32 767 characters a cell holds is cut there by `&` and `CONCATENATE`, and is `#VALUE!` from
 every other function. A date a formula takes past 31 December 9999, or before the calendar's first day, is shown as `####`, as in Excel. An argument computed
-cell by cell over more than 4 194 304 cells is `#NUM!`.
+cell by cell over more than 4 194 304 cells is `#NUM!`, the cells counted up to the last row and column that hold something, so a
+whole column costs what it holds. `EXP`, `LN`, `LOG`, `LOG10` and `^` are the platform's own arithmetic, so the last digit of one
+can differ between the server and a browser.
 
 ## An app's own function
 

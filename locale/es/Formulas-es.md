@@ -134,7 +134,10 @@ Nada se desborda: una fórmula escribe su propia celda y ninguna otra. En cualqu
 
 **Límites.** `&` y `CONCATENATE` cortan ahí un texto más largo que los 32 767 caracteres que guarda una celda, y toda otra
 función responde `#VALUE!`. Una fecha que una fórmula lleva más allá del 31 de diciembre de 9999, o antes del primer día del
-calendario, se muestra como `####`, igual que en Excel. Un argumento calculado celda por celda sobre más de 4 194 304 celdas es `#NUM!`.
+calendario, se muestra como `####`, igual que en Excel. Un argumento calculado celda por celda sobre más de 4 194 304 celdas es `#NUM!`,
+contadas las celdas hasta la última fila y la última columna que tienen algo, así que una columna entera cuesta lo que tiene.
+`EXP`, `LN`, `LOG`, `LOG10` y `^` son la aritmética de la propia plataforma, así que el último dígito de uno de ellos puede
+diferir entre el servidor y un navegador.
 
 ## La función propia de una app
 

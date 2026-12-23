@@ -176,7 +176,8 @@ supérieur au maximum avec l'`ArgumentException` de .NET, les valeurs écrites d
 l'ordre de .NET : une borne NaN est ignorée et un zéro négatif garde son signe (*Depuis 0.2.0-preview.73*).
 `Math.Pow` élevé à un nombre entier de 3 à 1000 est le double le plus proche de la puissance sur tous les moteurs, là où
 celui de Safari arrondit à chaque étape, et `Math.ScaleB` répond comme .NET même là où sa puissance de deux, à elle seule,
-dépasse ce qu'un double contient. `Math.FusedMultiplyAdd` et `double.Lerp` arrondissent leur somme une seule fois, quels
+dépasse ce qu'un double contient. `Math.Pow(x, -0.5)` est le double le plus proche de l'inverse de la racine, là où Safari
+et Firefox arrondissent deux fois, et `Math.FusedMultiplyAdd` et `double.Lerp` arrondissent leur somme une seule fois, quels
 que soient les opérandes (*Depuis 0.3.0-preview.3*).
 
 ### Primitifs

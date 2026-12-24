@@ -62,6 +62,10 @@ fill it from the container when the app registered one. A required parameter fai
 it is passed, and one with a default (`Editor(IAppTheme? theme = null)`) is null there with nothing said, so look for
 those. A component reads the theme it is drawn in from `context.Theme`. A page still gets what the app registers.
 
+A page written as DOM is now handed the services its browser code reads, where it got `undefined`. A method that only
+the server runs counts as browser code until it says otherwise: a page whose helper reads a repository only the server
+can build fails with EQ2116. Mark the helper `[ServerOnly]`, or read the service in `PrefetchAsync` or a `[ServerAction]`.
+
 ### Four capabilities wait for their APIs
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->

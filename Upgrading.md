@@ -85,16 +85,19 @@ need it. (#878)
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
 
 - **`EqBundleId` and `ApplicationId` with different values**, one that differs in the case of a letter included, stop the
-  build with [`EQ4014`](Diagnostics). Keep the one your app has in its store. An app that is known by one id on the Mac and by another on a phone gives `EqBundleId` a
-  `Condition`: `Condition="$(TargetFramework.Contains('-ios'))"`.
-- **An app that stated only `ApplicationId`** now has that id on the Mac too, where it had the default.
+  build with [`EQ4014`](Diagnostics). Keep the one your app has in its
+  store. An app that is known by one id on the Mac and by another on a phone states `EqBundleId` alone, once for each, the
+  phone's with a `Condition`: `Condition="$(TargetFramework.Contains('-ios'))"`, or `'-android'`. The
+  Mac's has none and comes first.
+- **An app that stated only `ApplicationId`** now has that id on the Mac too, where it had the default. If the Mac's app was
+  given to anyone under the default, state both ids as above, the default being the Mac's.
 - **An app that states none** may have another default. Android's was the assembly's name (`Gate` was the package
   `Gate.Gate`) and is `com.equantic.gate`. The Mac's keeps small letters, digits and dots alone, so `com.equantic.my_app` is
   now `com.equantic.myapp`, and so for a `-`, a space or a letter with an accent, and a part that starts with a digit or is
   a word of Java has `app` before it. Set `EqBundleId` to the old one if the app was given to anyone: under another id it is
   another app, with none of the settings, the keychain items and the permissions of the first.
 - **A build that is not Debug, for a phone or a Mac, warns when the app states no id** ([`EQ4015`](Diagnostics)). Set
-  `EqBundleId`, which a build that treats warnings as errors needs at once.
+  `EqBundleId`. A build started with `-warnaserror` stops until then.
 
 ### A button that toggles answers `Selected` in a test
 

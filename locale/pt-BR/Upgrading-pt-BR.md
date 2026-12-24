@@ -87,16 +87,19 @@ precisam dela. (#878)
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
 
 - **`EqBundleId` e `ApplicationId` com valores diferentes**, mesmo que só numa letra maiúscula, param o build com
-  [`EQ4014`](Diagnostics-pt-BR). Fique com o que o app tem na loja. Um app conhecido por um id no Mac e por outro num telefone dá ao `EqBundleId` uma `Condition`:
-  `Condition="$(TargetFramework.Contains('-ios'))"`.
-- **Um app que declarava só `ApplicationId`** agora tem esse id no Mac também, onde tinha o padrão.
+  [`EQ4014`](Diagnostics-pt-BR). Fique com o que o app tem na loja. Um app conhecido por um id no Mac e
+  por outro num telefone declara só o `EqBundleId`, uma vez para cada, o do telefone com uma `Condition`:
+  `Condition="$(TargetFramework.Contains('-ios'))"`, ou `'-android'`. O do Mac não tem nenhuma e vem primeiro.
+- **Um app que declarava só `ApplicationId`** agora tem esse id no Mac também, onde tinha o padrão. Se o app do Mac já foi
+  entregue a alguém com o padrão, declare os dois ids como acima, sendo o padrão o do Mac.
 - **Um app que não declara nenhum** pode ter outro padrão. O do Android era o nome do assembly (`Gate` era o package
   `Gate.Gate`) e é `com.equantic.gate`. O do Mac fica só com letras minúsculas, dígitos e pontos, então `com.equantic.my_app`
   agora é `com.equantic.myapp`, e o mesmo vale para um `-`, um espaço ou uma letra com acento, e uma parte que começa com um
   dígito ou é uma palavra do Java ganha `app` na frente. Defina `EqBundleId` com o antigo se o app já foi entregue a alguém:
   com outro id ele é outro app, sem as configurações, os itens do keychain e as permissões do primeiro.
 - **Um build que não é Debug, para um telefone ou um Mac, avisa quando o app não declara id**
-  ([`EQ4015`](Diagnostics-pt-BR)). Defina `EqBundleId`, o que um build que trata avisos como erros precisa logo.
+  ([`EQ4015`](Diagnostics-pt-BR)). Defina `EqBundleId`. Um build iniciado com
+  `-warnaserror` para até lá.
 
 ### Um botão que alterna responde `Selected` num teste
 

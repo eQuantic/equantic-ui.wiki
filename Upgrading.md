@@ -54,7 +54,10 @@ Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
 CS0200. Pass it: `TextInput(cpf, Changed, "CPF", formatter: _mask)`, as the factory already took it.
 
 A component of the app's own that takes one of the SDK's interfaces that are values, `IAppTheme` or
-`ITextInputFormatter`, is now handed it by whoever draws it, and its factory asks for it. The browser had none to give.
+`ITextInputFormatter`, is now handed it by whoever draws it, and its factory asks for it. The server and Photon used to
+fill it from the container when the app registered one. A required parameter fails to compile at the factory's call until
+it is passed, and one with a default (`Editor(IAppTheme? theme = null)`) is null there with nothing said, so look for
+those. A component reads the theme it is drawn in from `context.Theme`. A page still gets what the app registers.
 
 ---
 

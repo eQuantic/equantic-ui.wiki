@@ -54,8 +54,10 @@ Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
 encontra CS0200. Passe-o: `TextInput(cpf, Changed, "CPF", formatter: _mask)`, como a factory já recebia.
 
 Um componente do próprio app que recebe uma das interfaces do SDK que são valores, `IAppTheme` ou
-`ITextInputFormatter`, agora a recebe de quem o desenha, e a factory dele pede por ela. O navegador não tinha nenhuma
-para dar.
+`ITextInputFormatter`, agora a recebe de quem o desenha, e a factory dele pede por ela. O servidor e o Photon a
+preenchiam pelo container quando o app registrava uma. Um parâmetro obrigatório não compila na chamada da factory até
+ser passado, e um com valor padrão (`Editor(IAppTheme? theme = null)`) fica nulo ali sem aviso, então procure por esses.
+Um componente lê o tema em que é desenhado de `context.Theme`. Uma página continua recebendo o que o app registra.
 
 ---
 

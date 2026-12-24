@@ -847,8 +847,8 @@ public sealed class PersonRow(string name, IRowMark mark) : StatelessComponent
 composant reçoit ainsi, `ITextInputFormatter` parmi elles, portent déjà la marque. Une interface qui en étend une
 marquée le dit à nouveau pour elle-même.
 
-Une page est construite par le conteneur et personne ne lui passe rien : là, toute interface est un service, marquée
-ou non.
+Une page est construite par le conteneur : il lui remet donc le `IRowMark` que l'application enregistre, comme il lui
+remet un service. Un composant qui dessine la page lui en passe un lui-même.
 
 ## Un composant au milieu d'un arbre
 

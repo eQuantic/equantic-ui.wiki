@@ -841,7 +841,8 @@ public sealed class PersonRow(string name, IRowMark mark) : StatelessComponent
 componente recibe así, `ITextInputFormatter` entre ellas, ya llevan la marca. Una que extiende una interfaz marcada
 lo dice de nuevo por sí misma.
 
-Una página la construye el contenedor y nadie le pasa nada, así que ahí toda interfaz es un servicio, marcada o no.
+Una página la construye el contenedor, así que le entrega el `IRowMark` que la app registra, como le entrega un
+servicio. Un componente que dibuja la página le pasa uno propio.
 
 ## Un componente en medio de un árbol
 

@@ -858,8 +858,8 @@ public sealed class PersonRow(string name, IRowMark mark) : StatelessComponent
 eine Komponente so entgegennimmt, darunter `ITextInputFormatter`, tragen die Markierung bereits. Eine, die eine
 markierte erweitert, sagt es für sich selbst noch einmal.
 
-Eine Seite baut der Container, und niemand übergibt ihr etwas: Dort ist jede Schnittstelle ein Dienst, markiert oder
-nicht.
+Eine Seite baut der Container, also übergibt er ihr das `IRowMark`, das die App registriert, wie er ihr einen Dienst
+übergibt. Eine Komponente, die die Seite zeichnet, übergibt ihr stattdessen selbst eines.
 
 ## Eine Komponente mitten in einem Baum
 

@@ -17,8 +17,16 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
+  reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
+  states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
+- **A test reads whether a button is on:** `Announcement.Selected` answers for a button that toggles, a filter chip or
+  a `Pressable` whose `selected` is stated, where it was always null, and `PhotonTester.Semantics` lists what Photon
+  announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)). (#2624)
+- **A Photon frame costs what it paints:** each draw shades only the pixels its command can reach, where it shaded the whole surface, on Metal and on Vulkan alike. An app writes nothing for it. (#2608)
 - **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
 - **A box's fill is one value:** `Background` takes a `Brush`, a colour, a gradient of any number of stops along an angle, toward a side or a corner or between two points, a pattern, or several of these in layers, drawn alike on the web and on Photon ([A box's fill is a brush](Styling#a-boxs-fill-is-a-brush)). `Background = theme.Surface` stays as it is written. (#2528)
+- **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -46,6 +54,62 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### Four capabilities wait for their APIs
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+`UseMicrophone`, `UsePhotoLibraryAdd`, `UseContacts` and `UseNotifications` are gone from `builder.Capabilities`, and
+`Use(DeviceCapability.X, …)` for those four fails the build with `EQ3008`. They wrote a permission no API of the SDK
+used, which App Review and Google Play both reject. Remove the line: the declaration comes back with its API. An app
+whose own platform code uses one states the permission itself, as
+[Capabilities](Capabilities#a-capability-waits-for-its-api) says. (#779)
+
+### A fact only a Mac reads is named in a phone app
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+`Category`, `MinimumSystemVersion` and `Agent` of `builder.Bundle` now bring .NET's `CA1416` in an iOS or Android build,
+which never read them. Where one `Program.cs` serves a Mac too, put the call under `if (OperatingSystem.IsMacOS())`: the
+Mac's Info.plist still has it, and the phone's manifest does not. A key stated by name that an iPhone leaves out, one of
+the Mac's or one the project's file settles, brings [`EQ3009`](Diagnostics) in an iPhone's build, and the same guard
+answers it. A build that treats warnings as errors fails on the line until then.
+
+The build now reads that guard for every fact on `builder.Bundle`, URL schemes included. A line under
+`if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
+need it. (#878)
+
+### A button that toggles answers `Selected` in a test
+
+`ComponentTester.Find` answered null for the `Selected` of a button that toggles, whatever its state. It answers the state
+now (#2624), so a test that expected null of one fails, and expects what the button shows:
+
+```csharp
+Assert.True(tester.Find("Income").Selected);   // was: Assert.Null(…)
+```
+
+A button that toggles nothing still answers null.
+
+On Windows such a button offers UI Automation's Toggle in place of Invoke, as a toggle button of the system does. A UI
+Automation script that invokes a filter chip or a page of a `Pagination` toggles it instead. VoiceOver and TalkBack hear that a
+button is selected, and say nothing of one that is off.
+
+### A draw of the RHI is handed its scissor
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct RhiScissor" src="src/eQuantic.UI.Native.Engine" -->
+
+For a backend of the app's own. `IRhiCommandList.Draw` takes an `RhiScissor` beside the uniforms: the pixels the draw
+may shade, so a frame costs what it paints and not the whole surface for each command. An implementation sets it as
+the pass's scissor before it draws. The rectangle always holds a pixel and lies inside the pass's target, since the
+renderer draws nothing for a command that reaches none. (#2608)
+
+```csharp
+public void Draw(in DrawUniforms uniforms, in RhiScissor scissor)
+{
+    SetScissor(scissor.X, scissor.Y, scissor.Width, scissor.Height);   // the API's own scissor, in pixels of the target
+    DrawFullscreenTriangle(in uniforms);
+}
+```
 
 ### `ButtonTheme` states each kind as a recipe
 
@@ -159,6 +223,18 @@ What answers differently:
 - On the web, a box that can show a gradient, a pattern or layers applies a change of fill at once.
 
 See [A box's fill is a brush](Styling#a-boxs-fill-is-a-brush).
+
+### `GradientSink.Add` answers the id a gradient is declared under
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public string Add(VectorPaint paint)" src="src/eQuantic.UI.Web" -->
+
+For a realizer of the app's own. `GradientSink.Add` takes the paint and answers the id, where it took an id the caller
+had made. `WebRealizer.GradientId` is no longer public: the page's sink owns the ids, so an id always names one
+gradient. (#1947)
+
+```csharp
+var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
+```
 
 ---
 

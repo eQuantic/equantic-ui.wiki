@@ -100,6 +100,7 @@ its `Changed`.
   the app asks, with `RequestFocus()` on the field's node. It takes it from a button, whatever control asks, where
   `Focus(autofocus: true)` used to leave it with one of the same scope.
 - `onFocusChange` hears the window lose the keyboard and have it back, around any control.
+
 ### A list's, a tree's and a table cell's knobs are arguments
 
 ```csharp

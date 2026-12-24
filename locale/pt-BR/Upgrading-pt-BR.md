@@ -101,6 +101,7 @@ O `TextInput`, o `CodeEditor` e os outros que tinham um `autofocus` o mantêm. U
   o app pede, com o `RequestFocus()` do nó do campo. Ele o toma de um botão, seja qual for o controle que pede, onde o
   `Focus(autofocus: true)` o deixava com um do mesmo escopo.
 - O `onFocusChange` ouve a janela perder o teclado e recebê-lo de volta, em volta de qualquer controle.
+
 ### Os ajustes de uma lista, de uma árvore e de uma célula de tabela são argumentos
 
 ```csharp

@@ -138,6 +138,28 @@ los datos (una tarjeta por fila de una lista que cargó la página). Una página
 datos después de cinco rondas hace fallar la prueba, nombrando a quién los pidió: el servidor
 habría dibujado los valores por defecto.
 
+### Un toque cambia la página
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class LoadedData" src="src/eQuantic.UI.Web" -->
+
+Lo que una página cargó se queda con ella en los fotogramas siguientes, como en el navegador, así que una prueba
+sigue desde ahí:
+
+```csharp
+await tester.PumpPageAsync(new CatalogPage());
+
+tester.Tap("Más recientes primero");
+tester.Pump();
+
+Assert.Equal(SemanticRole.StaticText, tester.Find("beta: 20").Role);
+```
+
+Un componente que carga conserva sus datos mientras la página le entrega los mismos argumentos, adonde lo lleve su
+`Key`. Sin una `Key`, uno que recibe aquello con lo que cargó otro de la página muestra los datos de ese otro. Un
+argumento que la página cambia es de la página. Un componente para el que no se cargó nada dibuja sus valores por
+defecto, ya que el navegador tampoco puede ejecutar su prefetch: es el caso que hay que probar cuando un toque añade
+uno.
+
 ## Lo que responde un tester
 
 | Miembro | Qué es |

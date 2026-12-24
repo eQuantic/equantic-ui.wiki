@@ -138,6 +138,28 @@ composant que les données apportent (une carte par ligne d'une liste que la pag
 qui demande encore des données après cinq tours fait échouer le test, en nommant qui les a
 demandées : le serveur aurait dessiné les valeurs par défaut.
 
+### Un appui change la page
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class LoadedData" src="src/eQuantic.UI.Web" -->
+
+Ce qu'une page a chargé reste avec elle dans les images suivantes, comme dans le navigateur, si bien qu'un test
+continue à partir de là :
+
+```csharp
+await tester.PumpPageAsync(new CatalogPage());
+
+tester.Tap("Les plus récents");
+tester.Pump();
+
+Assert.Equal(SemanticRole.StaticText, tester.Find("beta: 20").Role);
+```
+
+Un composant qui charge garde ses données tant que la page lui passe les mêmes arguments, où que sa `Key` le déplace.
+Sans `Key`, un composant qui reçoit ce avec quoi un autre de la page a chargé montre les données de cet autre. Un
+argument que la page change est celui de la page. Un composant pour lequel rien n'a été chargé dessine ses valeurs par
+défaut, puisque le navigateur ne peut pas non plus exécuter son prefetch : c'est le cas à tester quand un appui en
+ajoute un.
+
 ## Ce que répond un testeur
 
 | Membre | Ce que c'est |

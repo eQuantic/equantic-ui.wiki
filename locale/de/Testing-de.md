@@ -140,6 +140,28 @@ eine Komponente, die die Daten mitbringen (eine Karte pro Zeile einer Liste, die
 hat). Eine Seite, die nach fünf Runden noch Daten anfordert, lässt den Test fehlschlagen und nennt,
 wer sie angefordert hat: Der Server hätte die Standardwerte gezeichnet.
 
+### Ein Tippen ändert die Seite
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class LoadedData" src="src/eQuantic.UI.Web" -->
+
+Was eine Seite geladen hat, bleibt in den folgenden Bildern bei ihr, wie im Browser, und ein Test macht von dort aus
+weiter:
+
+```csharp
+await tester.PumpPageAsync(new CatalogPage());
+
+tester.Tap("Neueste zuerst");
+tester.Pump();
+
+Assert.Equal(SemanticRole.StaticText, tester.Find("beta: 20").Role);
+```
+
+Eine Komponente, die lädt, behält ihre Daten, solange die Seite ihr dieselben Argumente übergibt, wohin ihr `Key` sie
+auch bewegt. Ohne `Key` zeigt eine, die erhält, womit eine andere der Seite geladen wurde, die Daten dieser anderen.
+Ein Argument, das die Seite ändert, gehört der Seite. Eine Komponente, für die nichts geladen wurde, zeichnet ihre
+Standardwerte, denn auch der Browser kann ihr Prefetch nicht ausführen: Das ist der Fall zum Testen, wenn ein Tippen
+eine hinzufügt.
+
 ## Was ein Tester beantwortet
 
 | Member | Was es ist |

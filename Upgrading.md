@@ -31,6 +31,9 @@ whether the upgrade was worth taking.
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
   starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
+- **A test draws what the page loaded after a tap too:** `ComponentTester` keeps a page's server data through the frames
+  that follow, by the rule the browser follows, where a stateless component went back to its defaults. A test that
+  asserted those defaults after a tap now reads the data ([Testing](Testing#a-tap-changes-the-page)). (#2726)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

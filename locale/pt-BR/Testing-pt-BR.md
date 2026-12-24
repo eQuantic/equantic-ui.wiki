@@ -138,6 +138,28 @@ dados trazem (um card por linha de uma lista que a página carregou). Uma págin
 depois de cinco rodadas faz o teste falhar, nomeando quem pediu: o servidor teria desenhado os
 valores padrão.
 
+### Um toque muda a página
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class LoadedData" src="src/eQuantic.UI.Web" -->
+
+O que uma página carregou fica com ela nos quadros seguintes, como fica no navegador, então um teste continua
+dali:
+
+```csharp
+await tester.PumpPageAsync(new CatalogPage());
+
+tester.Tap("Mais novos primeiro");
+tester.Pump();
+
+Assert.Equal(SemanticRole.StaticText, tester.Find("beta: 20").Role);
+```
+
+Um componente que carrega guarda os seus dados enquanto a página lhe entrega os mesmos argumentos, para onde quer
+que a sua `Key` o leve. Sem uma `Key`, um que recebe aquilo com que outro da página carregou mostra os dados desse
+outro. Um argumento que a página muda é da página. Um componente para o qual nada foi carregado desenha os seus
+valores padrão, já que o navegador também não pode rodar o prefetch dele: é o caso a testar quando um toque
+acrescenta um.
+
 ## O que um testador responde
 
 | Membro | O que é |

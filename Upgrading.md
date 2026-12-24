@@ -61,10 +61,11 @@ new ScrollView(rows) { Request = new ScrollRequest(version) { Offset = 500 } }
 A view opened past the end of what it holds stands at that end, and stays there when more content arrives. So a page that
 loads its rows after it is drawn and puts the person back where they were asks with a `Request` once the rows are there.
 Two views that take turns in the same place are one view to the tree, and the second stands where the first did: give
-each a `Key`, and each starts at its own `Offset`.
+each a `Key`, and each starts at its own `Offset`. A view that turns to its other `Axis` starts again, at the `Offset` it
+is built with then.
 
 For a shell of your own, `ScrollRegion.Fallback` and the `fallback` of `ScrollClock.ScrollBy` are gone: the
-view's position holds its offset from the first frame. (#2641)
+view's position holds its offset from the first frame. `ScrollClock.Settle` takes the view's `LayoutNode`. (#2641)
 
 ---
 

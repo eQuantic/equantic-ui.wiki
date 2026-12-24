@@ -290,8 +290,8 @@ Add(Next(), ref Line[N]);   // Next moves N: the element N names after it is
 ($n0 = [this.line, this.n], ($o => ($n0[0][$n0[1]] = $o.cell, $o.$))(this.step($n0[0][$n0[1]])));
 ```
 
-Eine Stelle, die nichts verschieben kann, `Swap(ref cells[i], ref cells[j])` über lokale Variablen, die kein Lambda und
-kein anderes Argument schreibt, wird nach dem Aufruf noch einmal genannt, wie oben. (#2672)
+Eine Stelle, die nichts verschieben kann, `Swap(ref cells[i], ref cells[j])` über lokale Variablen, die kein Lambda,
+keine Abfrage und kein anderes Argument schreibt, wird nach dem Aufruf noch einmal genannt, wie oben. (#2672)
 
 #### Die `out`-Parameter einer SDK-Methode und das `Deconstruct` eines Records
 

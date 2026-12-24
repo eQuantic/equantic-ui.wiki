@@ -274,8 +274,8 @@ Add(Next(), ref Line[N]);   // Next moves N: the element N names after it is
 ($n0 = [this.line, this.n], ($o => ($n0[0][$n0[1]] = $o.cell, $o.$))(this.step($n0[0][$n0[1]])));
 ```
 
-A place nothing can move, `Swap(ref cells[i], ref cells[j])` over locals no lambda or other argument writes, is named
-again after the call, as above. (#2672)
+A place nothing can move, `Swap(ref cells[i], ref cells[j])` over locals no lambda, query or other argument writes, is
+named again after the call, as above. (#2672)
 
 #### An SDK method's outs, and a record's `Deconstruct`
 

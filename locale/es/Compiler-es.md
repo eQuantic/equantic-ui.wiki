@@ -284,8 +284,8 @@ Add(Next(), ref Line[N]);   // Next moves N: the element N names after it is
 ($n0 = [this.line, this.n], ($o => ($n0[0][$n0[1]] = $o.cell, $o.$))(this.step($n0[0][$n0[1]])));
 ```
 
-Un lugar que nada puede mover, `Swap(ref cells[i], ref cells[j])` sobre variables locales que ninguna lambda ni otro
-argumento escribe, se nombra de nuevo después de la llamada, como arriba. (#2672)
+Un lugar que nada puede mover, `Swap(ref cells[i], ref cells[j])` sobre variables locales que ninguna lambda,
+consulta ni otro argumento escribe, se nombra de nuevo después de la llamada, como arriba. (#2672)
 
 #### Los `out` de un método del SDK y el `Deconstruct` de un record
 

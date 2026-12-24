@@ -456,9 +456,10 @@ parts[0] = (parts[0] ?? '') + 1;
 ```
 
 Um alvo que se sabe guardar um texto mantém o `line += 'a'` do JavaScript. De um elemento de array nunca se sabe: um
-`string[]` novo guarda nulos, seja qual for a anotação do tipo, e um `+` ou um buraco de interpolação também o lê como nada.
-De um campo ou de uma propriedade declarados `string?` também não se sabe, escreva o que escrever o código logo acima: outro
-método pode tê-los posto a null entretanto, o que a própria análise do C# não vê. (#2665)
+`string[]` novo guarda nulos, seja qual for a anotação do tipo, e um `+` ou um buraco de interpolação também o lê como
+nada. De um campo ou de uma propriedade declarados `string?` que podem voltar a ser escritos também não se sabe, escreva o
+que escrever o código logo acima: outro método pode tê-los posto a null entretanto, o que a própria análise do C# não vê.
+(#2665)
 
 ### Os operadores próprios de um tipo atravessam
 

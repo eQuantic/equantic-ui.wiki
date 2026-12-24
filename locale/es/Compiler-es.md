@@ -467,10 +467,11 @@ line = (line ?? '') + 'a';
 parts[0] = (parts[0] ?? '') + 1;
 ```
 
-Un destino que se sabe que guarda un texto conserva el `line += 'a'` de JavaScript. De un elemento de un array nunca se sabe:
-un `string[]` nuevo guarda nulos, sea cual sea la anotación de su tipo, y un `+` o un hueco de interpolación también lo lee
-como nada. Tampoco se sabe de un campo o una propiedad declarados `string?`, haya escrito lo que haya escrito el código justo
-encima: otro método puede haberlo puesto a null entretanto, algo que el propio análisis de C# no ve. (#2665)
+Un destino que se sabe que guarda un texto conserva el `line += 'a'` de JavaScript. De un elemento de un array nunca se
+sabe: un `string[]` nuevo guarda nulos, sea cual sea la anotación de su tipo, y un `+` o un hueco de interpolación también
+lo lee como nada. Tampoco se sabe de un campo o una propiedad declarados `string?` que pueden volver a escribirse, haya
+escrito lo que haya escrito el código justo encima: otro método puede haberlo puesto a null entretanto, algo que el propio
+análisis de C# no ve. (#2665)
 
 ### Los operadores propios de un tipo cruzan
 

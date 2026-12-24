@@ -470,11 +470,11 @@ line = (line ?? '') + 'a';
 parts[0] = (parts[0] ?? '') + 1;
 ```
 
-Une cible dont on sait qu'elle contient un texte garde le `line += 'a'` de JavaScript. D'un élément de tableau, on ne le sait
-jamais : un nouveau `string[]` contient des nuls, quelle que soit l'annotation de son type, et un `+` ou un trou
-d'interpolation le lit aussi comme rien. D'un champ ou d'une propriété déclarés `string?`, on ne le sait pas non plus, quoi
-qu'ait écrit le code juste au-dessus : une autre méthode a pu y mettre null entre-temps, ce que l'analyse de C# elle-même ne
-voit pas. (#2665)
+Une cible dont on sait qu'elle contient un texte garde le `line += 'a'` de JavaScript. D'un élément de tableau, on ne le
+sait jamais : un nouveau `string[]` contient des nuls, quelle que soit l'annotation de son type, et un `+` ou un trou
+d'interpolation le lit aussi comme rien. D'un champ ou d'une propriété déclarés `string?` qui peuvent être réécrits, on ne
+le sait pas non plus, quoi qu'ait écrit le code juste au-dessus : une autre méthode a pu y mettre null entre-temps, ce que
+l'analyse de C# elle-même ne voit pas. (#2665)
 
 ### Les opérateurs propres d'un type traversent
 

@@ -446,10 +446,10 @@ line = (line ?? '') + 'a';
 parts[0] = (parts[0] ?? '') + 1;
 ```
 
-A target that is known to hold a text keeps JavaScript's own `line += 'a'`. An element of an array is never known to: a new
-`string[]` holds nulls, whatever its type is annotated, and a `+` or an interpolation hole reads one as nothing too. Nor is a
-field or a property declared `string?`, whatever the code just above it wrote: another method may have set it to null since,
-which C#'s own analysis does not see. (#2665)
+A target that is known to hold a text keeps JavaScript's own `line += 'a'`. An element of an array is never known to: a
+new `string[]` holds nulls, whatever its type is annotated, and a `+` or an interpolation hole reads one as nothing too.
+Nor is a field or a property declared `string?` that can be written again, whatever the code just above it wrote: another
+method may have set it to null since, which C#'s own analysis does not see. (#2665)
 
 ### A type's own operators cross
 

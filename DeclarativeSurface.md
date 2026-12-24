@@ -77,6 +77,10 @@ Link("/inbox", Icon(Icons.Mail), label: "Inbox", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
+#### A press that leaves the focus where it was
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
+
 A control pressed while the keyboard stays where it is, a formatting toolbar's button beside the text
 it formats or a row of suggestions under a field, says so with `canRequestFocus: false`: the press
 runs, and the focus stays where it was.
@@ -85,9 +89,9 @@ runs, and the focus stays where it was.
 Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: false)
 ```
 
-*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
-
 ### Layout is parameters too
+
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
 
 A container that fills its parent (the most common layout there is) needs no `new` either:
 `Column`, `Row`, `Grid`, `Stack`, `ScrollView` and `ListView` take `width` and `height` before
@@ -100,9 +104,9 @@ Column(height: SizeValue.Fill, children: [ ScrollView(list, height: SizeValue.Fi
 Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
 ```
 
-*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
-
 ### And the settings controls
+
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="new Switch(on, onChanged) { Label = label, Disabled = disabled }" src="src/eQuantic.UI.Components" -->
 
 Three more, by the same rule. A `Switch` announces itself and goes inert while a batch applies; a
 `Checkbox` goes inert too; and `SegmentedControl` has a factory of its own, so a tab strip is written
@@ -117,9 +121,9 @@ SegmentedControl(["Apps", "Login items"], selected, onChanged: Pick, stretch: fa
 A list of switches with no names is a list of identical controls to assistive technology, which is
 why `label` is the first of them.
 
-*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="new Switch(on, onChanged) { Label = label, Disabled = disabled }" src="src/eQuantic.UI.Components" -->
-
 ### A link needs somewhere to arrive
+
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
 
 `Bookmark` names a place in a screen that a link can reach: `Link("#features", …)` arrives at the
 node that says `Bookmark = "features"`.
@@ -143,7 +147,7 @@ measured from the sticky the app already declared, never a number repeated in th
 a 60dp nav on its landing and a 56dp topbar in its docs and states neither. On Photon it is inert
 today: a bookmark is somewhere to scroll to, and programmatic scrolling is still ahead.
 
-*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
+### What else is a parameter, and what is not
 
 `Stack` takes two knobs before `children`, so its children is named, `Stack(Alignment.Center,
 children: [ … ])`, as every other container's is.
@@ -283,11 +287,12 @@ The framework's own statics that sit behind a factory name get a factory under a
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
 
-*Since **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
-(a pack glyph drawn from the surface, below; the two rows since 0.2.0-preview.2)
-
 A conformance test walks every factory, looks for statics on the type it shadows, and fails naming
 them until each has a named factory, so a third one cannot appear unnoticed.
+
+### A pack glyph, through the same `Icon`
+
+*Since **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
 
 A pack glyph needs no factory of its own: `Icon` has **one** constructor, taking the `IconGlyph` an
 icon package hands out, and the framework's curated `Icons` enum converts to an `IconGlyph`, so the

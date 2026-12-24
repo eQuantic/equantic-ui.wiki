@@ -83,6 +83,10 @@ Link("/inbox", Icon(Icons.Mail), label: "Inbox", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
+#### Ein Druck, der den Fokus lässt, wo er war
+
+*Seit **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
+
 Ein Control, das gedrückt wird, während die Tastatur bleibt, wo sie ist, der Button einer
 Formatierungsleiste neben dem Text, den er formatiert, oder eine Reihe Vorschläge unter einem Feld,
 sagt das mit `canRequestFocus: false`: Der Druck läuft, und der Fokus bleibt, wo er war.
@@ -91,9 +95,9 @@ sagt das mit `canRequestFocus: false`: Der Druck läuft, und der Fokus bleibt, w
 Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: false)
 ```
 
-*Seit **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
-
 ### Layout sind auch Parameter
+
+*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
 
 Ein Container, der sein Elternteil füllt (das häufigste Layout überhaupt), braucht ebenfalls kein `new`:
 `Column`, `Row`, `Grid`, `Stack`, `ScrollView` und `ListView` nehmen `width` und `height` vor
@@ -106,9 +110,9 @@ Column(height: SizeValue.Fill, children: [ ScrollView(list, height: SizeValue.Fi
 Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
 ```
 
-*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
-
 ### Und die Einstellungs-Controls
+
+*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="new Switch(on, onChanged) { Label = label, Disabled = disabled }" src="src/eQuantic.UI.Components" -->
 
 Drei weitere, nach derselben Regel. Ein `Switch` kündigt sich an und wird untätig, während ein
 Stapel angewandt wird; eine `Checkbox` wird ebenfalls untätig; und `SegmentedControl` hat eine eigene
@@ -123,9 +127,9 @@ SegmentedControl(["Apps", "Login items"], selected, onChanged: Pick, stretch: fa
 Eine Liste von Schaltern ohne Namen ist für assistive Technik eine Liste identischer Controls, und
 darum ist `label` der erste von ihnen.
 
-*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="new Switch(on, onChanged) { Label = label, Disabled = disabled }" src="src/eQuantic.UI.Components" -->
-
 ### Ein Link braucht einen Ort zum Ankommen
+
+*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
 
 `Bookmark` benennt eine Stelle in einem Bildschirm, die ein Link erreichen kann:
 `Link("#features", …)` kommt an dem Knoten an, der `Bookmark = "features"` sagt.
@@ -152,7 +156,7 @@ der Seite wiederholt wird: Eine Website hat eine 60dp-Navigation auf ihrer Landi
 56dp-Topbar in ihren Docs und nennt keine von beiden. Auf Photon ist es heute untätig: Ein Bookmark
 ist ein Ort, zu dem gescrollt wird, und programmatisches Scrollen liegt noch voraus.
 
-*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
+### Was sonst noch ein Parameter ist, und was nicht
 
 `Stack` nimmt zwei Knöpfe vor `children`, also wird sein children benannt,
 `Stack(Alignment.Center, children: [ … ])`, wie das jedes anderen Containers.
@@ -298,12 +302,13 @@ unter einem eigenen Namen:
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
 
-*Seit **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
-(eine Pack-Glyphe, über die Oberfläche gezeichnet, unten; die zwei Zeilen seit 0.2.0-preview.2)
-
 Ein Konformitätstest geht jede Factory ab, sucht nach Statics auf dem Typ, den sie verdeckt, und
 scheitert, indem er sie benennt, bis jeder eine benannte Factory hat, sodass ein dritter nicht
 unbemerkt auftauchen kann.
+
+### Eine Pack-Glyphe, über dasselbe `Icon`
+
+*Seit **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
 
 Eine Pack-Glyphe braucht keine eigene Factory: `Icon` hat **einen** Konstruktor, der das `IconGlyph`
 nimmt, das ein Icon-Paket herausgibt, und das kuratierte `Icons`-Enum des Frameworks wandelt sich in

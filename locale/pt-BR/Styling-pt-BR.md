@@ -23,6 +23,19 @@ custom properties `var(--eq-color-*)`. Estados de hover/foco, adaptação por cl
 janela, posicionamento sticky e transforms fazem todos parte do vocabulário, com zero JavaScript
 envolvido.
 
+### Uma classe desenha uma declaração
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="uint HashState(" src="src/eQuantic.UI.Web" -->
+
+Uma classe atômica é nomeada por um hash da sua declaração, e um hash é curto, então duas declarações podem
+receber a proposta do mesmo nome. A página guarda a qual declaração cada nome foi dado, e um nome ocupado nunca
+é compartilhado: a segunda declaração fica com outro. O que um app desenha a partir dos seus dados, o endereço de
+um avatar ou uma largura calculada, portanto nunca é desenhado pela regra de outro elemento, e nunca muda a
+aparência de outro. O id de um gradiente num desenho vetorial segue a mesma regra.
+
+O browser lê os nomes que o servidor deu nos próprios estilos da página antes de nomear qualquer coisa, então a
+página hidrata com as classes com que foi servida. Nada muda no que um app escreve.
+
 ### O hover é derivado, e é só para ponteiro
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="MidpointWith" src="src/eQuantic.UI.Primitives" -->
@@ -380,13 +393,6 @@ que precisa escolher um está sendo obrigado a saber quais números todo o resto
 diz *quão alto*, o realizador decide *como isso se soletra*, e chrome não está na mesma escala que
 conteúdo.
 
-*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
-
-No Photon um cabeçalho fixado é pintado depois dos outros filhos do pai, e um flutuante depois
-deles: é desenhado sobre as linhas que rolam por baixo e recebe os toques sobre ele. Seus controles
-mantêm o lugar para o Tab, seus atalhos o deles para um acorde, e suas regiões vivas o delas para quem
-ouve.
-
 Uma exceção ao *uma declaração, uma classe*, e ela deixa de ser exceção assim que é nomeada: um
 **prefixo de fabricante não é uma declaração própria**, é a mesma escrita para outro motor. O par
 divide uma classe cuja regra nomeia os dois, com a propriedade padrão por último. Sozinho numa regra,
@@ -407,6 +413,15 @@ oito em silêncio, e o anel renderizado no servidor pulsaria no lugar em vez de 
 regra é escrita em longhands, e uma guarda afirma que nada além do Reduce Motion declara o delay de
 uma barra. A mesma forma do prefixo de fabricante acima: a classe é computada, hasheada, emitida,
 posta no elemento, e outra coisa vence.
+
+#### Um cabeçalho fixado no Photon
+
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
+
+No Photon um cabeçalho fixado é pintado depois dos outros filhos do pai, e um flutuante depois
+deles: é desenhado sobre as linhas que rolam por baixo e recebe os toques sobre ele. Seus controles
+mantêm o lugar para o Tab, seus atalhos o deles para um acorde, e suas regiões vivas o delas para quem
+ouve.
 
 ### A face de código
 

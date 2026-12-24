@@ -77,6 +77,10 @@ Link("/inbox", Icon(Icons.Mail), label: "Inbox", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
+#### Um toque que deixa o foco onde estava
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
+
 Um controle tocado enquanto o teclado fica onde está, o botão de uma barra de formatação ao lado do
 texto que ele formata ou uma linha de sugestões debaixo de um campo, diz isso com
 `canRequestFocus: false`: o toque roda, e o foco fica onde estava.
@@ -85,9 +89,9 @@ texto que ele formata ou uma linha de sugestões debaixo de um campo, diz isso c
 Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: false)
 ```
 
-*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
-
 ### Layout também é parâmetro
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
 
 Um contêiner que preenche o pai (o layout mais comum que existe) também dispensa o `new`:
 `Column`, `Row`, `Grid`, `Stack`, `ScrollView` e `ListView` recebem `width` e `height` antes de
@@ -103,9 +107,9 @@ Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
 `Stack` recebe dois knobs antes de `children`, então o children dele é nomeado,
 `Stack(Alignment.Center, children: [ … ])`, como o de todo outro contêiner.
 
-*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
-
 ### E os controlos de configuração
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="new Switch(on, onChanged) { Label = label, Disabled = disabled }" src="src/eQuantic.UI.Components" -->
 
 Mais três, pela mesma regra. Um `Switch` se anuncia e fica inerte enquanto um lote se aplica; um
 `Checkbox` também fica inerte; e o `SegmentedControl` tem uma factory própria, então uma faixa de abas
@@ -120,9 +124,9 @@ SegmentedControl(["Apps", "Itens de arranque"], selected, onChanged: Pick, stret
 Uma lista de switches sem nomes é uma lista de controlos idênticos para a tecnologia assistiva, que é
 porque o `label` vem primeiro deles.
 
-*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="new Switch(on, onChanged) { Label = label, Disabled = disabled }" src="src/eQuantic.UI.Components" -->
-
 ### Um link precisa de um sítio onde chegar
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
 
 O `Bookmark` nomeia um lugar da tela que um link consegue alcançar: o `Link("#features", …)` chega
 ao nó que diz `Bookmark = "features"`.
@@ -146,7 +150,7 @@ sticky que a app já declarou, nunca um número repetido na página: um site tem
 e 56dp de topbar nas docs e não declara nenhum. No Photon fica inerte hoje: um bookmark é um sítio
 para onde rolar, e rolagem programática ainda está à frente.
 
-*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
+### O que mais é parâmetro, e o que não é
 
 `Row` e `Column` recebem `main`, `cross`, `wrap`, `runGap` e `padding`; `Text` recebe `align`,
 `mono`, `tabular` e `styleOverride`. São parâmetros, e não propriedades init-only, porque definir uma
@@ -284,12 +288,13 @@ próprio:
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
 
-*Desde **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
-(um glifo de pacote desenhado pela superfície, abaixo; as duas linhas desde 0.2.0-preview.2)
-
 Um teste de conformidade percorre cada fábrica, procura statics no tipo que ela sombreia, e falha
 nomeando-os até que cada um tenha uma fábrica com nome próprio, para que uma terceira não possa
 aparecer despercebida.
+
+### Um glifo de pacote, pelo mesmo `Icon`
+
+*Desde **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
 
 Um glifo de pacote não precisa de fábrica própria: o `Icon` tem **um** construtor, que recebe o
 `IconGlyph` que um pacote de ícones entrega, e o enum `Icons` curado do framework se converte em um

@@ -157,7 +157,7 @@ trilha nativa vem depois do 1.0.
 
 *Desde **0.2.0-preview.27***  <!-- eq:since 0.2.0-preview.27 symbol="ICultureController" -->
 
-`ICultureController` é a mão do app sobre o IDIOMA, na mesma forma do `IThemeController`, resolvido
+`ICultureController` é a mão do app sobre o IDIOMA, um serviço como o `IThemeController`, resolvido
 por nome de interface, então um componente que oferece o seletor nunca aprende qual alvo respondeu.
 Ele fala **nomes** BCP-47, nunca `CultureInfo`: o contrato atravessa para um browser onde esse tipo
 não existe, e um nome é a única moeda que .NET, web e as duas plataformas móveis compartilham.

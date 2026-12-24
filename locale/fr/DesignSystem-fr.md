@@ -57,9 +57,32 @@ public override VisualNode Build(ComponentContext context)
 }
 ```
 
-C'est `false` sur le serveur, qui ne peut pas connaître le réglage de la personne, la réponse du navigateur sur le web une fois la page hydratée, et celle du système sur Photon. Une page s'hydrate avec le mouvement tel que le serveur l'a écrit, puis se règle sur la réponse du navigateur en un seul rendu, comme pour la densité. Quand la réponse change, chaque composant qui l'a lue est construit de nouveau (un stateful entend `OnDependenciesChanged` d'abord) et un composant qui n'a rien lu ne l'est pas. Un changement du mode ou du contraste ne construit aucun composant, puisque aucun build ne lit l'un ni l'autre : une couleur est un jeton, résolu quand le frame est peint.
+C'est `false` sur le serveur, qui ne peut pas connaître le réglage de la personne, la réponse du navigateur sur le web une fois la page hydratée, et celle du système sur Photon. Une page s'hydrate avec le mouvement tel que le serveur l'a écrit, puis se règle sur la réponse du navigateur en un seul rendu, comme pour la densité. Quand la réponse change, chaque composant qui l'a lue est construit de nouveau (un stateful entend `OnDependenciesChanged` d'abord) et un composant qui n'a rien lu ne l'est pas. Un changement du contraste ne construit aucun composant, et un changement du mode ne construit que ce qui [montre le mode](#un-composant-montre-le-mode) : une couleur est un jeton, résolu quand le frame est peint.
 
 Le web interroge le navigateur une seule fois : le runtime garde une seule requête et suit son événement de changement, si bien que la personne qui active le réglage pendant qu'une page est ouverte la voit se reposer aussitôt.
+
+### Un composant montre le mode
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode AppMode" src="src/eQuantic.UI.Primitives" -->
+
+Un sélecteur clair et sombre montre dans lequel des deux se trouve l'app. Il lit `context.AppMode` et en demande un autre à `IThemeController` :
+
+```csharp
+public sealed class ThemeSwitch(IThemeController? theme = null) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        SegmentedControl(["Light", "Dark"], context.AppMode == ThemeMode.Dark ? 1 : 0,
+            picked => theme?.Apply(picked == 1 ? ThemeMode.Dark : ThemeMode.Light));
+}
+```
+
+`AppMode` est le choix propre de l'app tant qu'elle en a un, et celui du système sinon. Quand il change, qui que ce soit qui l'ait changé (ce sélecteur, une autre partie de l'app, le système de la personne), les composants qui l'ont lu sont construits de nouveau et rien d'autre ne l'est. Le sélecteur ne garde aucun champ à lui et ne s'abonne à rien.
+
+`theme.Apply(null)` met fin au choix de l'app et suit de nouveau le système, ce que demande un troisième segment, « Système ». Un mode que l'app a appliqué tient jusqu'à ce que l'app en applique un autre, sur chaque cible : le système qui passe du jour à la nuit ne le reprend pas.
+
+Le serveur dessine une page qui suit le système avec `AppMode` clair, puisqu'il ne peut pas voir le système de la personne. La page s'hydrate telle qu'elle a été servie et se règle sur la réponse du navigateur en un seul rendu.
+
+**Ne choisissez jamais une couleur d'après lui.** Un `ColorToken` porte les deux modes et chaque cible le résout là où elle peint. Sur le web, un changement du mode repeint la page sans aucun build, donc une couleur choisie dans un build serait celle de l'autre mode jusqu'à ce que quelque chose construise de nouveau le composant. Aucun composant livré par le SDK ne lit `AppMode`.
 
 ## La fidélité à la spécification est testée, pas espérée
 
@@ -105,7 +128,7 @@ Les pseudo-états s'abaissent en règles atomiques de pseudo-variante (`:hover`/
 
 Une interface (couleurs en paires `ColorToken` clair/sombre, rôles typographiques, échelle de forme, spécifications d'élévation, opacité de désactivé, et le document autour des composants : voir [Le document est au thème](#le-document-est-au-thème)), sélectionnée via `AddUI(...).UseTheme(...)` et pontée du SSR au client.
 
-**Basculer clair/sombre à l'exécution est un SERVICE** : `IThemeController` (`Mode` + `Apply`) se prend par constructeur comme toute capacité, et le composant n'apprend jamais quelle cible a répondu. L'exécuteur natif repeint la fenêtre contre l'autre palette, le navigateur inverse une seule déclaration `color-scheme` (toute la palette web est écrite en paires `light-dark()`, donc l'échange ne coûte aucun rendu). `ITextClipboard` est offert de la même façon pour le bouton Copier d'une page. Deux implémentations sont livrées : **PhotonTheme** (celle par défaut) et **MaterialTheme** (du vrai Material 3 : ligne de base `MaterialTheme.Instance` ou couleur dynamique `FromSeed(color)` via un portage CAM16/HCT validé contre les valeurs de Google). La forme est pilotée par le thème ; le même arbre de composants change de marque en une ligne.
+**Basculer clair/sombre à l'exécution est un SERVICE** : `IThemeController` se prend par constructeur comme toute capacité, et le composant n'apprend jamais quelle cible a répondu. L'exécuteur natif repeint la fenêtre contre l'autre palette, le navigateur inverse une seule déclaration `color-scheme` (toute la palette web est écrite en paires `light-dark()`, donc l'échange ne construit que ce qui [montre le mode](#un-composant-montre-le-mode)). `ITextClipboard` est offert de la même façon pour le bouton Copier d'une page. Deux implémentations sont livrées : **PhotonTheme** (celle par défaut) et **MaterialTheme** (du vrai Material 3 : ligne de base `MaterialTheme.Instance` ou couleur dynamique `FromSeed(color)` via un portage CAM16/HCT validé contre les valeurs de Google). La forme est pilotée par le thème ; le même arbre de composants change de marque en une ligne.
 
 ### Niveaux de contraste
 
@@ -137,6 +160,8 @@ Un jeton propre à l'app monte de la même façon, que son thème déclare une p
 Le web écrit un jeton doté d'une paire More avec ses deux paires, chacune derrière un interrupteur
 que la même requête bascule, donc un texte, une bordure ou une tuile teintés par lui peignent leurs
 couleurs More sur le web comme sur Photon.
+
+#### Un niveau intermédiaire
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="WithMedium" src="src/eQuantic.UI.Primitives" -->
 
@@ -231,7 +256,7 @@ membre par membre : ce qu'il nomme l'emporte, et ce qu'il laisse nul est celui d
 du défaut. C'est la première étape de l'ordre, pour une instance, là où `With` vaut pour un thème entier :
 
 ```csharp
-Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
+Button("Delete", Variant.Outline, style: new ButtonTheme { MinWidth = 120 })
 Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
 Dialog("Delete the report?", "It goes for good.", actions, style: new ModalTheme { DialogMaxWidth = 480 })
 ```
@@ -314,6 +339,148 @@ porte, `Sortable` (voir [Components](Components-fr)). MaterialTheme remplit Navi
 Badge et Calendar avec les spécifications de Material 3 : une barre de navigation de 80dp aux
 indicateurs de 64 sur 32, une barre d'application de 64dp, des éléments de liste de 56dp, un petit
 badge de 6dp et des jours de 40dp.
+
+### L'apparence entière d'une partie et les recettes d'un bouton
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record PartStyle" src="src/eQuantic.UI.Primitives" -->
+
+Un `PartStyle` déclare l'apparence entière d'une partie d'un composant en une seule valeur. Chaque membre est
+facultatif.
+
+| Membre | Ce qu'il déclare |
+|---|---|
+| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | la boîte de la partie, comme `BoxStyle`, chaque couleur étant un `ThemeColor` |
+| `Shape` | un échelon de l'échelle de formes du thème ; `CornerRadius` l'emporte |
+| `Role`, `Type`, `IconSize` | le style de texte et la taille d'icône de ce que la partie contient |
+| `Hover`, `Focus`, `Pressed`, `Disabled` | un `PartDiff` : ce que cet état change au remplissage, à l'encre, au contour, à l'élévation et à l'opacité |
+
+`PartStyle.Merge(under, over)` pose une apparence sur une autre membre par membre, chaque diff aussi. Une apparence
+qui nomme un `Role` sans `Type` écarte le `Type` du dessous, et une qui nomme un `Shape` sans `CornerRadius` écarte
+les coins du dessous. `ApplyTo(box, theme, variant, disabled)` pose une
+apparence sur un `BoxStyle` : ce que l'apparence déclare l'emporte, et ce qu'elle laisse nul reste celui de la boîte.
+Un composant à vous dessine une partie de la même façon :
+
+```csharp
+var card = new PartStyle
+{
+    Background = ColorRole.Surface,
+    BorderWidth = 1,
+    BorderColor = ColorRole.Border,
+    Shape = ShapeScale.Medium,
+    Hover = new PartDiff { BorderColor = ColorRole.BorderStrong },
+};
+
+return Box(card.ApplyTo(new BoxStyle { Padding = EdgeInsets.All(Space.S4) }, context.Theme), Text("Total"));
+```
+
+#### Une couleur qui nomme un rôle
+
+Un `ThemeColor` est une couleur à part entière (un `ColorToken`), un rôle du thème (`ColorRole`) ou aucune couleur :
+
+```csharp
+ThemeColor fill = ColorRole.Base;                                    // the fill of the variant being drawn
+ThemeColor outline = ColorRole.BorderStrong;                         // a role of the theme
+ThemeColor primary = ThemeColor.Of(ColorRole.Base, Variant.Primary); // a role of a variant it names
+ThemeColor tint = ColorRole.TextPrimary.WithOpacity(0.1f);           // a role at an opacity
+ThemeColor hovered = ColorRole.OnBase.WithOpacity(0.08f).Over(ColorRole.Base); // a layer over a fill
+ThemeColor brand = new ColorToken(Color.FromRgb(0x1B, 0x5E, 0x4B), Color.FromRgb(0x9C, 0xCB, 0xAB)); // a literal
+ThemeColor none = ThemeColor.None;                                   // no colour
+```
+
+`ColorRole` a un membre pour chaque couleur de `IAppTheme` et pour chaque membre des couleurs d'une variante (`Base`,
+`OnBase`, `Pressed`, `Subtle`, `OnSubtle`, `Hover`), sous le même nom. La couleur est lue dans le thème en vigueur là
+où le composant se construit, donc un thème qui recolore un rôle recolore toute apparence qui le nomme, y compris un
+`Theme` autour d'une partie d'écran. `ThemeColor.None` retire ce qu'une apparence du dessous déclare au repos ou désactivée,
+et `BorderColor = ThemeColor.None` efface le contour : sa largeur passe à 0. Dans le diff d'un `Hover`, d'un `Focus` ou
+d'un `Pressed`, `None` laisse l'apparence au repos.
+
+#### Les sortes d'un bouton sont des recettes
+
+`ButtonTheme` contient `Controls`, `MinWidth` et `Container`. `Container` est un `VariantStyles` : un `PartStyle` par
+`Variant`, et `All`, posé sous chacun. Un `Button` dessine la recette de sa variante et ne décide rien d'après la
+variante. `ButtonTheme.Default` déclare les dix sortes du SDK en rôles, et `PhotonTheme` le répond :
+
+| Variante | Au repos | Survol et appui |
+|---|---|---|
+| `Primary`, `Secondary`, `Destructive`, `Success`, `Warning`, `Info`, `Tertiary` | rempli avec `Base`, encre `OnBase` | `Hover`, `Pressed` |
+| `Outline` | sans remplissage, contour de 1dp en `BorderStrong` | `SurfaceSubtle` |
+| `Ghost` | sans remplissage | `SurfaceSubtle` |
+| `Link` | sans remplissage, 6dp de padding de chaque côté | aucun |
+
+Le slot d'un thème et le `style:` d'un bouton se posent sur `ButtonTheme.Default`, membre par membre. Un thème qui ne
+répond pas au slot `Button` dessine ces recettes avec ses propres couleurs. L'échelle des contrôles donne la hauteur,
+le padding, l'écart, la taille d'icône et le rayon, et une recette qui déclare un padding, une taille d'icône ou une forme l'emporte sur ceux de l'échelle. Le libellé est composé
+avec le `Type` de la recette à la taille de l'échelle. Une recette qui déclare un `Role` sans `Type` prend la graisse et l'interlettrage du rôle et la taille de l'échelle.
+
+Une couche plus proche l'emporte sur une plus lointaine, son `All` compris. L'ordre est le `style:` du bouton (le
+membre de la variante, puis son `All`), puis le slot du thème (le membre de la variante, puis `All`), puis
+`ButtonTheme.Default` (le membre de la variante, puis `All`). Ainsi, `style: new ButtonTheme { Container = new() { All = new() { Background = brand } } }`
+recolore un bouton rempli, et un thème posé avec `With(button: …)` sur `MaterialTheme` qui déclare `All` l'emporte sur
+les recettes de Material. Dans une même table, le membre propre à la variante l'emporte sur le `All` de cette table :
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new ButtonTheme
+{
+    Container = new()
+    {
+        All = new() { Type = TypeStyle.OfSize(13, FontWeight.Bold, 0.1f) },
+        Outline = new() { BorderWidth = 2 },
+        Ghost = new() { Background = ColorRole.SurfaceSubtle },
+    },
+})));
+```
+
+Une recette qui déclare `Disabled` dessine ce diff tant que le bouton est désactivé ou en chargement. Une recette qui
+n'en déclare aucun dessine son remplissage, son encre et son contour avec le `DisabledOpacity` du thème. Un bouton
+désactivé n'a ni apparence de survol, ni de focus, ni d'appui.
+
+#### Une sorte à vous
+
+`VariantStyles.Every(look)` met une apparence dans toutes les variantes, donc un bouton qui la reçoit comme `style:`
+dessine cette sorte quelle que soit la variante qu'il nomme. Un membre que l'apparence laisse nul garde ce que la
+sorte du dessous déclare, donc une sorte entière déclare tout membre qu'elle ne doit pas hériter :
+
+```csharp
+var tinted = new ButtonTheme
+{
+    Container = VariantStyles.Every(new PartStyle
+    {
+        Background = ColorRole.Subtle,
+        Foreground = ColorRole.OnSubtle,
+        Padding = EdgeInsets.Symmetric(Space.S4, 0),
+        BorderWidth = 0,
+        Hover = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.08f).Over(ColorRole.Subtle) },
+        Pressed = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.1f).Over(ColorRole.Subtle) },
+    }),
+};
+
+return Button("Save", style: tinted);
+```
+
+#### Les boutons de Material
+
+`MaterialTheme` (paquet `eQuantic.UI.Material`) déclare ses boutons comme des recettes, à partir des fichiers de
+tokens de Compose Material 3 à la version 41.1.19 :
+
+| Variante | Bouton de Material | Apparence |
+|---|---|---|
+| `Primary` | rempli | primary et on-primary ; monte à l'élévation 1 au survol |
+| `Secondary` | rempli tonal | secondary container et on-secondary-container |
+| `Outline` | à contour | contour de 1dp en outline-variant, libellé en on-surface-variant |
+| `Ghost`, `Link` | texte | libellé en primary, 12dp de padding de chaque côté |
+| `Destructive`, `Tertiary`, `Success`, `Warning`, `Info` | rempli, aux couleurs de la variante | Material ne nomme pas un tel bouton : c'est le choix du paquet |
+
+Un survol, un focus et un appui posent la couleur du libellé sur le conteneur à 0.08, 0.1 et 0.1. Un bouton rempli ou
+tonal désactivé a un conteneur en on-surface à 0.1 et un libellé en on-surface-variant à 0.38. Un bouton n'est jamais
+plus étroit que 58dp. Le bouton surélevé n'est pas une variante : c'est un style que vous donnez à un bouton, dans
+l'espace de noms `eQuantic.UI.Material` :
+
+```csharp
+Button("Save", style: MaterialButtons.Elevated)
+```
+
+Le code de Compose lui-même s'écarte de ses fichiers de tokens sur trois valeurs désactivées. Le
+[README du paquet](https://github.com/eQuantic/equantic-ui/blob/main/src/eQuantic.UI.Material/README.md) les énumère ; le paquet dessine les valeurs des fichiers de tokens.
 
 ### Espacement
 

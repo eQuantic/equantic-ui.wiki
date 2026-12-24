@@ -85,6 +85,8 @@ options.ScanAssembly(typeof(Program).Assembly)
 
 ### WithSsr
 
+*Seit **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
+
 Schaltet das Rendern auf der Serverseite global ein oder aus. Die Vorgabe ist `true`.
 
 ```csharp
@@ -92,12 +94,12 @@ options.WithSsr();           // Einschalten (Vorgabe)
 options.WithSsr(false);      // Ausschalten
 ```
 
-*Seit **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
-
 ### UseInitialThemeMode
 
-Der helle oder dunkle Modus, in dem der **Server** rendert, und das ist, was der Browser malt, bevor
-irgendein JavaScript läuft. `Light`, sofern nicht gesetzt.
+*Seit **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
+
+Der helle oder dunkle Modus, in dem eine Seite ausgeliefert wird, und das ist, was der Browser malt,
+bevor irgendein JavaScript läuft. Ohne ihn zu setzen, folgt die Seite dem System der Person.
 
 ```csharp
 options.UseInitialThemeMode(ThemeMode.Dark);
@@ -111,10 +113,37 @@ sondern **es dem Server sagen**. Sich in `localStorage` zu erinnern funktioniert
 Server sieht kein Wort davon, also käme die Seite im Vorgabemodus an und würde bei der Hydration
 korrigiert, und das ist das Aufblitzen, das dies entfernt.
 
-Ein nicht erkannter Cookie-Wert wird ignoriert statt geglaubt: er ist vom Nutzer gelieferter Text, und
-diese Frage hat genau zwei Antworten.
+Ein nicht erkannter Cookie-Wert wird ignoriert statt geglaubt: er ist vom Nutzer gelieferter Text.
 
-*Seit **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
+### Ein Modus je Anfrage
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+
+Eine App, die den Modus an einem eigenen Ort hält, im Profil der angemeldeten Person oder in einem
+Header, beantwortet ihn je Anfrage, und null folgt dem System:
+
+```csharp
+options.UseInitialThemeMode(http => http.User.FindFirst("theme")?.Value switch
+{
+    "dark" => ThemeMode.Dark,
+    "light" => ThemeMode.Light,
+    _ => null,
+});
+```
+
+Die Farben der Seite und ihre Komponenten lesen diese eine Antwort: Eine Komponente, die
+[den Modus zeigt](DesignSystem-de#eine-komponente-zeigt-den-modus), liest sie als `context.AppMode`.
+
+Ein Besucher, der den Modus an sein System zurückgibt (`Apply(null)`), wird im Cookie als `system` gemerkt, und das
+gewinnt gegen diese Antwort, wie es ein gewählter Modus tut.
+
+**Einen Modus auf dem Server anzuwenden tut nichts.** Eine Komponente, die einen Umschalter anbietet,
+nimmt `IThemeController` über ihren Konstruktor und bekommt auch auf dem Server einen, wo `Apply`
+wirkungslos ist: Es gibt keine Seite auf einem Bildschirm, die umzuschalten wäre, und der Controller ist
+ein **Singleton**, also ginge ein darin gehaltener Modus an den nächsten Besucher. Der Modus einer Anfrage
+hat eine einzige Quelle, das Cookie des Besuchers und danach `UseInitialThemeMode`, und eine Komponente
+liest ihn aus ihrem Kontext. Im Browser setzt der Controller das `color-scheme` der Seite, schreibt das
+Cookie, und der Umschalter wird neu gebaut, wo immer er steht.
 
 ### Das Theme-Cookie ist konfigurierbar, auch aus
 
@@ -141,26 +170,6 @@ sie nur nicht, also beginnt jeder Besuch bei `UseInitialThemeMode` oder beim Bet
 Beachte die Grenze: dies ist ein Schalter zur **Build-Zeit**. Eine App, die in dem Moment zu speichern
 beginnen will, in dem ein Besucher ein Banner annimmt, braucht ihre eigene Hand am Schreiben: das
 Framework bietet noch keinen Einwilligungs-Haken zur Laufzeit.
-
-Dies existiert, damit nichts raten muss. Eine Komponente, die eine Theme-Umschaltung anbietet, löst
-`IThemeController` auf; im Browser ist das der Controller, der `data-theme` stempelt, aber während des
-SSR gibt es keinen Browser, und eine Komponente, die nichts auflöst, müsste einen Modus annehmen, eine
-Annahme, die über das Markup entscheidet, das der Leser zuerst sieht, also bedeutet falsch zu raten,
-dass die erste Malung das falsche Theme ist und die Hydration es vor ihm korrigiert.
-
-> **Was die Umschaltung LIEST, zählt so viel wie das, was sie schreibt.** Eine Umschaltung fragt den
-> Controller nach dem aktuellen Modus und wendet den anderen an, also wendet ein Controller, der den
-> falschen Modus meldet, den Modus an, in dem die Seite schon ist: der erste Klick tut nichts und der
-> Besucher klickt zweimal. Der Controller des Browsers liest daher in dieser Reihenfolge: seinen
-> eigenen Inline-Stil (eine lebende Wahl), dann das **berechnete** `color-scheme` (so kommt ein vom
-> Server deklarierter Modus an, als Stylesheet-Regel, die nie in `element.style` erscheint), dann das
-> Betriebssystem. *Seit **0.2.0-preview.12***
-
-Einen Modus auf dem Server anzuwenden ist absichtlich wirkungslos, und der Modus wird **je Anfrage**
-gelesen statt festgehalten: der Controller ist ein **Singleton**, also würde ein festgehaltener Wert
-die Wahl eines Besuchers der ersten Malung des nächsten übergeben.
-Eine App, die Gedächtnis je Anfrage will (ein Cookie, einen Header), registriert ihren eigenen
-`IThemeController`, und dieser ist mit `TryAdd` registriert, also gewinnt deiner.
 
 Einzelne Seiten können sich herausnehmen:
 
@@ -347,6 +356,8 @@ Antwort eines angemeldeten Besuchers. Sie liest die Anfrage, nie ihr Schema, als
 | `AddStyles(string)` | Eigenes CSS der App, nach dem Stylesheet des Themes (Notausgang) |
 | `AddHeadTag(HtmlTag)` | Ein Head-Element, als Daten |
 
+### Was der `<head>` enthält
+
 *Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="AddStyles(string css)" src="src/eQuantic.UI.Server" -->
 
 Der `<head>` einer Seite enthält, in dieser Reihenfolge:
@@ -370,6 +381,13 @@ nichts. Deshalb ist ein Head-Tag ein `HtmlTag` und nie Markup: Die Shell rendert
 und stempelt es, wenn es ein Script oder ein Style ist. Ohne Richtlinie liest niemand eine Nonce, und
 es wird keine geschrieben.
 
+`AddStyles` ist der Notausgang für das, was ein Theme noch nicht sagen kann. Jeder Aufruf hängt an, und
+das CSS kommt nach dem des SDK. Eine Regel der App gewinnt also jeden Gleichstand und kann die des SDK
+nie aus Versehen wegwischen. Nichts ersetzt den Block des SDK: die Regeln des Dokuments gehören dem
+Theme, für eine App bleibt also nichts zu ersetzen.
+
+### Die Daten eines Themes sind eine eigene Datei
+
 *Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
 Die Daten eines Themes, das die Runtime nicht schon mitbringt, werden nicht in jedes Dokument
@@ -382,6 +400,8 @@ einem Besucher und geht nur für eine Anfrage komprimiert hinaus, die keine Anme
 atomaren Klassen, ihr Zustand und ihre Texte), und das Stylesheet der Shell. Ein verlinktes
 Stylesheet würde das erste Zeichnen aufhalten, bis es ankommt, einen Roundtrip nach dem des
 Dokuments, also trägt jede Seite es und zeichnet, ohne auf etwas zu warten.
+
+### Das Stylesheet als Link, nach der ersten Seite
 
 *Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
 
@@ -405,20 +425,6 @@ Browsers beantwortet sie. Was das bringt und was es kostet:
   Stylesheet;
 - das Dokument variiert mit diesem Cookie, also muss ein CDN, das Dokumente zwischenspeichert, sie
   danach variieren.
-
-`AddStyles`, in der Reihenfolge, in der es hinzugefügt wurde.
-4. **Die Head-Tags der App.**
-
-Jedes `<script>` und jedes `<style>`, das die Shell schreibt, im Head und unter der Seite, trägt die
-Nonce der Anfrage: 128 zufällige Bits, einmal pro Anfrage erzeugt, damit eine
-Content-Security-Policy die Elemente des SDK selbst zulässt und sonst nichts. Deshalb ist ein
-Head-Tag ein `HtmlTag` und nie Markup: Die Shell rendert es für jede Anfrage und stempelt es, wenn es
-ein Script oder ein Style ist.
-
-`AddStyles` ist der Notausgang für das, was ein Theme noch nicht sagen kann. Jeder Aufruf hängt an, und
-das CSS kommt nach dem des SDK. Eine Regel der App gewinnt also jeden Gleichstand und kann die des SDK
-nie aus Versehen wegwischen. Nichts ersetzt den Block des SDK: die Regeln des Dokuments gehören dem
-Theme, für eine App bleibt also nichts zu ersetzen.
 
 ## MapPage: eine Route, neben jedem anderen Endpunkt deklariert
 
@@ -444,6 +450,8 @@ ohne sichtbaren Grund neu.
 
 Ein Typ, der keine Komponente ist, wirft beim Start und benennt sich selbst, statt bei der ersten
 Anfrage an eine Route, die niemand bedienen kann.
+
+### Zwei Seiten mit einem Namen
 
 *Seit **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="Task<ServerRenderResult> RenderPageAsync(Type pageType" src="src/eQuantic.UI.Server" -->
 
@@ -632,6 +640,8 @@ erraten:
 
 ### UseServerEvents
 
+*Seit **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="UseServerEvents" src="src/eQuantic.UI.Server" -->
+
 Lässt eine Komponente hören, was der Server auf ein typisiertes Topic veröffentlicht, über eine
 Verbindung je Seite, und sagt, wer welches Topic hören darf. `MapUI()` bildet die Endpunkte ab. Siehe
 [Server-Ereignisse](ServerEvents-de).
@@ -644,8 +654,6 @@ builder.Services.AddUI(options =>
         .Topic("room:{roomId}", rule => rule.RequireAuthorization("RoomMember")));
 });
 ```
-
-*Seit **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="UseServerEvents" src="src/eQuantic.UI.Server" -->
 
 ### UseChartJs / UseApexCharts
 
@@ -764,6 +772,8 @@ auf die umgebende Anweisung abbildet).
 
 ## Rendern auf der Serverseite (SSR)
 
+*Seit **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IServerPrefetch" -->
+
 Wenn SSR eingeschaltet ist, tut das Framework Folgendes:
 
 1. Findet die zur Route passende `[Page]`-Komponente
@@ -773,8 +783,6 @@ Wenn SSR eingeschaltet ist, tut das Framework Folgendes:
 5. Rendert den Komponentenbaum zu HTML
 6. Serialisiert den Zustand für die Hydration auf der Clientseite
 7. Liefert die vollständige HTML-Seite
-
-*Seit **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IServerPrefetch" -->
 
 ### Serverdaten beim ersten Rendern (`IServerPrefetch`)
 
@@ -831,6 +839,51 @@ Drei Dinge entscheiden, ob das funktioniert:
 
 Native Hosts rendern lokal und laden nichts vor: eine Photon-Shell lädt dieselben Daten, bevor sie den
 Baum konstruiert, als ausdrücklichen Aufruf.
+
+#### Eine Liste, die die Seite ändert
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takeServerData" src="src/eQuantic.UI.Runtime" -->
+
+Was der Server geladen hat, bleibt bei der Komponente, für die es geladen wurde. Wenn die Seite
+Komponenten, die ihre eigenen Daten laden, hinzufügt, entfernt oder umordnet, gib jeder einen `Key`:
+
+```csharp
+public sealed class StockRow(string item) : StatelessComponent, IServerPrefetch
+{
+    private int _inStock;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _inStock = await services.GetRequiredService<IStock>().CountAsync(item, cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Text($"{item}: {_inStock} in stock");
+}
+
+public sealed class StockList : StatefulComponent
+{
+    private List<string> _items = ["Bolts", "Nuts", "Washers"];
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children: [
+            Button("Remove the first", onPressed: () => SetState(() => _items = [.. _items.Skip(1)])),
+            .. _items.Select(item => StockRow(item, key: item)),
+        ]);
+}
+```
+
+- **Ein Key nimmt die Daten mit seiner Komponente mit.** Kehre die Liste um, und jede Zeile behält ihre
+  eigene Zahl. Entferne die erste Zeile, und ihre Zahl geht mit ihr.
+- **Ohne Key wird eine Stateless-Komponente an ihren Argumenten erkannt.** Die Zeilen oben zeigten
+  weiterhin ihre eigenen Zahlen, aber eine Zeile, die der Server nie gesehen hat, zeigte die Zahl, die ihr
+  Platz hielt. Eine Stateful-Komponente bleibt mit dem, was sie geladen hat, an ihrem Platz, wie ein
+  `State` in Flutter.
+- **Ein Argument gehört immer dem Elternteil.** Übergibt die Seite einer Komponente einen neuen Wert,
+  zeigt sie ihn und behält den Rest dessen, was sie geladen hat.
+- **Eine Komponente mit einem Key, den der Server nie gesehen hat, zeigt ihre Standardwerte**, weil der Browser
+  ihren Prefetch nicht ausführen kann. Lade ihre Daten mit einer Server Action und übergib sie als
+  Argument.
+- **Eine Komponente, die geht und zurückkommt**, mit demselben Key und denselben Argumenten, zeigt, was
+  der Server für sie geladen hat.
 
 #### Was hinübergeht, und unter welchem Namen
 
@@ -1090,6 +1143,8 @@ der Baum ist in beiden Fällen derselbe.
 
 ### SEO und Metadaten
 
+*Seit **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IHandleMetadata" -->
+
 Komponenten implementieren `IHandleMetadata` für dynamisches SEO:
 
 ```csharp
@@ -1120,8 +1175,6 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `Robots(bool, bool)`        | Direktiven für Index und Folgen |
 | `OpenGraph(string, string)` | OG-Eigenschaft          |
 | `Twitter(string, string)`   | Eigenschaft der Twitter-Karte |
-
-*Seit **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IHandleMetadata" -->
 
 #### App-weite Vorgaben, und eine Seite, die sie überschreibt
 

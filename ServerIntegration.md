@@ -85,6 +85,8 @@ options.ScanAssembly(typeof(Program).Assembly)
 
 ### WithSsr
 
+*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
+
 Enables or disables Server-Side Rendering globally. Default is `true`.
 
 ```csharp
@@ -92,12 +94,12 @@ options.WithSsr();           // Enable (default)
 options.WithSsr(false);      // Disable
 ```
 
-*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
-
 ### UseInitialThemeMode
 
-The light/dark mode the **server** renders in, which is what the browser paints before any
-JavaScript runs. `Light` unless set.
+*Since **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
+
+The light/dark mode a page is served in, which is what the browser paints before any JavaScript
+runs. Unset, the page follows the person's system.
 
 ```csharp
 options.UseInitialThemeMode(ThemeMode.Dark);
@@ -111,10 +113,36 @@ server**. Remembering in `localStorage` works perfectly and the server cannot se
 the page would arrive in the default mode and be corrected at hydration, which is the flash this
 removes.
 
-An unrecognised cookie value is ignored rather than trusted: it is user-supplied text, and this
-question has exactly two answers.
+An unrecognised cookie value is ignored rather than trusted: it is user-supplied text.
 
-*Since **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
+### A mode for each request
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+
+An app that keeps the mode somewhere of its own, a signed-in person's profile or a header, answers it
+for each request, and null follows the system:
+
+```csharp
+options.UseInitialThemeMode(http => http.User.FindFirst("theme")?.Value switch
+{
+    "dark" => ThemeMode.Dark,
+    "light" => ThemeMode.Light,
+    _ => null,
+});
+```
+
+The page's colours and its components read this one answer: a component that
+[shows the mode](DesignSystem#a-component-shows-the-mode) reads it as `context.AppMode`.
+
+A visitor who hands the mode back to their system (`Apply(null)`) is remembered in the cookie as `system`, and
+that outranks this answer as a chosen mode does.
+
+**Applying a mode on the server does nothing.** A component that offers a switch takes `IThemeController`
+through its constructor and gets one on the server too, where `Apply` is inert: there is no page on
+screen to switch, and the controller is a **singleton**, so a mode kept in it would be handed to the
+next visitor. The mode of a request has one source, the visitor's cookie and then
+`UseInitialThemeMode`, and a component reads it from its context. In the browser the controller sets
+the page's `color-scheme`, writes the cookie, and the switch is built again wherever it stands.
 
 ### The theme cookie is configurable, including off
 
@@ -140,25 +168,6 @@ starts from `UseInitialThemeMode` or the OS.
 Note the fence: this is a **build-time** switch. An app that wants to start persisting the moment a
 visitor accepts a banner needs its own hand on the writing: the framework does not yet expose a
 runtime consent hook.
-
-This exists so nothing has to guess. A component offering a theme toggle resolves `IThemeController`;
-in the browser that is the controller which stamps `data-theme`, but during SSR there is no browser,
-and a component that resolved nothing would have to assume a mode, an assumption that decides the markup
-the reader sees first, so guessing wrong means the first paint is the wrong theme and hydration
-corrects it in front of them.
-
-> **What the toggle reads matters as much as what it writes.** A toggle asks the controller for the
-> current mode and applies the other one, so a controller that reports the wrong mode applies the
-> mode the page is already in: the first click does nothing and the visitor clicks twice. The
-> browser's controller therefore reads, in order: its own inline style (a live choice), then the
-> **computed** `color-scheme` (which is how a server-declared mode arrives, as a stylesheet rule
-> that never appears in `element.style`), then the OS. *Since **0.2.0-preview.12***
-
-Applying a mode on the server is deliberately inert, and the mode is read **per request** rather
-than captured: the controller is a **singleton**, so a captured value would hand one visitor's
-choice to the next visitor's first paint.
-An app that wants per-request memory (a cookie, a header) registers its own `IThemeController`, and
-this one is registered with `TryAdd`, so yours wins.
 
 Individual pages can opt-out:
 
@@ -337,6 +346,8 @@ request, never its scheme, so it is the same behind a proxy that ends TLS.
 | `AddStyles(string)`    | CSS of the app's own, after the theme's stylesheet (escape hatch) |
 | `AddHeadTag(HtmlTag)`  | A head element, as data                                        |
 
+### What the `<head>` holds
+
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="AddStyles(string css)" src="src/eQuantic.UI.Server" -->
 
 A page's `<head>` holds, in this order:
@@ -358,6 +369,13 @@ per request, so the policy can admit the SDK's own elements and nothing else. Th
 is an `HtmlTag` and never markup: the shell renders it for each request, and stamps it when it is a
 script or a style. With no policy, nothing reads a nonce, and none is written.
 
+`AddStyles` is the escape hatch for what a theme cannot say yet. Each call appends, and the CSS comes
+after the SDK's, so an app's rule wins every tie and can never wipe the SDK's by accident. Nothing
+replaces the SDK's own block: the document's rules are the theme's, so there is nothing left for an
+app to replace.
+
+### The data of a theme is a file of its own
+
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
 The data of a theme the runtime does not already carry is not written into each document. It is a
@@ -369,6 +387,8 @@ itself answers one visitor, and leaves compressed only for a request that carrie
 markup, its atomic classes, its state and its strings) and the shell's stylesheet. A linked sheet
 would hold the first paint until it arrived, a round trip after the document's own, so every page
 carries it and paints without waiting for anything.
+
+### The stylesheet as a link, after the first page
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
 
@@ -388,11 +408,6 @@ and what it costs:
   may have to declare in its privacy notice. Under a cookie consent policy (`UseCookiePolicy`) that
   has not been given, nothing is written and every page carries the sheet;
 - the document varies by that cookie, so a CDN that caches documents has to vary them by it.
-
-`AddStyles` is the escape hatch for what a theme cannot say yet. Each call appends, and the CSS comes
-after the SDK's, so an app's rule wins every tie and can never wipe the SDK's by accident. Nothing
-replaces the SDK's own block: the document's rules are the theme's, so there is nothing left for an
-app to replace.
 
 ## MapPage: a route declared beside every other endpoint
 
@@ -416,6 +431,8 @@ it reloads the whole document for no visible reason.
 
 A type that is not a component throws at startup naming itself, rather than on the first request to
 a route nobody can serve.
+
+### Two pages with one name
 
 *Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="Task<ServerRenderResult> RenderPageAsync(Type pageType" src="src/eQuantic.UI.Server" -->
 
@@ -597,6 +614,8 @@ guessing at:
 
 ### UseServerEvents
 
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="UseServerEvents" src="src/eQuantic.UI.Server" -->
+
 Lets a component hear what the server publishes to a typed topic, over one connection per page, and
 says who may hear each topic. `MapUI()` maps the endpoints. See [Server events](ServerEvents).
 
@@ -608,8 +627,6 @@ builder.Services.AddUI(options =>
         .Topic("room:{roomId}", rule => rule.RequireAuthorization("RoomMember")));
 });
 ```
-
-*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="UseServerEvents" src="src/eQuantic.UI.Server" -->
 
 ### UseChartJs / UseApexCharts
 
@@ -715,6 +732,8 @@ block included (see [Debug](Debug) for what still maps to the statement around i
 
 ## Server-Side Rendering (SSR)
 
+*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IServerPrefetch" -->
+
 When SSR is enabled, the framework:
 
 1. Finds the matching `[Page]` component for the route
@@ -724,8 +743,6 @@ When SSR is enabled, the framework:
 5. Renders the component tree to HTML
 6. Serializes state for client-side hydration
 7. Serves the complete HTML page
-
-*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IServerPrefetch" -->
 
 ### Server data on the first render (`IServerPrefetch`)
 
@@ -776,6 +793,49 @@ Three things decide whether this works:
 
 Native hosts render locally and prefetch nothing: a Photon shell loads the same data before
 constructing the tree, as an explicit call.
+
+#### A list the page changes
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takeServerData" src="src/eQuantic.UI.Runtime" -->
+
+What the server loaded stays with the component it was loaded for. When the page adds, removes or
+reorders components that load their own data, give each one a `Key`:
+
+```csharp
+public sealed class StockRow(string item) : StatelessComponent, IServerPrefetch
+{
+    private int _inStock;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _inStock = await services.GetRequiredService<IStock>().CountAsync(item, cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Text($"{item}: {_inStock} in stock");
+}
+
+public sealed class StockList : StatefulComponent
+{
+    private List<string> _items = ["Bolts", "Nuts", "Washers"];
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children: [
+            Button("Remove the first", onPressed: () => SetState(() => _items = [.. _items.Skip(1)])),
+            .. _items.Select(item => StockRow(item, key: item)),
+        ]);
+}
+```
+
+- **A key moves the data with its component.** Reverse the list and each row keeps its own count.
+  Remove the first row and its count goes with it.
+- **Without a key, a stateless component is known by its arguments.** The rows above would still show
+  their own counts, but a row the server never saw would show the count its place held. A stateful
+  component stays in its place with what it loaded, as a Flutter `State` does.
+- **An argument is always the parent's.** When the page hands a component a new value, the component
+  shows it, and keeps the rest of what it loaded.
+- **A component with a key the server never saw shows its defaults**, because the browser cannot run its
+  prefetch. Load its data with a Server Action and hand it in as an argument.
+- **A component that leaves and comes back** with the same key and arguments shows what the server
+  loaded for it.
 
 #### What crosses, and under which name
 
@@ -1027,6 +1087,8 @@ hosts have no status to answer with and ignore it; the tree is the same either w
 
 ### SEO & Metadata
 
+*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IHandleMetadata" -->
+
 Components implement `IHandleMetadata` for dynamic SEO:
 
 ```csharp
@@ -1057,8 +1119,6 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `Robots(bool, bool)`        | Index/follow directives |
 | `OpenGraph(string, string)` | OG property             |
 | `Twitter(string, string)`   | Twitter card property   |
-
-*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IHandleMetadata" -->
 
 #### App-wide defaults, and a page overriding them
 

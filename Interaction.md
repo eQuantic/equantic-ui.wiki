@@ -444,6 +444,10 @@ an account switcher. Put a title like that in a `Group` with a `Label`, and the 
 still stops after it. A text with a link in it names the heading with all its words, and the link stays a stop after it.
 *Since 0.3.0-preview.3*.
 
+A `Group`, a `LiveRegion` or a set of radios inside a merge is part of the one stop: its `Label`, or the words of the
+`LabelPart` inside it, join the merged name in their place, and a reader does not land on it again. One that holds a control
+keeps its role around that control on the web. *Since 0.3.0-preview.3*.
+
 ### A part names or describes what it stands beside
 
 *Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->

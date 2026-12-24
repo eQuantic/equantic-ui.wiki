@@ -459,6 +459,10 @@ con los controles como paradas después de él. Un texto con un enlace dentro no
 y el enlace sigue siendo una parada después de él.
 *Desde 0.3.0-preview.3*.
 
+Un `Group`, una `LiveRegion` o un conjunto de opciones dentro de un merge forma parte de la parada única: su `Label`, o las
+palabras del `LabelPart` que contiene, entran en el nombre del merge en su lugar, y el lector no se detiene en él otra vez.
+Uno que contiene un control conserva su rol alrededor de ese control en la web. *Desde 0.3.0-preview.3*.
+
 ### Una parte nombra o describe lo que tiene al lado
 
 *Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->

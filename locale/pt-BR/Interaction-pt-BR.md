@@ -449,6 +449,10 @@ como paradas depois dele. Um texto com um link dentro nomeia o título com todas
 parada depois dele.
 *Desde 0.3.0-preview.3*.
 
+Um `Group`, uma `LiveRegion` ou um conjunto de opções dentro de um merge faz parte da parada única: o seu `Label`, ou as
+palavras do `LabelPart` dentro dele, entram no nome do merge no lugar em que estão, e o leitor não para nele outra vez. Um
+que contém um controle mantém o seu papel em volta desse controle na web. *Desde 0.3.0-preview.3*.
+
 ### Uma parte nomeia ou descreve o que está ao seu lado
 
 *Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->

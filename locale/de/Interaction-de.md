@@ -475,6 +475,10 @@ dann ist das Label die Überschrift, und die Bedienelemente bleiben eigene Halte
 benennt die Überschrift mit all seinen Wörtern, und der Link bleibt ein eigener Halt danach.
 *Seit 0.3.0-preview.3*.
 
+Eine `Group`, eine `LiveRegion` oder eine Optionsgruppe in einem Merge gehört zu dem einen Halt: ihr `Label` oder die Wörter
+des `LabelPart` darin gehen an ihrer Stelle in den Namen des Merges ein, und der Reader hält dort kein zweites Mal. Eine, die
+ein Bedienelement enthält, behält im Web ihre Rolle um dieses Bedienelement. *Seit 0.3.0-preview.3*.
+
 ### Ein Teil benennt oder beschreibt, was neben ihm steht
 
 *Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->

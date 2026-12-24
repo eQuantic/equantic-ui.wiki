@@ -469,6 +469,10 @@ titre, les contrôles restant des arrêts après lui. Un texte qui contient un l
 lien reste un arrêt après lui.
 *Depuis 0.3.0-preview.3*.
 
+Un `Group`, une `LiveRegion` ou un ensemble d'options à l'intérieur d'un merge fait partie de l'arrêt unique : son `Label`,
+ou les mots du `LabelPart` qu'il contient, entrent dans le nom du merge à leur place, et le lecteur ne s'y arrête pas une
+seconde fois. Celui qui contient un contrôle garde son rôle autour de ce contrôle sur le web. *Depuis 0.3.0-preview.3*.
+
 ### Une partie nomme ou décrit ce qui est à côté d'elle
 
 *Depuis **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->

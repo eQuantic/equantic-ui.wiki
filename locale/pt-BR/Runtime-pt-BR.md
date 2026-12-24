@@ -125,6 +125,12 @@ volta de uma camada quando o Tab ou o foco chega, pelas mesmas condições de me
 camada mais acima cujos braços estão todos na tela fica com o teclado. Uma gaveta deixada aberta no braço compacto
 deixa o teclado com a página quando a janela alarga, e o toma de volta quando o braço dela volta a aparecer.
 
+### O gerenciador de foco move o foco de uma camada
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takeEarlyOpener" src="src/eQuantic.UI.Runtime" -->
+
+O controller acima e o `commitFocusTraps` dele saíram. Depois de cada escrita, o gerenciador de foco do navegador lê toda camada `data-eq-trap` do documento, com a informação de o braço dela estar ou não na tela, e o `FocusManager` transpilado, o mesmo que o Photon roda, diz qual controle toma o foco e qual o recebe de volta. O foco entra numa camada no frame seguinte à escrita, para que a tecla que abriu um diálogo não aperte o primeiro controle dele, e volta na própria escrita. Uma página que constrói um `Overlay` tem o módulo do gerenciador no grafo pré-carregado dela. Uma camada em marcação que o lowering não escreveu pede esse módulo quando abre, e segura o foco em si mesma até ele chegar.
+
 ## 💧 Hidratação (SSR)
 
 O runtime suporta o processo de "hidratação", em que ele assume o controle de HTML já renderizado pelo servidor (SSR). Em vez de destruir e recriar, o runtime apenas anexa os listeners de evento necessários aos elementos existentes, garantindo um carregamento inicial instantâneo.

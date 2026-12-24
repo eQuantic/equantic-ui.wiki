@@ -18,6 +18,9 @@ whether the upgrade was worth taking.
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
 - **A dialog of your own starts and ends where it should, with one word:** `Focus(autofocus: true)` around any control says where a layer starts, and the web and Photon give the focus back by the same rules, to the button now in the place of one the dialog deleted or disabled too ([A layer starts where `Focus` says](Interaction#a-layer-starts-where-focus-says)). (#1899)
+- **A list, a tree or a table's cell is one factory call:** `ListItem(name, address, leading: Avatar(name))`,
+  `ListView(count, 44, RowFor, overscan: 5)` and `TreeView(roots, width: SizeValue.Fixed(240))`, where a screen wrote an
+  initializer. (#2145)
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
@@ -25,6 +28,8 @@ whether the upgrade was worth taking.
   a `Pressable` whose `selected` is stated, where it was always null, and `PhotonTester.Semantics` lists what Photon
   announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)). (#2624)
 - **A Photon frame costs what it paints:** each draw shades only the pixels its command can reach, where it shaded the whole surface, on Metal and on Vulkan alike. An app writes nothing for it. (#2608)
+- **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
+- **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -69,6 +74,28 @@ Focus(autofocus: true, child: Button("Rename", onPressed: rename))
 - **What an app sees change with no error:** on Photon a layer that closes while the focus is on a control outside it
   leaves the focus there, as the web already did. A dialog that opens as another closes, a wizard's next step, gives the
   focus back to what opened the first. A `Dialog` drawn in the flow (`InFlow`) takes no focus.
+
+### A list's, a tree's and a table cell's knobs are arguments
+
+```csharp
+ListItem(name, address, onPressed: Open, leading: Avatar(name), trailing: Badge(3), selected: isOpen)
+// was: new ListItem(name, address, onPressed: Open) { Leading = Avatar(name), Trailing = Badge(3), Selected = isOpen }
+ListView(count, 44, RowFor, height: SizeValue.Fill, overscan: 5)
+// was: new ListView(count, 44, RowFor) { Height = SizeValue.Fill, Overscan = 5 }
+ListDetail(list, detail, onBack: Back, placeholder: nothing, listWidth: 320)
+// was: new ListDetail(list, detail, Back) { Placeholder = nothing, ListWidth = 320 }
+TreeView(roots, openKey, Open, loadChildren: Load, label: "Files", width: SizeValue.Fixed(240))
+// was: new TreeView(roots, openKey, Open) { LoadChildren = Load, Label = "Files", Width = SizeValue.Fixed(240) }
+```
+
+`ListItem`'s six knobs (`Leading`, `Trailing`, `LeadingWidth`, `SubtitleLines`, `Selected` and `Disabled`), `ListView`'s
+`Width`, `Height` and `Overscan`, `ListDetail`'s `Placeholder`, `ListWidth` and `TwoPaneFrom`, `Navigable`'s `Label`,
+`Role`, `HasHeaderRow`, `ActiveCell` and `OnTextSearch`, `TableViewCell`'s `Rows`, `Columns`, `Role`, `Selected`,
+`Current` and `Glide`, and everything `TreeView` took after its style are read-only. Each constructor takes them as
+optional parameters after the ones it had, and its factory mirrors them, so a positional call compiles unchanged. The
+properties that were already constructor parameters, `ListItem.OnPressed` or `Navigable.Rows`, are read-only too. An
+initializer that set one no longer compiles, with CS0200 for five of them and CS0272 for `TreeView`, whose setters stay
+private: pass it by name instead. (#2145)
 
 ### Four capabilities wait for their APIs
 
@@ -124,6 +151,63 @@ public void Draw(in DrawUniforms uniforms, in RhiScissor scissor)
     SetScissor(scissor.X, scissor.Y, scissor.Width, scissor.Height);   // the API's own scissor, in pixels of the target
     DrawFullscreenTriangle(in uniforms);
 }
+```
+
+### `ButtonTheme` states each kind as a recipe
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="VariantStyles? Container" src="src/eQuantic.UI.Primitives" -->
+
+`LabelWeight`, `LabelTracking`, `OutlineWidth`, `OutlineColor`, `QuietFill` and `LinkPaddingX` are gone, so code that
+sets one meets CS0117. Each is a member of a part look in `Container`, and several go in one `Container`:
+
+```csharp
+// OutlineWidth = 2
+Container = new() { Outline = new() { BorderWidth = 2 } }
+
+// OutlineColor = color
+Container = new() { Outline = new() { BorderColor = color } }
+
+// QuietFill = color
+Container = new()
+{
+    Outline = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
+    Ghost = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
+}
+
+// LinkPaddingX = 12
+Container = new() { Link = new() { Padding = EdgeInsets.Symmetric(12, 0) } }
+
+// LabelWeight = weight, LabelTracking = tracking (the label's size is the ladder's)
+Container = new() { All = new() { Type = TypeStyle.OfSize(13, weight, tracking) } }
+```
+
+An app that set none of the six writes nothing. Under `PhotonTheme`, or a theme of its own that answers no `Button`
+slot, its buttons look as they did.
+
+An app on `MaterialTheme` sees these changes on screen:
+
+- A `Secondary` button is the filled tonal one.
+- A hover, a focus and a press are a layer of the label's colour over the button. A filled or tonal button also rises
+  to elevation 1 on hover.
+- An `Outline` button's label is on-surface-variant and its outline is outline-variant.
+- A `Ghost` button is Material's text button: a primary label and 12dp of padding at each side.
+- A `Link` button gains the state layer on hover, focus and press.
+- A disabled filled or tonal button has a container of on-surface at 0.1 and a label of on-surface-variant at 0.38. A
+  disabled outlined or text button dims its label and draws no container, and an outlined one keeps its outline.
+- A button is never narrower than 58dp, where it was 64.
+
+See [A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes).
+
+### `GradientSink.Add` answers the id a gradient is declared under
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public string Add(VectorPaint paint)" src="src/eQuantic.UI.Web" -->
+
+For a realizer of the app's own. `GradientSink.Add` takes the paint and answers the id, where it took an id the caller
+had made. `WebRealizer.GradientId` is no longer public: the page's sink owns the ids, so an id always names one
+gradient. (#1947)
+
+```csharp
+var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
 
 ---

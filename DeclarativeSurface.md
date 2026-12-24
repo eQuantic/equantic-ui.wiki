@@ -265,9 +265,9 @@ public static class Orders
 ```
 
 A component with a `required` member gets no factory, in a web app or a Photon one: the factory takes the constructor's
-parameters, and this member is the caller's to set, in the initializer. The build used to write one anyway, and the app
-stopped at CS9035 in a generated file. Make the member a constructor parameter to have the factory, or mark a constructor
-that sets it `[SetsRequiredMembers]`.
+parameters, and this member is the caller's to set, in the initializer. Make the member a constructor parameter to have
+the factory, or have [the constructor the factory mirrors](#which-constructor-is-mirrored) set it and say so with
+`[SetsRequiredMembers]`.
 
 ### Which constructor is mirrored
 

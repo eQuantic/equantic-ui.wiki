@@ -57,6 +57,13 @@ Nothing has to change: `new SettingRow(…)` still compiles, and can become `Set
 - **`<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`** leaves the factories out of a Photon app too. In a web app it
   used to drop the checks `EQ3106` to `EQ3108` with them, and now leaves those on, so an app that has it may meet an error
   that was always there.
+- **A web app whose components share no namespace** had no factory at all, and now has one of each, under the name of its
+  assembly, so it may meet what the first point says.
+- **A component with a `required` member its caller sets** has no factory in either kind of app, and is composed with `new`
+  and its initializer. One was written for it and did not compile, CS9035
+  ([A `required` member is set with `new`](DeclarativeSurface#a-required-member-is-set-with-new)).
+- **A constructor that ends in a `params` collection** has a factory that may be called without it, as the constructor may.
+  Its parameter is now optional, and a call that passes the collection reads as before.
 
 ---
 

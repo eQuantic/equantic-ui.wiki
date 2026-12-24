@@ -58,6 +58,13 @@ Nada precisa mudar: `new SettingRow(…)` continua a compilar, e pode virar `Set
 - **`<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`** deixa as fábricas de fora de um app Photon também. Num app web
   ele tirava junto as verificações `EQ3106` a `EQ3108`, e agora as mantém, então um app que o tem pode encontrar um erro que
   sempre esteve ali.
+- **Um app web cujos componentes não partilham namespace** não tinha fábrica nenhuma, e agora tem uma de cada, sob o nome do
+  assembly dele, então pode encontrar o que o primeiro ponto diz.
+- **Um componente com um membro `required` que quem chama define** não tem fábrica em nenhum dos dois tipos de app, e é
+  composto com `new` e o inicializador dele. Uma era escrita para ele e não compilava, CS9035
+  ([Um membro `required` se define com `new`](DeclarativeSurface-pt-BR#um-membro-required-se-define-com-new)).
+- **Um construtor que termina numa coleção `params`** tem uma fábrica que pode ser chamada sem ela, como o construtor pode. O
+  parâmetro dela agora é opcional, e uma chamada que passa a coleção lê-se como antes.
 
 ---
 

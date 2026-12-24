@@ -264,9 +264,9 @@ public static class Orders
 ```
 
 Um componente com um membro `required` não ganha fábrica, nem num app web nem num app Photon: a fábrica recebe os
-parâmetros do construtor, e esse membro é de quem chama definir, no inicializador. O build escrevia uma mesmo assim, e o
-app parava em CS9035 num arquivo gerado. Faça do membro um parâmetro do construtor para ter a fábrica, ou marque com
-`[SetsRequiredMembers]` um construtor que o define.
+parâmetros do construtor, e esse membro é de quem chama definir, no inicializador. Faça do membro um parâmetro do
+construtor para ter a fábrica, ou faça [o construtor que a fábrica espelha](#qual-construtor-é-espelhado) defini-lo e dizer
+isso com `[SetsRequiredMembers]`.
 
 ### Qual construtor é espelhado
 

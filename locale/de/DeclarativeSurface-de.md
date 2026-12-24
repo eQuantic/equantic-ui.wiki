@@ -275,10 +275,9 @@ public static class Orders
 ```
 
 Eine Komponente mit einem `required`-Member bekommt keine Factory, weder in einer Web-App noch in einer Photon-App: Die
-Factory nimmt die Parameter des Konstruktors, und dieses Member setzt der Aufrufer, im Initialisierer. Der Build schrieb
-trotzdem eine, und die App blieb bei CS9035 in einer generierten Datei stehen. Machen Sie das Member zu einem
-Konstruktorparameter, um die Factory zu haben, oder markieren Sie einen Konstruktor, der es setzt, mit
-`[SetsRequiredMembers]`.
+Factory nimmt die Parameter des Konstruktors, und dieses Member setzt der Aufrufer, im Initialisierer. Machen Sie das
+Member zu einem Konstruktorparameter, um die Factory zu haben, oder lassen Sie [den Konstruktor, den die Factory
+spiegelt](#welcher-konstruktor-gespiegelt-wird), es setzen und mit `[SetsRequiredMembers]` sagen, dass er es tut.
 
 ### Welcher Konstruktor gespiegelt wird
 

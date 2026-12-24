@@ -271,9 +271,9 @@ public static class Orders
 ```
 
 Un componente con un miembro `required` no recibe factory, ni en una app web ni en una de Photon: la factory toma los
-parámetros del constructor, y ese miembro le toca a quien llama, en el inicializador. El build escribía una de todos modos, y
-la app se detenía en CS9035 en un archivo generado. Convierta el miembro en un parámetro del constructor para tener la
-factory, o marque con `[SetsRequiredMembers]` un constructor que lo asigne.
+parámetros del constructor, y ese miembro le toca a quien llama, en el inicializador. Convierte el miembro en un parámetro
+del constructor para tener la factory, o haz que [el constructor que la factory refleja](#qué-constructor-se-refleja) lo
+asigne y lo diga con `[SetsRequiredMembers]`.
 
 ### Qué constructor se refleja
 

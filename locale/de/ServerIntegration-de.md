@@ -984,7 +984,7 @@ public sealed class ProfilePage : StatefulComponent, IServerPrefetch
 {
     private readonly FormController _form = new();
     private Navigator? _navigator;
-    private string _name = "";
+    private string? _name;
 
     [ServerOnly]
     public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
@@ -993,7 +993,7 @@ public sealed class ProfilePage : StatefulComponent, IServerPrefetch
     public override VisualNode Build(ComponentContext context)
     {
         _navigator = Navigator.Of(context);
-        if (_form.Fields.Count == 0) _form.Add("name", _name);
+        if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);
         return Column(children: [
             FormInput(_form, "name", "Name"),
             Button("Startseite", onPressed: () => _navigator.Go("/")),
@@ -1002,16 +1002,23 @@ public sealed class ProfilePage : StatefulComponent, IServerPrefetch
 }
 ```
 
-`_name` geht hinüber. `_form` und `_navigator` nicht, und die Schaltfläche navigiert. Die Regel liest, was der
-Typ ist, und verlangt kein Attribut: Eine Klasse des SDK, die sich aus dem, was sie öffentlich beantwortet, nicht wieder
-herstellen lässt, bleibt, ebenso eine eigene Klasse, die von einer solchen erbt, eine Liste, ein Array oder ein Tupel
-davon, und ein eigenes Record oder eine eigene Klasse mit einem Mitglied, das immer eines enthält, wie
+`_name` geht hinüber. `_form` und `_navigator` nicht, und die Schaltfläche navigiert. Der Server führt `Build` auch vor
+dem Prefetch aus, wenn `_name` noch null ist, also erhält das Formular sein Feld, sobald es einen Namen gibt.
+
+Die Regel liest, was der Typ ist, und verlangt kein Attribut: Eine Klasse des SDK, die sich aus dem, was sie öffentlich
+beantwortet, nicht wieder herstellen lässt, bleibt, ebenso eine eigene Klasse, die von einer solchen erbt, eine Liste, ein
+Array oder ein Tupel davon, und ein eigenes Record oder eine eigene Klasse, die immer eines erhält, wie
 `record Entry(string Title, VisualNode Icon)`. Als `VisualNode?` deklariert darf das Icon fehlen, und das Record geht
-hinüber. Jedes andere eigene Record, Struct und jede andere eigene Klasse sind Daten und gehen hinüber.
+hinüber. Auch eines, das es berechnet, geht hinüber, etwa eine Eigenschaft `Badge`, die `new Text(Name)` antwortet: Der
+Browser berechnet sie erneut. Jedes andere eigene Record, Struct und jede andere eigene Klasse sind Daten und gehen hinüber.
 
 Was der Server in ein solches Objekt schreiben würde, erreicht den Browser nie. Ein `PrefetchAsync` oder ein
 `[ServerOnly]`-Mitglied, das eines füllt, lässt den Build deshalb mit [`EQ2117`](Diagnostics-de) fehlschlagen. Behalten
-Sie das Geladene in einem eigenen Feld, wie `_name` oben, und geben Sie es dem Objekt in `Build`.
+Sie das Geladene in einem eigenen Feld, wie `_name` oben, und geben Sie es dem Objekt in `Build`. Eines etwas zu fragen
+ist erlaubt, wie `_navigator?.Location`. Der Build folgt dem Objekt über die Namen, die der Code ihm gibt, eine lokale
+Variable, ein Muster oder eine Schleife, und in die privaten Methoden, die nur der Code des Servers aufruft. Er folgt nicht
+dem, was eine Methode der Seite zurückgibt, und keiner Methode, die auch der Code des Browsers aufruft: Sie füllt dort das
+eigene Objekt des Browsers.
 
 #### Ein Service, den eine Komponente über ein Interface erhält
 

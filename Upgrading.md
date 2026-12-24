@@ -86,12 +86,13 @@ would never see it. Load into a field of its own, and hand it to the object in `
 
 ```csharp
 // was: _form.Set("name", await LoadNameAsync());               in PrefetchAsync
-_name = await LoadNameAsync();                                // in PrefetchAsync: a string, which crosses
-if (_form.Fields.Count == 0) _form.Add("name", _name);        // in Build, on both sides
+_name = await LoadNameAsync();                                // in PrefetchAsync: a string? field, which crosses
+if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // in Build, on both sides
 ```
 
-A record of the app's own that always holds one, `record Entry(string Title, VisualNode Icon)`, stays behind too. Keep the
-data in a record that holds no node, and draw the node in `Build`. (#2771)
+The server runs `Build` before the prefetch as well, with `_name` still null. A record of the app's own that is always
+given one, `record Entry(string Title, VisualNode Icon)`, stays behind too. Keep the data in a record that is given no
+node, and draw the node in `Build`. (#2771)
 
 ---
 

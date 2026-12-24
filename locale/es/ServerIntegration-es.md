@@ -965,7 +965,7 @@ public sealed class ProfilePage : StatefulComponent, IServerPrefetch
 {
     private readonly FormController _form = new();
     private Navigator? _navigator;
-    private string _name = "";
+    private string? _name;
 
     [ServerOnly]
     public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
@@ -974,7 +974,7 @@ public sealed class ProfilePage : StatefulComponent, IServerPrefetch
     public override VisualNode Build(ComponentContext context)
     {
         _navigator = Navigator.Of(context);
-        if (_form.Fields.Count == 0) _form.Add("name", _name);
+        if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);
         return Column(children: [
             FormInput(_form, "name", "Nombre"),
             Button("Inicio", onPressed: () => _navigator.Go("/")),
@@ -983,15 +983,21 @@ public sealed class ProfilePage : StatefulComponent, IServerPrefetch
 }
 ```
 
-`_name` cruza. `_form` y `_navigator` no, y el botón navega. La regla lee lo que el tipo es y no pide
-ningún atributo: una clase del SDK que no se puede rehacer a partir de lo que responde en público se queda, y también una
-clase tuya que derive de una, una lista, un array o una tupla de ellas, y un record o una clase tuya con un miembro que
-siempre guarda una, como `record Entry(string Title, VisualNode Icon)`. Declarado `VisualNode?`, el icono puede faltar, y
-el record cruza. Cualquier otro record, struct o clase tuya es un dato, y cruza.
+`_name` cruza. `_form` y `_navigator` no, y el botón navega. El servidor también ejecuta `Build` antes del prefetch,
+cuando `_name` aún es nulo, así que el formulario recibe su campo en cuanto hay un nombre.
+
+La regla lee lo que el tipo es y no pide ningún atributo: una clase del SDK que no se puede rehacer a partir de lo que
+responde en público se queda, y también una clase tuya que derive de una, una lista, un array o una tupla de ellas, y un
+record o una clase tuya que siempre recibe una, como `record Entry(string Title, VisualNode Icon)`. Declarado
+`VisualNode?`, el icono puede faltar, y el record cruza. También cruza uno que lo calcula, como una propiedad `Badge` que
+responde `new Text(Name)`: el navegador la calcula de nuevo. Cualquier otro record, struct o clase tuya es un dato, y cruza.
 
 Lo que el servidor escribiría en un objeto así nunca llega al navegador, por lo que un `PrefetchAsync` o un miembro
 `[ServerOnly]` que rellena uno hace fallar el build con [`EQ2117`](Diagnostics-es). Guarda lo que se cargó en un campo
-propio, como `_name` arriba, y entrégaselo al objeto en `Build`.
+propio, como `_name` arriba, y entrégaselo al objeto en `Build`. Preguntarle algo a uno se acepta, como en
+`_navigator?.Location`. El build sigue el objeto por los nombres que el código le da, una variable local, un patrón o un
+bucle, y dentro de los métodos privados que solo llama el código del servidor. No sigue lo que un método de la página
+devuelve, ni un método que el código del navegador también llama, que rellena allí el del propio navegador.
 
 #### Un servicio que un componente recibe por una interfaz
 

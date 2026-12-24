@@ -88,12 +88,13 @@ código cria. Onde um `PrefetchAsync` ou um membro `[ServerOnly]` escreve num de
 
 ```csharp
 // era: _form.Set("name", await LoadNameAsync());               no PrefetchAsync
-_name = await LoadNameAsync();                                // no PrefetchAsync: um texto, que atravessa
-if (_form.Fields.Count == 0) _form.Add("name", _name);        // no Build, nos dois lados
+_name = await LoadNameAsync();                                // no PrefetchAsync: um campo string?, que atravessa
+if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // no Build, nos dois lados
 ```
 
-Um record do próprio app que sempre guarda um, `record Entry(string Title, VisualNode Icon)`, também fica para trás.
-Guarde os dados num record sem nó, e desenhe o nó no `Build`. (#2771)
+O servidor também executa o `Build` antes do prefetch, com `_name` ainda nulo. Um record do próprio app que sempre recebe
+um, `record Entry(string Title, VisualNode Icon)`, também fica para trás. Guarde os dados num record que não recebe nó, e
+desenhe o nó no `Build`. (#2771)
 
 ---
 

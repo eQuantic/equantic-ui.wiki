@@ -81,9 +81,20 @@ Die Tabelle folgt dem Unicode, dem Bun folgt, und das ist 17, da das SDK Bun 1.4
 0.2.0-preview.62*). Die Yijing- und Tai-Xuan-Jing-Symbole, die Zählstäbe und die Emoji, die Unicode 16
 und 17 hinzugefügt haben, nehmen zwei Zellen, und eine Richtungseinbettung, -überschreibung oder
 -isolierung nimmt keine. Eine in verbindenden Jamo geschriebene Hangul-Silbe nimmt die zwei Zellen
-ihres Konsonanten: der Vokal und der Schlusskonsonant sind Teil ihres Elements. Ein Vokal oder ein
-Schlusskonsonant ohne Konsonanten davor behält eine Zelle, da eine Schrift ihn allein stehend
-zeichnet.
+ihres Konsonanten: der Vokal und der Schlusskonsonant sind Teil ihres Elements.
+
+### Hangul auf dem Raster
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int HangulBlocks(" src="src/eQuantic.UI.Code/Editing/CodeLineCells.cs" -->
+
+Hangul nimmt zwei Zellen für jeden Block, als den eine Schrift es zeichnet. Eine ganze Silbe ist ein
+Block, als ein Zeichen oder in verbindenden Jamo geschrieben, und ebenso ein Konsonant, ein Vokal
+oder ein Schlusskonsonant, der zu keiner Silbe gehört: unter macOS, Windows und Linux zeichnet eine
+Schrift jeden davon zwischen 1 und 1,82 Zellen breit. Zwei Konsonanten hintereinander sind ein
+Element von vier Zellen, und keine Einfügemarke hält darin.
+
+Der Block zeichnet jedes Element von mehr als einer Zelle in einem Kasten, der so breit ist wie
+seine Zellen, also steht, was darauf folgt, auf dem Raster, was immer seine Glyphen messen.
 
 ## Ein Koordinatenraum
 

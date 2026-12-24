@@ -81,8 +81,20 @@ La table suit l'Unicode que suit Bun, qui est 17 puisque le SDK embarque Bun 1.4
 0.2.0-preview.62*). Les symboles du Yijing et du Tai Xuan Jing, les bâtons de comptage et les emoji
 qu'Unicode 16 et 17 ont ajoutés prennent deux cellules, et une incorporation, un remplacement ou un
 isolat directionnel n'en prend aucune. Une syllabe hangul écrite en jamo conjoints prend les deux
-cellules de sa consonne : la voyelle et la finale font partie de son élément. Une voyelle ou une finale
-sans consonne devant garde une cellule, puisqu'une police la dessine seule.
+cellules de sa consonne : la voyelle et la finale font partie de son élément.
+
+### Le hangul sur la grille
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int HangulBlocks(" src="src/eQuantic.UI.Code/Editing/CodeLineCells.cs" -->
+
+Le hangul prend deux cellules pour chaque bloc qu'une police dessine. Une syllabe entière est un
+bloc, écrite en un caractère ou en jamo conjoints, et une consonne, une voyelle ou une finale qui ne
+rejoint aucune syllabe en est un aussi : sous macOS, Windows et Linux une police dessine chacune sur
+une largeur de 1 à 1,82 cellule. Deux consonnes de suite sont un élément de quatre cellules, et
+aucun curseur ne s'arrête dedans.
+
+Le bloc dessine tout élément de plus d'une cellule dans une boîte aussi large que ses cellules, donc
+ce qui le suit reste sur la grille quoi que mesurent ses glyphes.
 
 ## Un seul espace de coordonnées
 

@@ -80,8 +80,20 @@ La tabla sigue el Unicode que sigue Bun, que es 17 ya que el SDK incrusta Bun 1.
 0.2.0-preview.62*). Los símbolos del Yijing y del Tai Xuan Jing, las varillas de conteo y los emoji
 que Unicode 16 y 17 agregaron toman dos celdas, y una incrustación, anulación o aislamiento
 direccional no toma ninguna. Una sílaba Hangul escrita en jamo conjunto toma las dos celdas de su
-consonante: la vocal y la final son parte de su elemento. Una vocal o una final sin consonante delante
-conserva una celda, ya que una fuente la dibuja sola.
+consonante: la vocal y la final son parte de su elemento.
+
+### Hangul en la cuadrícula
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int HangulBlocks(" src="src/eQuantic.UI.Code/Editing/CodeLineCells.cs" -->
+
+El Hangul toma dos celdas por cada bloque que una fuente dibuja. Una sílaba entera es un bloque,
+escrita en un carácter o en jamo conjunto, y también lo es una consonante, una vocal o una final que
+no se une a ninguna sílaba: en macOS, Windows y Linux una fuente dibuja cada una con un ancho de
+entre 1 y 1,82 celdas. Dos consonantes seguidas son un elemento de cuatro celdas, y ningún cursor se
+detiene dentro.
+
+El bloque dibuja todo elemento de más de una celda en una caja tan ancha como sus celdas, así que lo
+que le sigue queda en la cuadrícula midan lo que midan sus glifos.
 
 ## Un solo espacio de coordenadas
 

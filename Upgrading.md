@@ -28,6 +28,9 @@ whether the upgrade was worth taking.
 - **A long file opens on the lines in view:** a `CodeEditor` and a `CodeDiff` built every line of the file for their
   first frame, and a server wrote every line into the page. They build the lines a view can show
   ([What the first frame builds](CodeEditor#what-the-first-frame-builds)). (#2808)
+- **Hangul stays on the code grid:** a consonant, a vowel or a final that is no whole syllable took fewer cells than a
+  font draws, and the rest of the line stood to the right of the caret
+  ([Hangul on the grid](CodeEditorInternals#hangul-on-the-grid)). (#860)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

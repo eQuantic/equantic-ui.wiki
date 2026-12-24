@@ -28,6 +28,9 @@ se valeu a pena atualizar.
 - **Um arquivo longo abre nas linhas à vista:** um `CodeEditor` e um `CodeDiff` construíam todas as linhas do arquivo no
   primeiro frame, e um servidor escrevia todas elas na página. Agora constroem as linhas que um viewport consegue mostrar
   ([O que o primeiro frame constrói](CodeEditor-pt-BR#o-que-o-primeiro-frame-constrói)). (#2808)
+- **O Hangul fica na grade do código:** uma consoante, uma vogal ou uma final fora de uma sílaba inteira ocupava menos
+  células do que uma fonte desenha, e o resto da linha ficava à direita do cursor
+  ([Hangul na grade](CodeEditorInternals-pt-BR#hangul-na-grade)). (#860)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

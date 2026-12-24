@@ -75,8 +75,19 @@ The table follows the Unicode that Bun follows, which is 17 since the SDK embeds
 0.2.0-preview.62*). The Yijing and Tai Xuan Jing symbols, the counting rods and the emoji Unicode 16
 and 17 added take two cells, and a directional embedding, override or isolate takes none. A Hangul
 syllable written in conjoining jamo takes the two cells of its consonant: the vowel and the final
-are part of its element. A vowel or a final with no consonant before it keeps one cell, since a font
-draws it standing alone.
+are part of its element.
+
+### Hangul on the grid
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int HangulBlocks(" src="src/eQuantic.UI.Code/Editing/CodeLineCells.cs" -->
+
+Hangul takes two cells for each block a font draws it as. A whole syllable is one block, written as
+one character or in conjoining jamo, and so is a consonant, a vowel or a final that joins no
+syllable: on macOS, Windows and Linux a font draws each of them between 1 and 1.82 cells wide. Two
+consonants in a row are one element of four cells, and no caret stops inside it.
+
+The block draws every element of more than one cell in a box as wide as its cells, so what follows
+it stands on the grid whatever its glyphs measure.
 
 ## One coordinate space
 

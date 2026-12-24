@@ -78,8 +78,20 @@ A tabela segue o Unicode que o Bun segue, que é o 17 desde que o SDK embarca o 
 0.2.0-preview.62*). Os símbolos do I Ching e do Tai Xuan Jing, os numerais de varetas e os emojis que o
 Unicode 16 e o 17 acrescentaram ocupam duas células, e um embedding, um override ou um isolate
 direcional não ocupa nenhuma. Uma sílaba do Hangul escrita em jamos conjugáveis ocupa as duas células
-da consoante: a vogal e a final fazem parte do elemento dela. Uma vogal ou uma final sem consoante
-antes mantém uma célula, porque a fonte a desenha sozinha.
+da consoante: a vogal e a final fazem parte do elemento dela.
+
+### Hangul na grade
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int HangulBlocks(" src="src/eQuantic.UI.Code/Editing/CodeLineCells.cs" -->
+
+O Hangul ocupa duas células para cada bloco que uma fonte desenha. Uma sílaba inteira é um bloco,
+escrita em um caractere ou em jamos conjugáveis, e também é uma consoante, uma vogal ou uma final
+que não se junta a nenhuma sílaba: no macOS, no Windows e no Linux uma fonte desenha cada uma com
+largura entre 1 e 1,82 célula. Duas consoantes seguidas são um elemento de quatro células, e nenhum
+cursor para dentro dele.
+
+O bloco desenha todo elemento de mais de uma célula numa caixa tão larga quanto as células dele,
+então o que vem depois fica na grade, meçam o que medirem os glifos.
 
 ## Um espaço de coordenadas
 

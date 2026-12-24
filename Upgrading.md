@@ -31,6 +31,10 @@ whether the upgrade was worth taking.
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
   starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
+- **A word wider than its box breaks inside it on every target:** a long compound or an address in a `Text`, a heading or a
+  text with runs takes as many lines as it needs, where a browser let it run out of the box and Photon clipped it in a text
+  with runs. A text of `MaxLines` 1 ends at its box with its ellipsis, where a column that starts its children let it run
+  past. An app writes nothing for it, and a screen that broke such a word by hand can stop. (#2912)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

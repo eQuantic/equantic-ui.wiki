@@ -32,6 +32,11 @@ se valeu a pena atualizar.
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
   construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
+- **Uma palavra mais larga que a sua caixa quebra dentro dela em todo alvo:** uma palavra composta longa ou um endereço num
+  `Text`, num título ou num texto com runs ocupa as linhas de que precisa, onde o navegador a deixava sair da caixa e o
+  Photon a cortava num texto com runs. Um texto de `MaxLines` 1 termina na sua caixa com as reticências, onde uma coluna que
+  alinha os filhos ao início o deixava passar. O app não escreve nada para isso, e uma tela que quebrava essa palavra à mão
+  pode deixar de fazê-lo. (#2912)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

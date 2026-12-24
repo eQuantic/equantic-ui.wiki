@@ -99,10 +99,6 @@ protected override void OnMount() =>
 protected override void OnUnmount() => _ticking?.Dispose();
 ```
 
-`tick.TimeMs` est l'horloge des frames de l'hôte, un `double` de millisecondes, aussi précise après des jours que dans la
-première minute. Chaque hôte la démarre à un moment qui lui est propre, un composant lit donc la différence entre deux
-ticks : gardez le temps en `double` et réduisez la différence.
-
 Un abonnement MAINTIENT LE FLUX DES FRAMES, ce qui est le but et aussi le coût : libérez-le quand le
 mouvement s'arrête. Sur un serveur il n'y a pas de frames, donc s'abonner réussit et ne se déclenche
 jamais.
@@ -111,6 +107,14 @@ jamais.
 seul (voir [Photon](Photon-fr#un-mouvement-qui-veut-dire-ce-quil-dit)) ; le ticker est pour ce
 qu'un style ne peut pas exprimer : de la physique, une simulation, une géométrie recalculée à chaque
 frame à partir de données qui ne s'arrêtent jamais.
+
+#### Le temps d'un tick
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct FrameTick(double TimeMs" src="src/eQuantic.UI.Primitives" -->
+
+`tick.TimeMs` est l'horloge des frames de l'hôte, un `double` de millisecondes, aussi précise après des jours que dans la
+première minute. Chaque hôte la démarre à un moment qui lui est propre, un composant lit donc la différence entre deux
+ticks : gardez le temps en `double` et réduisez la différence.
 
 ### Quand l'application quitte la vue
 

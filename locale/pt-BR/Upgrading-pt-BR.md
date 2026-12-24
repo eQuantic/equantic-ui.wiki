@@ -19,7 +19,7 @@ se valeu a pena atualizar.
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
 - **Um app Photon aberto há dias se move como quando abriu:** o tempo de um frame mantém a precisão, então um
   deslizar, um laço e uma rolagem que assenta são tão regulares depois de uma semana quanto no primeiro minuto
-  ([o relógio de frames](Capabilities-pt-BR#o-relógio-de-frames)). (#2674)
+  ([o tempo de um tick](Capabilities-pt-BR#o-tempo-de-um-tick)). (#2674)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

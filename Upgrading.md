@@ -19,7 +19,7 @@ whether the upgrade was worth taking.
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
 - **A Photon app open for days moves as it did when it opened:** the time of a frame keeps its precision, so a glide, a
   loop and a scroll that settles are as even after a week as in the first minute
-  ([the frame clock](Capabilities#the-frame-clock)). (#2674)
+  ([the time of a tick](Capabilities#the-time-of-a-tick)). (#2674)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

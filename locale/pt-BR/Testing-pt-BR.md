@@ -186,6 +186,41 @@ new ComponentTester(
     mode: ThemeMode.Dark);    // context.AppMode; claro quando omitido
 ```
 
+### Se um botão está ligado
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
+
+Um botão que alterna, um chip de filtro ou um `Pressable` cujo `selected` você declara, diz isso pelo
+mesmo `Selected` que uma aba ou uma opção tem: `true` quando está ligado, `false` quando está desligado
+e `null` para um botão que não alterna nada, então um teste nunca lê "desligado" num botão comum.
+
+```csharp
+public sealed class Filters : StatefulComponent
+{
+    private bool _income = true;
+
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children:
+    [
+        Pressable(Text("Income"), () => SetState(() => _income = !_income), selected: _income),
+        Button("Apply", onPressed: () => { }),
+    ]);
+}
+
+[Fact]
+public void AFilterThatIsOn()
+{
+    using var tester = new ComponentTester();
+    tester.Pump(new Filters());
+    Assert.True(tester.Find("Income").Selected);
+
+    tester.Tap("Income");
+    tester.Pump();
+
+    Assert.False(tester.Find("Income").Selected);
+    Assert.Null(tester.Find("Apply").Selected);
+}
+```
+
 ## Como ele desenha
 
 Cada frame é desenhado como uma app viva desenha um. O testador mantém a árvore no `BuildOwner` do
@@ -268,6 +303,21 @@ var tester = new PhotonTester(MaterialTheme.Instance, typeScale: 1.3f,
 ```
 
 `typeScale` sozinho faz todo tamanho crescer por esse fator. `platformTypeSize` declara o tamanho que a própria plataforma dá a um texto de um tamanho dado, então um teste roda a curva de uma plataforma em qualquer máquina: um estilo que cresce por `TypeScaling.Platform` é posto nessa resposta, e um estilo `Linear` ou `Stops` lê o fator. A propriedade `TypeScale` do tester é o `TypeScale` montado com os dois.
+
+### O que o Photon anuncia
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
+
+`Semantics` lista o que um shell do Photon entrega ao VoiceOver, ao TalkBack ou ao Narrator no último
+quadro, em ordem de leitura. Cada parada é um `SemanticNode`: o seu papel, o seu nome em `Label`, o seu
+valor e os mesmos estados que um `Announcement` tem, então a pergunta que você faz à web é a que faz aqui.
+
+```csharp
+using var tester = new PhotonTester(width: 360, height: 640);
+tester.Pump(new Filters());
+
+Assert.True(tester.Semantics.Single(stop => stop.Label == "Income").Selected);
+```
 
 ## Uma página que hidrata
 

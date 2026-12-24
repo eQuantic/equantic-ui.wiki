@@ -184,6 +184,41 @@ new ComponentTester(
     mode: ThemeMode.Dark);    // context.AppMode; light when omitted
 ```
 
+### Whether a button is on
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
+
+A button that toggles, a filter chip or a `Pressable` whose `selected` you state, says it through the
+same `Selected` a tab or an option has: `true` when it is on, `false` when it is off, and `null` for a
+button that toggles nothing, so a test never reads "off" on a plain button.
+
+```csharp
+public sealed class Filters : StatefulComponent
+{
+    private bool _income = true;
+
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children:
+    [
+        Pressable(Text("Income"), () => SetState(() => _income = !_income), selected: _income),
+        Button("Apply", onPressed: () => { }),
+    ]);
+}
+
+[Fact]
+public void AFilterThatIsOn()
+{
+    using var tester = new ComponentTester();
+    tester.Pump(new Filters());
+    Assert.True(tester.Find("Income").Selected);
+
+    tester.Tap("Income");
+    tester.Pump();
+
+    Assert.False(tester.Find("Income").Selected);
+    Assert.Null(tester.Find("Apply").Selected);
+}
+```
+
 ## How it draws
 
 Each frame is drawn the way a live app draws one. The tester keeps the tree in the vocabulary's own
@@ -266,6 +301,21 @@ var tester = new PhotonTester(MaterialTheme.Instance, typeScale: 1.3f,
 ```
 
 `typeScale` alone grows every size by that factor. `platformTypeSize` states the size the platform itself sets a text of a given size at, so a test runs a platform's curve on any machine: a style that grows by `TypeScaling.Platform` is laid out at its answer, and a `Linear` or a `Stops` style reads the factor. The tester's `TypeScale` property is the `TypeScale` built from the two.
+
+### What Photon announces
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
+
+`Semantics` lists what a Photon shell hands VoiceOver, TalkBack or Narrator in the last frame, in
+reading order. Each stop is a `SemanticNode`: its role, its name in `Label`, its value and the same
+states an `Announcement` has, so the question you ask of the web is the one you ask here.
+
+```csharp
+using var tester = new PhotonTester(width: 360, height: 640);
+tester.Pump(new Filters());
+
+Assert.True(tester.Semantics.Single(stop => stop.Label == "Income").Selected);
+```
 
 ## A page that hydrates
 

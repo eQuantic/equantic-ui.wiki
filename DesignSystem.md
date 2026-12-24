@@ -305,7 +305,7 @@ what it names wins, and what it leaves null is the slot's, then the ladder's and
 first step of the order, for one instance, where `With` is for a whole theme:
 
 ```csharp
-Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
+Button("Delete", Variant.Outline, style: new ButtonTheme { MinWidth = 120 })
 Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
 Dialog("Delete the report?", "It goes for good.", actions, style: new ModalTheme { DialogMaxWidth = 480 })
 ```
@@ -384,6 +384,147 @@ recolours the role recolours it. The rendered document's style is a slot too, `M
 [Components](Components)). MaterialTheme fills Navigation, List, Badge and Calendar from Material 3's
 specifications: an 80dp navigation bar of 64 by 32 indicators, a 64dp top app bar, 56dp list items, a
 6dp small badge and 40dp days.
+
+### A part's whole look, and a button's recipes
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record PartStyle" src="src/eQuantic.UI.Primitives" -->
+
+A `PartStyle` states the whole look of one part of a component in one value. Every member is optional.
+
+| Member | What it states |
+|---|---|
+| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | the part's box, as `BoxStyle` does, with each colour a `ThemeColor` |
+| `Shape` | a step of the theme's shape scale; `CornerRadius` wins over it |
+| `Role`, `Type`, `IconSize` | the type and the icon size of what the part holds |
+| `Hover`, `Focus`, `Pressed`, `Disabled` | a `PartDiff`: what that state changes in the fill, ink, outline, elevation and opacity |
+
+`PartStyle.Merge(under, over)` lays one look over another member by member, each diff too. A look that names a
+`Role` and no `Type` drops the `Type` under it, and one that names a `Shape` and no `CornerRadius` drops the
+corners under it. `ApplyTo(box, theme, variant, disabled)` lays a look over a
+`BoxStyle`: what the look states wins, and what it leaves null stays the box's. A component of your own draws a
+part the same way:
+
+```csharp
+var card = new PartStyle
+{
+    Background = ColorRole.Surface,
+    BorderWidth = 1,
+    BorderColor = ColorRole.Border,
+    Shape = ShapeScale.Medium,
+    Hover = new PartDiff { BorderColor = ColorRole.BorderStrong },
+};
+
+return Box(card.ApplyTo(new BoxStyle { Padding = EdgeInsets.All(Space.S4) }, context.Theme), Text("Total"));
+```
+
+#### A colour that names a role
+
+A `ThemeColor` is a colour of its own (a `ColorToken`), a role of the theme (`ColorRole`) or no colour:
+
+```csharp
+ThemeColor fill = ColorRole.Base;                                    // the fill of the variant being drawn
+ThemeColor outline = ColorRole.BorderStrong;                         // a role of the theme
+ThemeColor primary = ThemeColor.Of(ColorRole.Base, Variant.Primary); // a role of a variant it names
+ThemeColor tint = ColorRole.TextPrimary.WithOpacity(0.1f);           // a role at an opacity
+ThemeColor hovered = ColorRole.OnBase.WithOpacity(0.08f).Over(ColorRole.Base); // a layer over a fill
+ThemeColor brand = new ColorToken(Color.FromRgb(0x1B, 0x5E, 0x4B), Color.FromRgb(0x9C, 0xCB, 0xAB)); // a literal
+ThemeColor none = ThemeColor.None;                                   // no colour
+```
+
+`ColorRole` has a member for each colour of `IAppTheme` and for each member of a variant's colours (`Base`,
+`OnBase`, `Pressed`, `Subtle`, `OnSubtle`, `Hover`), under the same name. The colour is read from the theme in
+effect where the component builds, so a theme that recolours a role recolours every look that names it, a `Theme`
+around part of a screen included. `ThemeColor.None` takes away what a look under it states at rest or disabled,
+and `BorderColor = ThemeColor.None` erases the outline: its width becomes 0. Inside the diff of a `Hover`, a `Focus` or
+a `Pressed`, `None` leaves the look at rest.
+
+#### A button's kinds are recipes
+
+`ButtonTheme` holds `Controls`, `MinWidth` and `Container`. `Container` is a `VariantStyles`: a `PartStyle` for each
+`Variant`, and `All`, laid under each. A `Button` draws the recipe of its variant and decides nothing by the variant
+itself. `ButtonTheme.Default` states the SDK's ten kinds in roles, and `PhotonTheme` answers it:
+
+| Variant | At rest | Hover and press |
+|---|---|---|
+| `Primary`, `Secondary`, `Destructive`, `Success`, `Warning`, `Info`, `Tertiary` | filled with `Base`, inked `OnBase` | `Hover`, `Pressed` |
+| `Outline` | no fill, a 1dp outline of `BorderStrong` | `SurfaceSubtle` |
+| `Ghost` | no fill | `SurfaceSubtle` |
+| `Link` | no fill, 6dp of padding at each side | none |
+
+A theme's slot and a button's `style:` lie over `ButtonTheme.Default`, member by member. A theme that answers no
+`Button` slot draws these recipes with its own colours. The control ladder gives the height, padding, gap, icon size
+and radius, and a recipe that states a padding, an icon size or a shape wins over the ladder's. The label is set in the recipe's `Type` at the ladder's size.
+A recipe that states a `Role` and no `Type` takes the weight and tracking from the role and the size from the ladder.
+
+A nearer layer wins over a farther one, its `All` included. The order is the button's `style:` (its variant's member,
+then its `All`), then the theme's slot (the variant's member, then `All`), then `ButtonTheme.Default` (the variant's
+member, then `All`). So `style: new ButtonTheme { Container = new() { All = new() { Background = brand } } }` recolours a filled
+button, and a theme laid with `With(button: …)` over `MaterialTheme` that states `All` wins over Material's recipes.
+Within one table, a variant's own member wins over that table's `All`:
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new ButtonTheme
+{
+    Container = new()
+    {
+        All = new() { Type = TypeStyle.OfSize(13, FontWeight.Bold, 0.1f, TypeScaling.Linear(1, 1.3f)) },
+        Outline = new() { BorderWidth = 2 },
+        Ghost = new() { Background = ColorRole.SurfaceSubtle },
+    },
+})));
+```
+
+A recipe that states `Disabled` draws that diff while the button is disabled or loading. A recipe that states none
+draws its fill, ink and outline at the theme's `DisabledOpacity`. A disabled button has no hover, focus or pressed
+look.
+
+#### A kind of your own
+
+`VariantStyles.Every(look)` puts one look in every variant, so a button handed it as `style:` draws that kind
+whatever variant it names. A member the look leaves null keeps what the kind under it states, so a whole kind states
+every member it must not inherit:
+
+```csharp
+var tinted = new ButtonTheme
+{
+    Container = VariantStyles.Every(new PartStyle
+    {
+        Background = ColorRole.Subtle,
+        Foreground = ColorRole.OnSubtle,
+        Padding = EdgeInsets.Symmetric(Space.S4, 0),
+        BorderWidth = 0,
+        Hover = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.08f).Over(ColorRole.Subtle) },
+        Pressed = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.1f).Over(ColorRole.Subtle) },
+    }),
+};
+
+return Button("Save", style: tinted);
+```
+
+#### Material's buttons
+
+`MaterialTheme` (package `eQuantic.UI.Material`) states its buttons as recipes, from the token files of Compose
+Material 3 at version 41.1.19:
+
+| Variant | Material's button | Look |
+|---|---|---|
+| `Primary` | filled | primary and on-primary; rises to elevation 1 on hover |
+| `Secondary` | filled tonal | secondary container and on-secondary-container |
+| `Outline` | outlined | a 1dp outline of outline-variant, a label of on-surface-variant |
+| `Ghost`, `Link` | text | a primary label, 12dp of padding at each side |
+| `Destructive`, `Tertiary`, `Success`, `Warning`, `Info` | filled, in the variant's colours | Material names no such button: this is the package's choice |
+
+A hover, a focus and a press lay the label's colour over the container at 0.08, 0.1 and 0.1. A disabled filled or
+tonal button has a container of on-surface at 0.1 and a label of on-surface-variant at 0.38. A button is never
+narrower than 58dp. The elevated button is no variant, so it is a style you hand a button, in the namespace
+`eQuantic.UI.Material`:
+
+```csharp
+Button("Save", style: MaterialButtons.Elevated)
+```
+
+Compose's own code departs from its token files in three disabled values. The
+[package's README](https://github.com/eQuantic/equantic-ui/blob/main/src/eQuantic.UI.Material/README.md) lists them; the package draws the token files' values.
 
 ### Spacing
 

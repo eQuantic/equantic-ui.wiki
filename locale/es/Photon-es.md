@@ -550,6 +550,33 @@ Una cosa que el SDK arregla sin preguntar: la versión de Apple son de uno a tre
 de prelanzamiento de .NET no lo es, así que la notarización rechaza un bundle que la lleve.
 `0.2.0-preview.46` se vuelve `0.2.0`, y la compilación lo dice una vez.
 
+### Lo que un iPhone lee de ello
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+Los mismos datos llegan al Info.plist de un iPhone, incluidos los declarados por su nombre:
+`builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` responde a la pregunta que Apple hace sobre el cifrado
+de una app. Lo que la app declara gana también ahí, sobre el nombre y la versión que .NET for iOS escribe por su cuenta.
+
+Tres quedan fuera, porque solo un Mac los lee: `Category`, `MinimumSystemVersion` y `Agent`. El compilador lo dice en la
+propia línea, con el aviso de .NET para una API sin uso en una plataforma (`CA1416`). Un `Program.cs` que sirve a un Mac
+y a un teléfono los declara para el Mac:
+
+```csharp
+builder.Bundle.UrlScheme("acme");
+if (OperatingSystem.IsMacOS()) builder.Bundle.Agent().Key("CFBundleDisplayName", "Acme for Mac");
+else builder.Bundle.Key("CFBundleDisplayName", "Acme");
+```
+
+El build lee ese `if`, así que el manifiesto de cada sistema recibe las líneas que se ejecutan en él: el nombre del Mac de
+arriba nunca llega al teléfono, ni el del teléfono al Mac. Lee `!`, `&&`, `||` y `else`, y no un `return` antes de la
+llamada.
+
+Tres claves vienen del archivo del proyecto y quedan fuera cuando se declaran por su nombre: `CFBundleIdentifier`
+(`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) y `CFBundleExecutable` (`AssemblyName`). Una línea
+que declara por su nombre una de ellas, o una clave que solo un Mac lee, es un aviso en el build de un iPhone
+([`EQ3009`](Diagnostics-es)), que la misma guarda resuelve.
+
 ### Notarización y una imagen de disco
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->

@@ -396,7 +396,7 @@ membro a membro: o que ele nomeia vence, e o que deixa nulo é do slot, depois d
 primeiro passo da ordem, para uma instância, onde `With` é para um tema inteiro:
 
 ```csharp
-Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
+Button("Delete", Variant.Outline, style: new ButtonTheme { MinWidth = 120 })
 Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
 Dialog("Delete the report?", "It goes for good.", actions, style: new ModalTheme { DialogMaxWidth = 480 })
 ```
@@ -476,6 +476,147 @@ tema que recolore o papel recolore o componente. O estilo do documento renderiza
 carrega, `Sortable` (veja [Components](Components-pt-BR)). O MaterialTheme preenche Navigation, List, Badge e
 Calendar com as especificações do Material 3: uma barra de navegação de 80dp com indicadores de 64 por
 32, uma barra superior de 64dp, itens de lista de 56dp, um badge pequeno de 6dp e dias de 40dp.
+
+### O visual inteiro de uma parte e as receitas de um botão
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record PartStyle" src="src/eQuantic.UI.Primitives" -->
+
+Um `PartStyle` declara o visual inteiro de uma parte de um componente em um só valor. Todo membro é opcional.
+
+| Membro | O que declara |
+|---|---|
+| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | a caixa da parte, como o `BoxStyle`, com cada cor um `ThemeColor` |
+| `Shape` | um degrau da escala de formas do tema; `CornerRadius` vence |
+| `Role`, `Type`, `IconSize` | o tipo e o tamanho de ícone do que a parte contém |
+| `Hover`, `Focus`, `Pressed`, `Disabled` | um `PartDiff`: o que esse estado muda no preenchimento, na tinta, no contorno, na elevação e na opacidade |
+
+`PartStyle.Merge(under, over)` põe um visual sobre outro membro a membro, cada diff também. Um visual que nomeia um
+`Role` e nenhum `Type` descarta o `Type` que está embaixo, e um que nomeia um `Shape` e nenhum `CornerRadius`
+descarta os cantos que estão embaixo. `ApplyTo(box, theme, variant, disabled)` põe um visual
+sobre um `BoxStyle`: o que o visual declara vence, e o que ele deixa nulo continua o da caixa. Um componente seu
+desenha uma parte do mesmo jeito:
+
+```csharp
+var card = new PartStyle
+{
+    Background = ColorRole.Surface,
+    BorderWidth = 1,
+    BorderColor = ColorRole.Border,
+    Shape = ShapeScale.Medium,
+    Hover = new PartDiff { BorderColor = ColorRole.BorderStrong },
+};
+
+return Box(card.ApplyTo(new BoxStyle { Padding = EdgeInsets.All(Space.S4) }, context.Theme), Text("Total"));
+```
+
+#### Uma cor que nomeia um papel
+
+Um `ThemeColor` é uma cor própria (um `ColorToken`), um papel do tema (`ColorRole`) ou nenhuma cor:
+
+```csharp
+ThemeColor fill = ColorRole.Base;                                    // the fill of the variant being drawn
+ThemeColor outline = ColorRole.BorderStrong;                         // a role of the theme
+ThemeColor primary = ThemeColor.Of(ColorRole.Base, Variant.Primary); // a role of a variant it names
+ThemeColor tint = ColorRole.TextPrimary.WithOpacity(0.1f);           // a role at an opacity
+ThemeColor hovered = ColorRole.OnBase.WithOpacity(0.08f).Over(ColorRole.Base); // a layer over a fill
+ThemeColor brand = new ColorToken(Color.FromRgb(0x1B, 0x5E, 0x4B), Color.FromRgb(0x9C, 0xCB, 0xAB)); // a literal
+ThemeColor none = ThemeColor.None;                                   // no colour
+```
+
+`ColorRole` tem um membro para cada cor do `IAppTheme` e para cada membro das cores de uma variante (`Base`,
+`OnBase`, `Pressed`, `Subtle`, `OnSubtle`, `Hover`), com o mesmo nome. A cor é lida do tema em vigor onde o
+componente é construído, então um tema que muda a cor de um papel muda todo visual que o nomeia, inclusive um `Theme`
+em volta de parte de uma tela. `ThemeColor.None` retira o que um visual embaixo declara em repouso ou desabilitado, e
+`BorderColor = ThemeColor.None` apaga o contorno: a largura passa a 0. Dentro do diff de um `Hover`, um `Focus` ou um
+`Pressed`, `None` deixa o visual de repouso.
+
+#### Os tipos de um botão são receitas
+
+`ButtonTheme` tem `Controls`, `MinWidth` e `Container`. `Container` é um `VariantStyles`: um `PartStyle` para cada
+`Variant`, e `All`, posto embaixo de cada um. Um `Button` desenha a receita da sua variante e não decide nada pela
+variante. `ButtonTheme.Default` declara os dez tipos do SDK em papéis, e o `PhotonTheme` o responde:
+
+| Variante | Em repouso | Hover e pressão |
+|---|---|---|
+| `Primary`, `Secondary`, `Destructive`, `Success`, `Warning`, `Info`, `Tertiary` | preenchido com `Base`, tinta `OnBase` | `Hover`, `Pressed` |
+| `Outline` | sem preenchimento, contorno de 1dp em `BorderStrong` | `SurfaceSubtle` |
+| `Ghost` | sem preenchimento | `SurfaceSubtle` |
+| `Link` | sem preenchimento, 6dp de padding em cada lado | nenhum |
+
+O slot de um tema e o `style:` de um botão ficam sobre `ButtonTheme.Default`, membro a membro. Um tema que não
+responde o slot `Button` desenha essas receitas com as suas próprias cores. A escada de controles dá a altura, o
+padding, o espaçamento, o tamanho de ícone e o raio, e uma receita que declara um padding, um tamanho de ícone ou uma forma vence os da escada. O rótulo é escrito com
+o `Type` da receita no tamanho da escada. Uma receita que declara um `Role` e nenhum `Type` toma o peso e o espaçamento entre letras do papel e o tamanho da escada.
+
+Uma camada mais próxima vence uma mais distante, o seu `All` incluído. A ordem é o `style:` do botão (o membro da
+variante, depois o `All`), depois o slot do tema (o membro da variante, depois o `All`), depois `ButtonTheme.Default`
+(o membro da variante, depois o `All`). Assim, `style: new ButtonTheme { Container = new() { All = new() { Background = brand } } }`
+muda a cor de um botão preenchido, e um tema posto com `With(button: …)` sobre o `MaterialTheme` que declara `All`
+vence as receitas do Material. Dentro de uma tabela, o membro da própria variante vence o `All` dessa tabela:
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new ButtonTheme
+{
+    Container = new()
+    {
+        All = new() { Type = TypeStyle.OfSize(13, FontWeight.Bold, 0.1f, TypeScaling.Linear(1, 1.3f)) },
+        Outline = new() { BorderWidth = 2 },
+        Ghost = new() { Background = ColorRole.SurfaceSubtle },
+    },
+})));
+```
+
+Uma receita que declara `Disabled` desenha esse diff enquanto o botão está desabilitado ou carregando. Uma receita
+que não declara nenhum desenha o preenchimento, a tinta e o contorno com o `DisabledOpacity` do tema. Um botão
+desabilitado não tem visual de hover, foco ou pressão.
+
+#### Um tipo seu
+
+`VariantStyles.Every(look)` põe um visual em todas as variantes, então um botão que o recebe como `style:` desenha
+esse tipo qualquer que seja a variante que nomeie. Um membro que o visual deixa nulo mantém o que o tipo embaixo
+declara, então um tipo inteiro declara todo membro que não deve herdar:
+
+```csharp
+var tinted = new ButtonTheme
+{
+    Container = VariantStyles.Every(new PartStyle
+    {
+        Background = ColorRole.Subtle,
+        Foreground = ColorRole.OnSubtle,
+        Padding = EdgeInsets.Symmetric(Space.S4, 0),
+        BorderWidth = 0,
+        Hover = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.08f).Over(ColorRole.Subtle) },
+        Pressed = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.1f).Over(ColorRole.Subtle) },
+    }),
+};
+
+return Button("Save", style: tinted);
+```
+
+#### Os botões do Material
+
+O `MaterialTheme` (pacote `eQuantic.UI.Material`) declara os seus botões como receitas, a partir dos arquivos de
+tokens do Compose Material 3 na versão 41.1.19:
+
+| Variante | Botão do Material | Visual |
+|---|---|---|
+| `Primary` | preenchido | primary e on-primary; sobe para a elevação 1 no hover |
+| `Secondary` | preenchido tonal | secondary container e on-secondary-container |
+| `Outline` | contornado | contorno de 1dp em outline-variant, rótulo em on-surface-variant |
+| `Ghost`, `Link` | de texto | rótulo em primary, 12dp de padding em cada lado |
+| `Destructive`, `Tertiary`, `Success`, `Warning`, `Info` | preenchido, nas cores da variante | o Material não nomeia um botão assim: é escolha do pacote |
+
+Um hover, um foco e uma pressão põem a cor do rótulo sobre o container a 0.08, 0.1 e 0.1. Um botão preenchido ou
+tonal desabilitado tem o container em on-surface a 0.1 e o rótulo em on-surface-variant a 0.38. Um botão nunca é mais
+estreito que 58dp. O botão elevado não é uma variante, então é um estilo que você entrega a um botão, no namespace
+`eQuantic.UI.Material`:
+
+```csharp
+Button("Save", style: MaterialButtons.Elevated)
+```
+
+O código do próprio Compose se afasta dos seus arquivos de tokens em três valores de desabilitado. O
+[README do pacote](https://github.com/eQuantic/equantic-ui/blob/main/src/eQuantic.UI.Material/README.md) os lista; o pacote desenha os valores dos arquivos de tokens.
 
 ### Espaçamento
 

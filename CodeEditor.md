@@ -1082,6 +1082,36 @@ its label, found in the signature's, where LSP also allows the label's offsets, 
 into the text they cover; and the overloads are walked with the keys, the panel drawing no arrows to
 press.
 
+## Lists and notes past the editor's edge
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct SurfaceRoom" src="src/eQuantic.UI.Primitives" -->
+
+The completion list, the list of actions, the card, the panel of a call and the message that says nothing was
+found are drawn over the page, so an editor one line tall shows each of them whole. An app writes nothing for it:
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    ShowLineNumbers = false,
+    Height = SizeValue.Fixed(32),       // one line
+    Completions = [_languageService],   // the list shows its whole page over what is under the editor
+}
+```
+
+- **Where they stand.** Beside their line, on the side each prefers, in the room the window has: a list shows its
+  page of rows when the window holds it, and each keeps the distance from the window's edges an `Anchored` panel
+  keeps. A dialog, a card that clips its corners or a scroller around the editor cuts none of them. A browser
+  with no top layer draws them inside the editor's view.
+- **What is under them.** A press on a list or a note is its own, and so is a pointer over it, whatever the page has
+  there: a field, a link or another editor.
+- **When the line leaves.** Scroll the line out of sight, in the editor or in the page around it, and what belongs to it
+  leaves too. It is back when the line is.
+- **The keys.** A list or a panel that is not drawn takes none. A panel that fits whole on neither side of its line is not
+  drawn, and ↑ and ↓ move the caret.
+- **A surface of your own.** `CodeSurface` and `SheetSurface` say the room they have through `OnRoomChanged`, as a
+  `SurfaceRoom`: `Window`, the window less that distance, and `Shown`, the part of the surface in sight, both in the
+  surface's own coordinates. Place `Options` and `Notes` inside `Window`.
+
 ## Going to a line, a symbol, and back
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->

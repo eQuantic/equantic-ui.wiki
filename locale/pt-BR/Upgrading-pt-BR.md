@@ -30,6 +30,9 @@ se valeu a pena atualizar.
 - **Um quadro do Photon custa o que ele pinta:** cada desenho sombreia só os pixels que o seu comando alcança, onde antes sombreava a superfície inteira, no Metal e no Vulkan. O app não escreve nada para isso. (#2608)
 - **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
+- **Um editor de uma linha mostra as suas listas inteiras:** a lista de completion, o cartão, o painel de uma chamada e a
+  lista de ações ficam sobre a página, onde antes a borda do editor os cortava, e um editor que ficou mais alto por causa
+  deles pode voltar à altura de que precisa ([Listas e notas além da borda do editor](CodeEditor-pt-BR#listas-e-notas-além-da-borda-do-editor)). (#1024)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

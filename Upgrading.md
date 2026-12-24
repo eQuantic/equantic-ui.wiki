@@ -29,6 +29,9 @@ whether the upgrade was worth taking.
 - **A Photon frame costs what it paints:** each draw shades only the pixels its command can reach, where it shaded the whole surface, on Metal and on Vulkan alike. An app writes nothing for it. (#2608)
 - **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
+- **An editor one line tall shows its lists whole:** the completion list, the card, the panel of a call and the list of
+  actions stand over the page, where the editor's own edge used to cut them, and an editor made taller for them can go
+  back to the height it needs ([Lists and notes past the editor's edge](CodeEditor#lists-and-notes-past-the-editors-edge)). (#1024)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

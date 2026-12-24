@@ -1123,6 +1123,37 @@ parámetro es su etiqueta, encontrada en la de la firma, donde LSP también admi
 etiqueta, que un adaptador convierte en el texto que cubren; y las sobrecargas se recorren con las
 teclas, sin flechas dibujadas en el panel para pulsar.
 
+## Listas y notas más allá del borde del editor
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct SurfaceRoom" src="src/eQuantic.UI.Primitives" -->
+
+La lista de completación, la lista de acciones, la tarjeta, el panel de una llamada y el mensaje que dice que no se
+encontró nada se dibujan sobre la página, así que un editor de una línea muestra cada uno entero. La app no escribe
+nada para ello:
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    ShowLineNumbers = false,
+    Height = SizeValue.Fixed(32),       // one line
+    Completions = [_languageService],   // the list shows its whole page over what is under the editor
+}
+```
+
+- **Dónde se colocan.** Junto a su línea, en el lado que cada uno prefiere, en el espacio que tiene la ventana: una lista
+  muestra su página de filas cuando cabe en la ventana, y cada uno guarda de los bordes de la ventana la distancia que
+  guarda un panel `Anchored`. Un diálogo, una tarjeta que recorta sus esquinas o un desplazamiento alrededor del editor
+  no corta ninguno. Un navegador sin top layer los dibuja dentro de la vista del editor.
+- **Lo que tienen debajo.** Un clic en una lista o en una nota es suyo, y el puntero sobre ella también, sea lo que sea
+  que la página tenga ahí: un campo, un enlace u otro editor.
+- **Cuando la línea se va.** Desplaza la línea fuera de la vista, en el editor o en la página que lo rodea, y lo que le
+  pertenece se va con ella. Vuelve cuando vuelve la línea.
+- **Las teclas.** Una lista o un panel que no se dibuja no recibe ninguna. Un panel que no cabe entero a ningún lado de su
+  línea no se dibuja, y ↑ y ↓ mueven el caret.
+- **Una superficie propia.** `CodeSurface` y `SheetSurface` dicen el espacio que tienen mediante `OnRoomChanged`, como un
+  `SurfaceRoom`: `Window`, la ventana menos esa distancia, y `Shown`, la parte de la superficie a la vista, los dos en
+  las coordenadas de la propia superficie. Coloca `Options` y `Notes` dentro de `Window`.
+
 ## Ir a una línea, a un símbolo, y volver
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->

@@ -1154,6 +1154,37 @@ Parameter ist seine Bezeichnung, gefunden in der der Signatur, wo LSP auch die V
 Bezeichnung erlaubt, die ein Adapter in den Text umsetzt, den sie abdecken; und die Überladungen
 werden mit den Tasten durchgegangen, ohne Pfeile im Feld, die man drücken könnte.
 
+## Listen und Notizen über den Rand des Editors hinaus
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct SurfaceRoom" src="src/eQuantic.UI.Primitives" -->
+
+Die Vervollständigungsliste, die Liste der Aktionen, die Karte, das Feld eines Aufrufs und die Meldung, dass nichts
+gefunden wurde, werden über der Seite gezeichnet, sodass ein Editor von einer Zeile jedes davon ganz zeigt. Eine App
+schreibt dafür nichts:
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    ShowLineNumbers = false,
+    Height = SizeValue.Fixed(32),       // one line
+    Completions = [_languageService],   // the list shows its whole page over what is under the editor
+}
+```
+
+- **Wo sie stehen.** Neben ihrer Zeile, auf der Seite, die jedes bevorzugt, im Platz, den das Fenster hat: Eine Liste
+  zeigt ihre Seite von Zeilen, wenn das Fenster sie fasst, und jedes hält von den Rändern des Fensters den Abstand, den
+  ein `Anchored`-Feld hält. Ein Dialog, eine Karte, die ihre Ecken beschneidet, oder ein Scrollbereich um den Editor
+  schneidet keines davon ab. Ein Browser ohne Top Layer zeichnet sie in der Ansicht des Editors.
+- **Was darunter liegt.** Ein Druck auf eine Liste oder eine Notiz gehört ihr, und der Zeiger darüber auch, was immer die
+  Seite dort hat: ein Eingabefeld, einen Link oder einen anderen Editor.
+- **Wenn die Zeile geht.** Scrollt die Zeile aus der Sicht, im Editor oder in der Seite um ihn herum, geht mit ihr, was zu
+  ihr gehört. Es ist wieder da, sobald die Zeile es ist.
+- **Die Tasten.** Eine Liste oder ein Feld, das nicht gezeichnet wird, nimmt keine. Ein Feld, das auf keiner Seite seiner
+  Zeile ganz Platz hat, wird nicht gezeichnet, und ↑ und ↓ bewegen das Caret.
+- **Eine eigene Oberfläche.** `CodeSurface` und `SheetSurface` sagen den Platz, den sie haben, über `OnRoomChanged`, als
+  `SurfaceRoom`: `Window`, das Fenster ohne diesen Abstand, und `Shown`, der sichtbare Teil der Oberfläche, beide in den
+  Koordinaten der Oberfläche selbst. Setzen Sie `Options` und `Notes` in `Window`.
+
 ## Zu einer Zeile, zu einem Symbol, und zurück
 
 *Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->

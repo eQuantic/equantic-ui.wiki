@@ -1102,6 +1102,37 @@ o seu rótulo, encontrado no da assinatura, onde o LSP também aceita os offsets
 adaptador transforma no texto que eles cobrem; e as sobrecargas são percorridas com as teclas, sem
 setas desenhadas no painel para clicar.
 
+## Listas e notas além da borda do editor
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct SurfaceRoom" src="src/eQuantic.UI.Primitives" -->
+
+A lista de completion, a lista de ações, o cartão, o painel de uma chamada e a mensagem que diz que nada foi
+encontrado são desenhados sobre a página, então um editor de uma linha mostra cada um deles inteiro. O app não
+escreve nada para isso:
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    ShowLineNumbers = false,
+    Height = SizeValue.Fixed(32),       // one line
+    Completions = [_languageService],   // the list shows its whole page over what is under the editor
+}
+```
+
+- **Onde ficam.** Ao lado da sua linha, do lado que cada um prefere, no espaço que a janela tem: uma lista mostra a
+  sua página de linhas quando a janela a comporta, e cada um guarda das bordas da janela a distância que um painel
+  `Anchored` guarda. Um diálogo, um cartão que corta os cantos ou uma rolagem em volta do editor não corta nenhum
+  deles. Um navegador sem top layer os desenha dentro da vista do editor.
+- **O que está embaixo.** Um clique numa lista ou numa nota é dela, e o ponteiro sobre ela também, seja o que for que a
+  página tenha ali: um campo, um link ou outro editor.
+- **Quando a linha sai.** Role a linha para fora da vista, no editor ou na página em volta, e o que pertence a ela sai
+  junto. Volta quando a linha volta.
+- **As teclas.** Uma lista ou um painel que não é desenhado não recebe nenhuma. Um painel que não cabe inteiro em nenhum
+  dos lados da linha não é desenhado, e ↑ e ↓ movem o cursor.
+- **Uma superfície sua.** `CodeSurface` e `SheetSurface` dizem o espaço que têm por `OnRoomChanged`, como um
+  `SurfaceRoom`: `Window`, a janela menos essa distância, e `Shown`, a parte da superfície à vista, os dois nas
+  coordenadas da própria superfície. Coloque `Options` e `Notes` dentro de `Window`.
+
 ## Ir para uma linha, um símbolo, e voltar
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->

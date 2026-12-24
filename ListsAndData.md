@@ -847,4 +847,5 @@ new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 Scope: a column the others leave no width shows nothing. Give the fixed columns less, or show fewer of them, in a narrow
 window. [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) makes such a table scroll sideways.
 On the web a menu opened inside a box of your own with a transform, a blur or a backdrop blur, in a cell, is still cut at
-the cell's edge ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
+the cell's edge, and a box with an `Elevation` that comes after the table is drawn over a menu that reaches it
+([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).

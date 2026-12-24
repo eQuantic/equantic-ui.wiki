@@ -875,4 +875,5 @@ new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 Alcance: una columna a la que las demás no dejan ancho no muestra nada. Da menos a las columnas fijas, o muestra menos, en
 una ventana estrecha. La [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) hace que una tabla así se desplace
 de lado. En la web, un menú abierto dentro de una caja tuya con una transformación, un desenfoque o un desenfoque de fondo,
-en una celda, todavía se corta en el borde de la celda ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
+en una celda, todavía se corta en el borde de la celda, y una caja con `Elevation` que viene después de la tabla se dibuja
+sobre un menú que llega hasta ella ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).

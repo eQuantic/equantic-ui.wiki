@@ -886,4 +886,5 @@ new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 Portée : une colonne à laquelle les autres ne laissent aucune largeur ne montre rien. Donnez moins aux colonnes fixes, ou
 montrez-en moins, dans une fenêtre étroite. [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) fait défiler un
 tel tableau sur le côté. Sur le web, un menu ouvert dans une boîte à vous qui a une transformation, un flou ou un flou
-d'arrière-plan, dans une cellule, est encore coupé au bord de la cellule ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
+d'arrière-plan, dans une cellule, est encore coupé au bord de la cellule, et une boîte avec une `Elevation` qui vient après le
+tableau est dessinée par-dessus un menu qui l'atteint ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).

@@ -905,12 +905,13 @@ então o objeto fica fora da página e o próprio código do componente faz o do
 que carrega dados guarda um deles em um campo como qualquer outra página.
 
 O valor inicial dele pode depender do que foi carregado. Guarde o que foi carregado e faça o objeto a partir disso no
-`Build`, que os dois lados executam:
+`Build`, que os dois lados executam, quando já estiver lá: o servidor constrói a página antes do prefetch, para achar o que
+carregar, e de novo depois dele.
 
 ```csharp
 public sealed class ProfilePage : StatefulComponent, IServerPrefetch
 {
-    private string _email = "";
+    private string? _email;
     private FormController? _form;
 
     [ServerOnly]
@@ -919,6 +920,7 @@ public sealed class ProfilePage : StatefulComponent, IServerPrefetch
 
     public override VisualNode Build(ComponentContext context)
     {
+        if (_email is null) return Text(""); // o servidor constrói a página uma vez antes de os dados chegarem
         _form ??= FormOf(_email);
         return FormInput(_form, "email", "Email");
     }

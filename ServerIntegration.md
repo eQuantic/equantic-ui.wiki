@@ -890,12 +890,12 @@ out of the page and the component's own code makes the browser's, as it made the
 one in a field like any other page.
 
 Its first value may depend on what was loaded. Keep what was loaded, and make the object from it in `Build`, which both
-sides run:
+sides run, once it is there: the server builds a page before its prefetch, to find what to load, and again after it.
 
 ```csharp
 public sealed class ProfilePage : StatefulComponent, IServerPrefetch
 {
-    private string _email = "";
+    private string? _email;
     private FormController? _form;
 
     [ServerOnly]
@@ -904,6 +904,7 @@ public sealed class ProfilePage : StatefulComponent, IServerPrefetch
 
     public override VisualNode Build(ComponentContext context)
     {
+        if (_email is null) return Text(""); // the server builds the page once before its data is there
         _form ??= FormOf(_email);
         return FormInput(_form, "email", "Email");
     }

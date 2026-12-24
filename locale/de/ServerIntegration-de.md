@@ -940,12 +940,13 @@ erzeugt das des Browsers, so wie er das des Servers erzeugt hat. Eine Seite, die
 jede andere Seite.
 
 Sein Anfangswert darf von dem abhängen, was geladen wurde. Behalten Sie das Geladene, und erzeugen Sie das Objekt daraus in
-`Build`, das beide Seiten ausführen:
+`Build`, das beide Seiten ausführen, sobald es da ist: Der Server baut die Seite vor ihrem Prefetch, um zu finden, was zu
+laden ist, und danach noch einmal.
 
 ```csharp
 public sealed class ProfilePage : StatefulComponent, IServerPrefetch
 {
-    private string _email = "";
+    private string? _email;
     private FormController? _form;
 
     [ServerOnly]
@@ -954,6 +955,7 @@ public sealed class ProfilePage : StatefulComponent, IServerPrefetch
 
     public override VisualNode Build(ComponentContext context)
     {
+        if (_email is null) return Text(""); // der Server baut die Seite einmal, bevor ihre Daten da sind
         _form ??= FormOf(_email);
         return FormInput(_form, "email", "Email");
     }

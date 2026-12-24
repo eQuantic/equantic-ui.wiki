@@ -925,12 +925,13 @@ de cela ne peut être envoyé, donc l'objet reste hors de la page et le code du 
 a créé celui du serveur. Une page qui charge des données en garde un dans un champ comme toute autre page.
 
 Sa valeur initiale peut dépendre de ce qui a été chargé. Gardez ce qui a été chargé et créez l'objet à partir de cela dans
-`Build`, que les deux côtés exécutent :
+`Build`, que les deux côtés exécutent, une fois qu'il est là : le serveur construit la page avant son prefetch, pour trouver
+quoi charger, puis de nouveau après.
 
 ```csharp
 public sealed class ProfilePage : StatefulComponent, IServerPrefetch
 {
-    private string _email = "";
+    private string? _email;
     private FormController? _form;
 
     [ServerOnly]
@@ -939,6 +940,7 @@ public sealed class ProfilePage : StatefulComponent, IServerPrefetch
 
     public override VisualNode Build(ComponentContext context)
     {
+        if (_email is null) return Text(""); // le serveur construit la page une fois avant que ses données soient là
         _form ??= FormOf(_email);
         return FormInput(_form, "email", "Email");
     }

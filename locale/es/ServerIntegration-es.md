@@ -922,12 +922,13 @@ enviar, así que el objeto queda fuera de la página y el propio código del com
 del servidor. Una página que carga datos guarda uno en un campo como cualquier otra página.
 
 Su valor inicial puede depender de lo que se cargó. Guarda lo que se cargó y crea el objeto a partir de ello en `Build`,
-que ambos lados ejecutan:
+que ambos lados ejecutan, cuando ya esté ahí: el servidor construye la página antes de su prefetch, para encontrar qué
+cargar, y otra vez después.
 
 ```csharp
 public sealed class ProfilePage : StatefulComponent, IServerPrefetch
 {
-    private string _email = "";
+    private string? _email;
     private FormController? _form;
 
     [ServerOnly]
@@ -936,6 +937,7 @@ public sealed class ProfilePage : StatefulComponent, IServerPrefetch
 
     public override VisualNode Build(ComponentContext context)
     {
+        if (_email is null) return Text(""); // el servidor construye la página una vez antes de tener los datos
         _form ??= FormOf(_email);
         return FormInput(_form, "email", "Email");
     }

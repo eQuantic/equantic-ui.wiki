@@ -238,10 +238,11 @@ perdia, ou lançava, quando o browser a recebia. Guarde o que foi carregado e fa
 ```csharp
 // era: private readonly FormController _form = new();
 //      no PrefetchAsync: _form.Set("email", await profiles.EmailAsync(ct));
-private string _email = "";
+private string? _email;
 private FormController? _form;
 //      no PrefetchAsync: _email = await profiles.EmailAsync(ct);
-//      no Build:         _form ??= FormOf(_email);
+//      no Build:         if (_email is null) return Text("");   // construída uma vez antes de os dados chegarem
+//                        _form ??= FormOf(_email);
 ```
 
 Para uma classe sua, uma propriedade pública que mostre o que ela guarda basta.

@@ -233,10 +233,11 @@ threw, once the browser had it. Keep what was loaded, and make the object from i
 ```csharp
 // was: private readonly FormController _form = new();
 //      in PrefetchAsync: _form.Set("email", await profiles.EmailAsync(ct));
-private string _email = "";
+private string? _email;
 private FormController? _form;
 //      in PrefetchAsync: _email = await profiles.EmailAsync(ct);
-//      in Build:         _form ??= FormOf(_email);
+//      in Build:         if (_email is null) return Text("");   // built once before its data is there
+//                        _form ??= FormOf(_email);
 ```
 
 For a class of your own, a public property that shows what it keeps is enough.

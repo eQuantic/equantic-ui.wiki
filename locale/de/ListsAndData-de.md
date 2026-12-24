@@ -708,7 +708,7 @@ App sagt es mit eigenen Worten:
 
 ```csharp
 var sheet = new SheetController(rows: 1_048_576, cols: 16_384);
-var inserted = sheet.Insert(SheetAxis.Columns, at: 0); // false, wenn XFD etwas enthält
+var inserted = sheet.Insert(SheetAxis.Cols, at: 0); // false, wenn XFD etwas enthält
 ```
 
 Ein Löschen nimmt die Zeilen oder Spalten, die das Blatt hat, sodass ein Band, das über die letzte hinausreicht, dort endet.

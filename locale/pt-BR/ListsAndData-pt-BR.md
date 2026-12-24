@@ -682,7 +682,7 @@ próprias palavras:
 
 ```csharp
 var sheet = new SheetController(rows: 1_048_576, cols: 16_384);
-var inserted = sheet.Insert(SheetAxis.Columns, at: 0); // false quando XFD tem algum valor
+var inserted = sheet.Insert(SheetAxis.Cols, at: 0); // false quando XFD tem algum valor
 ```
 
 Uma exclusão leva as linhas que a planilha tem, então uma faixa que passa da última termina nela. Desfazer qualquer uma das

@@ -697,7 +697,7 @@ sus propias palabras:
 
 ```csharp
 var sheet = new SheetController(rows: 1_048_576, cols: 16_384);
-var inserted = sheet.Insert(SheetAxis.Columns, at: 0); // false cuando XFD guarda algo
+var inserted = sheet.Insert(SheetAxis.Cols, at: 0); // false cuando XFD guarda algo
 ```
 
 Una eliminación toma las líneas que tiene la hoja, así que una banda que pasa de la última termina en ella. Deshacer

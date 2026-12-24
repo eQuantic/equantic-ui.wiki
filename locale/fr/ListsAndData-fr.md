@@ -702,7 +702,7 @@ l'application le dit avec ses propres mots :
 
 ```csharp
 var sheet = new SheetController(rows: 1_048_576, cols: 16_384);
-var inserted = sheet.Insert(SheetAxis.Columns, at: 0); // false quand XFD contient quelque chose
+var inserted = sheet.Insert(SheetAxis.Cols, at: 0); // false quand XFD contient quelque chose
 ```
 
 Une suppression prend les lignes que la feuille possède, donc une bande qui dépasse la dernière s'y arrête. Annuler l'une ou

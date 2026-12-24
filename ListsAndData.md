@@ -673,7 +673,7 @@ in its own words:
 
 ```csharp
 var sheet = new SheetController(rows: 1_048_576, cols: 16_384);
-var inserted = sheet.Insert(SheetAxis.Columns, at: 0); // false where XFD holds something
+var inserted = sheet.Insert(SheetAxis.Cols, at: 0); // false where XFD holds something
 ```
 
 A delete takes the lines the sheet has, so a band that reaches past the last one ends there. The undo of either gives back

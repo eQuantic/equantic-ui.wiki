@@ -17,6 +17,9 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
+  reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
+  states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -44,6 +47,30 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### Four capabilities wait for their APIs
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+`UseMicrophone`, `UsePhotoLibraryAdd`, `UseContacts` and `UseNotifications` are gone from `builder.Capabilities`, and
+`Use(DeviceCapability.X, …)` for those four fails the build with `EQ3008`. They wrote a permission no API of the SDK
+used, which App Review and Google Play both reject. Remove the line: the declaration comes back with its API. An app
+whose own platform code uses one states the permission itself, as
+[Capabilities](Capabilities#a-capability-waits-for-its-api) says. (#779)
+
+### A fact only a Mac reads is named in a phone app
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+`Category`, `MinimumSystemVersion` and `Agent` of `builder.Bundle` now bring .NET's `CA1416` in an iOS or Android build,
+which never read them. Where one `Program.cs` serves a Mac too, put the call under `if (OperatingSystem.IsMacOS())`: the
+Mac's Info.plist still has it, and the phone's manifest does not. A key stated by name that an iPhone leaves out, one of
+the Mac's or one the project's file settles, brings [`EQ3009`](Diagnostics) in an iPhone's build, and the same guard
+answers it. A build that treats warnings as errors fails on the line until then.
+
+The build now reads that guard for every fact on `builder.Bundle`, URL schemes included. A line under
+`if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
+need it. (#878)
 
 ---
 

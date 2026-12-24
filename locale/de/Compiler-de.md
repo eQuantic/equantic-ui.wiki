@@ -483,7 +483,9 @@ parts[0] = (parts[0] ?? '') + 1;
 
 Ein Ziel, von dem bekannt ist, dass es einen Text hält, behält JavaScripts eigenes `line += 'a'`. Von einem Array-Element ist
 das nie bekannt: Ein neues `string[]` hält Nullwerte, wie sein Typ auch annotiert ist, und ein `+` oder ein Interpolationsloch
-liest es ebenfalls als nichts. (#2665)
+liest es ebenfalls als nichts. Auch von einem Feld oder einer Eigenschaft vom Typ `string?` ist es nicht bekannt, was der Code
+direkt darüber auch geschrieben hat: Eine andere Methode kann inzwischen null gesetzt haben, was die Analyse von C# selbst
+nicht sieht. (#2665)
 
 ### Die eigenen Operatoren eines Typs gehen hinüber
 

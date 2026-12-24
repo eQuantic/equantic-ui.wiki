@@ -25,6 +25,7 @@ se valeu a pena atualizar.
   anuncia, onde o VoiceOver, o TalkBack e o Narrator agora também ouvem esse estado
   ([Testes](Testing-pt-BR#se-um-botão-está-ligado)). (#2624)
 - **Um quadro do Photon custa o que ele pinta:** cada desenho sombreia só os pixels que o seu comando alcança, onde antes sombreava a superfície inteira, no Metal e no Vulkan. O app não escreve nada para isso. (#2608)
+- **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -109,6 +110,52 @@ public void Draw(in DrawUniforms uniforms, in RhiScissor scissor)
     DrawFullscreenTriangle(in uniforms);
 }
 ```
+
+### `ButtonTheme` declara cada tipo como uma receita
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="VariantStyles? Container" src="src/eQuantic.UI.Primitives" -->
+
+`LabelWeight`, `LabelTracking`, `OutlineWidth`, `OutlineColor`, `QuietFill` e `LinkPaddingX` deixaram de existir,
+então o código que define um deles encontra CS0117. Cada um é um membro de um visual de parte em `Container`, e
+vários vão em um só `Container`:
+
+```csharp
+// OutlineWidth = 2
+Container = new() { Outline = new() { BorderWidth = 2 } }
+
+// OutlineColor = color
+Container = new() { Outline = new() { BorderColor = color } }
+
+// QuietFill = color
+Container = new()
+{
+    Outline = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
+    Ghost = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
+}
+
+// LinkPaddingX = 12
+Container = new() { Link = new() { Padding = EdgeInsets.Symmetric(12, 0) } }
+
+// LabelWeight = weight, LabelTracking = tracking (the label's size is the ladder's)
+Container = new() { All = new() { Type = TypeStyle.OfSize(13, weight, tracking) } }
+```
+
+Um app que não definia nenhum dos seis não escreve nada. Sob o `PhotonTheme`, ou sob um tema próprio que não responde
+o slot `Button`, os seus botões têm o visual de antes.
+
+Um app no `MaterialTheme` vê estas mudanças na tela:
+
+- Um botão `Secondary` é o preenchido tonal.
+- Um hover, um foco e uma pressão são uma camada da cor do rótulo sobre o botão. Um botão preenchido ou tonal também
+  sobe para a elevação 1 no hover.
+- O rótulo de um botão `Outline` é on-surface-variant e o contorno é outline-variant.
+- Um botão `Ghost` é o botão de texto do Material: rótulo em primary e 12dp de padding em cada lado.
+- Um botão `Link` ganha a camada de estado no hover, no foco e na pressão.
+- Um botão preenchido ou tonal desabilitado tem o container em on-surface a 0.1 e o rótulo em on-surface-variant a
+  0.38. Um botão contornado ou de texto desabilitado esmaece o rótulo e não desenha container, e o contornado mantém o contorno.
+- Um botão nunca é mais estreito que 58dp, onde eram 64.
+
+Veja [O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão).
 
 ---
 

@@ -18,9 +18,11 @@ se valeu a pena atualizar.
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
 - **O texto segue o tamanho da pessoa como cada linguagem de design declara:** um papel diz como cresce (`TypeScaling`: a curva da própria plataforma, um crescimento com teto ou uma tabela de tamanhos), e a web segue o tamanho de texto do browser sem script ([Como um papel cresce](DesignSystem-pt-BR#como-um-papel-cresce-com-o-tamanho-de-texto-da-pessoa)). Um app sem estilos próprios não escreve nada. (#343)
+- **Um diálogo seu começa e termina onde deve, com uma palavra:** `Focus(autofocus: true)` em volta de qualquer controle diz onde uma camada começa, e a web e o Photon devolvem o foco pelas mesmas regras, inclusive ao botão que ficou no lugar do que o diálogo apagou ou desabilitou ([Uma camada começa onde o `Focus` diz](Interaction-pt-BR#uma-camada-começa-onde-o-focus-diz)). (#1899)
 - **Uma lista, uma árvore ou uma célula de tabela é uma chamada de fábrica:** `ListItem(name, address, leading: Avatar(name))`,
   `ListView(count, 44, RowFor, overscan: 5)` e `TreeView(roots, width: SizeValue.Fixed(240))`, onde uma tela escrevia um
   inicializador. (#2145)
+- **Um valor atrás de uma interface chega ao componente:** uma interface marcada com `[NotAService]` é um argumento como qualquer outro, na factory e no navegador, onde antes se perguntava ao container ([Uma interface que é um valor](Capabilities-pt-BR#uma-interface-que-é-um-valor)). (#2070)
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
   declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
@@ -31,6 +33,8 @@ se valeu a pena atualizar.
 - **Um quadro do Photon custa o que ele pinta:** cada desenho sombreia só os pixels que o seu comando alcança, onde antes sombreava a superfície inteira, no Metal e no Vulkan. O app não escreve nada para isso. (#2608)
 - **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
+- **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
+  construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -89,6 +93,23 @@ Num host montado à mão, o padrão da plataforma é `TypeScale.None`, então o 
 **O que responde diferente.** O texto na web agora cresce com o tamanho de fonte do browser, e com o do sistema no Chrome a partir do 146 e no Safari do iOS. `TypeStyle.OfSize` parava em 1,3 quando a chamada não dizia nada, e agora recebe o `scaling` sem valor padrão: escreva `TypeScaling.Linear(1, 1.3f)` para manter isso. Os papéis do `MaterialTheme` não têm teto. Os papéis do `PhotonTheme` crescem pelo par do handoff, então um Display agora cresce 0,3 do fator até 1,15. Nenhum tamanho é arredondado a meio dp. No iOS o body assume o estilo Body da Apple, então um texto sem tamanho próprio tem 17px lá. Um layout que não cabe num tamanho de texto grande transborda até o #2479.
 
 **Não mude o tamanho de fonte da raiz.** A web escreve o texto em `rem`, então um app cujo CSS próprio define `html { font-size: 62.5% }`, ou qualquer tamanho diferente do do browser, tem todo o texto do SDK seguindo esse valor (em todo browser menos o Safari do iOS, que tira a unidade do body). Remova essa regra, e dimensione o CSS escrito à mão do app em `rem` sobre o tamanho do browser.
+### Uma camada começa em `Focus(autofocus: true)`, e o `InitialFocus` sai
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+`Button.InitialFocus` e `Pressable.InitialFocus` saem, e o código que definia um deles encontra CS0117. Envolva o
+controle em `Focus(autofocus: true)`, que vale para qualquer controle, um link ou um componente seu inclusive:
+
+```csharp
+// antes: new Button("Rename", onPressed: rename) { InitialFocus = true }
+Focus(autofocus: true, child: Button("Rename", onPressed: rename))
+```
+
+- Um `Dialog` continua começando na ação segura, e não pede nada de você.
+- **O que muda para o app sem erro nenhum:** no Photon, uma camada que fecha com o foco em um controle fora dela deixa o
+  foco ali, como a web já fazia. Um diálogo que abre quando outro fecha, o passo seguinte de um assistente, devolve o
+  foco a quem abriu o primeiro. Um `Dialog` desenhado no fluxo (`InFlow`) não toma foco nenhum.
+
 ### Os ajustes de uma lista, de uma árvore e de uma célula de tabela são argumentos
 
 ```csharp
@@ -110,6 +131,24 @@ somente leitura. Cada construtor os recebe como parâmetros opcionais depois dos
 espelha, então uma chamada posicional compila sem mudança. As propriedades que já eram parâmetros do construtor,
 `ListItem.OnPressed` ou `Navigable.Rows`, também são somente leitura. Um inicializador que definia uma delas não compila
 mais, com CS0200 para cinco deles e CS0272 para `TreeView`, cujos setters continuam privados: passe-a pelo nome. (#2145)
+
+### O formatador de um campo é um argumento
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+`TextInput.Formatter` e `FormInput.Formatter` são só de leitura, e uma tela que definia um deles num inicializador
+encontra CS0200. Passe-o: `TextInput(cpf, Changed, "CPF", formatter: _mask)`, como a factory já recebia.
+
+Um componente do próprio app que recebe uma das interfaces do SDK que são valores, `IAppTheme` ou
+`ITextInputFormatter`, agora a recebe de quem o desenha, e a factory dele pede por ela. O servidor e o Photon a
+preenchiam pelo container quando o app registrava uma. Um parâmetro obrigatório não compila na chamada da factory até
+ser passado, e um com valor padrão (`Editor(IAppTheme? theme = null)`) fica nulo ali sem aviso, então procure por esses.
+Um componente lê o tema em que é desenhado de `context.Theme`. Uma página continua recebendo o que o app registra.
+
+Uma página escrita como DOM agora recebe os serviços que o código dela lê no navegador, onde recebia `undefined`. Um
+método que só o servidor executa conta como código do navegador até dizer o contrário: uma página cujo método auxiliar
+lê um repositório que só o servidor consegue construir falha com EQ2116. Marque o método com `[ServerOnly]`, ou leia o
+serviço em `PrefetchAsync` ou numa `[ServerAction]`.
 
 ### Quatro capacidades esperam as suas APIs
 
@@ -225,6 +264,32 @@ sempre um único gradiente. (#1947)
 ```csharp
 var id = gradients.Add(paint);   // antes: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
+
+### O `Offset` de uma área de rolagem é o seu começo, e o `Request` a move
+
+`ScrollView.Offset` é onde uma área começa, lido quando ela é desenhada pela primeira vez, em todos os alvos. No Photon
+uma área que ninguém tinha rolado ainda também seguia um `Offset` com que era construída depois, e na web uma área
+desenhada em 0 seguia o primeiro, mesmo depois de a pessoa a ter rolado. Peça com um `Request` de uma versão nova, que
+move a área em todos os alvos:
+
+```csharp
+new ScrollView(rows) { Request = new ScrollRequest(version) { Offset = 500 } }
+// antes: new ScrollView(rows) { Offset = 500 }, construída de novo sobre uma área que estava em 0
+```
+
+Uma área aberta além do fim do que ela contém fica nesse fim, e continua lá quando chega mais conteúdo. Então uma página
+que carrega as suas linhas depois de desenhada e põe a pessoa de volta onde estava pede com um `Request` quando as linhas
+já chegaram. Duas áreas que se revezam no mesmo lugar são uma só para a árvore, e a segunda fica onde a primeira estava:
+dê a cada uma um `Key`, e cada uma começa no seu próprio `Offset`. Uma área que passa ao outro `Axis` começa de novo, no
+`Offset` com que é construída então.
+
+Na web uma navegação começa as áreas de rolagem da página seguinte nos seus próprios offsets. Uma barra lateral que cada
+página construía para si ficava onde estava de uma página à outra: ponha-a no
+[layout](ServerIntegration-pt-BR#uselayout-uma-moldura-em-volta-de-cada-página) que o app nomeia com `UseLayout`, e que
+fica enquanto as páginas mudam.
+
+Para um shell seu, `ScrollRegion.Fallback` e o `fallback` de `ScrollClock.ScrollBy` deixaram de existir: a
+posição da área guarda o seu offset desde o primeiro frame. `ScrollClock.Settle` recebe o `LayoutNode` da área. (#2641)
 
 ---
 

@@ -65,6 +65,11 @@ já chegaram. Duas áreas que se revezam no mesmo lugar são uma só para a árv
 dê a cada uma um `Key`, e cada uma começa no seu próprio `Offset`. Uma área que passa ao outro `Axis` começa de novo, no
 `Offset` com que é construída então.
 
+Na web uma navegação começa as áreas de rolagem da página seguinte nos seus próprios offsets. Uma barra lateral que cada
+página construía para si ficava onde estava de uma página à outra: ponha-a no
+[layout](ServerIntegration-pt-BR#uselayout-uma-moldura-em-volta-de-cada-página) que o app nomeia com `UseLayout`, e que
+fica enquanto as páginas mudam.
+
 Para um shell seu, `ScrollRegion.Fallback` e o `fallback` de `ScrollClock.ScrollBy` deixaram de existir: a
 posição da área guarda o seu offset desde o primeiro frame. `ScrollClock.Settle` recebe o `LayoutNode` da área. (#2641)
 

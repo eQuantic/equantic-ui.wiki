@@ -64,6 +64,10 @@ Two views that take turns in the same place are one view to the tree, and the se
 each a `Key`, and each starts at its own `Offset`. A view that turns to its other `Axis` starts again, at the `Offset` it
 is built with then.
 
+On the web a navigation starts the next page's own scroll views at their own offsets. A sidebar that every page built for
+itself kept its place from one page to the next: put it in the [layout](ServerIntegration#uselayout-one-frame-around-every-page)
+the app names with `UseLayout`, which stays while the pages change.
+
 For a shell of your own, `ScrollRegion.Fallback` and the `fallback` of `ScrollClock.ScrollBy` are gone: the
 view's position holds its offset from the first frame. `ScrollClock.Settle` takes the view's `LayoutNode`. (#2641)
 

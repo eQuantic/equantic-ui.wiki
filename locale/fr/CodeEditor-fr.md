@@ -1262,8 +1262,8 @@ le vocabulaire ait un barré pour le texte.
 Les côtés d'un `CodeDiff`, une cellule en cours d'édition et la zone Nom d'une feuille ne dessinent pas le champ
 d'accès : ses raccourcis n'en ouvrent donc aucun là, ils passent à votre app ou au navigateur, et ce qui est tapé
 ensuite s'écrit où se trouve le curseur. Une définition ou une référence à plusieurs réponses n'a pas de liste où les
-montrer : on va donc à la première, et `F4` parcourt les autres. Quand rien n'est trouvé, rien n'est dit, et Échap
-passe à ce qui entoure l'éditeur.
+montrer : le curseur va donc à la première où il n'est pas déjà, et `F4` parcourt les autres. Quand rien n'est trouvé,
+rien n'est dit, et Échap passe à ce qui entoure l'éditeur.
 
 Si vous dessinez votre propre champ sur un controller, dites-le, et les raccourcis, les listes et le message sont de
 nouveau les siens :

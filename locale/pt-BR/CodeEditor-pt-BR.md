@@ -1223,9 +1223,9 @@ ter um tachado para texto.
 
 Os lados de um `CodeDiff`, uma célula em edição e a caixa de nome de uma planilha não desenham o campo de ir para,
 então os atalhos dele não o abrem ali e seguem para o seu app ou para o navegador, e o que se digita em seguida é
-escrito onde o cursor está. Uma definição ou uma referência com várias respostas não tem lista onde mostrar, então se
-vai à primeira e o `F4` percorre as outras. Quando nada é encontrado nada é dito, e o Escape segue para o que estiver
-em volta do editor.
+escrito onde o cursor está. Uma definição ou uma referência com várias respostas não tem lista onde mostrar, então o
+cursor vai à primeira em que ainda não está e o `F4` percorre as outras. Quando nada é encontrado nada é dito, e o
+Escape segue para o que estiver em volta do editor.
 
 Se você desenha um campo seu sobre um controller, diga isso, e os atalhos, as listas e a mensagem voltam a ser dele:
 

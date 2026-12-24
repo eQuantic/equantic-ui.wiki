@@ -1279,8 +1279,8 @@ gedämpften Tinte gezeichnet wird, bis das Vokabular ein Durchstreichen für Tex
 Die Seiten eines `CodeDiff`, eine Zelle in Bearbeitung und das Namenfeld eines Blatts zeichnen kein Gehe-zu-Feld, also
 öffnen seine Kürzel dort keines und gehen an Ihre App oder an den Browser weiter, und was danach getippt wird, steht
 an der Einfügemarke. Eine Definition oder ein Verweis mit mehreren Antworten hat keine Liste, die sie zeigen könnte,
-also wird zur ersten gegangen, und `F4` geht durch die anderen. Wird nichts gefunden, wird nichts gesagt, und Escape
-geht an das weiter, was den Editor umgibt.
+also geht die Einfügemarke zur ersten, auf der sie nicht schon steht, und `F4` geht durch die anderen. Wird nichts
+gefunden, wird nichts gesagt, und Escape geht an das weiter, was den Editor umgibt.
 
 Wer ein eigenes Feld über einem Controller zeichnet, sagt es, und die Kürzel, die Listen und die Meldung sind wieder
 seine:

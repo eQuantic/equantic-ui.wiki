@@ -80,7 +80,7 @@ the editor binds it to `CodeCommand.None` in `KeyBindings`. (#1120)
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
 
 Only an app that draws a go-to field of its own over a `CodeEditorController` writes something: with
-`editor.GoTo.HasField` left false, `GoToLine` and `GoToSymbol` answer nothing, several definitions go to the first, and
+`editor.GoTo.HasField` left false, `GoToLine` and `GoToSymbol` answer nothing, several definitions go to the first the caret is not on, and
 `GoTo.NotFound` stays null. `CodeEditor` sets it itself.
 
 ```csharp

@@ -80,7 +80,7 @@ para si dentro do editor a liga a `CodeCommand.None` em `KeyBindings`. (#1120)
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
 
 Só escreve algo o app que desenha um campo de ir para próprio sobre um `CodeEditorController`: com
-`editor.GoTo.HasField` em false, `GoToLine` e `GoToSymbol` não respondem, várias definições levam à primeira, e
+`editor.GoTo.HasField` em false, `GoToLine` e `GoToSymbol` não respondem, várias definições levam à primeira em que o cursor não está, e
 `GoTo.NotFound` fica null. O `CodeEditor` o liga sozinho.
 
 ```csharp

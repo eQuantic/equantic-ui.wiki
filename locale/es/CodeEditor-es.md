@@ -1245,9 +1245,9 @@ el vocabulario tenga un tachado para texto.
 
 Los lados de un `CodeDiff`, una celda en edición y el cuadro de nombres de una hoja no dibujan el campo de ir a, así
 que sus atajos no lo abren ahí y siguen hacia tu app o hacia el navegador, y lo que se escribe después va donde está el
-cursor. Una definición o una referencia con varias respuestas no tiene lista donde mostrarlas, así que se va a la
-primera y `F4` recorre las demás. Cuando no se encuentra nada no se dice nada, y Escape sigue hacia lo que rodea al
-editor.
+cursor. Una definición o una referencia con varias respuestas no tiene lista donde mostrarlas, así que el cursor va a
+la primera en la que no está ya y `F4` recorre las demás. Cuando no se encuentra nada no se dice nada, y Escape sigue
+hacia lo que rodea al editor.
 
 Si dibujas un campo tuyo sobre un controller, dilo, y los atajos, las listas y el mensaje vuelven a ser suyos:
 

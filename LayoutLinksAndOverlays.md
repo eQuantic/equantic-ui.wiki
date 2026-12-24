@@ -266,6 +266,8 @@ press reuses the very selector body a real press uses, which is what keeps the t
 
 ## An embedded page: `WebFrame`
 
+*Since **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
+
 `WebFrame` shows a document that is not the app's, by its address or handed over whole, isolated
 from the tree around it: a payment provider's checkout, a map, a video, the playground's preview.
 
@@ -298,8 +300,6 @@ only with it. A capability handed over is still the person's to grant: a documen
 camera asks for it as the page would, and the person may refuse. The wallet and a passkey also need `SameOrigin`, because a document without its origin is refused
 both, and a page hands over only what it has: a `Permissions-Policy` header the host, or a proxy in
 front of it, sends that denies the page a capability denies it to every frame on the page.
-
-*Since **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
 
 On the web the server and the browser write the frame the same way, the isolation into the
 iframe's `sandbox` and what the page hands over into its `allow`, so a wallet does not appear only

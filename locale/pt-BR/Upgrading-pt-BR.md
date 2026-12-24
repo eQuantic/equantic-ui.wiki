@@ -13,6 +13,68 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.3
+
+**O que ficou mais simples.**
+- **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
+  ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
+  declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
+
+### O modo é lido do contexto, e o `IThemeController` só aplica um
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Apply(ThemeMode? mode)" src="src/eQuantic.UI.Primitives" -->
+
+`IThemeController.Mode` sai, e um componente que o lia encontra CS1061. Ele respondia claro no Photon antes de a
+janela abrir, e nada avisava um componente quando ele mudava. Leia `context.AppMode` no `Build`, e tire o campo que
+guardava o modo e o `SetState` que o movia:
+
+```csharp
+// era: private bool _dark = theme.Mode == ThemeMode.Dark;
+//      …  SetState(() => _dark = !_dark);  theme.Apply(_dark ? ThemeMode.Dark : ThemeMode.Light);
+var dark = context.AppMode == ThemeMode.Dark;
+Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Light : ThemeMode.Dark));
+```
+
+- `Apply` recebe um `ThemeMode?`: null encerra a escolha do app e volta a seguir o sistema. Uma classe do próprio app
+  que implementa `IThemeController` encontra CS0535 até o seu `Apply` receber o anulável, e perde o seu `Mode`.
+- Um `IThemeController` registrado no servidor para responder um modo a cada requisição vira uma linha,
+  `options.UseInitialThemeMode(http => …)` ([Um modo para cada requisição](ServerIntegration-pt-BR#um-modo-para-cada-requisição)). As
+  cores da página nunca perguntaram àquele controller, e seguem esta.
+- **O que um app vê mudar sem erro algum:** no Windows um modo que o app aplicou era substituído na próxima vez que o
+  sistema mudava o dele, e agora vale. No iOS e no Android ele não mudava nada na tela, e agora é desenhado. Um app que
+  quer o do sistema de volta diz `Apply(null)`.
+- `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
+
+Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### Quatro capacidades esperam as suas APIs
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+`UseMicrophone`, `UsePhotoLibraryAdd`, `UseContacts` e `UseNotifications` saíram de `builder.Capabilities`, e
+`Use(DeviceCapability.X, …)` para essas quatro faz o build falhar com `EQ3008`. Elas escreviam uma permissão que
+nenhuma API do SDK usava, o que a App Review e o Google Play rejeitam. Remova a linha: a declaração volta com a sua
+API. Um app cujo próprio código de plataforma usa uma delas declara a permissão ele mesmo, como diz
+[Capacidades](Capabilities-pt-BR#uma-capacidade-espera-a-sua-api). (#779)
+
+### Um fato que só um Mac lê é nomeado num app de telefone
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+`Category`, `MinimumSystemVersion` e `Agent` de `builder.Bundle` passam a trazer o `CA1416` do .NET num build de iOS ou
+Android, que nunca os leu. Onde um só `Program.cs` serve também um Mac, ponha a chamada sob
+`if (OperatingSystem.IsMacOS())`: o Info.plist do Mac continua a tê-la, e o manifesto do telefone não. Uma chave declarada
+pelo nome que um iPhone deixa de fora, uma do Mac ou uma que o arquivo do projeto define, traz o
+[`EQ3009`](Diagnostics-pt-BR) no build de um iPhone, e a mesma guarda o resolve. Um build que trata avisos como erros
+falha na linha até então.
+
+O build passa a ler essa guarda para todo fato de `builder.Bundle`, inclusive os esquemas de URL. Uma linha sob
+`if (OperatingSystem.IsIOS())` também estava no Info.plist do Mac, e deixa de estar: tire-a do `if` quando os dois
+precisam dela. (#878)
+
+---
+
 ## Para 0.3.0-preview.2
 
 **O que ficou mais simples.**
@@ -54,7 +116,7 @@ se valeu a pena atualizar.
 - **Um nó com chave sem `new`:** toda fábrica recebe a `key` do nó como a sua última cauda, as do SDK e as geradas
   para os seus componentes, e uma lista com a chave do que mostra mantém o elemento de cada item, o seu foco e o seu
   estado quando uma reconstrução a reordena, na web e no Photon ([Toda fábrica recebe uma chave](DeclarativeSurface-pt-BR#toda-fábrica-recebe-uma-chave)). (#2500)
-- **O servidor precisa de uma chamada:** o `app.MapUI()` responde também aos Server Actions, onde quer que o app tenha posto o seu próprio middleware, e o `AddUI` pode ser chamado por uma biblioteca além do app, com uma configuração só para os dois ([O endpoint dos Server Actions](ServerIntegration-pt-BR#o-endpoint-dos-server-actions), [O AddUI pode ser chamado mais de uma vez](ServerIntegration-pt-BR#o-adddui-pode-ser-chamado-mais-de-uma-vez)).
+- **O servidor precisa de uma chamada:** o `app.MapUI()` responde também aos Server Actions, onde quer que o app tenha posto o seu próprio middleware, e o `AddUI` pode ser chamado por uma biblioteca além do app, com uma configuração só para os dois ([O endpoint dos Server Actions](ServerIntegration-pt-BR#o-endpoint-dos-server-actions), [O AddUI pode ser chamado mais de uma vez](ServerIntegration-pt-BR#o-addui-pode-ser-chamado-mais-de-uma-vez)).
 - **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
 - **Uma linha centrada mantém o começo ao alcance:** um `Row` ou um `Column` com `MainAlign.Center` ou `MainAlign.End`
   cujos filhos são maiores do que ele passa a começá-los no seu início também na web, como no Photon, e um scroller em

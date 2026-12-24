@@ -16,6 +16,8 @@ O tamanho do núcleo é um orçamento que o `ServedRuntimeBudgetTests` impõe (v
 
 ### Empacotamento e entrega
 
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 O runtime vai dentro do pacote que o serve, **eQuantic.UI.Server**: o Server embarca o conjunto e o responde em
 `/_equantic/runtime/<set hash>/`, onde o import map da página indica o núcleo como `@equantic/runtime`, e carrega os
 mesmos arquivos em `tools/runtime/`, com o `runtime.modules.json`, o manifesto que diz qual módulo exporta cada nome. O
@@ -43,8 +45,6 @@ wwwroot/_equantic/runtime/ do consumidor (os mesmos arquivos)
 - ✅ **A cópia é o runtime servido**: o que um app encontra em `wwwroot/_equantic/runtime/` é, byte a byte, o que o servidor responde em `/_equantic/runtime/<set hash>/`
 - ✅ **Sem duplicação**: uma cópia de cada módulo, então cada módulo tem um só estado
 - ✅ **Zero dependências**: os consumidores recebem o runtime automaticamente, sem Node.js/npm
-
-*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 ## ⏱️ Quando uma mudança de estado chega à tela
 

@@ -53,6 +53,8 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 
 ### The thread a UI may be touched from
 
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IUiDispatcher" src="src/eQuantic.UI.Primitives" -->
+
 A screen is built, laid out and drawn on ONE thread — the platform's main thread on every native
 target, and the only thread there is in a browser. Everything else an app does happens elsewhere: a
 scanner walking a disk, a download, a database read. When one of those finishes it wants to show
@@ -76,9 +78,9 @@ standing between the render pass and a tree being modified under it. What the di
 that guard is a guarantee worth having: the `SetState` that RAISES a flag runs inline when it comes
 from the UI thread, so the flag is already up before the work starts.
 
-*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IUiDispatcher" src="src/eQuantic.UI.Primitives" -->
-
 ### The frame clock
+
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
 
 `IClock` is deliberately periodic — hundreds of milliseconds and up — and its own fence says why
 per-frame animation was not offered through it. `IFrameTicker` is that other contract: a callback
@@ -98,8 +100,6 @@ stops. On a server there are no frames, so subscribing succeeds and never fires.
 **Most motion needs none of this.** A style change glides on its own (see
 [Photon](Photon#motion-that-means-what-it-says)); the ticker is for what a style cannot express —
 physics, a simulation, geometry recomputed every frame from data that never stops.
-
-*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
 
 ### When the app leaves view
 
@@ -193,6 +193,8 @@ app stopping under a screen that is in front.
 
 ### A link into the app
 
+*Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IDeepLinks" src="src/eQuantic.UI.Primitives" -->
+
 A licence e-mail's `acme://activate?key=…`, a link back from a browser sign-in, a colleague pasting
 a link to one screen. Declaring the scheme is `builder.Bundle.UrlScheme("acme")` (see
 [Photon](Photon#saying-what-the-system-reads-about-your-app)); `IDeepLinks` is the app READING what
@@ -235,9 +237,9 @@ reads and the link filter Android matches, and nobody opens an `Info.plist` or a
 
 Photon only: on the web a deep link is the address bar and the router already owns it.
 
-*Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IDeepLinks" src="src/eQuantic.UI.Primitives" -->
-
 ### Choosing files
+
+*Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IFilePicker" src="src/eQuantic.UI.Primitives" -->
 
 `IFilePicker` asks a person for files to read or to send, and a `DropTarget` takes the ones dropped
 onto an area. Both answer with `PickedFile`: a name, a MIME type, a size and the content, **never a
@@ -299,9 +301,9 @@ Web and Windows (*Since 0.2.0-preview.80*). macOS follows in [#1216](https://git
 [#782](https://github.com/eQuantic/equantic-ui/issues/782): until then the picker resolves to `null` there, and a drop area draws its child and
 takes nothing.
 
-*Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IFilePicker" src="src/eQuantic.UI.Primitives" -->
-
 ### Saving a file the page made
+
+*Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="interface IFileSaver" src="src/eQuantic.UI.Primitives" -->
 
 `IFileSaver` is the other direction: a file the page MADE, handed to the person to keep. Recovery
 codes shown once, a report exported from a table, a drawing: the content exists only in the page, so
@@ -350,9 +352,9 @@ registers one, so a component that requires it fails with the sentence naming th
 that takes `IFileSaver?` gets `null`. A server render has no person to offer a file to, so a call
 there throws with that reason ([Rendering on the server](#rendering-on-the-server)).
 
-*Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="interface IFileSaver" src="src/eQuantic.UI.Primitives" -->
-
 ### Asking a person for a file
+
+*Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IFileDialogs" src="src/eQuantic.UI.Primitives" -->
 
 The one way a sandboxed app touches anything it was not given, and the reason
 `PhotonEntitlements.UserSelectedFiles` exists.
@@ -377,9 +379,9 @@ file does not survive a relaunch; that needs a security-scoped bookmark, which i
 currency and is not offered yet. An app that stores the path and reads it next launch is refused
 with no explanation. Desktop only: a phone's picker answers with a scoped URL and not a path.
 
-*Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IFileDialogs" src="src/eQuantic.UI.Primitives" -->
-
 ### Handing a file to the system
+
+*Since **0.2.0-preview.49***  <!-- eq:since 0.2.0-preview.49 symbol="interface IWorkspace" src="src/eQuantic.UI.Primitives" -->
 
 The other half of `IFileDialogs`: that one asks a person for a path, this one hands a path back to
 the system. What a disk scanner does after it found the offender, what an app does with the report it
@@ -397,9 +399,9 @@ the caller's mistake and throws. `Reveal` shows a file or folder selected in the
 opening it; `OpenFile` takes a FILE and hands it to what owns its kind. Desktop only, for the same
 reason as the dialogs: a phone has a share sheet and a document provider, which are not these.
 
-*Since **0.2.0-preview.49***  <!-- eq:since 0.2.0-preview.49 symbol="interface IWorkspace" src="src/eQuantic.UI.Primitives" -->
-
 ### Opening a link
+
+*Since **0.2.0-preview.64***  <!-- eq:since 0.2.0-preview.64 symbol="interface IUrlLauncher" src="src/eQuantic.UI.Primitives" -->
 
 A link is handed to the system the same way on a desktop and on a phone: a settings screen linking to
 its own privacy page, a "Contact support" button, a shop's address opened in the person's map.
@@ -419,9 +421,9 @@ Every Photon shell realizes it. The browser registers none: a link there is an a
 browser already routes it. It is a contract of its own, apart from `IWorkspace`, because a contract
 that also reveals a file in a file browser is one a phone could never register.
 
-*Since **0.2.0-preview.64***  <!-- eq:since 0.2.0-preview.64 symbol="interface IUrlLauncher" src="src/eQuantic.UI.Primitives" -->
-
 #### Which links it opens
+
+*Since **0.2.0-preview.50***  <!-- eq:since 0.2.0-preview.50 symbol="class OpenUrlPolicy" src="src/eQuantic.UI.Primitives" -->
 
 **A URL is handed over by scheme, and only the schemes your app opens.** Handing a URL to the
 operating system hands it to whatever claims its scheme: `https` reaches a browser, which is what
@@ -445,8 +447,6 @@ can hand over without a `try/catch`. `CanOpen` applies the same policy, so a but
 disappears for exactly the links `OpenUrlAsync` would refuse. `file` cannot be opted in: a file has typed
 doors, `OpenFile` and `Reveal`, which check that the path exists and never launch a folder. An app
 with its own rules registers its own `OpenUrlPolicy` before `Build()`, and the builder's steps aside.
-
-*Since **0.2.0-preview.50***  <!-- eq:since 0.2.0-preview.50 symbol="class OpenUrlPolicy" src="src/eQuantic.UI.Primitives" -->
 
 #### On a phone
 
@@ -661,6 +661,19 @@ reason a user reads is stated once, in the app, next to the code that needs it.
 > **Crosses by NAME, never by ordinal.** The manifest matches the capability's string. By ordinal,
 > a value inserted into the middle of an enum would turn Location into Motion in a shipped manifest:
 > the build green, and the app asking for the wrong permission.
+
+### A capability waits for its API
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+A capability is declared only when an API of the SDK uses it. `Microphone`, `PhotoLibraryAdd`, `Contacts` and
+`Notifications` have none yet, so `builder.Capabilities.Use(DeviceCapability.Contacts, …)` fails the build with
+[`EQ3008`](Diagnostics), naming the capability: App Review and Google Play both reject an app that asks for a
+permission it does not use. Each comes back with its API.
+
+An app whose own platform code uses one of them states each platform's permission itself: Apple's sentence with
+`builder.Bundle.Key("NSMicrophoneUsageDescription", "…")`, and Android's with .NET for Android's
+attribute, `[assembly: Android.App.UsesPermission(Android.Manifest.Permission.RecordAudio)]`.
 
 ## Which shell answers
 

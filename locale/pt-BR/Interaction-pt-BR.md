@@ -838,8 +838,9 @@ public sealed class FileSearch : StatefulComponent
   o valor do próprio nó.
 - **Um `Focus` em volta de nenhum controle** faz do filho uma parada própria, que o Tab alcança e à qual um atalho
   `FocusScoped` dentro dele responde: um painel que atende Delete. Um `Focus` em volta de vários controles é um grupo,
-  e o pedido dele cai no primeiro controle. Um nó que não pode receber o teclado não faz parada, e um clique não o
-  foca.
+  e o pedido dele cai no primeiro controle. Um controle desabilitado continua contando como controle: um `Focus` em
+  volta de um campo desabilitado não é parada, e o Tab passa pelos dois. Um nó que não pode receber o teclado não faz
+  parada, e um clique não o foca.
 
 ### O foco de um campo é um nó
 

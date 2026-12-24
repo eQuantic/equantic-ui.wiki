@@ -870,8 +870,9 @@ public sealed class FileSearch : StatefulComponent
   valeur est écrit sur le nœud à chaque construction ; laissé nul, la valeur du nœud lui-même tient.
 - **Un `Focus` autour d'aucun contrôle** fait de son enfant un arrêt à part entière, que Tab atteint et auquel répond
   un raccourci `FocusScoped` placé dedans : un panneau qui prend Suppr. Un `Focus` autour de plusieurs contrôles est
-  un groupe, et sa demande tombe sur son premier contrôle. Un nœud qui ne peut pas prendre le clavier ne fait pas
-  d'arrêt, et un clic ne le focalise pas.
+  un groupe, et sa demande tombe sur son premier contrôle. Un contrôle désactivé compte toujours pour un contrôle : un
+  `Focus` autour d'un champ désactivé n'est pas un arrêt, et Tab passe outre les deux. Un nœud qui ne peut pas prendre
+  le clavier ne fait pas d'arrêt, et un clic ne le focalise pas.
 
 ### Le focus d'un champ est un nœud
 

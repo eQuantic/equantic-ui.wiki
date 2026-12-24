@@ -826,7 +826,8 @@ public sealed class FileSearch : StatefulComponent
   build; left null, the node's own value stands.
 - **A `Focus` around no control** makes its child a stop of its own, which Tab reaches and a `FocusScoped` shortcut
   inside it answers for: a panel that takes Delete. A `Focus` around several controls is a group, and its request
-  lands on its first control. A node that may not take the keyboard makes no stop, and a press does not focus it.
+  lands on its first control. A disabled control still counts as one, so a `Focus` around a disabled field is no stop
+  and Tab goes past both. A node that may not take the keyboard makes no stop, and a press does not focus it.
 
 ### A field's focus is a node
 

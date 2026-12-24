@@ -880,8 +880,9 @@ public sealed class FileSearch : StatefulComponent
   Knotens selbst.
 - **Ein `Focus` um kein Steuerelement** macht sein Kind zu einem eigenen Halt, den Tab erreicht und für den ein
   `FocusScoped`-Shortcut darin antwortet: ein Panel, das Entf annimmt. Ein `Focus` um mehrere Steuerelemente ist eine
-  Gruppe, und ihre Anforderung landet auf ihrem ersten Steuerelement. Ein Knoten, der die Tastatur nicht nehmen darf,
-  macht keinen Halt, und ein Klick fokussiert ihn nicht.
+  Gruppe, und ihre Anforderung landet auf ihrem ersten Steuerelement. Ein deaktiviertes Steuerelement zählt weiterhin
+  als eines: Ein `Focus` um ein deaktiviertes Feld ist kein Halt, und Tab geht an beiden vorbei. Ein Knoten, der die
+  Tastatur nicht nehmen darf, macht keinen Halt, und ein Klick fokussiert ihn nicht.
 
 ### Der Fokus eines Feldes ist ein Knoten
 

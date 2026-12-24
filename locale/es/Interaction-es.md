@@ -855,8 +855,9 @@ public sealed class FileSearch : StatefulComponent
   en cada construcción; dejado nulo, vale el valor del propio nodo.
 - **Un `Focus` alrededor de ningún control** hace de su hijo una parada propia, que el Tab alcanza y a la que responde
   un atajo `FocusScoped` dentro de él: un panel que atiende Delete. Un `Focus` alrededor de varios controles es un
-  grupo, y su petición cae en su primer control. Un nodo que no puede tomar el teclado no hace parada, y un clic no lo
-  enfoca.
+  grupo, y su petición cae en su primer control. Un control desactivado sigue contando como control: un `Focus`
+  alrededor de un campo desactivado no es una parada, y el Tab pasa de largo por los dos. Un nodo que no puede tomar el
+  teclado no hace parada, y un clic no lo enfoca.
 
 ### El foco de un campo es un nodo
 

@@ -70,10 +70,15 @@ ou num membro `[ServerOnly]`. Os dois wrappers de gráficos e o player voltam à
 - Um tipo do vocabulário que só um host usa também é recusado, com `EQ2010`: `AbsentMotionSensor`, `DeepLinkRelay`,
   `OpenUrlPolicy`, `SystemSettings`, `SvgDocument`, `VectorPath`, `VectorSegment`, e um teste de tipo de uma base de que o
   browser não tem classe (`node is FlexNode`). Teste pelo próprio nó, `node is Row or Column`.
-- Uma classe do app sobre um desses tipos é recusada onde diz isso (`class Player : LottiePlayer`).
+- Uma classe do app sobre um desses tipos é recusada onde diz isso (`class Player : LottiePlayer`). Uma que só o servidor
+  desenha é marcada com `[ServerOnly]`.
+- Um teste de tipo que estreita para um deles também é recusado, `o is LottiePlayer` sobre um `object`, e assim é um para
+  `HtmlNode` ou `RenderContext`, que o browser guarda como objetos simples: qualquer valor passava nele.
 - `ConfigureMetadata`, `ConfigureAssets` e `PrefetchAsync` ficam no servidor por si. Um método do app que recebe um
-  `SeoBuilder` ou um `AssetBuilder` é recusado até ser marcado com `[ServerOnly]`.
-- `CapabilityScope.Require`, `With` e `Current` são do host. Uma página pede `context.GetService<T>()`.
+  `SeoBuilder` ou um `AssetBuilder` é recusado até ser marcado com `[ServerOnly]`. Um campo que guarda um deles, ou um asset
+  como `static readonly StylesheetAsset Sheet = new("/a.css")`, passa para dentro do método que o lê: um campo não leva marca.
+- `CapabilityScope.Require`, `With` e `Current` são do host, e o código de uma página que nomeia um deles é recusado com
+  `EQ2010`. Uma página pede `context.GetService<T>()`.
 
 ### Quatro capacidades esperam as suas APIs
 

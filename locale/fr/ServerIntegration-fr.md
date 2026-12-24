@@ -1165,7 +1165,7 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 
 #### Ce que seul le serveur appelle reste sur le serveur
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ImplementsAServerOnlyContract" src="src/eQuantic.UI.Compiler" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ServerContract" src="src/Shared/ServerContract.cs" -->
 
 `ConfigureMetadata`, `ConfigureAssets` et `PrefetchAsync` n'ont besoin d'aucune marque : l'interface dit que seul le serveur
 les appelle, donc le navigateur ne reçoit rien de leur code. Une méthode à vous qui prend le builder le dit avec

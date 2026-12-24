@@ -1122,7 +1122,7 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 
 #### What only the server calls stays on the server
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ImplementsAServerOnlyContract" src="src/eQuantic.UI.Compiler" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ServerContract" src="src/Shared/ServerContract.cs" -->
 
 `ConfigureMetadata`, `ConfigureAssets` and `PrefetchAsync` need no mark: the interface says that only the server calls
 them, so the browser gets none of their code. A method of your own that takes the builder says it with `[ServerOnly]`:

@@ -128,6 +128,30 @@ Três consequências decorrem disso:
   lateral até o viewport vertical, então o código é tão alto quanto o espaço sob a barra lateral,
   decidido no layout que dimensiona o viewport, nos dois alvos.
 
+## A lista e as notas ficam na janela
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct SurfaceRoom" src="src/eQuantic.UI.Primitives" -->
+
+O que um editor oferece e explica pertence à superfície, nas coordenadas dela, e é desenhado sobre a página. Três partes
+dividem o trabalho:
+
+- **O realizer diz o espaço.** `CodeSurface.OnRoomChanged` recebe um `SurfaceRoom`: a janela menos a distância que um painel
+  `Anchored` guarda das bordas, e a parte da superfície que está à vista dentro de cada rolagem e de cada caixa que corta em
+  volta dela. O Photon diz isso em cada quadro que desenha a superfície. A web mede quando um passe acaba de ser escrito,
+  antes de o navegador pintar, e em cada quadro enquanto algo aparece.
+- **`CodeOffers` posiciona, uma vez para os dois alvos**: o lado da linha, as linhas que cabem, a largura e a documentação.
+  O editor guarda o espaço e só constrói de novo por causa dele enquanto algo aparece. Uma superfície que ainda não recebeu
+  espaço nenhum, numa página escrita pelo servidor ou na primeira construção, é posicionada na vista do próprio editor.
+- **O realizer desenha por cima.** No Photon, a lista e as notas passam pelo layout junto com a superfície e são emitidas no
+  passe das camadas, sem corte, embaixo de uma camada aberta depois. No navegador, cada uma fica onde está no documento, então
+  o campo continua nomeando a sua lista e um leitor de tela continua achando as linhas depois do campo, e sobe para o top
+  layer do navegador, onde segue a superfície. A web mantém a escala em que a superfície é desenhada. O Photon mantém a
+  transformação inteira.
+
+As paradas de foco, os atalhos e as regiões vivas guardam o lugar da superfície no documento, seja o que for desenhado por
+cima. O que não é desenhado, porque a linha saiu da vista ou porque nenhum lado tem espaço, avisa a sua sessão, que então não
+recebe nenhuma tecla.
+
 ## O cursor volta para a vista
 
 *Desde **0.2.0-preview.22***  <!-- eq:since 0.2.0-preview.22 symbol="revealCaret" src="src/eQuantic.UI.Runtime" -->

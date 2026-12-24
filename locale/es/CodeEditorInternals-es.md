@@ -131,6 +131,31 @@ De ahí se siguen tres consecuencias:
   fila estira la lateral hasta el viewport vertical, así que el código es tan alto como el espacio bajo
   la barra lateral, decidido en la maquetación que dimensiona el viewport, en los dos destinos.
 
+## La lista y las notas están en la ventana
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct SurfaceRoom" src="src/eQuantic.UI.Primitives" -->
+
+Lo que un editor ofrece y explica pertenece a la superficie, en las coordenadas de ella, y se dibuja sobre la página. Tres
+partes se reparten el trabajo:
+
+- **El realizer dice el espacio.** `CodeSurface.OnRoomChanged` recibe un `SurfaceRoom`: la ventana menos la distancia que un
+  panel `Anchored` guarda de sus bordes, y la parte de la superficie que está a la vista dentro de cada contenedor con
+  desplazamiento y de cada caja que recorta a su alrededor. Photon lo dice en cada fotograma que dibuja la superficie. La web
+  mide cuando se acaba de escribir una pasada, antes de que el navegador pinte, y en cada fotograma mientras algo se muestra.
+- **`CodeOffers` coloca, una vez para los dos destinos**: el lado de la línea, las filas que caben, el ancho y la
+  documentación. El editor guarda el espacio y solo vuelve a construir por él mientras algo se muestra. Una superficie que aún
+  no recibió ningún espacio, en una página que escribió el servidor o en la primera construcción, se coloca en la vista del
+  propio editor.
+- **El realizer dibuja encima.** En Photon, la lista y las notas pasan por el layout con la superficie y se emiten en la
+  pasada de las capas, sin recorte, debajo de una capa abierta después. En el navegador, cada una sigue donde está en el
+  documento, así que el campo sigue nombrando su lista y un lector de pantalla sigue encontrando las filas después del campo,
+  y sube al top layer del navegador, donde sigue a la superficie. La web conserva la escala a la que se dibuja la superficie.
+  Photon conserva la transformación entera.
+
+Las paradas de foco, los atajos y las regiones vivas guardan el lugar de la superficie en el documento, se dibuje lo que se
+dibuje encima. Lo que no se dibuja, porque su línea salió de la vista o porque ningún lado tiene espacio, se lo dice a su
+sesión, que entonces no recibe ninguna tecla.
+
 ## El caret vuelve a la vista
 
 *Desde **0.2.0-preview.22***  <!-- eq:since 0.2.0-preview.22 symbol="revealCaret" src="src/eQuantic.UI.Runtime" -->

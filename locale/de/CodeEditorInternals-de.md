@@ -133,6 +133,31 @@ Daraus ergeben sich drei Folgen:
   Zeile streckt die seitliche bis zum vertikalen Viewport, also ist der Code so hoch wie der Raum unter
   der seitlichen Leiste, entschieden im Layout, das den Viewport bemisst, auf beiden Zielen.
 
+## Die Liste und die Notizen stehen im Fenster
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct SurfaceRoom" src="src/eQuantic.UI.Primitives" -->
+
+Was ein Editor anbietet und erklärt, gehört zur Oberfläche, in ihren Koordinaten, und wird über die Seite gezeichnet. Drei
+Teile teilen sich die Arbeit:
+
+- **Der Realizer sagt den Platz.** `CodeSurface.OnRoomChanged` bekommt einen `SurfaceRoom`: das Fenster abzüglich des
+  Abstands, den ein `Anchored`-Panel von seinen Rändern hält, und den Teil der Oberfläche, der in jedem Scrollbereich und in
+  jeder beschneidenden Box um sie herum zu sehen ist. Photon sagt es in jedem Frame, der die Oberfläche zeichnet. Das Web
+  misst, sobald ein Durchlauf geschrieben ist, bevor der Browser malt, und in jedem Frame, solange etwas zu sehen ist.
+- **`CodeOffers` platziert, einmal für beide Ziele**: die Seite der Zeile, die Reihen, die passen, die Breite und die
+  Dokumentation. Der Editor behält den Platz und baut seinetwegen nur neu, solange etwas zu sehen ist. Eine Oberfläche, der
+  noch kein Platz gesagt wurde, auf einer vom Server geschriebenen Seite oder beim ersten Bauen, wird in der Ansicht des
+  Editors selbst platziert.
+- **Der Realizer zeichnet sie obenauf.** Auf Photon durchlaufen die Liste und die Notizen das Layout mit der Oberfläche und
+  werden im Durchlauf der Ebenen ausgegeben, ohne Beschnitt, unter einer später geöffneten Ebene. Im Browser bleibt jede an
+  ihrem Platz im Dokument, also nennt das Feld weiterhin seine Liste und ein Screenreader findet die Reihen weiterhin nach dem
+  Feld, und sie steigt in den Top Layer des Browsers, wo sie der Oberfläche folgt. Das Web behält den Maßstab, in dem die
+  Oberfläche gezeichnet wird. Photon behält die ganze Transformation.
+
+Ihre Fokusstopps, ihre Kurzbefehle und ihre Live-Regionen behalten den Platz der Oberfläche im Dokument, was auch immer
+darüber gezeichnet wird. Was nicht gezeichnet wird, weil seine Zeile nicht zu sehen ist oder weil keine Seite Platz hat, sagt
+es seiner Sitzung, die dann keine Taste nimmt.
+
 ## Das Caret kommt zurück in den Blick
 
 *Seit **0.2.0-preview.22***  <!-- eq:since 0.2.0-preview.22 symbol="revealCaret" src="src/eQuantic.UI.Runtime" -->

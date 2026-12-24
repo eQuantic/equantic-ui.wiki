@@ -125,6 +125,29 @@ Three consequences follow:
   to the vertical viewport, so the code is as tall as the room under the sideways scrollbar, decided in
   the layout that sizes the viewport on both targets.
 
+## The list and the notes stand in the window
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct SurfaceRoom" src="src/eQuantic.UI.Primitives" -->
+
+What an editor offers and explains belongs to the surface, in the surface's coordinates, and is drawn over the page. Three
+parts share the work:
+
+- **The realizer says the room.** `CodeSurface.OnRoomChanged` hears a `SurfaceRoom`: the window less the distance an
+  `Anchored` panel keeps from its edges, and the part of the surface in sight inside every scroller and every box that clips
+  around it. Photon says it in every frame that draws the surface. The web measures once a pass is written, before the
+  browser paints, and in every frame while something shows.
+- **`CodeOffers` places, once for both targets**: the side of the line, the rows that fit, the width and the documentation.
+  The editor keeps the room and builds again for it only while something shows. A surface that was told no room yet, on a page
+  the server wrote or in the first build, is placed in the editor's own view.
+- **The realizer draws them on top.** On Photon they are laid out with the surface and emitted in the overlay pass, with no
+  clip, under a layer opened later. In a browser each stays where it is in the document, so the input still names its list
+  and a reader still finds the rows after the field, and is raised into the browser's top layer, where it follows the
+  surface. The web keeps the scale the surface is drawn at. Photon keeps its whole transform.
+
+Their focus stops, their shortcuts and their live regions keep the surface's place in the document, whatever is drawn over
+what. What is not drawn, because its line is out of sight or because no side has room for it, says so to its session, which
+then takes no key.
+
 ## The caret comes back into view
 
 *Since **0.2.0-preview.22***  <!-- eq:since 0.2.0-preview.22 symbol="revealCaret" src="src/eQuantic.UI.Runtime" -->

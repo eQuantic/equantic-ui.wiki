@@ -132,6 +132,31 @@ Trois conséquences en découlent :
   vertical, donc le code est aussi haut que l'espace sous la barre latérale, décidé dans la mise en page
   qui dimensionne le viewport, sur les deux cibles.
 
+## La liste et les notes se placent dans la fenêtre
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct SurfaceRoom" src="src/eQuantic.UI.Primitives" -->
+
+Ce qu'un éditeur propose et explique appartient à la surface, dans ses coordonnées, et se dessine par-dessus la page. Trois
+parties se partagent le travail :
+
+- **Le realizer dit la place.** `CodeSurface.OnRoomChanged` reçoit un `SurfaceRoom` : la fenêtre moins la distance qu'un
+  panneau `Anchored` garde de ses bords, et la partie de la surface en vue à l'intérieur de chaque défilement et de chaque
+  boîte qui coupe autour d'elle. Photon le dit à chaque image qui dessine la surface. Le web mesure dès qu'une passe est
+  écrite, avant que le navigateur ne peigne, et à chaque image tant que quelque chose s'affiche.
+- **`CodeOffers` place, une fois pour les deux cibles** : le côté de la ligne, les rangées qui tiennent, la largeur et la
+  documentation. L'éditeur garde la place et ne se reconstruit pour elle que tant que quelque chose s'affiche. Une surface à
+  qui aucune place n'a encore été dite, sur une page écrite par le serveur ou à la première construction, est placée dans la
+  vue de l'éditeur lui-même.
+- **Le realizer dessine par-dessus.** Sur Photon, la liste et les notes passent par la mise en page avec la surface et sont
+  émises dans la passe des couches, sans découpe, sous une couche ouverte ensuite. Dans le navigateur, chacune reste où elle
+  est dans le document, donc le champ nomme toujours sa liste et un lecteur d'écran trouve toujours les rangées après le
+  champ, et elle monte dans le top layer du navigateur, où elle suit la surface. Le web garde l'échelle à laquelle la surface
+  est dessinée. Photon garde toute la transformation.
+
+Leurs arrêts de focus, leurs raccourcis et leurs régions vives gardent la place de la surface dans le document, quoi qu'on
+dessine par-dessus. Ce qui n'est pas dessiné, parce que sa ligne est hors de vue ou parce qu'aucun côté n'a la place, le dit à
+sa session, qui ne prend alors aucune touche.
+
 ## Le caret revient dans la vue
 
 *Depuis **0.2.0-preview.22***  <!-- eq:since 0.2.0-preview.22 symbol="revealCaret" src="src/eQuantic.UI.Runtime" -->

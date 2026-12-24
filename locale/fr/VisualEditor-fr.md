@@ -224,6 +224,19 @@ une feuille à laquelle on ne peut qu'ajouter des rangées fuit. Tout ici est la
 propriétés un niveau plus bas, les mêmes listes d'enum, la même garde de compilation, le même refus
 quand la valeur est écrite sans initialiseur où la poser.
 
+### Un contenu écrit comme une chaîne
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ITypeSymbol? EditedAs" src="src/eQuantic.UI.Design" -->
+
+Les contenus d'un composant sont des nœuds, pour qu'une application puisse y mettre n'importe quoi, et la
+plupart s'écrivent comme une chaîne : `Button("Add")`, le titre d'un dialogue. Un contenu écrit ainsi est
+une propriété comme les autres, au nom du paramètre et modifiée comme du texte, où qu'il soit écrit : un
+argument, un initialiseur ou une valeur que l'appel porte. Il en va de même d'une interpolation, d'une
+constante ou d'un choix entre deux chaînes.
+
+Ce qui construit un nœud, comme `Button(Text("Add"))`, se parcourt toujours sur la toile et ne se saisit
+jamais. Un contenu qui n'est pas écrit non plus : rien n'y dit si vous y mettriez un mot ou un sous-arbre.
+
 ### Chaque liste, pas seulement les enfants
 
 Le `columns` d'une `Grid` est une expression de collection dont les éléments ont de vraies étendues,

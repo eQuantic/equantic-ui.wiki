@@ -30,6 +30,7 @@ se valeu a pena atualizar.
 - **Um quadro do Photon custa o que ele pinta:** cada desenho sombreia só os pixels que o seu comando alcança, onde antes sombreava a superfície inteira, no Metal e no Vulkan. O app não escreve nada para isso. (#2608)
 - **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
+- **O desfoque da própria caixa é desenhado em todos os alvos:** `BoxStyle.Blur` só era desenhado no navegador, e uma janela nativa mostrava a mesma caixa nítida. O Photon agora o desenha, com o raio que o navegador desenha ([O desfoque da própria caixa](Styling-pt-BR#o-desfoque-da-própria-caixa)). Um app não escreve nada para isso. (#2914)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -194,6 +195,14 @@ sempre um único gradiente. (#1947)
 ```csharp
 var id = gradients.Add(paint);   // antes: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
+
+### Uma pirâmide é percorrida por um kernel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+Para código que desenha com o próprio motor: `Blur.Apply` recebe um `BlurKernel` onde recebia um raio.
+`Blur.Apply(image, BlurKernel.Backdrop(radius))` desenha o que desenhava, e `BlurKernel.Gaussian(x, y)` é o desvio que
+`BoxStyle.Blur` nomeia.
 
 ---
 

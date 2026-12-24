@@ -140,6 +140,20 @@ current-thread, so every later thread agrees) and repaints on `Apply`, the theme
 shape; registered TryAdd, so an app that forces a culture wins. Observing the OS locale *changing*
 at runtime is a per-shell fence.
 
+### A box's own blur
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` records a `BeginLayer` that carries the blur, in the transform it is recorded under. A renderer asks the
+display list for a `BlurredLayer`: the layer's commands moved into a target of their own, as large as what is drawn and
+its glow, of which only what reaches the surface. It draws them there, walks the dual-Kawase pyramid `BackdropBlur` uses,
+and composites the result once, at the layer's alpha and through its clip.
+
+The walk is a `BlurKernel`: how many times the pyramid halves, and how far each pass reads from its centre along each
+axis. A depth alone gives eight blurs, each about twice the last, so the reach gives the deviations between them, computed
+from the variance of the taps and of the sampler. The edge it draws is within 2.5 % of the Gaussian's. A backdrop keeps the four depths
+it had, at a reach of 1.
+
 ## Layout: the CSS rules the engine owes you
 
 The native engine is judged against the browser, because the web twin renders the same tree there:

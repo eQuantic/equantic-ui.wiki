@@ -144,6 +144,20 @@ concuerda) y repinta en `Apply`, la forma del controlador de tema; registrado co
 app que fuerza una cultura gana. Observar que la configuración regional del SO *cambia* en tiempo de
 ejecución es una cerca por shell.
 
+### El desenfoque de la propia caja
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` graba un `BeginLayer` que lleva el desenfoque, en la transformación en la que se graba. Un renderizador
+pide a la lista de display un `BlurredLayer`: los comandos de la capa movidos a un destino propio, del tamaño de lo
+dibujado y su resplandor, y solo de lo que llega a la superficie. Los dibuja allí, recorre la pirámide dual-Kawase que usa
+`BackdropBlur` y compone el resultado una vez, con el alfa de la capa y a través de su recorte.
+
+El recorrido es un `BlurKernel`: cuántas veces la pirámide reduce a la mitad, y a qué distancia del centro lee cada pasada
+en cada eje. La profundidad sola da ocho desenfoques, cada uno cerca del doble del anterior, así que el alcance da las
+desviaciones intermedias, calculado de la varianza de las muestras y del muestreador. El borde que dibuja queda a menos
+del 2,5 % del de la gaussiana. Un backdrop conserva las cuatro profundidades que tenía, con alcance 1.
+
 ## Maquetación: las reglas de CSS que el motor te debe
 
 El motor nativo se juzga contra el navegador, porque el gemelo web renderiza el mismo árbol allí:

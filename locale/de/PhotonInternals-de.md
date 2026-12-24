@@ -144,6 +144,21 @@ damit jeder spätere Thread übereinstimmt) und malt bei `Apply` neu, die Gestal
 mit TryAdd registriert, also gewinnt eine App, die eine Kultur erzwingt. Zu beobachten, dass die
 Locale des Betriebssystems sich zur Laufzeit *ändert*, ist eine Grenze je Shell.
 
+### Die Unschärfe der Box selbst
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` zeichnet ein `BeginLayer` auf, das die Unschärfe trägt, in der Transformation, unter der es aufgezeichnet
+wird. Ein Renderer verlangt von der Displayliste einen `BlurredLayer`: die Befehle der Ebene, verschoben in ein eigenes
+Ziel, so groß wie das Gezeichnete und sein Schein und nur wie das, was die Oberfläche erreicht. Er zeichnet sie dort,
+durchläuft die Dual-Kawase-Pyramide, die `BackdropBlur` nutzt, und setzt das Ergebnis einmal ein, mit dem Alpha der Ebene
+und durch ihren Beschnitt.
+
+Der Durchlauf ist ein `BlurKernel`: wie oft die Pyramide halbiert und wie weit von seiner Mitte jeder Durchgang auf jeder
+Achse liest. Die Tiefe allein ergibt acht Unschärfen, jede etwa doppelt so groß wie die vorige, also ergibt die Reichweite
+die Abweichungen dazwischen, berechnet aus der Varianz der Abtastungen und des Samplers. Die gezeichnete Kante liegt
+weniger als 2,5 % neben der der Gauß-Kurve. Ein Backdrop behält seine vier Tiefen, mit einer Reichweite von 1.
+
 ## Layout: die CSS-Regeln, die die Engine dir schuldet
 
 Die native Engine wird am Browser gemessen, denn der Web-Zwilling rendert dort denselben Baum:

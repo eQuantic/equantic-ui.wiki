@@ -566,7 +566,7 @@ Server Package ✅
 └─ tools/runtime/runtime.js (the runtime it serves, as a file)
 
 Components Package ✅
-└─ tools/source/*.cs (self-contained)
+└─ tools/strings/*.resx (the strings the components speak)
 
 SDK Package ✅
 └─ References other packages via $(PkgeQuantic_UI_*)
@@ -647,7 +647,7 @@ embeds, ahead of the static files. The copy is for the tools that load an app's 
 server (the VS Code preview reads `wwwroot/_equantic/runtime/<set hash>/runtime.js`), which is why it is that bundle,
 byte for byte.
 
-### Components Source Deployment
+### The components' strings
 
 **1. Packaging (Development)**
 
@@ -656,12 +656,11 @@ During `dotnet pack` of **eQuantic.UI.Components**:
 ```xml
 <!-- eQuantic.UI.Components.csproj -->
 <ItemGroup>
-  <Content Include="**\*.cs" Exclude="obj\**;bin\**" PackagePath="tools\source\" />
-  <Content Include="SdkResources*.resx" PackagePath="tools\source\" />
+  <Content Include="SdkResources*.resx" PackagePath="tools\strings\" />
 </ItemGroup>
 ```
 
-The Components package embeds its own C# source files for compiler type resolution.
+The Components package embeds the text its components speak, and no source: an app's build reads the types from the assembly.
 
 **2. Compilation (Consumer Build)**
 
@@ -672,19 +671,17 @@ During `dotnet build`, the SDK's **EqCompile** target executes:
 <Target Name="EqCompile" BeforeTargets="Build"
         DependsOnTargets="ResolveReferences;FindReferenceAssembliesForReferences;GenerateGlobalUsings">
   <PropertyGroup>
-    <!-- Resolve from Components package via NuGet property -->
-    <_StandardComponentsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/source</_StandardComponentsDir>
+    <!-- The Components package, via NuGet property -->
+    <_EqcLibraryStringsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/strings</_EqcLibraryStringsDir>
 
     <!-- Fallback to source tree (development only) -->
     <_DevComponentsDir>$(MSBuildThisFileDirectory)../../eQuantic.UI.Components</_DevComponentsDir>
-    <_StandardComponentsDir
-        Condition="'$(_StandardComponentsDir)' == '' And Exists('$(_DevComponentsDir)')">$(_DevComponentsDir)</_StandardComponentsDir>
-
-    <_EqcSourceDirs>$(MSBuildProjectDirectory);$(_StandardComponentsDir)</_EqcSourceDirs>
+    <_EqcLibraryStringsDir
+        Condition="'$(_EqcLibraryStringsDir)' == '' And Exists('$(_DevComponentsDir)')">$(_DevComponentsDir)</_EqcLibraryStringsDir>
   </PropertyGroup>
 
-  <Error Text="eQuantic.UI: Standard components not found. Ensure the eQuantic.UI.Components package (version $(_EqVersion)) is installed."
-         Condition="'$(_StandardComponentsDir)' == '' Or !Exists('$(_StandardComponentsDir)')" />
+  <Error Text="eQuantic.UI: the component library's strings were not found. They ship inside the eQuantic.UI.Components package (version $(_EqVersion)) at tools/strings/; try 'dotnet restore --force'."
+         Condition="'$(_EqcLibraryStringsDir)' == '' Or !Exists('$(_EqcLibraryStringsDir)')" />
 
   <!-- What eqc is handed is a file, one argument a line, among them the exact assemblies csc
        compiles against (refs), so eqc's semantic model matches the real build -->
@@ -694,7 +691,7 @@ During `dotnet build`, the SDK's **EqCompile** target executes:
 </Target>
 ```
 
-In `Sdk.targets` this is three targets, chained: what eqc reads (its source roots and the lists of the
+In `Sdk.targets` this is three targets, chained: what eqc reads (the app's folder, the library's strings and the lists of the
 references, the icon packs and the referenced projects), the response file, and eqc itself. eqc is
 started with `RunProgram`, the task the SDK starts every program with: the compiler and the response
 file by its full path, as a list of arguments, with no shell between the build and the program.

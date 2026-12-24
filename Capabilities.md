@@ -783,6 +783,33 @@ constructor parameter whose type is an INTERFACE is a dependency, everything els
 passes. A component takes what it draws (a label, a variant, a callback) and none of those is ever
 an interface. (`IReadOnlyList<T>` and `IEnumerable<T>` are data, explicitly.)
 
+### An interface that is a value
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+A component also takes values written against an interface: the rule a field's edits pass through, the way a row
+draws its mark. Only the interface can say it is one, so it does, with `[NotAService]`:
+
+```csharp
+[NotAService]
+public interface IRowMark
+{
+    VisualNode Draw(string name);
+}
+
+public sealed class PersonRow(string name, IRowMark mark) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children: [mark.Draw(name), Text(name)]);
+}
+```
+
+`PersonRow(name, new Initials())` hands it over, in C#, in the factory and in the browser. The interfaces of the SDK
+that a component is handed, `ITextInputFormatter` among them, carry the mark already. One that extends a marked
+interface says it again for itself.
+
+The container builds a page, so it hands one the `IRowMark` the app registers, as it hands it a service. A component
+that draws the page passes it one instead.
+
 ## A component in the middle of a tree
 
 *Since **0.2.0-preview.18***  <!-- eq:since 0.2.0-preview.18 symbol="class CapabilityScope" -->

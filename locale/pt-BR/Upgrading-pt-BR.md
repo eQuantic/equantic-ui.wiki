@@ -18,6 +18,9 @@ se valeu a pena atualizar.
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
 - **O texto segue o tamanho da pessoa como cada linguagem de design declara:** um papel diz como cresce (`TypeScaling`: a curva da própria plataforma, um crescimento com teto ou uma tabela de tamanhos), e a web segue o tamanho de texto do browser sem script ([Como um papel cresce](DesignSystem-pt-BR#como-um-papel-cresce-com-o-tamanho-de-texto-da-pessoa)). Um app sem estilos próprios não escreve nada. (#343)
+- **Uma lista, uma árvore ou uma célula de tabela é uma chamada de fábrica:** `ListItem(name, address, leading: Avatar(name))`,
+  `ListView(count, 44, RowFor, overscan: 5)` e `TreeView(roots, width: SizeValue.Fixed(240))`, onde uma tela escrevia um
+  inicializador. (#2145)
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
   declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
@@ -86,6 +89,27 @@ Num host montado à mão, o padrão da plataforma é `TypeScale.None`, então o 
 **O que responde diferente.** O texto na web agora cresce com o tamanho de fonte do browser, e com o do sistema no Chrome a partir do 146 e no Safari do iOS. `TypeStyle.OfSize` parava em 1,3 quando a chamada não dizia nada, e agora recebe o `scaling` sem valor padrão: escreva `TypeScaling.Linear(1, 1.3f)` para manter isso. Os papéis do `MaterialTheme` não têm teto. Os papéis do `PhotonTheme` crescem pelo par do handoff, então um Display agora cresce 0,3 do fator até 1,15. Nenhum tamanho é arredondado a meio dp. No iOS o body assume o estilo Body da Apple, então um texto sem tamanho próprio tem 17px lá. Um layout que não cabe num tamanho de texto grande transborda até o #2479.
 
 **Não mude o tamanho de fonte da raiz.** A web escreve o texto em `rem`, então um app cujo CSS próprio define `html { font-size: 62.5% }`, ou qualquer tamanho diferente do do browser, tem todo o texto do SDK seguindo esse valor (em todo browser menos o Safari do iOS, que tira a unidade do body). Remova essa regra, e dimensione o CSS escrito à mão do app em `rem` sobre o tamanho do browser.
+### Os ajustes de uma lista, de uma árvore e de uma célula de tabela são argumentos
+
+```csharp
+ListItem(name, address, onPressed: Open, leading: Avatar(name), trailing: Badge(3), selected: isOpen)
+// era: new ListItem(name, address, onPressed: Open) { Leading = Avatar(name), Trailing = Badge(3), Selected = isOpen }
+ListView(count, 44, RowFor, height: SizeValue.Fill, overscan: 5)
+// era: new ListView(count, 44, RowFor) { Height = SizeValue.Fill, Overscan = 5 }
+ListDetail(list, detail, onBack: Back, placeholder: nothing, listWidth: 320)
+// era: new ListDetail(list, detail, Back) { Placeholder = nothing, ListWidth = 320 }
+TreeView(roots, openKey, Open, loadChildren: Load, label: "Files", width: SizeValue.Fixed(240))
+// era: new TreeView(roots, openKey, Open) { LoadChildren = Load, Label = "Files", Width = SizeValue.Fixed(240) }
+```
+
+Os seis ajustes de `ListItem` (`Leading`, `Trailing`, `LeadingWidth`, `SubtitleLines`, `Selected` e `Disabled`), o
+`Width`, o `Height` e o `Overscan` de `ListView`, o `Placeholder`, o `ListWidth` e o `TwoPaneFrom` de `ListDetail`, o
+`Label`, o `Role`, o `HasHeaderRow`, o `ActiveCell` e o `OnTextSearch` de `Navigable`, o `Rows`, o `Columns`, o `Role`,
+o `Selected`, o `Current` e o `Glide` de `TableViewCell`, e tudo o que `TreeView` recebia depois do seu estilo são
+somente leitura. Cada construtor os recebe como parâmetros opcionais depois dos que já tinha, e a sua fábrica os
+espelha, então uma chamada posicional compila sem mudança. As propriedades que já eram parâmetros do construtor,
+`ListItem.OnPressed` ou `Navigable.Rows`, também são somente leitura. Um inicializador que definia uma delas não compila
+mais, com CS0200 para cinco deles e CS0272 para `TreeView`, cujos setters continuam privados: passe-a pelo nome. (#2145)
 
 ### Quatro capacidades esperam as suas APIs
 

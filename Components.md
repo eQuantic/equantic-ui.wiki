@@ -219,16 +219,14 @@ component owns the RULE, which is the part every app was about to write again, a
 written twice, because the two widths look like two different screens and are not:
 
 ```csharp
-new ListDetail(
+ListDetail(
     list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
-    onBack: () => SetState(() => _selected = null))
-{
-    ListTitle = "Inbox",
-    Title = _selected is { } open ? Inbox.Items[open].Title : null,
-    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
-        "Choose one on the left and it opens here."),
-}
+    onBack: () => SetState(() => _selected = null),
+    listTitle: () => "Inbox",
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null,
+    placeholder: EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."))
 ```
 
 One field answers both shapes. On a phone `Detail` being null is a PLACE: the list is the screen,
@@ -252,21 +250,18 @@ no target-neutral "focus this subtree" yet).
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
 
 The list's title and the detail's are builders like the panes, `Func<VisualNode?>?`, because each is drawn in both
-shapes. They are arguments after `onBack`, in place of the `ListTitle` and `Title` strings of the call above. A string
-reads through the lambda, and any node of the app's own, a glyph beside the words or a count, is the bar's title and
-the screen's heading:
+shapes. They are arguments after `onBack`. A string reads through the lambda, and any node of the app's own, a glyph
+beside the words or a count, is the bar's title and the screen's heading:
 
 ```csharp
-new ListDetail(
+ListDetail(
     list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
     onBack: () => SetState(() => _selected = null),
     listTitle: () => Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]),
-    title: () => _selected is { } open ? Inbox.Items[open].Title : null)
-{
-    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
-        "Choose one on the left and it opens here."),
-}
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null,
+    placeholder: EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."))
 ```
 
 The detail's builder also runs with nothing chosen, for the wide pane that holds the placeholder, so it answers for
@@ -309,14 +304,10 @@ _confirming
 | [`Spreadsheet`](ListsAndData#spreadsheet-the-editable-grid) | An editable grid of cells, with formulas. |
 
 ```csharp
-new ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
-    new ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i))
-    {
-        Leading = new Avatar(_messages[i].From),
-    })
-{
-    Height = SizeValue.Fill,
-}
+ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
+    ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i),
+        leading: Avatar(_messages[i].From)),
+    height: SizeValue.Fill)
 ```
 
 One limit, named because it is a gap and not a choice: a selectable list is still a row of separate
@@ -328,7 +319,7 @@ navigation destination, and not `aria-selected` in a `listbox`, which would need
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
 
-A row is 52, 68 or 88 tall for one, two and three lines (`SubtitleLines = 2` asks for the third, so
+A row is 52, 68 or 88 tall for one, two and three lines (`subtitleLines: 2` asks for the third, so
 a settings subtitle can take a second sentence), and the `List` insets each divider to where the row
 above starts its text, so a hairline never cuts across an icon. It reads that from the slot: an
 `Icon` carries its size and an `Avatar` its tier, and only a slot the app built itself states a

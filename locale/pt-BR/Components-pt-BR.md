@@ -223,16 +223,14 @@ componente é dono da REGRA, que é a parte que todo app ia escrever de novo, e 
 porque as duas larguras parecem duas telas diferentes e não são:
 
 ```csharp
-new ListDetail(
+ListDetail(
     list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
-    onBack: () => SetState(() => _selected = null))
-{
-    ListTitle = "Inbox",
-    Title = _selected is { } open ? Inbox.Items[open].Title : null,
-    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
-        "Choose one on the left and it opens here."),
-}
+    onBack: () => SetState(() => _selected = null),
+    listTitle: () => "Inbox",
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null,
+    placeholder: EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."))
 ```
 
 Um campo responde pelas duas formas. Num telefone, `Detail` nulo é um LUGAR: a lista é a tela, e o
@@ -257,21 +255,19 @@ foco do teclado fica onde estava em vez de ir para o painel que chegou (o vocabu
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
 
 O título da lista e o do detalhe são builders como os painéis, `Func<VisualNode?>?`, porque cada um é desenhado nas
-duas formas. São argumentos depois do `onBack`, no lugar das strings `ListTitle` e `Title` da chamada acima. Uma string
+duas formas. São argumentos depois do `onBack`. Uma string
 é lida pela lambda, e qualquer nó do próprio app, um glifo ao lado das palavras ou uma contagem, é o título da barra e
 o título de nível 1 da tela:
 
 ```csharp
-new ListDetail(
+ListDetail(
     list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
     onBack: () => SetState(() => _selected = null),
     listTitle: () => Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]),
-    title: () => _selected is { } open ? Inbox.Items[open].Title : null)
-{
-    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
-        "Choose one on the left and it opens here."),
-}
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null,
+    placeholder: EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."))
 ```
 
 O builder do detalhe também roda sem nada escolhido, para o painel largo que mostra o placeholder, então ele responde
@@ -314,14 +310,10 @@ _confirming
 | [`Spreadsheet`](ListsAndData-pt-BR#spreadsheet-a-grade-editável) | Uma grade de células editável, com fórmulas. |
 
 ```csharp
-new ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
-    new ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i))
-    {
-        Leading = new Avatar(_messages[i].From),
-    })
-{
-    Height = SizeValue.Fill,
-}
+ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
+    ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i),
+        leading: Avatar(_messages[i].From)),
+    height: SizeValue.Fill)
 ```
 
 Um limite, nomeado porque é uma lacuna e não uma escolha: uma lista selecionável ainda é uma
@@ -333,7 +325,7 @@ num `listbox`, que precisaria da parada única que a `List` ainda não dá.
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
 
-Uma linha tem 52, 68 ou 88 de altura para uma, duas e três linhas (o `SubtitleLines = 2` pede a
+Uma linha tem 52, 68 ou 88 de altura para uma, duas e três linhas (o `subtitleLines: 2` pede a
 terceira, para um subtítulo de configuração poder ocupar uma segunda frase), e a `List` recua cada
 divisor até onde a linha de cima começa o texto, para que o fio nunca corte um ícone. Ela lê isso do
 slot: um `Icon` carrega o seu tamanho e um `Avatar` o seu degrau, e só um slot que o app construiu

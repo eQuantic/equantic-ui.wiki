@@ -23,6 +23,7 @@ whether the upgrade was worth taking.
 - **A test reads whether a button is on:** `Announcement.Selected` answers for a button that toggles, a filter chip or
   a `Pressable` whose `selected` is stated, where it was always null, and `PhotonTester.Semantics` lists what Photon
   announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)). (#2624)
+- **A Photon frame costs what it paints:** each draw shades only the pixels its command can reach, where it shaded the whole surface, on Metal and on Vulkan alike. An app writes nothing for it. (#2608)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -89,6 +90,23 @@ A button that toggles nothing still answers null.
 On Windows such a button offers UI Automation's Toggle in place of Invoke, as a toggle button of the system does. A UI
 Automation script that invokes a filter chip or a page of a `Pagination` toggles it instead. VoiceOver and TalkBack hear that a
 button is selected, and say nothing of one that is off.
+
+### A draw of the RHI is handed its scissor
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct RhiScissor" src="src/eQuantic.UI.Native.Engine" -->
+
+For a backend of the app's own. `IRhiCommandList.Draw` takes an `RhiScissor` beside the uniforms: the pixels the draw
+may shade, so a frame costs what it paints and not the whole surface for each command. An implementation sets it as
+the pass's scissor before it draws. The rectangle always holds a pixel and lies inside the pass's target, since the
+renderer draws nothing for a command that reaches none. (#2608)
+
+```csharp
+public void Draw(in DrawUniforms uniforms, in RhiScissor scissor)
+{
+    SetScissor(scissor.X, scissor.Y, scissor.Width, scissor.Height);   // the API's own scissor, in pixels of the target
+    DrawFullscreenTriangle(in uniforms);
+}
+```
 
 ---
 

@@ -448,6 +448,10 @@ A `Group`, a `LiveRegion` or a set of radios inside a merge is part of the one s
 `LabelPart` inside it, join the merged name in their place, and a reader does not land on it again. One that holds a control
 keeps its role around that control on the web. *Since 0.3.0-preview.3*.
 
+A merge says each word once. A `DescriptionPart` in it is read in its place, so the merged control has no description made
+of it, and a text's link is read with the text and stays a stop after it. A dialog or a popover written inside the merge
+stands over the page: it is no part of the name, and its content keeps its own stops. *Since 0.3.0-preview.3*.
+
 ### A part names or describes what it stands beside
 
 *Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->

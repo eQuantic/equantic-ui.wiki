@@ -453,6 +453,11 @@ Um `Group`, uma `LiveRegion` ou um conjunto de opções dentro de um merge faz p
 palavras do `LabelPart` dentro dele, entram no nome do merge no lugar em que estão, e o leitor não para nele outra vez. Um
 que contém um controle mantém o seu papel em volta desse controle na web. *Desde 0.3.0-preview.3*.
 
+Um merge diz cada palavra uma vez. Um `DescriptionPart` dentro dele é lido no lugar em que está, então o controle do merge
+não ganha uma descrição feita dele, e o link de um texto é lido com o texto e continua sendo uma parada depois. Um diálogo ou
+um popover escrito dentro do merge fica sobre a página: não faz parte do nome, e o seu conteúdo mantém as próprias paradas.
+*Desde 0.3.0-preview.3*.
+
 ### Uma parte nomeia ou descreve o que está ao seu lado
 
 *Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->

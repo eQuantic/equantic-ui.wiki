@@ -20,6 +20,7 @@ se valeu a pena atualizar.
 - **Uma lista, uma árvore ou uma célula de tabela é uma chamada de fábrica:** `ListItem(name, address, leading: Avatar(name))`,
   `ListView(count, 44, RowFor, overscan: 5)` e `TreeView(roots, width: SizeValue.Fixed(240))`, onde uma tela escrevia um
   inicializador. (#2145)
+- **Um valor atrás de uma interface chega ao componente:** uma interface marcada com `[NotAService]` é um argumento como qualquer outro, na factory e no navegador, onde antes se perguntava ao container ([Uma interface que é um valor](Capabilities-pt-BR#uma-interface-que-é-um-valor)). (#2070)
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
   declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
@@ -81,6 +82,24 @@ somente leitura. Cada construtor os recebe como parâmetros opcionais depois dos
 espelha, então uma chamada posicional compila sem mudança. As propriedades que já eram parâmetros do construtor,
 `ListItem.OnPressed` ou `Navigable.Rows`, também são somente leitura. Um inicializador que definia uma delas não compila
 mais, com CS0200 para cinco deles e CS0272 para `TreeView`, cujos setters continuam privados: passe-a pelo nome. (#2145)
+
+### O formatador de um campo é um argumento
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+`TextInput.Formatter` e `FormInput.Formatter` são só de leitura, e uma tela que definia um deles num inicializador
+encontra CS0200. Passe-o: `TextInput(cpf, Changed, "CPF", formatter: _mask)`, como a factory já recebia.
+
+Um componente do próprio app que recebe uma das interfaces do SDK que são valores, `IAppTheme` ou
+`ITextInputFormatter`, agora a recebe de quem o desenha, e a factory dele pede por ela. O servidor e o Photon a
+preenchiam pelo container quando o app registrava uma. Um parâmetro obrigatório não compila na chamada da factory até
+ser passado, e um com valor padrão (`Editor(IAppTheme? theme = null)`) fica nulo ali sem aviso, então procure por esses.
+Um componente lê o tema em que é desenhado de `context.Theme`. Uma página continua recebendo o que o app registra.
+
+Uma página escrita como DOM agora recebe os serviços que o código dela lê no navegador, onde recebia `undefined`. Um
+método que só o servidor executa conta como código do navegador até dizer o contrário: uma página cujo método auxiliar
+lê um repositório que só o servidor consegue construir falha com EQ2116. Marque o método com `[ServerOnly]`, ou leia o
+serviço em `PrefetchAsync` ou numa `[ServerAction]`.
 
 ### Quatro capacidades esperam as suas APIs
 

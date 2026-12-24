@@ -581,7 +581,7 @@ builder.Workspace.OpensMail();             // asked about once, whichever side s
   del archivo para un permiso gana a la que está en C#.
 
 Lo que lista el manifiesto parcial de un paquete también cuenta. Donde el archivo de la app llena la misma lista, .NET
-para iOS se queda solo con la del paquete, y lo que la app declara en C# se suma a ella.
+para iOS se queda por defecto solo con la del paquete, y lo que la app declara en C# se suma a ella.
 
 ### Notarización y una imagen de disco
 

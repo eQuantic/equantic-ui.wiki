@@ -589,7 +589,7 @@ builder.Workspace.OpensMail();             // asked about once, whichever side s
   phrase du fichier pour une permission l'emporte sur celle qui est en C#.
 
 Ce que liste le manifeste partiel d'un paquet compte aussi. Là où le fichier de l'app remplit la même liste, .NET pour iOS
-ne garde que celle du paquet, et ce que l'app déclare en C# s'y ajoute.
+ne garde par défaut que celle du paquet, et ce que l'app déclare en C# s'y ajoute.
 
 ### La notarisation et une image disque
 

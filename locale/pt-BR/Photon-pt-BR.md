@@ -566,7 +566,7 @@ builder.Workspace.OpensMail();             // asked about once, whichever side s
   para uma permissão vence a que está em C#.
 
 O que o manifesto parcial de um pacote lista também conta. Onde o arquivo do app preenche a mesma lista, o .NET para iOS
-fica só com a do pacote, e o que o app declara em C# se junta a ela.
+fica só com a do pacote por padrão, e o que o app declara em C# se junta a ela.
 
 ### Notarização e uma imagem de disco
 

@@ -554,7 +554,7 @@ builder.Workspace.OpensMail();             // asked about once, whichever side s
   permission wins over the one in C#.
 
 What a package's partial manifest lists counts too. Where the app's file fills the same list, .NET for iOS keeps the
-package's alone, and what the app states in C# joins that.
+package's alone by default, and what the app states in C# joins that.
 
 ### Notarization and a disk image
 

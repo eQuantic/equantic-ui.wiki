@@ -749,6 +749,14 @@ a code editor and a sheet take the press at once and are not members.
 
 The dashboard's `/gestures` screen shows it: cards in a scrolling list that a hold lifts and a drag carries sideways.
 
+### A link is a member too
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? the tap of a link became a press of the arena, which is a behaviour and has no name" -->
+
+The tap of a `Link`, and of a run of text that links, competes in the arena as a button's press does. A tap on a link
+inside a detector still follows it, and a gesture that wins follows nothing, wherever the pointer comes up. A control
+inside the link keeps its own tap, and a disabled one keeps the tap from the link.
+
 ## Focus: a component holds the keyboard
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->

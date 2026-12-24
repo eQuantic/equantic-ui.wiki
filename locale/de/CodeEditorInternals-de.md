@@ -93,8 +93,19 @@ oder ein Schlusskonsonant, der zu keiner Silbe gehört: unter macOS, Windows und
 Schrift jeden davon zwischen 1 und 1,82 Zellen breit. Zwei Konsonanten hintereinander sind ein
 Element von vier Zellen, und keine Einfügemarke hält darin.
 
-Der Block zeichnet jedes Element von mehr als einer Zelle in einem Kasten, der so breit ist wie
-seine Zellen, also steht, was darauf folgt, auf dem Raster, was immer seine Glyphen messen.
+### Wie gezeichnet wird, was zwei Zellen nimmt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int AddWide(" src="src/eQuantic.UI.Components/CodeBlock.cs" -->
+
+Breite Zeichen kommen aus einer anderen Schrift als der des Codes, deren Vorschub nicht zwei Spalten
+beträgt. Buchstaben von zwei Zellen, die aufeinander folgen, sind ein einziger Text, mit dem Abstand
+dazwischen, der jeden auf seine Zellen stellt, in einem Kasten so breit wie sie alle, und was darauf
+folgt, steht auf dem Raster. Der Block misst diesen Text, bevor er ihn zeichnet. Wo das Maß nicht das
+seiner Zellen ist, etwa weil eine Schrift einen der Buchstaben in anderer Breite zeichnet, hat jeder
+Buchstabe seinen eigenen Kasten, ebenso breite Satzzeichen und Emojis immer.
+
+Ein Server misst keinen Text, also zeichnet seine Seite sie in der Breite ihrer eigenen Schrift, und
+der Browser stellt sie beim Hydrieren auf das Raster.
 
 ## Ein Koordinatenraum
 

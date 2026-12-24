@@ -90,8 +90,19 @@ que não se junta a nenhuma sílaba: no macOS, no Windows e no Linux uma fonte d
 largura entre 1 e 1,82 célula. Duas consoantes seguidas são um elemento de quatro células, e nenhum
 cursor para dentro dele.
 
-O bloco desenha todo elemento de mais de uma célula numa caixa tão larga quanto as células dele,
-então o que vem depois fica na grade, meçam o que medirem os glifos.
+### O desenho do que ocupa duas células
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int AddWide(" src="src/eQuantic.UI.Components/CodeBlock.cs" -->
+
+Os caracteres largos vêm de outra fonte que não a do código, com um avanço que não é de duas
+colunas. As letras de duas células que se seguem são um texto só, com o espaço entre elas que põe
+cada uma nas suas células, numa caixa tão larga quanto todas elas, e o que vem depois fica na grade.
+O bloco mede esse texto antes de desenhá-lo. Onde a medida não é a das células, como quando uma
+fonte desenha uma das letras com outra largura, cada letra tem a sua própria caixa, e também a
+pontuação larga e os emojis, sempre.
+
+Um servidor não mede texto, então a página dele os desenha na largura da própria fonte, e o
+navegador os põe na grade ao hidratar.
 
 ## Um espaço de coordenadas
 

@@ -92,8 +92,19 @@ no se une a ninguna sílaba: en macOS, Windows y Linux una fuente dibuja cada un
 entre 1 y 1,82 celdas. Dos consonantes seguidas son un elemento de cuatro celdas, y ningún cursor se
 detiene dentro.
 
-El bloque dibuja todo elemento de más de una celda en una caja tan ancha como sus celdas, así que lo
-que le sigue queda en la cuadrícula midan lo que midan sus glifos.
+### El dibujo de lo que toma dos celdas
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int AddWide(" src="src/eQuantic.UI.Components/CodeBlock.cs" -->
+
+Los caracteres anchos vienen de otra fuente que la del código, con un avance que no es de dos
+columnas. Las letras de dos celdas que se siguen son un solo texto, con el espacio entre ellas que
+pone cada una en sus celdas, en una caja tan ancha como todas ellas, y lo que sigue queda en la
+cuadrícula. El bloque mide ese texto antes de dibujarlo. Donde la medida no es la de sus celdas, como
+cuando una fuente dibuja una de las letras con otro ancho, cada letra tiene su propia caja, y también
+la puntuación ancha y los emojis, siempre.
+
+Un servidor no mide texto, así que su página los dibuja con el ancho de su propia fuente, y el
+navegador los pone en la cuadrícula al hidratar.
 
 ## Un solo espacio de coordenadas
 

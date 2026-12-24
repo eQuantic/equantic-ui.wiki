@@ -93,8 +93,19 @@ rejoint aucune syllabe en est un aussi : sous macOS, Windows et Linux une police
 une largeur de 1 à 1,82 cellule. Deux consonnes de suite sont un élément de quatre cellules, et
 aucun curseur ne s'arrête dedans.
 
-Le bloc dessine tout élément de plus d'une cellule dans une boîte aussi large que ses cellules, donc
-ce qui le suit reste sur la grille quoi que mesurent ses glyphes.
+### Le dessin de ce qui prend deux cellules
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int AddWide(" src="src/eQuantic.UI.Components/CodeBlock.cs" -->
+
+Les caractères larges viennent d'une autre police que celle du code, dont l'avance n'est pas de deux
+colonnes. Les lettres de deux cellules qui se suivent sont un seul texte, avec entre elles l'espace
+qui met chacune sur ses cellules, dans une boîte aussi large qu'elles toutes, et ce qui suit reste
+sur la grille. Le bloc mesure ce texte avant de le dessiner. Là où la mesure n'est pas celle de ses
+cellules, comme quand une police dessine l'une des lettres à une autre largeur, chaque lettre a sa
+propre boîte, et la ponctuation large et les emojis aussi, toujours.
+
+Un serveur ne mesure aucun texte, donc sa page les dessine à la largeur de leur propre police, et le
+navigateur les met sur la grille à l'hydratation.
 
 ## Un seul espace de coordonnées
 

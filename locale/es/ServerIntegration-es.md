@@ -1111,6 +1111,25 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `OpenGraph(string, string)` | Propiedad de OG         |
 | `Twitter(string, string)`   | Propiedad de tarjeta de Twitter |
 
+#### Lo que solo llama el servidor se queda en el servidor
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ImplementsAServerOnlyContract" src="src/eQuantic.UI.Compiler" -->
+
+`ConfigureMetadata`, `ConfigureAssets` y `PrefetchAsync` no necesitan ninguna marca: la interfaz dice que solo el servidor los
+llama, así que el navegador no recibe nada de su código. Un método propio que recibe el builder lo dice con `[ServerOnly]`:
+
+```csharp
+public class BlogPost(Post post) : StatelessComponent, IHandleMetadata
+{
+    public void ConfigureMetadata(SeoBuilder seo) => Share(seo.Title(post.Title));
+
+    [ServerOnly]
+    private static void Share(SeoBuilder seo) => seo.Twitter("card", "summary_large_image");
+}
+```
+
+Una interfaz propia dice lo mismo de quien la implemente: marca su método con `[ServerOnly]`.
+
 #### Valores por defecto de toda la app, y una página sobrescribiéndolos
 
 El shell declara lo que toda página debería decir salvo que diga otra cosa; el `ConfigureMetadata`

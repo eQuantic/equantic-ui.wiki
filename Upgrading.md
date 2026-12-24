@@ -63,6 +63,10 @@ or a `[ServerOnly]` member. The two chart wrappers and the player come back to p
 - A type of the vocabulary that only a host uses is refused too, with `EQ2010`: `AbsentMotionSensor`, `DeepLinkRelay`,
   `OpenUrlPolicy`, `SystemSettings`, `SvgDocument`, `VectorPath`, `VectorSegment`, and a type test of a base the browser
   has no class of (`node is FlexNode`). Test for the node itself, `node is Row or Column`.
+- A class of the app's over one of those types is refused where it says so (`class Player : LottiePlayer`).
+- `ConfigureMetadata`, `ConfigureAssets` and `PrefetchAsync` stay on the server by themselves. A method of the app's that
+  takes a `SeoBuilder` or an `AssetBuilder` is refused until it is marked `[ServerOnly]`.
+- `CapabilityScope.Require`, `With` and `Current` are the host's. A page asks `context.GetService<T>()`.
 
 ### Four capabilities wait for their APIs
 

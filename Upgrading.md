@@ -17,9 +17,11 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **A dialog of your own starts and ends where it should, with one word:** `Focus(autofocus: true)` around any control says where a layer starts, and the web and Photon give the focus back by the same rules, to the button now in the place of one the dialog deleted or disabled too ([A layer starts where `Focus` says](Interaction#a-layer-starts-where-focus-says)). (#1899)
 - **A list, a tree or a table's cell is one factory call:** `ListItem(name, address, leading: Avatar(name))`,
   `ListView(count, 44, RowFor, overscan: 5)` and `TreeView(roots, width: SizeValue.Fixed(240))`, where a screen wrote an
   initializer. (#2145)
+- **A value behind an interface reaches its component:** an interface marked `[NotAService]` is an argument like any other, in the factory and in the browser, where the container used to be asked for it ([An interface that is a value](Capabilities#an-interface-that-is-a-value)). (#2070)
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
@@ -30,6 +32,8 @@ whether the upgrade was worth taking.
 - **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
 - **A section draws in its own colours:** inside `new Theme(value, child)` a text, an icon or a drawing that names no colour takes the section's `TextPrimary`, and the focus ring, a field, a caret, a selection and a table's scrollbars take the section's colours, where they took the app's ([A section with its own colours](WriteOnceComponents#a-section-with-its-own-colours)). A section whose theme states another `TextPrimary` looks different with no error, and a `Foreground` on a box still wins over it. (#2310, #2311)
+- **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
+  starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -58,6 +62,23 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
 
+### A layer starts on `Focus(autofocus: true)`, and `InitialFocus` goes
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+`Button.InitialFocus` and `Pressable.InitialFocus` go, and code that set one meets CS0117. Wrap the control in
+`Focus(autofocus: true)`, which any control takes, a link or a component of your own included:
+
+```csharp
+// was: new Button("Rename", onPressed: rename) { InitialFocus = true }
+Focus(autofocus: true, child: Button("Rename", onPressed: rename))
+```
+
+- A `Dialog` still starts on its safe action, and asks nothing of you.
+- **What an app sees change with no error:** on Photon a layer that closes while the focus is on a control outside it
+  leaves the focus there, as the web already did. A dialog that opens as another closes, a wizard's next step, gives the
+  focus back to what opened the first. A `Dialog` drawn in the flow (`InFlow`) takes no focus.
+
 ### A list's, a tree's and a table cell's knobs are arguments
 
 ```csharp
@@ -79,6 +100,23 @@ optional parameters after the ones it had, and its factory mirrors them, so a po
 properties that were already constructor parameters, `ListItem.OnPressed` or `Navigable.Rows`, are read-only too. An
 initializer that set one no longer compiles, with CS0200 for five of them and CS0272 for `TreeView`, whose setters stay
 private: pass it by name instead. (#2145)
+
+### A field's formatter is an argument
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+`TextInput.Formatter` and `FormInput.Formatter` are read-only, and a screen that set one in an initializer meets
+CS0200. Pass it: `TextInput(cpf, Changed, "CPF", formatter: _mask)`, as the factory already took it.
+
+A component of the app's own that takes one of the SDK's interfaces that are values, `IAppTheme` or
+`ITextInputFormatter`, is now handed it by whoever draws it, and its factory asks for it. The server and Photon used to
+fill it from the container when the app registered one. A required parameter fails to compile at the factory's call until
+it is passed, and one with a default (`Editor(IAppTheme? theme = null)`) is null there with nothing said, so look for
+those. A component reads the theme it is drawn in from `context.Theme`. A page still gets what the app registers.
+
+A page written as DOM is now handed the services its browser code reads, where it got `undefined`. A method that only
+the server runs counts as browser code until it says otherwise: a page whose helper reads a repository only the server
+can build fails with EQ2116. Mark the helper `[ServerOnly]`, or read the service in `PrefetchAsync` or a `[ServerAction]`.
 
 ### Four capabilities wait for their APIs
 
@@ -192,6 +230,30 @@ gradient. (#1947)
 ```csharp
 var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
+
+### A scroll view's `Offset` starts it, and `Request` moves it
+
+`ScrollView.Offset` is where a view starts, read when it is first drawn, on every target. On Photon a view nobody had
+scrolled yet also followed an `Offset` it was built with later, and on the web a view drawn at 0 followed the first one,
+even after the person had scrolled it. Ask with a `Request` of a new version, which moves the view on every target:
+
+```csharp
+new ScrollView(rows) { Request = new ScrollRequest(version) { Offset = 500 } }
+// was: new ScrollView(rows) { Offset = 500 }, built again over a view that stood at 0
+```
+
+A view opened past the end of what it holds stands at that end, and stays there when more content arrives. So a page that
+loads its rows after it is drawn and puts the person back where they were asks with a `Request` once the rows are there.
+Two views that take turns in the same place are one view to the tree, and the second stands where the first did: give
+each a `Key`, and each starts at its own `Offset`. A view that turns to its other `Axis` starts again, at the `Offset` it
+is built with then.
+
+On the web a navigation starts the next page's own scroll views at their own offsets. A sidebar that every page built for
+itself kept its place from one page to the next: put it in the [layout](ServerIntegration#uselayout-one-frame-around-every-page)
+the app names with `UseLayout`, which stays while the pages change.
+
+For a shell of your own, `ScrollRegion.Fallback` and the `fallback` of `ScrollClock.ScrollBy` are gone: the
+view's position holds its offset from the first frame. `ScrollClock.Settle` takes the view's `LayoutNode`. (#2641)
 
 ---
 

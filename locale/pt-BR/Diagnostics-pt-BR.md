@@ -233,7 +233,7 @@ O contrato de localização, conferido na máquina de build em vez de quando um 
 | `EQ2100` | Sobre **esta chamada**: o template precisa ser um composite format válido cujos especificadores estejam dentro do subconjunto suportado, e a chamada precisa passar todos os buracos declarados. | Corrija a contagem de argumentos, ou tire o especificador fora do subconjunto (alinhamento como `{0,10}` está fora do v1). |
 | `EQ2101` | Sobre as **traduções**: o resx de cada cultura é conferido contra o neutro, que é o contrato de aridade. | Corrija o template da cultura — um `{n}` a mais ou a menos quebra a build, não a página. |
 
-## EQ2102–EQ2107, EQ2112, EQ2114 — a fronteira cliente/servidor
+## EQ2102–EQ2107, EQ2112, EQ2114, EQ2117 — a fronteira cliente/servidor
 
 Código do cliente buscou uma API que só existe num servidor, ou um valor que só o servidor tem. A ponte
 é `[ServerAction]`.
@@ -257,6 +257,7 @@ capturar uma `IOException`.
 | `EQ2107` | Geração de IL em runtime (`System.Reflection.Emit`). |
 | `EQ2112` | Acesso ao sistema de arquivos (`System.IO`). |
 | `EQ2114` | Uma página usa um valor que o container do servidor lhe deu (um parâmetro de construtor de tipo classe, ou um membro onde a página o guarda) de um jeito que o build não consegue seguir: um método chamado nele, o valor passado onde o build não tem o fonte, convertido em texto, comparado, enumerado, guardado numa coleção, lido através de um membro que um tipo do .NET declara num valor que não atravessa inteiro (o `Count` de uma lista ou de um conjunto de objetos, o `Value` de um par), lido através de um tipo cujo membro com esse nome o tipo do próprio valor esconde (`new`), ou lido enquanto a página é construída. Um valor assim atravessa para o browser só como o que o browser lê dele, então um uso que o build não enxerga desenharia outra coisa lá. Reportado pelo source generator, então aparece no editor. Decida no servidor, no `PrefetchAsync` ou num membro `[ServerOnly]`, e guarde o resultado num campo; ou chame uma `[ServerAction]` quando o estado do browser é uma entrada. |
+| `EQ2117` | Uma página preenche, no servidor, um objeto que cada lado cria para si: um nó, o navegador de rotas, o controller de um formulário ou de um editor, ou outro objeto do SDK guardado num campo. Ele não atravessa com o que a página carregou, e o navegador começa com o seu, então o que um `PrefetchAsync` ou um membro `[ServerOnly]` escreve nele seria desenhado pelo servidor e sumiria no navegador. Relatado pelo gerador de código, então aparece no editor. Guarde o que foi carregado num campo próprio, que atravessa, e use-o no `Build` (*Desde 0.3.0-preview.3*, [Integração com o Servidor](ServerIntegration-pt-BR#um-objeto-que-cada-lado-cria-fica-com-ele)). |
 
 O `EQ2114` chegou na 0.2.0-preview.60. Um serviço que o container entrega a uma página não atravessa
 inteiro (veja [Integração com o servidor](ServerIntegration-pt-BR)).

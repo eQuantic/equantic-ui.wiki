@@ -234,7 +234,7 @@ Der Lokalisierungsvertrag, auf der Build-Maschine geprüft und nicht erst, wenn 
 | `EQ2100` | Über **diesen Aufruf**: die Vorlage muss ein gültiges zusammengesetztes Format sein, dessen Spezifizierer innerhalb der unterstützten Teilmenge liegen, und der Aufruf muss jede Lücke übergeben, die sie deklariert. | Korrigiere die Argumentzahl, oder lass den Spezifizierer außerhalb der Teilmenge weg (eine Ausrichtung wie `{0,10}` liegt außerhalb von v1). |
 | `EQ2101` | Über die **Übersetzungen**: das resx jeder Kultur wird gegen das neutrale gehalten, das der Aritätsvertrag ist. | Korrigiere die Vorlage der Kultur: ein fehlendes oder überzähliges `{n}` bricht den Build, nicht die Seite. |
 
-## EQ2102–EQ2107, EQ2112, EQ2114: die Client-Server-Grenze
+## EQ2102–EQ2107, EQ2112, EQ2114, EQ2117: die Client-Server-Grenze
 
 Client-Code griff nach einer API, die nur auf einem Server existiert, oder nach einem Wert, den nur
 der Server hat. Die Brücke ist `[ServerAction]`.
@@ -259,6 +259,7 @@ Namespaces ist ein Wert, den der Browser baut und an seinem Namen prüft, sodass
 | `EQ2107` | IL-Erzeugung zur Laufzeit (`System.Reflection.Emit`). |
 | `EQ2112` | Dateisystemzugriff (`System.IO`). |
 | `EQ2114` | Eine Seite verwendet einen Wert, den der Container des Servers ihr gegeben hat (einen Konstruktorparameter eines Klassentyps, oder ein Mitglied, in dem die Seite einen hält), auf eine Weise, der der Build nicht folgen kann: eine darauf aufgerufene Methode, der Wert dorthin übergeben, wo der Build keine Quelle hat, in Text umgewandelt, verglichen, aufgezählt, in einer Sammlung gespeichert, über ein Mitglied gelesen, das ein .NET-Typ auf einem Wert deklariert, der nicht ganz hinübergeht (das `Count` einer Liste oder einer Menge von Objekten, das `Value` eines Paares), über einen Typ gelesen, dessen Mitglied dieses Namens der eigene Typ des Wertes verdeckt (`new`), oder gelesen, während die Seite konstruiert wird. Ein solcher Wert geht nur als das, was der Browser von ihm liest, in den Browser hinüber, also würde eine Verwendung, die der Build nicht sehen kann, dort etwas anderes zeichnen. Vom Quellgenerator gemeldet, also zeigt es sich im Editor. Entscheide auf dem Server, in `PrefetchAsync` oder einem `[ServerOnly]`-Mitglied, und halte das Ergebnis in einem Feld; oder rufe ein `[ServerAction]` auf, wenn der Zustand des Browsers eine Eingabe ist. |
+| `EQ2117` | Eine Seite füllt auf dem Server ein Objekt, das jede Seite selbst erzeugt: einen Knoten, den Navigator, den Controller eines Formulars oder eines Editors oder ein anderes Objekt des SDK, das in einem Feld liegt. Es geht nicht mit dem hinüber, was die Seite geladen hat, und der Browser beginnt mit seinem eigenen. Was ein `PrefetchAsync` oder ein `[ServerOnly]`-Mitglied hineinschreibt, würde der Server zeichnen, und im Browser wäre es weg. Der Quellgenerator meldet es, also zeigt es der Editor. Behalten Sie das Geladene in einem eigenen Feld, das hinübergeht, und verwenden Sie es in `Build` (*Seit 0.3.0-preview.3*, [Server-Integration](ServerIntegration-de#ein-objekt-das-jede-seite-selbst-erzeugt-bleibt-bei-ihr)). |
 
 `EQ2114` kam in 0.2.0-preview.60. Ein Dienst, den der Container einer Seite übergibt, geht nicht ganz
 hinüber (siehe [Server-Integration](ServerIntegration)).

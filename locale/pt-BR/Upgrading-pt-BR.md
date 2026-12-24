@@ -20,6 +20,9 @@ se valeu a pena atualizar.
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
   declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
+- **Uma página guarda o seu navegador de rotas, ou o controller de um editor, num campo:** um objeto que cada lado cria
+  para si fica com o lado que o criou, onde atravessava com o que a página carregou e impedia a página de começar
+  ([Um objeto que cada lado cria fica com ele](ServerIntegration-pt-BR#um-objeto-que-cada-lado-cria-fica-com-ele)). (#2771)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -72,6 +75,25 @@ falha na linha até então.
 O build passa a ler essa guarda para todo fato de `builder.Bundle`, inclusive os esquemas de URL. Uma linha sob
 `if (OperatingSystem.IsIOS())` também estava no Info.plist do Mac, e deixa de estar: tire-a do `if` quando os dois
 precisam dela. (#878)
+
+### Uma página não preenche no servidor um objeto do navegador
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/eQuantic.UI.Generators" -->
+
+Uma página com `PrefetchAsync` que guarda num campo um nó, o navegador de rotas, o controller de um formulário ou de um
+editor, ou outro objeto assim do SDK, deixa de enviá-lo com os seus dados: o navegador começa com o que o seu próprio
+código cria. Onde um `PrefetchAsync` ou um membro `[ServerOnly]` escreve num deles, o build falha com
+[`EQ2117`](Diagnostics-pt-BR), já que o navegador nunca o veria. Carregue num campo próprio, e entregue-o ao objeto no
+`Build`:
+
+```csharp
+// era: _form.Set("name", await LoadNameAsync());               no PrefetchAsync
+_name = await LoadNameAsync();                                // no PrefetchAsync: um texto, que atravessa
+if (_form.Fields.Count == 0) _form.Add("name", _name);        // no Build, nos dois lados
+```
+
+Um record do próprio app que sempre guarda um, `record Entry(string Title, VisualNode Icon)`, também fica para trás.
+Guarde os dados num record sem nó, e desenhe o nó no `Build`. (#2771)
 
 ---
 

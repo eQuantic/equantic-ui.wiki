@@ -913,6 +913,48 @@ registered as its own type or as an interface or a base type the value's type de
 of the page, and the log names the member that held it and the service it is registered as: a field
 typed `object` is the one place the build cannot see what a value is.
 
+#### An object each side makes stays with it
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/eQuantic.UI.Generators" -->
+
+Some of what a page keeps in a field is no data. The navigator moves the page it stands in, a form's or an editor's
+controller holds what is typed on this side, and a node is what the page builds. The server's says nothing to the
+browser, which has its own, so such a field does not cross, and the browser starts with the one its own code makes:
+
+```csharp
+[Page("/profile")]
+public sealed class ProfilePage : StatefulComponent, IServerPrefetch
+{
+    private readonly FormController _form = new();
+    private Navigator? _navigator;
+    private string _name = "";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _name = await services.GetRequiredService<IProfiles>().NameAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        _navigator = Navigator.Of(context);
+        if (_form.Fields.Count == 0) _form.Add("name", _name);
+        return Column(children: [
+            FormInput(_form, "name", "Name"),
+            Button("Home", onPressed: () => _navigator.Go("/")),
+        ]);
+    }
+}
+```
+
+`_name` crosses. `_form` and `_navigator` do not, and the button navigates. The rule reads what the type is and
+asks for no attribute: a class of the SDK that cannot be made again from what it answers in public stays, and so do a
+class of yours that derives from one, a list, an array or a tuple of them, and a record or a class of yours with a
+member that always holds one, as `record Entry(string Title, VisualNode Icon)` does. Declared `VisualNode?`, the icon
+may be missing, and the record crosses. Every other record, struct and class of yours is data, and crosses.
+
+What the server would write into such an object never reaches the browser, so a `PrefetchAsync` or a `[ServerOnly]`
+member that fills one in fails the build with [`EQ2117`](Diagnostics). Keep what was loaded in a field of its own, as
+`_name` above, and hand it to the object in `Build`.
+
 #### A service a component takes through an interface
 
 A component that takes an app's own service through its constructor, as an interface, gets it on every

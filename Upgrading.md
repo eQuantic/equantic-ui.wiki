@@ -20,6 +20,9 @@ whether the upgrade was worth taking.
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
+- **A page keeps its navigator, or an editor's controller, in a field:** an object each side makes for itself stays with
+  the side that made it, where it crossed with what the page loaded and stopped the page from starting
+  ([An object each side makes stays with it](ServerIntegration#an-object-each-side-makes-stays-with-it)). (#2771)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -71,6 +74,24 @@ answers it. A build that treats warnings as errors fails on the line until then.
 The build now reads that guard for every fact on `builder.Bundle`, URL schemes included. A line under
 `if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
 need it. (#878)
+
+### A page fills in no object of the browser's on the server
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/eQuantic.UI.Generators" -->
+
+A page with a `PrefetchAsync` that keeps a node, the navigator, a form's or an editor's controller, or another such object
+of the SDK in a field no longer sends it with its data: the browser starts with the one its own code makes. Where
+`PrefetchAsync` or a `[ServerOnly]` member writes into one, the build fails with [`EQ2117`](Diagnostics), since the browser
+would never see it. Load into a field of its own, and hand it to the object in `Build`:
+
+```csharp
+// was: _form.Set("name", await LoadNameAsync());               in PrefetchAsync
+_name = await LoadNameAsync();                                // in PrefetchAsync: a string, which crosses
+if (_form.Fields.Count == 0) _form.Add("name", _name);        // in Build, on both sides
+```
+
+A record of the app's own that always holds one, `record Entry(string Title, VisualNode Icon)`, stays behind too. Keep the
+data in a record that holds no node, and draw the node in `Build`. (#2771)
 
 ---
 

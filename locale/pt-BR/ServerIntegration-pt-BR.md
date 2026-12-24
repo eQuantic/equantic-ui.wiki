@@ -929,6 +929,49 @@ registrado com o próprio tipo ou como uma interface ou um tipo base de que o ti
 fora da página, e o log diz qual membro o guardava e como que serviço está registrado: um campo do tipo
 `object` é o único lugar onde o build não consegue ver o que um valor é.
 
+#### Um objeto que cada lado cria fica com ele
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/eQuantic.UI.Generators" -->
+
+Parte do que uma página guarda num campo não é dado. O navegador de rotas move a página em que está, o controller de um
+editor ou de um formulário guarda o que se digita deste lado, e um nó é o que a página constrói. O do servidor não diz
+nada ao navegador, que tem o seu, então um campo assim não atravessa, e o navegador começa com o que o seu próprio
+código cria:
+
+```csharp
+[Page("/profile")]
+public sealed class ProfilePage : StatefulComponent, IServerPrefetch
+{
+    private readonly FormController _form = new();
+    private Navigator? _navigator;
+    private string _name = "";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _name = await services.GetRequiredService<IProfiles>().NameAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        _navigator = Navigator.Of(context);
+        if (_form.Fields.Count == 0) _form.Add("name", _name);
+        return Column(children: [
+            FormInput(_form, "name", "Nome"),
+            Button("Início", onPressed: () => _navigator.Go("/")),
+        ]);
+    }
+}
+```
+
+`_name` atravessa. `_form` e `_navigator` não, e o botão navega. A regra lê o que o tipo é e não pede
+atributo: uma classe do SDK que não pode ser refeita a partir do que responde em público fica, e também uma classe sua
+que derive de uma, uma lista, um array ou uma tupla delas, e um record ou uma classe sua com um membro que sempre guarda
+uma, como `record Entry(string Title, VisualNode Icon)`. Declarado `VisualNode?`, o ícone pode faltar, e o record
+atravessa. Todo outro record, struct e classe sua é dado, e atravessa.
+
+O que o servidor escreveria num objeto assim nunca chega ao navegador, então um `PrefetchAsync` ou um membro
+`[ServerOnly]` que preenche um faz o build falhar com [`EQ2117`](Diagnostics-pt-BR). Guarde o que foi carregado num campo
+próprio, como `_name` acima, e entregue-o ao objeto no `Build`.
+
 #### Um serviço que um componente recebe por uma interface
 
 Um componente que recebe um serviço do próprio app pelo construtor, como interface, o recebe em todo

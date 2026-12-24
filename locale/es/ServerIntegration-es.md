@@ -1019,7 +1019,7 @@ public sealed class ProfilePage : StatefulComponent, IServerPrefetch
         _navigator = Navigator.Of(context);
         if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);
         return Column(children: [
-            FormInput(_form, "name", "Nombre"),
+            new FormInput(_form, "name", "Nombre"),
             Button("Inicio", onPressed: () => _navigator.Go("/")),
         ]);
     }

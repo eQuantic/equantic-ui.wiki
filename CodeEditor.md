@@ -1619,9 +1619,10 @@ A `CodeBlock` draws both when told to:
 new CodeBlock(source, "csharp") { ShowIndentGuides = true, ColorBrackets = true };
 ```
 
-`new CodeIndentGuides(document, rules, first, last)` reads the guides of a run of lines: `LevelOf(line)` is how many stand
-on a line, and `Around(line)` the one of the block it is in. `Highlighter.TokensFor(document, line, colorBrackets: true)`
-answers a line's colours with its brackets in theirs.
+In an editor of your own, `editor.IndentGuides` has the guides of the text there is, and reads each line once until the
+text changes: `LevelOf(line)` is how many stand on a line, and `Around(line, first, last)` the one of the block it is in,
+over the lines you draw. `new CodeIndentGuides(document, rules)` reads those of any document.
+`Highlighter.TokensFor(document, line, colorBrackets: true)` answers a line's colours with its brackets in theirs.
 
 ## Folding
 

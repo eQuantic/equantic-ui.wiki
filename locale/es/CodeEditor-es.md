@@ -1674,8 +1674,9 @@ Un `CodeBlock` dibuja los dos cuando se lo pides:
 new CodeBlock(source, "csharp") { ShowIndentGuides = true, ColorBrackets = true };
 ```
 
-`new CodeIndentGuides(document, rules, first, last)` lee las guías de una serie de líneas: `LevelOf(line)` dice cuántas
-hay en una línea, y `Around(line)` cuál es la del bloque en el que está.
+En un editor propio, `editor.IndentGuides` tiene las guías del texto que hay, y lee cada línea una vez hasta que el texto
+cambia: `LevelOf(line)` dice cuántas hay en una línea, y `Around(line, first, last)` cuál es la del bloque en el que está,
+en las líneas que dibujas. `new CodeIndentGuides(document, rules)` lee las de cualquier documento.
 `Highlighter.TokensFor(document, line, colorBrackets: true)` responde los colores de una línea con los de sus corchetes.
 
 ## Plegar el código

@@ -1695,8 +1695,10 @@ Un `CodeBlock` dessine les deux quand on le lui demande :
 new CodeBlock(source, "csharp") { ShowIndentGuides = true, ColorBrackets = true };
 ```
 
-`new CodeIndentGuides(document, rules, first, last)` lit les guides d'une suite de lignes : `LevelOf(line)` dit combien se
-tiennent sur une ligne, et `Around(line)` lequel est celui du bloc où elle se trouve.
+Dans un éditeur à vous, `editor.IndentGuides` a les guides du texte présent, et lit chaque ligne une fois jusqu'à ce que
+le texte change : `LevelOf(line)` dit combien se tiennent sur une ligne, et `Around(line, first, last)` lequel est celui du
+bloc où elle se trouve, sur les lignes que vous dessinez. `new CodeIndentGuides(document, rules)` lit ceux de n'importe
+quel document.
 `Highlighter.TokensFor(document, line, colorBrackets: true)` répond les couleurs d'une ligne avec celles de ses crochets.
 
 ## Replier le code

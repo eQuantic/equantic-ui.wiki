@@ -1060,10 +1060,13 @@ Browser berechnet sie erneut. Jedes andere eigene Record, Struct und jede andere
 Was der Server in ein solches Objekt schreiben würde, erreicht den Browser nie. Ein `PrefetchAsync` oder ein
 `[ServerOnly]`-Mitglied, das eines füllt, lässt den Build deshalb mit [`EQ2117`](Diagnostics-de) fehlschlagen. Behalten
 Sie das Geladene in einem eigenen Feld, wie `_name` oben, und geben Sie es dem Objekt in `Build`. Eines etwas zu fragen
-ist erlaubt, wie `_navigator?.Location`. Der Build folgt dem Objekt über die Namen, die der Code ihm gibt, eine lokale
-Variable, ein Muster, eine Schleife oder der Parameter eines Lambdas, und in die privaten Methoden, die nur der Code des
-Servers aufruft. Er folgt nicht dem, was eine Methode der Seite zurückgibt, keiner lokalen Variablen, die auch ein anderes
-Objekt erhält, und keiner Methode, die auch der Code des Browsers aufruft: Sie füllt dort das eigene Objekt des Browsers.
+ist erlaubt, wie `_navigator?.Location`, außer mit einer Methode des SDK, die etwas erhält: `Insert(text)` antwortet, ob es
+eingefügt hat, also gilt eine Methode mit einem Argument als Füllen. Der Build folgt dem Objekt über die Namen, die der Code
+ihm gibt, eine lokale Variable, ein Muster, eine Schleife oder der Parameter eines Lambdas, in eine Liste oder ein Objekt,
+das es hält (`_editor.KeyBindings`), und in die privaten Methoden, die nur der Code des Servers aufruft. Er folgt nicht dem,
+was eine Methode der Seite zurückgibt, nicht dem, was Sie in eine eigene Liste oder ein eigenes Objekt legen und wieder
+herauslesen, keiner lokalen Variablen, die auch ein anderes Objekt erhält, keiner Methode, der Sie die Seite selbst geben,
+und keiner Methode, die auch der Code des Browsers aufruft: Sie füllt dort das eigene Objekt des Browsers.
 
 #### Ein Service, den eine Komponente über ein Interface erhält
 

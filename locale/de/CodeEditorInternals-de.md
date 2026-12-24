@@ -143,7 +143,9 @@ Teile teilen sich die Arbeit:
 - **Der Realizer sagt den Platz.** `CodeSurface.OnRoomChanged` bekommt einen `SurfaceRoom`: das Fenster abzüglich des
   Abstands, den ein `Anchored`-Panel von seinen Rändern hält, und den Teil der Oberfläche, der in jedem Scrollbereich und in
   jeder beschneidenden Box um sie herum zu sehen ist. Photon sagt es in jedem Frame, der die Oberfläche zeichnet. Das Web
-  misst, sobald ein Durchlauf geschrieben ist, bevor der Browser malt, und in jedem Frame, solange etwas zu sehen ist.
+  misst, sobald ein Durchlauf geschrieben ist, bevor der Browser malt, in jedem Frame, solange etwas zu sehen ist, und nach
+  einem Scrollen oder einer Größenänderung, solange nichts zu sehen ist: Eine Liste, deren Zeile aus der Sicht geriet, kommt
+  mit ihr zurück.
 - **`CodeOffers` platziert, einmal für beide Ziele**: die Seite der Zeile, die Reihen, die passen, die Breite und die
   Dokumentation. Der Editor behält den Platz und baut seinetwegen nur neu, solange etwas zu sehen ist. Eine Oberfläche, der
   noch kein Platz gesagt wurde, auf einer vom Server geschriebenen Seite oder beim ersten Bauen, wird in der Ansicht des

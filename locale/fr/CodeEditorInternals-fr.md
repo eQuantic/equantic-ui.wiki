@@ -142,7 +142,8 @@ parties se partagent le travail :
 - **Le realizer dit la place.** `CodeSurface.OnRoomChanged` reçoit un `SurfaceRoom` : la fenêtre moins la distance qu'un
   panneau `Anchored` garde de ses bords, et la partie de la surface en vue à l'intérieur de chaque défilement et de chaque
   boîte qui coupe autour d'elle. Photon le dit à chaque image qui dessine la surface. Le web mesure dès qu'une passe est
-  écrite, avant que le navigateur ne peigne, et à chaque image tant que quelque chose s'affiche.
+  écrite, avant que le navigateur ne peigne, à chaque image tant que quelque chose s'affiche, et après un défilement ou un
+  redimensionnement tant que rien ne s'affiche : une liste dont la ligne a quitté la vue revient avec elle.
 - **`CodeOffers` place, une fois pour les deux cibles** : le côté de la ligne, les rangées qui tiennent, la largeur et la
   documentation. L'éditeur garde la place et ne se reconstruit pour elle que tant que quelque chose s'affiche. Une surface à
   qui aucune place n'a encore été dite, sur une page écrite par le serveur ou à la première construction, est placée dans la

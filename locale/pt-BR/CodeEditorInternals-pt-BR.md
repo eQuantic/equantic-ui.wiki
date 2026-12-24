@@ -138,7 +138,8 @@ dividem o trabalho:
 - **O realizer diz o espaço.** `CodeSurface.OnRoomChanged` recebe um `SurfaceRoom`: a janela menos a distância que um painel
   `Anchored` guarda das bordas, e a parte da superfície que está à vista dentro de cada rolagem e de cada caixa que corta em
   volta dela. O Photon diz isso em cada quadro que desenha a superfície. A web mede quando um passe acaba de ser escrito,
-  antes de o navegador pintar, e em cada quadro enquanto algo aparece.
+  antes de o navegador pintar, em cada quadro enquanto algo aparece, e depois de uma rolagem ou de um redimensionamento
+  enquanto nada aparece: uma lista cuja linha saiu da vista volta com ela.
 - **`CodeOffers` posiciona, uma vez para os dois alvos**: o lado da linha, as linhas que cabem, a largura e a documentação.
   O editor guarda o espaço e só constrói de novo por causa dele enquanto algo aparece. Uma superfície que ainda não recebeu
   espaço nenhum, numa página escrita pelo servidor ou na primeira construção, é posicionada na vista do próprio editor.

@@ -135,7 +135,8 @@ parts share the work:
 - **The realizer says the room.** `CodeSurface.OnRoomChanged` hears a `SurfaceRoom`: the window less the distance an
   `Anchored` panel keeps from its edges, and the part of the surface in sight inside every scroller and every box that clips
   around it. Photon says it in every frame that draws the surface. The web measures once a pass is written, before the
-  browser paints, and in every frame while something shows.
+  browser paints, in every frame while something shows, and after a scroll or a resize while nothing does, since a list
+  whose line left the view comes back with it.
 - **`CodeOffers` places, once for both targets**: the side of the line, the rows that fit, the width and the documentation.
   The editor keeps the room and builds again for it only while something shows. A surface that was told no room yet, on a page
   the server wrote or in the first build, is placed in the editor's own view.

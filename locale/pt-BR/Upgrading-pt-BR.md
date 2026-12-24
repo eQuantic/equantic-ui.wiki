@@ -32,6 +32,11 @@ se valeu a pena atualizar.
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
   construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
+- **Um `ref` e um `out` são a variável de quem chama no navegador:** um construtor, uma lambda, um delegate e uma extensão
+  sobre `ref` a escrevem como um método escreve, na hora e por todos os nomes que ela tem
+  ([Recursos suportados](SupportedFeatures-pt-BR)). O app não escreve nada para isso. Uma chamada agora para o build
+  (EQ2008), onde respondia outro valor que o do .NET: o método de uma struct que recebe a variável de que essa struct é
+  membro, `box.Cell.Both(ref box)`. Entregue uma variável local e atribua de volta. (#2652)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

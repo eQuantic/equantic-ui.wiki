@@ -72,6 +72,7 @@ optional parameters after the ones it had, and its factory mirrors them, so a po
 properties that were already constructor parameters, `ListItem.OnPressed` or `Navigable.Rows`, are read-only too. An
 initializer that set one no longer compiles, with CS0200 for five of them and CS0272 for `TreeView`, whose setters stay
 private: pass it by name instead. (#2145)
+
 ### Four capabilities wait for their APIs
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->

@@ -72,6 +72,7 @@ somente leitura. Cada construtor os recebe como parâmetros opcionais depois dos
 espelha, então uma chamada posicional compila sem mudança. As propriedades que já eram parâmetros do construtor,
 `ListItem.OnPressed` ou `Navigable.Rows`, também são somente leitura. Um inicializador que definia uma delas não compila
 mais, com CS0200 para cinco deles e CS0272 para `TreeView`, cujos setters continuam privados: passe-a pelo nome. (#2145)
+
 ### Quatro capacidades esperam as suas APIs
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->

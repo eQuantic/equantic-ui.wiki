@@ -71,6 +71,8 @@ Column(children:
 - A button's own work and the card's, where both were wanted, are both in the button's `onPressed`.
 - What an app wrote so that the card would do nothing after a button in it, a flag or a delay, can go.
 - On Photon a link or a field in a pressable is followed or typed into, where the pressable used to take the press.
+- On Photon a press on a link or a field in a dialog, a bottom sheet or a drawer is theirs, where it used to close the
+  layer. (#2863)
 
 ---
 

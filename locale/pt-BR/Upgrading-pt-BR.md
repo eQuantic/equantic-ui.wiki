@@ -72,6 +72,8 @@ Column(children:
 - O que um app escreveu para o cartão não fazer nada depois de um botão dentro dele, um sinalizador ou uma espera, pode sair.
 - No Photon um link ou um campo dentro de um pressionável é seguido ou recebe o texto, onde o pressionável ficava com a
   pressão.
+- No Photon uma pressão num link ou num campo de um diálogo, de um bottom sheet ou de um drawer é deles, onde fechava a
+  camada. (#2863)
 
 ---
 

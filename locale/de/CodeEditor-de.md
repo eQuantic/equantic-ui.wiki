@@ -1272,6 +1272,23 @@ Code; ein Verlauf über Dokumente hinweg, der zu einer IDE gehört, die mehrere 
 seiner Workbench lebt und nicht in Monaco; und das Durchstreichen eines veralteten Symbols, das in der
 gedämpften Tinte gezeichnet wird, bis das Vokabular ein Durchstreichen für Text hat.
 
+### Wo kein Feld gezeichnet wird
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
+
+Die Seiten eines `CodeDiff`, eine Zelle in Bearbeitung und das Namenfeld eines Blatts zeichnen kein Gehe-zu-Feld, also
+öffnen seine Kürzel dort keines und gehen an Ihre App oder an den Browser weiter, und was danach getippt wird, steht
+an der Einfügemarke. Eine Definition oder ein Verweis mit mehreren Antworten hat keine Liste, die sie zeigen könnte,
+also wird zur ersten gegangen, und `F4` geht durch die anderen. Wird nichts gefunden, wird nichts gesagt, und Escape
+geht an das weiter, was den Editor umgibt.
+
+Wer ein eigenes Feld über einem Controller zeichnet, sagt es, und die Kürzel, die Listen und die Meldung sind wieder
+seine:
+
+```csharp
+editor.GoTo.HasField = true;   // ein CodeEditorController, dessen Feld und Meldung Sie zeichnen
+```
+
 ## Definitionen und Verweise
 
 *Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeDefinitions" src="src/eQuantic.UI.Code" -->

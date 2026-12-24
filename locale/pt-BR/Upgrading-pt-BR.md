@@ -21,6 +21,10 @@ se valeu a pena atualizar.
   e uma expressão regular na sintaxe do .NET, o ⌥⌘F (Ctrl+H) a abre com um campo de substituição, e substituir todos é
   um passo só de desfazer, na web e no Photon ([Editor de código](CodeEditor-pt-BR#buscar-por-padrão-e-substituir)). Um
   app que desenha um `CodeEditor` não escreve nada para isso. (#1120)
+- **Um diff e uma célula ficam com o que se digita neles:** os atalhos de ir para do editor de código (⌃G e ⇧⌘O, Ctrl+G
+  e Ctrl+Shift+O) abriam um campo que ninguém desenhava num `CodeDiff`, numa célula em edição e na caixa de nome de uma
+  planilha, e o texto digitado em seguida ia para ele. Agora ali eles seguem para o seu app ou para o navegador
+  ([Onde nenhum campo é desenhado](CodeEditor-pt-BR#onde-nenhum-campo-é-desenhado)). (#2640)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -70,6 +74,20 @@ editor.FindNext(new CodeSearch("total"), backward: true);
 
 O ⌘F, o ⌥⌘F e as outras combinações da busca agora são comandos do mapa de teclas, então um app que guardava uma delas
 para si dentro do editor a liga a `CodeCommand.None` em `KeyBindings`. (#1120)
+
+### O campo de ir para é anunciado por quem o desenha
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
+
+Só escreve algo o app que desenha um campo de ir para próprio sobre um `CodeEditorController`: com
+`editor.GoTo.HasField` em false, `GoToLine` e `GoToSymbol` não respondem, várias definições levam à primeira, e
+`GoTo.NotFound` fica null. O `CodeEditor` o liga sozinho.
+
+```csharp
+editor.GoTo.HasField = true;
+```
+
+`editor.GoTo.Open(…)` continua abrindo o campo para quem o chama. (#2640)
 
 ---
 

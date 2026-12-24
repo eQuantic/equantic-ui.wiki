@@ -1255,6 +1255,23 @@ historique entre documents, qui appartient à un IDE qui en tient plusieurs, com
 workbench et non dans Monaco ; et le barré d'un symbole obsolète, dessiné dans l'encre atténuée jusqu'à ce que
 le vocabulaire ait un barré pour le texte.
 
+### Là où aucun champ n'est dessiné
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
+
+Les côtés d'un `CodeDiff`, une cellule en cours d'édition et la zone Nom d'une feuille ne dessinent pas le champ
+d'accès : ses raccourcis n'en ouvrent donc aucun là, ils passent à votre app ou au navigateur, et ce qui est tapé
+ensuite s'écrit où se trouve le curseur. Une définition ou une référence à plusieurs réponses n'a pas de liste où les
+montrer : on va donc à la première, et `F4` parcourt les autres. Quand rien n'est trouvé, rien n'est dit, et Échap
+passe à ce qui entoure l'éditeur.
+
+Si vous dessinez votre propre champ sur un controller, dites-le, et les raccourcis, les listes et le message sont de
+nouveau les siens :
+
+```csharp
+editor.GoTo.HasField = true;   // un CodeEditorController dont vous dessinez le champ et le message
+```
+
 ## Définitions et références
 
 *Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeDefinitions" src="src/eQuantic.UI.Code" -->

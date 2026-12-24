@@ -1239,6 +1239,22 @@ un historial entre documentos, que pertenece a un IDE que guarda varios, como el
 workbench y no en Monaco; y el tachado de un símbolo obsoleto, que se dibuja con la tinta atenuada hasta que
 el vocabulario tenga un tachado para texto.
 
+### Donde no se dibuja ningún campo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
+
+Los lados de un `CodeDiff`, una celda en edición y el cuadro de nombres de una hoja no dibujan el campo de ir a, así
+que sus atajos no lo abren ahí y siguen hacia tu app o hacia el navegador, y lo que se escribe después va donde está el
+cursor. Una definición o una referencia con varias respuestas no tiene lista donde mostrarlas, así que se va a la
+primera y `F4` recorre las demás. Cuando no se encuentra nada no se dice nada, y Escape sigue hacia lo que rodea al
+editor.
+
+Si dibujas un campo tuyo sobre un controller, dilo, y los atajos, las listas y el mensaje vuelven a ser suyos:
+
+```csharp
+editor.GoTo.HasField = true;   // un CodeEditorController cuyo campo y mensaje dibujas tú
+```
+
 ## Definiciones y referencias
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeDefinitions" src="src/eQuantic.UI.Code" -->

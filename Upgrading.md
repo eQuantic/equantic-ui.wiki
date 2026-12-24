@@ -21,6 +21,10 @@ whether the upgrade was worth taking.
   expression in .NET's syntax, ⌥⌘F (Ctrl+H) opens it with a replace field, and replacing every match is one undo step,
   on the web and on Photon ([Code Editor](CodeEditor#find-by-pattern-and-replace)). An app that draws a `CodeEditor`
   writes nothing for it. (#1120)
+- **A diff and a cell keep what is typed in them:** the code editor's go-to chords (⌃G and ⇧⌘O, Ctrl+G and Ctrl+Shift+O)
+  opened a field nobody drew in a `CodeDiff`, in a cell being edited and in a sheet's name box, and the text typed next
+  went to it. They go on to your app or the browser there now
+  ([Where no field is drawn](CodeEditor#where-no-field-is-drawn)). (#2640)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -70,6 +74,20 @@ editor.FindNext(new CodeSearch("total"), backward: true);
 
 ⌘F, ⌥⌘F and the find's other chords are commands of the keymap now, so an app that kept one of them for itself inside
 the editor binds it to `CodeCommand.None` in `KeyBindings`. (#1120)
+
+### The go-to field is announced by who draws it
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
+
+Only an app that draws a go-to field of its own over a `CodeEditorController` writes something: with
+`editor.GoTo.HasField` left false, `GoToLine` and `GoToSymbol` answer nothing, several definitions go to the first, and
+`GoTo.NotFound` stays null. `CodeEditor` sets it itself.
+
+```csharp
+editor.GoTo.HasField = true;
+```
+
+`editor.GoTo.Open(…)` still opens the field for whoever calls it. (#2640)
 
 ---
 

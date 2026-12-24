@@ -35,6 +35,10 @@ whether the upgrade was worth taking.
   text with runs takes as many lines as it needs, where a browser let it run out of the box and Photon clipped it in a text
   with runs. A text of `MaxLines` 1 ends at its box with its ellipsis, where a column that starts its children let it run
   past. An app writes nothing for it, and a screen that broke such a word by hand can stop. (#2912)
+- **On the web a horizontal `ScrollView` scrolls to the end of what it holds**, as on Photon: a text, a box or a column inside
+  is as wide as it takes on one line, where it stopped at the view's end and a line of a log was cut with nothing to scroll
+  to. A paragraph that wrapped at the view's width inside one now goes on one line: give it the width it should wrap at, with
+  a `Box` around it. (#2938)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

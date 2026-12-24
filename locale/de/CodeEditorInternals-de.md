@@ -123,9 +123,9 @@ Daraus ergeben sich drei Folgen:
   eigene Größe hat, hat nichts zu bewegen. Nur auf den Code zu bemessen ist der umgekehrte Fehler: ein
   Klick in den leeren Raum rechts einer kurzen Zeile würde auf nichts landen.
 - **Die Breite kommt AUS dem Layout zurück** (`ViewportWidth`), wie die Höhe es schon tat. Die beiden
-  Ziele sind sich uneinig, was Füllen innerhalb einer seitlichen Scroll-Ansicht bedeutet (eine Seite
-  löst 100 % gegen den Scroller auf, Photon misst den Inhalt auf der Scroll-Achse unbegrenzt), und
-  eine gemeldete Zahl ist die eine Arithmetik, auf die sich beide Realisierer einigen.
+  Ziele sind sich uneinig, was Füllen innerhalb einer seitlichen Scroll-Ansicht bedeutet (auf einer
+  Seite ist, was füllt, mindestens so breit wie der Scroller, Photon misst den Inhalt auf der Scroll-Achse
+  unbegrenzt und er nimmt seine eigene Breite), und eine gemeldete Zahl ist die eine Arithmetik, auf die sich beide Realisierer einigen.
 - **Die Höhe gehört dem LAYOUT, nie einer Zahl.** Die Breite behält ihre Zahl, weil die Markierungen
   über sie hinweg malen. Eine Zahl für die Höhe lag zweimal falsch: Die gemeldete Höhe des vertikalen
   Viewports zählte den Raum unter der seitlichen Scrollleiste mit, den der Code nicht hat, und sie kam

@@ -121,9 +121,9 @@ De ahí se siguen tres consecuencias:
   exactamente su propio tamaño no tiene nada que mover. Dimensionar al código solo es el error
   opuesto: un clic en el espacio vacío a la derecha de una línea corta aterrizaría en nada.
 - **El ancho vuelve DESDE la maquetación** (`ViewportWidth`), como la altura ya lo hacía. Los dos
-  destinos discrepan sobre qué significa llenar dentro de una vista de scroll lateral (una página
-  resuelve 100% contra el desplazador, Photon mide el contenido sin acotar en el eje de scroll), y un
-  número reportado es la única aritmética con la que los dos realizadores concuerdan.
+  destinos discrepan sobre qué significa llenar dentro de una vista de scroll lateral (en una
+  página lo que llena es al menos tan ancho como el desplazador, Photon mide el contenido sin acotar en el
+  eje de scroll y este toma su propio ancho), y un número reportado es la única aritmética con la que los dos realizadores concuerdan.
 - **La altura es de la MAQUETACIÓN, nunca un número.** El ancho conserva su número porque las marcas
   pintan de lado a lado sobre él. Un número para la altura falló dos veces: la altura reportada por el
   viewport vertical contaba el espacio bajo la barra de scroll lateral, que el código no tiene, y llegaba

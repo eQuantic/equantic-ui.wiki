@@ -118,8 +118,9 @@ Três consequências decorrem disso:
   o que mover. Dimensionar só pelo código é o erro oposto: um clique no espaço vazio à direita de uma
   linha curta cairia em nada.
 - **A largura volta DO layout** (`ViewportWidth`), do jeito que a altura já voltava. Os dois alvos
-  discordam sobre o que preencher significa dentro de uma view de rolagem lateral (uma página resolve
-  100% contra o rolador, o Photon mede o conteúdo sem limite no eixo da rolagem), e um número reportado é
+  discordam sobre o que preencher significa dentro de uma view de rolagem lateral (numa página o que
+  preenche é pelo menos tão largo quanto o rolador, o Photon mede o conteúdo sem limite no eixo da rolagem
+  e ele toma a largura que ocupa), e um número reportado é
   a aritmética com que os dois realizadores concordam.
 - **A altura é do LAYOUT, nunca um número.** A largura mantém o número dela porque as marcas pintam de
   ponta a ponta nela. Um número para a altura errou duas vezes: a altura reportada pelo viewport vertical

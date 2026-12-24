@@ -37,6 +37,10 @@ se valeu a pena atualizar.
   Photon a cortava num texto com runs. Um texto de `MaxLines` 1 termina na sua caixa com as reticências, onde uma coluna que
   alinha os filhos ao início o deixava passar. O app não escreve nada para isso, e uma tela que quebrava essa palavra à mão
   pode deixar de fazê-lo. (#2912)
+- **Na web um `ScrollView` horizontal rola até o fim do que contém**, como no Photon: um texto, uma caixa ou uma coluna dentro
+  dele tem a largura que ocupa numa linha só, onde parava no fim da view e uma linha de log era cortada sem nada para rolar.
+  Um parágrafo que quebrava na largura da view dentro de um agora segue numa linha só: dê a ele a largura em que deve quebrar,
+  com um `Box` em volta. (#2938)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

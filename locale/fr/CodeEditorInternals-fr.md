@@ -121,9 +121,9 @@ Trois conséquences en découlent :
   contenu fait exactement sa propre taille n'a rien à déplacer. Dimensionner au code seul est l'erreur
   inverse : un clic dans l'espace vide à droite d'une ligne courte atterrirait sur rien.
 - **La largeur revient DE la mise en page** (`ViewportWidth`), comme la hauteur le faisait déjà. Les
-  deux cibles sont en désaccord sur ce que remplir veut dire dans une vue de défilement latérale (une
-  page résout 100 % contre le défileur, Photon mesure le contenu sans borne sur l'axe de défilement),
-  et un nombre rapporté est la seule arithmétique sur laquelle les deux réalisateurs s'accordent.
+  deux cibles sont en désaccord sur ce que remplir veut dire dans une vue de défilement latérale (sur
+  une page ce qui remplit est au moins aussi large que le défileur, Photon mesure le contenu sans borne sur
+  l'axe de défilement et il prend sa propre largeur), et un nombre rapporté est la seule arithmétique sur laquelle les deux réalisateurs s'accordent.
 - **La hauteur appartient à la MISE EN PAGE, jamais à un nombre.** La largeur garde son nombre parce
   que les marques peignent d'un bord à l'autre sur elle. Un nombre pour la hauteur s'est trompé deux
   fois : la hauteur rapportée par le viewport vertical comptait l'espace sous la barre de défilement

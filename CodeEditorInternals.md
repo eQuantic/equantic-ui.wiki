@@ -115,9 +115,9 @@ Three consequences follow:
   nothing to move. Sizing to the code alone is the opposite mistake: a click in the empty space to
   the right of a short line would land on nothing.
 - **The width comes back FROM layout** (`ViewportWidth`), the way the height already did. The two
-  targets disagree about what filling means inside a sideways scroll view (a page resolves 100%
-  against the scroller, Photon measures the content unbounded on the scroll axis), and a reported
-  number is the one arithmetic both realizers agree on.
+  targets disagree about what filling means inside a sideways scroll view (on a page what fills is
+  at least as wide as the scroller, Photon measures the content unbounded on the scroll axis and it takes
+  its own width), and a reported number is the one arithmetic both realizers agree on.
 - **The height is LAYOUT's, never a number.** The width keeps its number because the marks paint
   across it. A number for the height was wrong twice: the vertical viewport's reported height counted
   the room under the sideways scrollbar, which the code does not have, and it lagged a frame. Both

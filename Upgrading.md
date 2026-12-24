@@ -73,6 +73,18 @@ properties that were already constructor parameters, `ListItem.OnPressed` or `Na
 initializer that set one no longer compiles, with CS0200 for five of them and CS0272 for `TreeView`, whose setters stay
 private: pass it by name instead. (#2145)
 
+### On a wide window, a list-detail's open item is a level-2 heading
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int headingLevel = 1" src="src/eQuantic.UI.Components" -->
+
+A `ListDetail` on a wide window had two level-1 headings, one for each pane. The list's title is the only one now, and the
+title of the open item is an `h2` on the web and a level-2 heading on Photon. Nothing is drawn differently and nothing
+stops compiling. A test of yours that looks for the open item's title at level 1 beside a titled list looks for it at
+level 2. On a phone, and where the list has no title, it is still level 1.
+
+A list-detail under a bar of your own that names the screen says so: `ListDetail(…, headingLevel: 2)`
+([One title names the screen](Components#one-title-names-the-screen)). (#2675)
+
 ### Four capabilities wait for their APIs
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->

@@ -640,6 +640,57 @@ contient aucune annonce de bascule ("Checked", "On") : l'état d'une case est `a
 plateforme annonce l'état dans la langue de l'utilisateur, ce qu'aucun resx de notre part ne
 pourrait égaler.
 
+### Un contrôle fait de plusieurs nœuds
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
+
+Le `Hover`, le `Focus` et le `Pressed` d'une boîte sont ceux de son contrôle, et son contrôle est le plus proche autour
+d'elle, un `Pressable` ou un `Control`. Un `Control` dit que ce qu'il contient est un seul contrôle : il ne dessine rien,
+ne prend pas le focus et n'ajoute aucune géométrie. Un champ fait d'un libellé et d'une boîte suit ainsi sa saisie, sans
+aucun gestionnaire :
+
+```csharp
+var theme = context.Theme;
+var accent = theme.Colors(Variant.Primary).Base;
+
+Control(disabled: _locked, child: Column(gap: Space.S1, children: [
+    Box(new BoxStyle { Foreground = theme.TextSecondary, Focus = new StyleDiff { Foreground = accent } },
+        Text("Email", TypeRole.Label)),
+    Box(new BoxStyle
+    {
+        Width = 320,
+        Height = 40,
+        Padding = EdgeInsets.Symmetric(Space.S3, 0),
+        BorderWidth = 1,
+        BorderColor = theme.Border,
+        Hover = new StyleDiff { BorderColor = theme.BorderStrong },
+        Focus = new StyleDiff { BorderColor = accent },
+    }, TextEntry(_email, value => SetState(() => _email = value), label: "Email", disabled: _locked)),
+]))
+```
+
+- **Ses états.** Un `Control` est survolé tant que le pointeur est sur quelque chose qu'il contient, a le focus tant qu'un
+  arrêt qu'il contient montre le focus (celui du clavier pour un élément pressable, n'importe lequel pour une saisie de
+  texte) et est pressé tant qu'une pression est maintenue sur quelque chose qu'il contient.
+- **Un `Pressable` à l'intérieur en fait partie** : sa pression et son focus sont aussi ceux du contrôle, et les boîtes du
+  pressable suivent le pressable.
+- **Un `Control` à l'intérieur est un contrôle à part** : son focus et sa pression ne sont pas ceux de l'extérieur. Un
+  bouton à côté de la saisie qui les garde pour lui est enveloppé,
+  `Control(IconButton(Icon(Icons.Search), "Look up", onPressed: LookUp))`.
+- Le survol est là où est le pointeur : il atteint tous les contrôles qui l'entourent. Un `Pressable` dans un `Pressable`
+  reste deux contrôles.
+- `Simulated(SimulatedState.Focused, …)` représente un `Control` comme il représente un pressable : une galerie dessine un
+  champ qui a le focus. Sur le web chaque état est une règle CSS, sans JavaScript.
+
+#### Ce que dessine un contrôle désactivé
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+
+Un contrôle désactivé ne montre aucun de ses états, `Control(disabled: true)` comme un `Pressable` désactivé : aucune
+boîte à l'intérieur n'applique de diff `Hover`, `Focus` ou `Pressed`, réel ou représenté avec `Simulated`, jusqu'à un
+contrôle activé qui y est imbriqué. Son aspect désactivé est déclaré par celui qui le construit. Une boîte qui s'allume
+sous le pointeur au-dessus d'un contrôle désactivé se place autour du contrôle, hors de tout contrôle.
+
 ## ContextTarget et ContextMenu : un menu demandé partout
 
 *Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->

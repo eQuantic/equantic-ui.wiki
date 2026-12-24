@@ -166,6 +166,86 @@ Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => cho
 SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
 ```
 
+### A state changes a box's shape and size
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+
+A `StyleDiff` states a box's corners (`CornerRadius`) and the box's own `Width` and `Height`, so a button can change its
+shape while pressed and a switch's handle can grow, out of boxes, with no animation code:
+
+```csharp
+var primary = context.Theme.Colors(Variant.Primary);
+var handle = Box(new BoxStyle
+{
+    Width = 16,
+    Height = 16,
+    CornerRadius = new CornerRadii(Radius.Full),
+    Background = primary.Base,
+    Transition = TransitionSpec.Of(StyleChannels.Size, Motion.Press),
+    Pressed = new StyleDiff { Width = 28, Height = 28 },
+});
+
+Pressable(Box(new BoxStyle { Width = 52, Height = 32, Padding = EdgeInsets.Symmetric(8, 0) },
+    Row(cross: CrossAlign.Center, height: SizeValue.Fill, children: [handle])),
+    onPressed: Toggle, label: "Sync")
+
+Pressable(Box(new BoxStyle
+{
+    Height = 40,
+    Padding = EdgeInsets.Symmetric(Space.S5, 0),
+    CornerRadius = new CornerRadii(Radius.Full),
+    Background = primary.Base,
+    Foreground = primary.OnBase,
+    Transition = TransitionSpec.Of(StyleChannels.Size, Motion.Press),
+    Pressed = new StyleDiff { CornerRadius = new CornerRadii(8) },
+}, Text("Save")), onPressed: Save)
+```
+
+- **The size is the box's rectangle, about its centre.** What the box holds is laid out in the new rectangle, and
+  nothing around the box moves: its parent places it at its resting size. A `Transform` in the same diff applies to the
+  new rectangle, so a thumb that widens from the edge it rests against is
+  `new StyleDiff { Width = 34, Transform = Transform2D.Translate(3.5f, 0) }` on a box 27 wide.
+- **The box states both of its sides.** A state's `Width` or `Height` asks for a box whose own `Width` and `Height` are
+  numbers, whichever side the state changes. Any other box fails where it is drawn with an `InvalidOperationException`
+  that names the member. A `Collapsed` look and a pinned header's `ScrolledStyle` take no size.
+- **Both glide with the box's transition**, when it names `StyleChannels.Size`, which `All` includes. A box whose
+  transition does not name it changes at once, and so does every box for a person who asked for less motion. A corner
+  glides as it is drawn, held first to half the box's shorter side, on a box that states its width or its height. A box
+  that states neither glides the radii as written, so a change from a full corner shows near the end.
+- **A part's look states them too.** `PartDiff` has `CornerRadius`, `Shape` (a step of the theme's shape scale, the
+  corners winning over it), `Width` and `Height`, and `PartStyle` has `Width` and `Height`, the size a state replaces.
+  A nearer look that names a `Shape` and no corners drops the corners beneath it. `MaterialTheme`'s buttons take the
+  theme's small step while pressed:
+
+```csharp
+theme.With(button: new ButtonTheme
+{
+    Container = new() { All = new() { Pressed = new() { Shape = ShapeScale.Small } } },
+})
+```
+
+### A button's icon has a look of its own
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public VariantStyles? Icon" src="src/eQuantic.UI.Primitives/Theme/ButtonTheme.cs" -->
+
+`ButtonTheme.Icon` is a look per variant for what leads a button's label, the leading node or the loading spinner: its
+ink, its icon size, and what the button's hover, focus, press and disabled condition change of it. The icon follows the
+BUTTON's states, apart from the label:
+
+```csharp
+var brand = ThemeColor.Of(ColorRole.Base, Variant.Primary);
+
+Button("Save", Variant.Ghost, leading: Icon(Icons.Check), onPressed: Save, style: new ButtonTheme
+{
+    Icon = new() { Ghost = new() { Hover = new() { Foreground = brand }, Pressed = new() { Foreground = brand } } },
+})
+```
+
+A theme states it for every button (`theme.With(button: …)`), and the instance's `style` wins over the theme's. Where
+the look states nothing, what leads the label is drawn in the container's ink. `MaterialTheme` states the disabled icon
+there, on-surface at 0.38 beside a label in on-surface-variant at 0.38. An icon you place inside the label's content
+follows the container.
+
 ## A style of your own, and builders for the navigation
 
 *Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="NavigationTheme? style" src="src/eQuantic.UI.Components" -->

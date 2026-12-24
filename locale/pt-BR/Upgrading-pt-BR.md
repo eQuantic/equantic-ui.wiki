@@ -28,6 +28,7 @@ se valeu a pena atualizar.
 - **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
 - **O preenchimento de uma caixa é um valor só:** `Background` recebe um `Brush`, uma cor, um gradiente com qualquer número de paradas em um ângulo, para um lado ou um canto ou entre dois pontos, um padrão, ou vários destes em camadas, desenhado igual na web e no Photon ([O preenchimento de uma caixa é um pincel](Styling-pt-BR#o-preenchimento-de-uma-caixa-é-um-pincel)). `Background = theme.Surface` continua como está escrito. (#2528)
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
+- **O estado de um controle chega a todas as suas partes:** um estado muda os cantos e o tamanho de uma caixa, um controle de vários nós é um controle só (`Control`), e o ícone de um botão tem um visual próprio (`ButtonTheme.Icon`) ([Um estado muda a forma e o tamanho de uma caixa](FieldsAndStyles-pt-BR#um-estado-muda-a-forma-e-o-tamanho-de-uma-caixa), [Um controle feito de vários nós](Interaction-pt-BR#um-controle-feito-de-vários-nós)). (#2569, #2602)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -238,6 +239,29 @@ sempre um único gradiente. (#1947)
 ```csharp
 var id = gradients.Add(paint);   // antes: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
+
+### O estado chega a todas as partes do seu controle
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
+
+A maior parte do código continua como está. O que um app vê mudar na tela, sem erro:
+
+- **Os cantos deslizam sob `StyleChannels.Size`.** Uma caixa cuja transição o nomeia, ou nomeia `All`, agora desliza um
+  canto que uma reconstrução ou um estado mudou, onde antes ele saltava. O canal é a geometria da caixa: largura, altura,
+  limites, cantos e o tamanho de um estado.
+- **Um controle desabilitado não mostra hover.** Uma caixa dentro de um `Pressable` desabilitado não aplica mais o próprio
+  `Hover`. Uma caixa que deva acender sob o ponteiro ali vai em volta do `Pressable`, fora de todos os controles.
+- **Os botões do `MaterialTheme` mudam de forma quando pressionados**, para o degrau pequeno do tema em todo tamanho, e o
+  `MaterialButtons.Elevated` faz o mesmo sob qualquer tema. O ícone inicial de um botão desabilitado é on-surface a 0.38,
+  ao lado de um rótulo em on-surface-variant a 0.38.
+
+O que o compilador nomeia:
+
+- Um realizador do próprio app (`IVisualNodeVisitor<TState, TResult>`) recebe CS0535 até ter `Visit(Control node, …)`. Um
+  realizador que não desenha estados responde `node.Child.Accept(this, state)`.
+- `PhotonRealizer.Realize`, na trilha nativa experimental, recebe mais um parâmetro opcional, `heldControlAt`, no fim. A
+  assinatura sem ele deixa de existir, e uma chamada compila como está escrita, então não há nada a escrever no lugar. Um
+  assembly compilado contra a anterior é compilado de novo.
 
 ---
 

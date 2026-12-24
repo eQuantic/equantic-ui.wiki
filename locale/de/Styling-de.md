@@ -151,6 +151,13 @@ Sie eine Hebung klein, oder legen Sie den Hover auf eine Box, die sich nicht bew
 `StyleDiff` ist eine Klasse: Ein Mitglied eines Zustands liest sich als `Hover!.Background`, und
 eine Box, die keinen Zustand deklariert, trägt an seiner Stelle ein null.
 
+#### Ein Zustand ändert auch Ecken und Größe
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+
+`CornerRadius`, `Width` und `Height` sind ebenfalls Mitglieder eines `StyleDiff`. Was jedes tut und wie es gleitet, steht
+unter [Ein Zustand ändert Form und Größe einer Box](FieldsAndStyles-de#ein-zustand-ändert-form-und-größe-einer-box).
+
 ### Druck und Fokus eines Controls
 
 *Seit **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public StyleDiff? Pressed" src="src/eQuantic.UI.Primitives" -->
@@ -201,6 +208,13 @@ beim Hinuntergehen, ein `Pressed`-Diff zeigt sich für eine gehaltene Taste also
 
 `Focus` folgt dem Fokus des Controls, nicht dem eigenen `:focus-visible` der Box, das eine Box nie
 hat.
+
+#### Ein deaktiviertes Control, und ein Control aus mehreren Knoten
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+
+Auch eine Box in einem deaktivierten Control zeigt keinen Hover. Ein Control aus mehreren Knoten, etwa Beschriftung und
+Box eines Feldes, sagt mit `Control`, dass es eines ist ([Ein Control aus mehreren Knoten](Interaction-de#ein-control-aus-mehreren-knoten)).
 
 ### Eine Farbe, die der Text darin erbt
 

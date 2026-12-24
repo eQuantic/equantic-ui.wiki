@@ -135,6 +135,13 @@ it back. Keep a lift small, or put the hover on a box that does not move.
 `StyleDiff` is a class: a state's member reads as `Hover!.Background`, and a box that declares no
 state carries a null in its place.
 
+#### A state changes the corners and the size too
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+
+`CornerRadius`, `Width` and `Height` are members of a `StyleDiff` as well. What each does, and how it glides, is in
+[A state changes a box's shape and size](FieldsAndStyles#a-state-changes-a-boxs-shape-and-size).
+
 ### A control's press and focus
 
 *Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public StyleDiff? Pressed" src="src/eQuantic.UI.Primitives" -->
@@ -178,6 +185,13 @@ Where the targets differ: Photon has no held key, a key activates its control on
 `Pressed` diff shows for a held key on the web only.
 
 `Focus` follows its control's focus, not the box's own `:focus-visible`, which a box never has.
+
+#### A disabled control, and a control of several nodes
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+
+A box inside a disabled control shows no hover either. A control of several nodes, a field's label and box for one, says
+it is one with `Control` ([A control made of several nodes](Interaction#a-control-made-of-several-nodes)).
 
 ### A colour the text inside inherits
 

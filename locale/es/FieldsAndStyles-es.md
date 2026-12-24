@@ -169,6 +169,89 @@ Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => cho
 SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
 ```
 
+### Un estado cambia la forma y el tamaño de una caja
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+
+Un `StyleDiff` declara las esquinas de la caja (`CornerRadius`) y el `Width` y el `Height` de la propia caja, así que un
+botón puede cambiar de forma mientras está pulsado y el tirador de un interruptor puede crecer, hechos de cajas, sin
+código de animación:
+
+```csharp
+var primary = context.Theme.Colors(Variant.Primary);
+var handle = Box(new BoxStyle
+{
+    Width = 16,
+    Height = 16,
+    CornerRadius = new CornerRadii(Radius.Full),
+    Background = primary.Base,
+    Transition = TransitionSpec.Of(StyleChannels.Size, Motion.Press),
+    Pressed = new StyleDiff { Width = 28, Height = 28 },
+});
+
+Pressable(Box(new BoxStyle { Width = 52, Height = 32, Padding = EdgeInsets.Symmetric(8, 0) },
+    Row(cross: CrossAlign.Center, height: SizeValue.Fill, children: [handle])),
+    onPressed: Toggle, label: "Sync")
+
+Pressable(Box(new BoxStyle
+{
+    Height = 40,
+    Padding = EdgeInsets.Symmetric(Space.S5, 0),
+    CornerRadius = new CornerRadii(Radius.Full),
+    Background = primary.Base,
+    Foreground = primary.OnBase,
+    Transition = TransitionSpec.Of(StyleChannels.Size, Motion.Press),
+    Pressed = new StyleDiff { CornerRadius = new CornerRadii(8) },
+}, Text("Save")), onPressed: Save)
+```
+
+- **El tamaño es el rectángulo de la caja, alrededor de su centro.** Lo que la caja contiene se dispone en el nuevo
+  rectángulo y nada a su alrededor se mueve: su padre la coloca con el tamaño en reposo. Un `Transform` en el mismo diff
+  se aplica al nuevo rectángulo, así que un tirador que se ensancha desde el borde en el que reposa es
+  `new StyleDiff { Width = 34, Transform = Transform2D.Translate(3.5f, 0) }` en una caja de 27 de ancho.
+- **La caja declara sus dos lados.** El `Width` o el `Height` de un estado pide una caja cuyos `Width` y `Height` propios
+  sean números, cambie el estado el lado que cambie. Cualquier otra caja falla donde se dibuja, con una
+  `InvalidOperationException` que nombra el miembro. Un aspecto `Collapsed` y el `ScrolledStyle` de una cabecera fija no
+  admiten tamaño.
+- **Los dos se deslizan con la transición de la caja**, cuando nombra `StyleChannels.Size`, que `All` incluye. Una caja
+  cuya transición no lo nombra cambia de golpe, igual que toda caja para quien pidió menos movimiento. Una esquina se
+  desliza tal como se dibuja, limitada primero a la mitad del lado menor de la caja, en una caja que declara su ancho o su
+  alto. Una caja que no declara ninguno desliza los radios tal como se escribieron, así que un cambio desde una esquina
+  completamente redonda se ve cerca del final.
+- **El aspecto de una parte también los declara.** `PartDiff` tiene `CornerRadius`, `Shape` (un paso de la escala de
+  formas del tema, y las esquinas prevalecen sobre él), `Width` y `Height`, y `PartStyle` tiene `Width` y `Height`, el
+  tamaño que un estado sustituye. Un aspecto más cercano que nombra un `Shape` y ninguna esquina descarta las esquinas de
+  debajo. Los botones de `MaterialTheme` toman el paso pequeño del tema mientras están pulsados:
+
+```csharp
+theme.With(button: new ButtonTheme
+{
+    Container = new() { All = new() { Pressed = new() { Shape = ShapeScale.Small } } },
+})
+```
+
+### El icono de un botón tiene un aspecto propio
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public VariantStyles? Icon" src="src/eQuantic.UI.Primitives/Theme/ButtonTheme.cs" -->
+
+`ButtonTheme.Icon` es un aspecto por variante para lo que precede a la etiqueta del botón, el nodo inicial o el spinner
+de carga: su tinta, su tamaño de icono y lo que el hover, el foco, la pulsación y la condición deshabilitada del botón
+cambian en él. El icono sigue los estados del BOTÓN, aparte de la etiqueta:
+
+```csharp
+var brand = ThemeColor.Of(ColorRole.Base, Variant.Primary);
+
+Button("Save", Variant.Ghost, leading: Icon(Icons.Check), onPressed: Save, style: new ButtonTheme
+{
+    Icon = new() { Ghost = new() { Hover = new() { Foreground = brand }, Pressed = new() { Foreground = brand } } },
+})
+```
+
+Un tema lo declara para todos los botones (`theme.With(button: …)`), y el `style` de la instancia prevalece sobre el del
+tema. Donde el aspecto no declara nada, lo que precede a la etiqueta se dibuja con la tinta del contenedor.
+`MaterialTheme` declara ahí el icono deshabilitado, on-surface al 0.38 junto a una etiqueta en on-surface-variant al
+0.38. Un icono que pones dentro del contenido de la etiqueta sigue al contenedor.
+
 ## Un estilo propio, y builders para la navegación
 
 *Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="NavigationTheme? style" src="src/eQuantic.UI.Components" -->

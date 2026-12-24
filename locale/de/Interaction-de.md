@@ -648,6 +648,56 @@ Umschaltankündigungen ("Checked", "On"): Der Zustand einer Checkbox ist `aria-c
 Plattform kündigt den Zustand in der Sprache des Nutzers an, was kein resx von uns erreichen
 könnte.
 
+### Ein Control aus mehreren Knoten
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
+
+`Hover`, `Focus` und `Pressed` einer Box gehören ihrem Control, und das ist das nächste um sie herum, ein `Pressable` oder
+ein `Control`. Ein `Control` sagt, dass sein Inhalt ein einziges Control ist: Es zeichnet nichts, erhält keinen Fokus und
+fügt keine Geometrie hinzu. Ein Feld aus Beschriftung und Box folgt seiner Eingabe so, ohne jeden Handler:
+
+```csharp
+var theme = context.Theme;
+var accent = theme.Colors(Variant.Primary).Base;
+
+Control(disabled: _locked, child: Column(gap: Space.S1, children: [
+    Box(new BoxStyle { Foreground = theme.TextSecondary, Focus = new StyleDiff { Foreground = accent } },
+        Text("Email", TypeRole.Label)),
+    Box(new BoxStyle
+    {
+        Width = 320,
+        Height = 40,
+        Padding = EdgeInsets.Symmetric(Space.S3, 0),
+        BorderWidth = 1,
+        BorderColor = theme.Border,
+        Hover = new StyleDiff { BorderColor = theme.BorderStrong },
+        Focus = new StyleDiff { BorderColor = accent },
+    }, TextEntry(_email, value => SetState(() => _email = value), label: "Email", disabled: _locked)),
+]))
+```
+
+- **Seine Zustände.** Ein `Control` ist im Hover, solange der Zeiger über etwas steht, das es enthält, hat den Fokus,
+  solange ein Stopp darin den Fokus zeigt (den der Tastatur bei einem Pressable, jeden bei einer Texteingabe), und ist
+  gedrückt, solange ein Druck auf etwas darin gehalten wird.
+- **Ein `Pressable` darin ist ein Teil davon**: Sein Druck und sein Fokus sind auch die des Controls, und die Boxen des
+  Pressable folgen dem Pressable.
+- **Ein `Control` darin ist ein eigenes Control**: Sein Fokus und sein Druck sind nicht die des äußeren. Ein Button neben
+  der Eingabe, der sie für sich behält, wird umschlossen,
+  `Control(IconButton(Icon(Icons.Search), "Look up", onPressed: LookUp))`.
+- Hover ist dort, wo der Zeiger ist, und erreicht daher jedes Control darum herum. Ein `Pressable` in einem `Pressable`
+  bleiben zwei Controls.
+- `Simulated(SimulatedState.Focused, …)` bildet ein `Control` ab wie ein Pressable, sodass eine Galerie ein fokussiertes
+  Feld zeichnet. Im Web ist jeder Zustand eine CSS-Regel, ohne JavaScript.
+
+#### Was ein deaktiviertes Control zeichnet
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+
+Ein deaktiviertes Control zeigt keinen seiner Zustände, `Control(disabled: true)` ebenso wie ein deaktiviertes
+`Pressable`: Keine Box darin wendet ein `Hover`-, `Focus`- oder `Pressed`-Diff an, echt oder mit `Simulated` abgebildet,
+bis zu einem darin verschachtelten aktivierten Control. Wie es deaktiviert aussieht, gibt an, wer es baut. Eine Box, die
+unter dem Zeiger über einem deaktivierten Control aufleuchtet, kommt um das Control herum, außerhalb jedes Controls.
+
 ## ContextTarget und ContextMenu: ein Menü, überall angefragt
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->

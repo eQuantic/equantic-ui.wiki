@@ -607,6 +607,56 @@ find bar's labels all read `SdkStrings`, the resx-backed seam the
 ("Checked", "On"): a check's state is `aria-checked`, and the platform announces state in the user's
 language, which no resx of ours could match.
 
+### A control made of several nodes
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
+
+A box's `Hover`, `Focus` and `Pressed` are its control's, and its control is the nearest one around it, a `Pressable` or
+a `Control`. A `Control` says that what it holds is one control: it draws nothing, takes no focus and adds no geometry.
+A field of a label and a box follows its entry this way, with no handler:
+
+```csharp
+var theme = context.Theme;
+var accent = theme.Colors(Variant.Primary).Base;
+
+Control(disabled: _locked, child: Column(gap: Space.S1, children: [
+    Box(new BoxStyle { Foreground = theme.TextSecondary, Focus = new StyleDiff { Foreground = accent } },
+        Text("Email", TypeRole.Label)),
+    Box(new BoxStyle
+    {
+        Width = 320,
+        Height = 40,
+        Padding = EdgeInsets.Symmetric(Space.S3, 0),
+        BorderWidth = 1,
+        BorderColor = theme.Border,
+        Hover = new StyleDiff { BorderColor = theme.BorderStrong },
+        Focus = new StyleDiff { BorderColor = accent },
+    }, TextEntry(_email, value => SetState(() => _email = value), label: "Email", disabled: _locked)),
+]))
+```
+
+- **Its states.** A `Control` is hovered while the pointer is over anything it holds, focused while a stop it holds shows
+  the focus (the keyboard's for a pressable, any for a text entry), and pressed while a press is held on anything it
+  holds.
+- **A `Pressable` inside it is a part of it**: its press and its focus are the control's too, and the boxes of the
+  pressable follow the pressable.
+- **A `Control` inside it is a control of its own**: its focus and its press are not the outer one's. A button beside the
+  entry that keeps them to itself is wrapped,
+  `Control(IconButton(Icon(Icons.Search), "Look up", onPressed: LookUp))`.
+- A hover is where the pointer is, so it reaches every control around it. A `Pressable` in a `Pressable` stays two
+  controls.
+- `Simulated(SimulatedState.Focused, …)` pictures a `Control` as it pictures a pressable, so a gallery draws a focused
+  field. On the web each state is a CSS rule, with no JavaScript.
+
+#### What a disabled control draws
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+
+A disabled control shows none of its states, `Control(disabled: true)` and a disabled `Pressable` alike: no box inside
+applies a `Hover`, a `Focus` or a `Pressed` diff, real or pictured with `Simulated`, up to an enabled control nested in
+it. What it looks like disabled is stated by whoever builds it. A box that lights under the pointer over a disabled
+control goes around the control, outside every control.
+
 ## ContextTarget and ContextMenu: a menu asked for anywhere
 
 *Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->

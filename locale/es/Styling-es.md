@@ -147,6 +147,13 @@ vez. Mantén un levantamiento pequeño, o pon el hover en una caja que no se mue
 `StyleDiff` es una clase: un miembro de un estado se lee como `Hover!.Background`, y una caja que no
 declara ningún estado lleva un null en su lugar.
 
+#### Un estado cambia también las esquinas y el tamaño
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+
+`CornerRadius`, `Width` y `Height` también son miembros de un `StyleDiff`. Qué hace cada uno, y cómo se desliza, está en
+[Un estado cambia la forma y el tamaño de una caja](FieldsAndStyles-es#un-estado-cambia-la-forma-y-el-tamaño-de-una-caja).
+
 ### La pulsación y el foco de un control
 
 *Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public StyleDiff? Pressed" src="src/eQuantic.UI.Primitives" -->
@@ -196,6 +203,13 @@ así que un diff `Pressed` se muestra para una tecla mantenida solo en la web.
 
 `Focus` sigue el foco de su control, no el `:focus-visible` propio de la caja, que una caja nunca
 tiene.
+
+#### Un control deshabilitado, y un control de varios nodos
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+
+Una caja dentro de un control deshabilitado tampoco muestra hover. Un control de varios nodos, la etiqueta y la caja de un
+campo, por ejemplo, dice que es uno solo con `Control` ([Un control hecho de varios nodos](Interaction-es#un-control-hecho-de-varios-nodos)).
 
 ### Un color que hereda el texto de dentro
 

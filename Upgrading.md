@@ -27,6 +27,7 @@ whether the upgrade was worth taking.
 - **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
 - **A box's fill is one value:** `Background` takes a `Brush`, a colour, a gradient of any number of stops along an angle, toward a side or a corner or between two points, a pattern, or several of these in layers, drawn alike on the web and on Photon ([A box's fill is a brush](Styling#a-boxs-fill-is-a-brush)). `Background = theme.Surface` stays as it is written. (#2528)
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
+- **A control's state reaches every part of it:** a state changes a box's corners and its own size, a control of several nodes is one control (`Control`), and a button's icon takes a look of its own (`ButtonTheme.Icon`) ([A state changes a box's shape and size](FieldsAndStyles#a-state-changes-a-boxs-shape-and-size), [A control made of several nodes](Interaction#a-control-made-of-several-nodes)). (#2569, #2602)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -235,6 +236,29 @@ gradient. (#1947)
 ```csharp
 var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
+
+### A state reaches every part of its control
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
+
+Most code is written as it was. What an app sees change on screen, with no error:
+
+- **Corners glide under `StyleChannels.Size`.** A box whose transition names it, or `All`, now glides a corner that a
+  rebuild or a state changed, where it snapped. The channel is the box's geometry: its width, height, caps, corners and a
+  state's size.
+- **A disabled control shows no hover.** A box inside a disabled `Pressable` no longer applies its own `Hover`. A box that
+  is to light under the pointer there goes around the `Pressable`, outside every control.
+- **`MaterialTheme`'s buttons change shape when pressed**, to the theme's small step at every size, and
+  `MaterialButtons.Elevated` does the same under any theme. A disabled button's leading icon is on-surface at 0.38, beside
+  a label in on-surface-variant at 0.38.
+
+What the compiler names:
+
+- A realizer of the app's own (`IVisualNodeVisitor<TState, TResult>`) meets CS0535 until it has `Visit(Control node, …)`.
+  A realizer that draws no state answers `node.Child.Accept(this, state)`.
+- `PhotonRealizer.Realize`, on the experimental native track, takes one more optional parameter, `heldControlAt`, at the
+  end. The signature without it is gone, and a call compiles as written, so there is nothing to write instead. An
+  assembly built against the earlier one is built again.
 
 ---
 

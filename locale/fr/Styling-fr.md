@@ -148,6 +148,13 @@ soulèvement petit, ou mettez le survol sur une boîte qui ne bouge pas.
 `StyleDiff` est une classe : le membre d'un état se lit `Hover!.Background`, et une boîte qui ne
 déclare aucun état porte un null à sa place.
 
+#### Un état change aussi les coins et la taille
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+
+`CornerRadius`, `Width` et `Height` sont aussi des membres d'un `StyleDiff`. Ce que fait chacun, et comment il glisse, est
+dans [Un état change la forme et la taille d'une boîte](FieldsAndStyles-fr#un-état-change-la-forme-et-la-taille-dune-boîte).
+
 ### La pression et le focus d'un contrôle
 
 *Depuis **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public StyleDiff? Pressed" src="src/eQuantic.UI.Primitives" -->
@@ -197,6 +204,14 @@ descente, donc un diff `Pressed` ne s'affiche pour une touche maintenue que sur 
 
 `Focus` suit le focus de son contrôle, pas le `:focus-visible` propre à la boîte, qu'une boîte n'a
 jamais.
+
+#### Un contrôle désactivé, et un contrôle de plusieurs nœuds
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+
+Une boîte à l'intérieur d'un contrôle désactivé ne montre pas non plus de survol. Un contrôle de plusieurs nœuds, le
+libellé et la boîte d'un champ par exemple, dit qu'il n'en fait qu'un avec `Control`
+([Un contrôle fait de plusieurs nœuds](Interaction-fr#un-contrôle-fait-de-plusieurs-nœuds)).
 
 ### Une couleur dont hérite le texte à l'intérieur
 

@@ -629,6 +629,56 @@ respaldada por resx que la [vía de localización](Localization-es) llena por cu
 tiene anuncios de alternancia ("Checked", "On"): el estado de una casilla es `aria-checked`, y la
 plataforma anuncia el estado en el idioma del usuario, que ningún resx nuestro podría igualar.
 
+### Un control hecho de varios nodos
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
+
+El `Hover`, el `Focus` y el `Pressed` de una caja son de su control, y su control es el más cercano a su alrededor, un
+`Pressable` o un `Control`. Un `Control` dice que lo que contiene es un solo control: no dibuja nada, no recibe el foco y
+no añade geometría. Un campo con etiqueta y caja sigue así a su entrada, sin ningún manejador:
+
+```csharp
+var theme = context.Theme;
+var accent = theme.Colors(Variant.Primary).Base;
+
+Control(disabled: _locked, child: Column(gap: Space.S1, children: [
+    Box(new BoxStyle { Foreground = theme.TextSecondary, Focus = new StyleDiff { Foreground = accent } },
+        Text("Email", TypeRole.Label)),
+    Box(new BoxStyle
+    {
+        Width = 320,
+        Height = 40,
+        Padding = EdgeInsets.Symmetric(Space.S3, 0),
+        BorderWidth = 1,
+        BorderColor = theme.Border,
+        Hover = new StyleDiff { BorderColor = theme.BorderStrong },
+        Focus = new StyleDiff { BorderColor = accent },
+    }, TextEntry(_email, value => SetState(() => _email = value), label: "Email", disabled: _locked)),
+]))
+```
+
+- **Sus estados.** Un `Control` está en hover mientras el puntero está sobre algo de lo que contiene, con el foco mientras
+  una parada suya muestra el foco (el del teclado en un pulsable, cualquiera en una entrada de texto) y pulsado mientras
+  se mantiene una pulsación sobre algo suyo.
+- **Un `Pressable` dentro de él es parte suya**: su pulsación y su foco son también del control, y las cajas del pulsable
+  siguen al pulsable.
+- **Un `Control` dentro de él es un control propio**: su foco y su pulsación no son los del exterior. Un botón junto a la
+  entrada que se los queda se envuelve,
+  `Control(IconButton(Icon(Icons.Search), "Look up", onPressed: LookUp))`.
+- El hover está donde está el puntero, así que alcanza a todos los controles que lo rodean. Un `Pressable` dentro de un
+  `Pressable` siguen siendo dos controles.
+- `Simulated(SimulatedState.Focused, …)` representa un `Control` como representa un pulsable, así que una galería dibuja
+  un campo con el foco. En la web cada estado es una regla CSS, sin JavaScript.
+
+#### Qué dibuja un control deshabilitado
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+
+Un control deshabilitado no muestra ninguno de sus estados, tanto `Control(disabled: true)` como un `Pressable`
+deshabilitado: ninguna caja de dentro aplica un diff de `Hover`, `Focus` o `Pressed`, real o representado con
+`Simulated`, hasta un control habilitado anidado. Cómo se ve deshabilitado lo declara quien lo construye. Una caja que se
+ilumina bajo el puntero sobre un control deshabilitado va alrededor del control, fuera de todos los controles.
+
 ## ContextTarget y ContextMenu: un menú pedido en cualquier lugar
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->

@@ -141,6 +141,13 @@ hover numa caixa que não se move.
 O `StyleDiff` é uma classe: um membro de um estado se lê como `Hover!.Background`, e uma caixa que
 não declara estado carrega um nulo no lugar dele.
 
+#### Um estado muda também os cantos e o tamanho
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+
+`CornerRadius`, `Width` e `Height` também são membros de um `StyleDiff`. O que cada um faz, e como desliza, está em
+[Um estado muda a forma e o tamanho de uma caixa](FieldsAndStyles-pt-BR#um-estado-muda-a-forma-e-o-tamanho-de-uma-caixa).
+
 ### O pressionado e o foco de um controle
 
 *Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public StyleDiff? Pressed" src="src/eQuantic.UI.Primitives" -->
@@ -189,6 +196,13 @@ diff de `Pressed` aparece com uma tecla segura só na web.
 
 O `Focus` segue o foco do controle dela, não o `:focus-visible` da própria caixa, que uma caixa nunca
 tem.
+
+#### Um controle desabilitado, e um controle de vários nós
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+
+Uma caixa dentro de um controle desabilitado também não mostra hover. Um controle de vários nós, o rótulo e a caixa de um
+campo, por exemplo, diz que é um só com `Control` ([Um controle feito de vários nós](Interaction-pt-BR#um-controle-feito-de-vários-nós)).
 
 ### Uma cor que o texto de dentro herda
 

@@ -20,6 +20,10 @@ se valeu a pena atualizar.
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
   declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
+- **Um teste lê se um botão está ligado:** `Announcement.Selected` responde por um botão que alterna, um chip de filtro
+  ou um `Pressable` cujo `selected` é declarado, onde era sempre null, e `PhotonTester.Semantics` lista o que o Photon
+  anuncia, onde o VoiceOver, o TalkBack e o Narrator agora também ouvem esse estado
+  ([Testes](Testing-pt-BR#se-um-botão-está-ligado)). (#2624)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -72,6 +76,21 @@ falha na linha até então.
 O build passa a ler essa guarda para todo fato de `builder.Bundle`, inclusive os esquemas de URL. Uma linha sob
 `if (OperatingSystem.IsIOS())` também estava no Info.plist do Mac, e deixa de estar: tire-a do `if` quando os dois
 precisam dela. (#878)
+
+### Um botão que alterna responde `Selected` num teste
+
+O `ComponentTester.Find` respondia null para o `Selected` de um botão que alterna, qualquer que fosse o estado. Agora ele
+responde o estado (#2624), então um teste que esperava null falha, e passa a esperar o que o botão mostra:
+
+```csharp
+Assert.True(tester.Find("Income").Selected);   // antes: Assert.Null(…)
+```
+
+Um botão que não alterna nada continua respondendo null.
+
+No Windows, um botão desses oferece o Toggle do UI Automation no lugar do Invoke, como um botão de alternância do sistema. Um
+script de UI Automation que invoca um chip de filtro ou uma página de um `Pagination` passa a usar o Toggle. O VoiceOver e o
+TalkBack ouvem que um botão está selecionado, e nada dizem de um que está desligado.
 
 ---
 

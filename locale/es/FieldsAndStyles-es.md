@@ -19,10 +19,27 @@ cada destino le da a la persona el teclado, el autocompletado y la lectura que e
 constructores, así que un campo es una llamada y nunca un inicializador:
 
 ```csharp
-TextEntry(name, Rename, label: "Name", onSubmit: Commit, autofocus: true, selectOnFocus: true)
-TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check)
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true)
+TextInput(email, SetEmail, "Email", disabled: saving)
 NumberInput(quantity, SetQuantity, "Quantity", disabled: saving)
 ```
+
+### Un campo recibe el nodo que guarda su foco
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+
+`TextInput`, `FormInput`, `NumberInput`, `MoneyInput`, `DatePicker`, `DateTimePicker` y `SearchField` reciben `focusNode:`, un
+`FocusNode` que el componente guarda, y `autofocus:`, que pone el teclado en el campo cuando aparece por primera vez:
+
+```csharp
+private readonly FocusNode _amount = new();
+
+MoneyInput(_cents, SetCents, "Amount", Currency.Euro, focusNode: _amount, autofocus: true)
+// en un handler: _amount.RequestFocus();
+```
+
+Un `TextEntry`, el campo del que están hechos los otros, recibe los dos del `Focus` que lo rodea. Lo que hace un nodo, y lo que
+lo oye, está en [Interacción](Interaction-es#el-foco-de-un-campo-es-un-nodo).
 
 ### Una entrada de texto dice qué tipo de valor recibe
 

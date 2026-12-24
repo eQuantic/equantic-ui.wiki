@@ -427,10 +427,10 @@ archivo que nombra sus tipos dice `using eQuantic.UI.Sheet;`):
 - `ISheetSurfaceModel` (en `Primitives`, implementado por `SheetController`): todo lo que un host
   puede decirle al motor, una tecla con la convención del teclado, texto escrito, una composición, un
   puntero en un punto de las coordenadas de la propia superficie con su tipo (un ratón, un dedo, un
-  lápiz), el foco y los eventos del portapapeles, y lo que le pregunta de vuelta: los cursores de la
+  lápiz) y los eventos del portapapeles, y lo que le pregunta de vuelta: los cursores de la
   entrada, que el host pinta y hace parpadear, dónde está la entrada de texto de la plataforma
-  (`InputBounds`: la celda activa, luego el cursor, donde un método de entrada abre su ventana), una
-  petición del teclado (`FocusVersion`), y el aspecto del puntero en un punto (`CursorAt`: una cruz donde
+  (`InputBounds`: la celda activa, luego el cursor, donde un método de entrada abre su ventana), el
+  nodo que es su foco (`FocusNode`), y el aspecto del puntero en un punto (`CursorAt`: una cruz donde
   una pulsación agarraría el tirador de relleno, una I sobre el editor). La geometría también es del motor: el componente
   entrega `SheetController.Grid` (un `SheetGrid`, el scroll del viewport y las extensiones de las
   cabeceras) mientras construye, y el motor lee el scroll tal como está en el momento de la

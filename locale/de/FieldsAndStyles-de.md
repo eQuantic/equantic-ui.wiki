@@ -20,10 +20,27 @@ braucht.
 Konstruktoren, also ist ein Feld ein Aufruf und nie ein Initialisierer:
 
 ```csharp
-TextEntry(name, Rename, label: "Name", onSubmit: Commit, autofocus: true, selectOnFocus: true)
-TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check)
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true)
+TextInput(email, SetEmail, "Email", disabled: saving)
 NumberInput(quantity, SetQuantity, "Quantity", disabled: saving)
 ```
+
+### Ein Feld nimmt den Knoten, der seinen Fokus hält
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+
+`TextInput`, `FormInput`, `NumberInput`, `MoneyInput`, `DatePicker`, `DateTimePicker` und `SearchField` nehmen `focusNode:`, einen
+`FocusNode`, den die Komponente behält, und `autofocus:`, das die Tastatur in das Feld setzt, wenn es zum ersten Mal erscheint:
+
+```csharp
+private readonly FocusNode _amount = new();
+
+MoneyInput(_cents, SetCents, "Amount", Currency.Euro, focusNode: _amount, autofocus: true)
+// in einem Handler: _amount.RequestFocus();
+```
+
+Ein `TextEntry`, das Feld, aus dem die anderen bestehen, nimmt beides von dem `Focus` um ihn herum. Was ein Knoten tut und wer
+ihn hört, steht in [Interaktion](Interaction-de#der-fokus-eines-feldes-ist-ein-knoten).
 
 ### Ein Texteingabefeld sagt, welche Art von Wert es annimmt
 

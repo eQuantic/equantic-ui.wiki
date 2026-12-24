@@ -418,10 +418,10 @@ that names its types says `using eQuantic.UI.Sheet;`):
   selected text while a cell is edited.
 - `ISheetSurfaceModel` (in `Primitives`, implemented by `SheetController`): everything a host may
   tell the engine, a key with the keyboard's convention, typed text, a composition, a pointer at a
-  point in the surface's own coordinates with its kind (a mouse, a finger, a stylus), focus and the
+  point in the surface's own coordinates with its kind (a mouse, a finger, a stylus) and the
   clipboard's events, and what it asks back: the entry's carets, which the host paints and blinks,
   where the platform's text input stands (`InputBounds`: the active cell, then the caret, where an
-  input method opens its window), a request for the keyboard (`FocusVersion`), and the pointer's look
+  input method opens its window), the node its focus is (`FocusNode`), and the pointer's look
   at a point (`CursorAt`: a crosshair where a press would grab the fill handle, a beam over the
   editor). The
   geometry is the engine's too: the component hands `SheetController.Grid` (a `SheetGrid`, the

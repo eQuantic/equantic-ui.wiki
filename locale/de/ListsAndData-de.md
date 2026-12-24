@@ -435,10 +435,10 @@ eine Datei, die ihre Typen nennt, schreibt `using eQuantic.UI.Sheet;`):
 - `ISheetSurfaceModel` (in `Primitives`, implementiert von `SheetController`): alles, was ein Host
   der Engine sagen darf, eine Taste mit der Konvention der Tastatur, getippten Text, eine Komposition,
   einen Zeiger an einem Punkt in den eigenen Koordinaten der Fläche mit seiner Art (eine Maus, ein
-  Finger, ein Stift), den Fokus und die Events der Zwischenablage, und was er zurückfragt: die Carets der
+  Finger, ein Stift) und die Events der Zwischenablage, und was er zurückfragt: die Carets der
   Eingabe, die der Host malt und blinken lässt, wo die Texteingabe der Plattform steht (`InputBounds`:
-  die aktive Zelle, dann der Caret, wo eine Eingabemethode ihr Fenster öffnet), eine Bitte um die
-  Tastatur (`FocusVersion`), und das Aussehen des Zeigers an einem Punkt (`CursorAt`: ein Fadenkreuz, wo
+  die aktive Zelle, dann der Caret, wo eine Eingabemethode ihr Fenster öffnet), den Knoten,
+  der ihr Fokus ist (`FocusNode`), und das Aussehen des Zeigers an einem Punkt (`CursorAt`: ein Fadenkreuz, wo
   ein Druck den Füllgriff fassen würde, ein Textcursor über dem Editor). Auch die Geometrie gehört
   der Engine: Die Komponente übergibt `SheetController.Grid` (ein `SheetGrid`, die Scrollposition des
   Viewports und die Ausdehnungen der Köpfe), während sie baut, und die Engine liest die

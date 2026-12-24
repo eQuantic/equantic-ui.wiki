@@ -336,21 +336,26 @@ Raum unter der seitlichen Leiste, den der Browser aus der Inhaltsbox eines Scrol
 *Seit **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="FocusVersion" src="src/eQuantic.UI.Primitives" -->
 
 Eine IDE legt die Tastatur zurück in den Code, nachdem ein Bereich darüber schließt, oder wenn eine
-Datei öffnet:
+Datei öffnet. Die Anforderung gehört dem MODELL, also beachtet sie, welcher Host die Oberfläche auch
+zeichnet, einmal: eine vor dem ersten Bild gestellte Anforderung wird beachtet, wenn die Oberfläche
+gezeichnet wird, und eine schon beachtete wird nicht erneut beachtet, wenn die Oberfläche irgendwo anders
+gezeichnet wird. Die eigene Suchleiste des Editors nutzt sie beim Schließen.
+
+`Autofocus` wird einmal je MONTAGE beachtet: ein Editor, der geht und zurückkommt, verlangt erneut.
+
+#### Der Fokus des Editors ist ein Knoten
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+
+Der Controller hält den `FocusNode` des Editors, das Objekt, das [jeder Fokus ist](Interaction-de#fokus-eine-komponente-hält-die-tastatur):
 
 ```csharp
-editor.Editor.RequestFocus();
+editor.Editor.FocusNode.RequestFocus();
 ```
 
-Die Anforderung gehört dem MODELL (`ICodeSurfaceModel.FocusVersion`), also beachtet sie, welcher Host
-die Oberfläche auch zeichnet, einmal: eine vor dem ersten Bild gestellte Anforderung wird beachtet,
-wenn die Oberfläche gezeichnet wird, und eine schon beachtete wird nicht erneut beachtet, wenn die
-Oberfläche irgendwo anders gezeichnet wird. Die eigene Suchleiste des Editors nutzt sie beim
-Schließen.
-
-`Autofocus` wird einmal je MONTAGE beachtet, wie ein Browser es tut: ein Feld oder ein Editor, der
-erscheint, nimmt die Tastatur von dem, was sie hielt, denn er erschien, weil jemand ihn geöffnet hat,
-und einer, der geht und zurückkommt, verlangt erneut.
+`HasFocus` sagt, ob der Text die Tastatur hat, und `Changed` meldet, wenn sich das ändert. Ein `Focus` um den Editor hört auch
+seine Suchleiste und sein Feld für den Sprung zu einer Zeile. `Autofocus` nimmt die Tastatur einem Button ab und lässt sie dem,
+der in einem Feld desselben Bereichs tippt.
 
 ## Die Diff-Ansicht
 
@@ -1369,7 +1374,7 @@ hat, das die Kinder einer Spalte erreicht.
 | Text von der Plattform: Eingabemethoden, Tottasten, die eigenen Ereignisse der Zwischenablage | ✅ |
 | Spalten auf Zellen abgebildet: Tabulatoren, breite Zeichen, ganze Textelemente (`CodeLineCells`) | ✅ |
 | `Height`: Hug, Fill oder fest, mit allem auf die Zeilen im Blick gefenstert gezeichnet | ✅ |
-| Fokusanforderungen (`RequestFocus`) und `Autofocus` einmal je Montage | ✅ |
+| Fokusanforderungen (der `FocusNode` des Controllers) und `Autofocus` einmal je Montage | ✅ |
 | Server-Rendering: die vom Server geschriebene Oberfläche, neu gezeichnet, wo er nicht messen konnte | ✅ |
 | Zwei Texte vergleichen: Zeilen und Wörter (`CodeDiffer`) | ✅ seit 0.2.0-preview.59 |
 | Die Diff-Ansicht: nebeneinander und inline, Faltungen, Schritte, Bearbeiten, Patches (`CodeDiff`) | ✅ seit 0.2.0-preview.59 |

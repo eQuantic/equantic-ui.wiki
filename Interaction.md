@@ -828,6 +828,50 @@ public sealed class FileSearch : StatefulComponent
   inside it answers for: a panel that takes Delete. A `Focus` around several controls is a group, and its request
   lands on its first control. A node that may not take the keyboard makes no stop, and a press does not focus it.
 
+### A field's focus is a node
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+
+Whatever a person types into has its focus from a `FocusNode` too. `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`,
+`DatePicker`, `DateTimePicker` and `SearchField` take `focusNode:` and `autofocus:`, a `TextEntry` takes its own from the
+`Focus` around it, and a code editor and a sheet hold one ([Code Editor](CodeEditor#the-editors-focus-is-a-node),
+[Spreadsheet](ListsAndData#spreadsheet-the-editable-grid)). A `Focus` around a field hears it take the keyboard and leave it:
+
+```csharp
+public sealed class SignIn : StatefulComponent
+{
+    private readonly FocusNode _email = new();
+    private string _address = "";
+    private string _problem = "";
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children:
+        [
+            Focus(onFocusChange: hasFocus => { if (!hasFocus) Check(); },
+                child: TextInput(_address, value => SetState(() => _address = value), "Email", focusNode: _email, autofocus: true)),
+            Text(_problem),
+            Button("Sign in", onPressed: Submit),
+        ]);
+
+    private void Submit()
+    {
+        Check();
+        if (_problem != "") _email.RequestFocus();
+    }
+
+    private void Check() => SetState(() => _problem = _address.Contains('@') ? "" : "An email address has an @ in it.");
+}
+```
+
+- **An autofocus never interrupts typing.** A control that appears with `autofocus: true` takes the keyboard from a button,
+  and leaves it with a field, a code editor or a sheet of its scope that has it. An app that shows a field while the person
+  types in another, and wants the keyboard there, calls the field's `RequestFocus()`.
+- **The caret.** Tab into a field of one line selects its text, and a field given the keyboard for the first time by a
+  request or an autofocus has its caret at the end of it. A field that selects on focus selects in both.
+- **A disabled field** cannot take the keyboard, and neither can one inside `Focus(canRequestFocus: false)`.
+- **While another window has the keyboard** no node has the focus: `HasFocus` is false and `onFocusChange` hears it, and the
+  node has it back when the window does. A phone's app keeps it, as Flutter's does.
+
 ### One walk, and its edges
 
 Tab, Shift+Tab, `NextFocus()` and `PreviousFocus()` move the keyboard by one rule, written once and run by both
@@ -929,5 +973,3 @@ When no stop of the scope lies that way, its `DirectionalTraversalEdgeBehavior` 
 
 `FocusScope(directionalTraversalEdgeBehavior: …)` sets it, as `traversalEdgeBehavior` sets Tab's. A modal layer keeps
 the move inside it. The dashboard's `/focus` screen has a keypad whose arrows move the keyboard by direction.
-
-Scope: the text and editing surfaces' own focus (#1900) is the next slice.

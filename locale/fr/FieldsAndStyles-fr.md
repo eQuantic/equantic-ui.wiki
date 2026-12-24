@@ -20,10 +20,27 @@ cette sorte demande.
 constructeurs, donc un champ est un appel et jamais un initialiseur :
 
 ```csharp
-TextEntry(name, Rename, label: "Name", onSubmit: Commit, autofocus: true, selectOnFocus: true)
-TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check)
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true)
+TextInput(email, SetEmail, "Email", disabled: saving)
 NumberInput(quantity, SetQuantity, "Quantity", disabled: saving)
 ```
+
+### Un champ reçoit le nœud qui tient son focus
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+
+`TextInput`, `FormInput`, `NumberInput`, `MoneyInput`, `DatePicker`, `DateTimePicker` et `SearchField` prennent `focusNode:`, un
+`FocusNode` que le composant garde, et `autofocus:`, qui met le clavier dans le champ quand il apparaît pour la première fois :
+
+```csharp
+private readonly FocusNode _amount = new();
+
+MoneyInput(_cents, SetCents, "Amount", Currency.Euro, focusNode: _amount, autofocus: true)
+// dans un gestionnaire : _amount.RequestFocus();
+```
+
+Un `TextEntry`, le champ dont les autres sont faits, prend les deux du `Focus` qui l'entoure. Ce que fait un nœud, et ce qui
+l'entend, est dans [Interaction](Interaction-fr#le-focus-dun-champ-est-un-nœud).
 
 ### Une saisie de texte dit quelle sorte de valeur elle reçoit
 

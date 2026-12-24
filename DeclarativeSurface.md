@@ -33,7 +33,7 @@ through [Photon](Photon).
   an object initializer. This is how a declarative screen states what constructors deliberately do
   not carry: `Pressable(child, onPressed, label:, selected:, disabled:, expanded:)` and `Link(destination, child, label:, current:)`. Composite machinery (`Role`, `Mixed`) stays
   initializer-only on purpose: it belongs to the components that own those patterns.
-- A knob is moving out of the tail into the **constructor**, which the factory then mirrors (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` takes every knob of a text field this way, and an initializer that sets one no longer compiles.
+- A knob is moving out of the tail into the **constructor**, which the factory then mirrors (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, kind:, formatter:, role:, selectOnFocus:, lines:)` takes every knob of a text field this way, and an initializer that sets one no longer compiles.
 - Container nodes take a final trailing **`children`** parameter, written as a collection expression.
 - There are **no overloads**. The surface transpiles to a JavaScript twin, and JS methods cannot
   overload, so each type has ONE canonical factory.

@@ -333,20 +333,26 @@ contenido de un desplazador.
 *Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="FocusVersion" src="src/eQuantic.UI.Primitives" -->
 
 Un IDE devuelve el teclado al código después de que un panel sobre él cierra, o cuando un archivo
-abre:
+abre. La petición pertenece al MODELO, así que el host que dibuje la superficie la honra, una vez: una
+petición hecha antes del primer fotograma se honra cuando la superficie se dibuja, y una ya honrada no se
+honra otra vez cuando la superficie se dibuja en otro lugar. La barra de búsqueda propia del editor la usa
+al cerrarse.
+
+`Autofocus` se honra una vez por MONTAJE: un editor que se va y vuelve lo pide otra vez.
+
+#### El foco del editor es un nodo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+
+El controller guarda el `FocusNode` del editor, el objeto que [todo foco es](Interaction-es#foco-un-componente-sostiene-el-teclado):
 
 ```csharp
-editor.Editor.RequestFocus();
+editor.Editor.FocusNode.RequestFocus();
 ```
 
-La petición pertenece al MODELO (`ICodeSurfaceModel.FocusVersion`), así que el host que dibuje la
-superficie la honra, una vez: una petición hecha antes del primer fotograma se honra cuando la
-superficie se dibuja, y una ya honrada no se honra otra vez cuando la superficie se dibuja en otro
-lugar. La barra de búsqueda propia del editor la usa al cerrarse.
-
-`Autofocus` se honra una vez por MONTAJE, como hace un navegador: un campo o un editor que aparece toma
-el teclado de lo que lo tuviera, porque apareció porque alguien lo abrió, y uno que se va y vuelve lo
-pide otra vez.
+`HasFocus` dice si el texto tiene el teclado, y `Changed` avisa cuando eso cambia. Un `Focus` alrededor del editor oye también su
+barra de búsqueda y su campo de ir a una línea. `Autofocus` toma el teclado de un botón, y lo deja con quien está escribiendo en
+un campo del mismo ámbito.
 
 ## La vista de diff
 
@@ -1331,7 +1337,7 @@ hijos de una columna.
 | Texto desde la plataforma: métodos de entrada, teclas muertas, los eventos propios del portapapeles | ✅ |
 | Columnas mapeadas a celdas: tabuladores, caracteres anchos, elementos de texto enteros (`CodeLineCells`) | ✅ |
 | `Height`: Hug, Fill o fija, con todo dibujado enventanado a las líneas a la vista | ✅ |
-| Peticiones de foco (`RequestFocus`) y `Autofocus` una vez por montaje | ✅ |
+| Peticiones de foco (el `FocusNode` del controller) y `Autofocus` una vez por montaje | ✅ |
 | Renderizado en el servidor: la superficie escrita por el servidor, redibujada donde no pudo medir | ✅ |
 | Comparar dos textos: líneas y palabras (`CodeDiffer`) | ✅ desde 0.2.0-preview.59 |
 | La vista de diff: lado a lado y en línea, pliegues, pasos, edición, parches (`CodeDiff`) | ✅ desde 0.2.0-preview.59 |

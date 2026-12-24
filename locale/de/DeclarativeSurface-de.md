@@ -36,7 +36,7 @@ Benutzeroberfläche, Layout und Styling eingeschlossen, und dieselbe Klasse rend
   deklarativer Bildschirm, was Konstruktoren absichtlich nicht mitführen: `Pressable(child,
   onPressed, label:, selected:, disabled:, expanded:)` und `Link(destination, child, label:, current:)`. Die Maschinerie für Komposita (`Role`, `Mixed`) bleibt
   absichtlich nur im Initialisierer: Sie gehört den Komponenten, die diese Muster besitzen.
-- Eine Einstellung wandert aus dem Schwanz in den **Konstruktor**, den die Fabrik dann spiegelt (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` nimmt so jede Einstellung eines Textfelds, und ein Initialisierer, der eine setzt, kompiliert nicht mehr.
+- Eine Einstellung wandert aus dem Schwanz in den **Konstruktor**, den die Fabrik dann spiegelt (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, kind:, formatter:, role:, selectOnFocus:, lines:)` nimmt so jede Einstellung eines Textfelds, und ein Initialisierer, der eine setzt, kompiliert nicht mehr.
 - Container-Knoten nehmen einen abschließenden **`children`**-Parameter, geschrieben als
   Collection-Ausdruck.
 - **Es gibt keine Überladungen.** Die Oberfläche transpiliert zu einem JavaScript-Zwilling, und

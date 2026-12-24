@@ -858,6 +858,51 @@ public sealed class FileSearch : StatefulComponent
   grupo, y su petición cae en su primer control. Un nodo que no puede tomar el teclado no hace parada, y un clic no lo
   enfoca.
 
+### El foco de un campo es un nodo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+
+Aquello en lo que una persona escribe también recibe su foco de un `FocusNode`. `TextInput`, `FormInput`, `NumberInput`,
+`MoneyInput`, `DatePicker`, `DateTimePicker` y `SearchField` reciben `focusNode:` y `autofocus:`, un `TextEntry` recibe el
+suyo del `Focus` que lo rodea, y un editor de código y una hoja guardan uno
+([Editor de código](CodeEditor-es#el-foco-del-editor-es-un-nodo), [Spreadsheet](ListsAndData-es#spreadsheet-la-cuadrícula-editable)).
+Un `Focus` alrededor de un campo oye cuándo toma el teclado y cuándo lo deja:
+
+```csharp
+public sealed class SignIn : StatefulComponent
+{
+    private readonly FocusNode _email = new();
+    private string _address = "";
+    private string _problem = "";
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children:
+        [
+            Focus(onFocusChange: hasFocus => { if (!hasFocus) Check(); },
+                child: TextInput(_address, value => SetState(() => _address = value), "Email", focusNode: _email, autofocus: true)),
+            Text(_problem),
+            Button("Sign in", onPressed: Submit),
+        ]);
+
+    private void Submit()
+    {
+        Check();
+        if (_problem != "") _email.RequestFocus();
+    }
+
+    private void Check() => SetState(() => _problem = _address.Contains('@') ? "" : "An email address has an @ in it.");
+}
+```
+
+- **Un autofocus nunca interrumpe a quien escribe.** Un control que aparece con `autofocus: true` toma el teclado de un botón,
+  y lo deja en un campo, un editor de código o una hoja de su ámbito que lo tenga. Una app que muestra un campo mientras la
+  persona escribe en otro, y quiere el teclado allí, llama al `RequestFocus()` del campo.
+- **El cursor.** El Tab en un campo de una línea selecciona su texto, y un campo que recibe el teclado por primera vez por una
+  petición o un autofocus tiene el cursor al final del texto. Un campo que selecciona al enfocarse selecciona en los dos casos.
+- **Un campo deshabilitado** no puede recibir el teclado, ni tampoco uno dentro de `Focus(canRequestFocus: false)`.
+- **Mientras otra ventana tiene el teclado** ningún nodo tiene el foco: `HasFocus` es falso y `onFocusChange` lo oye, y el nodo lo
+  recupera cuando la ventana lo recupera. Una app de teléfono lo conserva, como la de Flutter.
+
 ### Un recorrido, y sus bordes
 
 Tab, Shift+Tab, `NextFocus()` y `PreviousFocus()` mueven el teclado con una regla, escrita una vez y ejecutada por los
@@ -968,5 +1013,3 @@ Cuando ninguna parada del ámbito queda en ese sentido, decide su `DirectionalTr
 `FocusScope(directionalTraversalEdgeBehavior: …)` lo fija, como `traversalEdgeBehavior` fija el del Tab. Una capa modal
 mantiene el movimiento dentro de ella. La pantalla `/focus` del dashboard tiene un teclado numérico cuyas flechas mueven
 el teclado por dirección.
-
-Alcance: el foco propio de las superficies de texto y de edición (#1900) es la próxima entrega.

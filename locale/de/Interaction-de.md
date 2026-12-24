@@ -883,6 +883,52 @@ public sealed class FileSearch : StatefulComponent
   Gruppe, und ihre Anforderung landet auf ihrem ersten Steuerelement. Ein Knoten, der die Tastatur nicht nehmen darf,
   macht keinen Halt, und ein Klick fokussiert ihn nicht.
 
+### Der Fokus eines Feldes ist ein Knoten
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+
+Auch das, worin eine Person tippt, bekommt seinen Fokus von einem `FocusNode`. `TextInput`, `FormInput`, `NumberInput`,
+`MoneyInput`, `DatePicker`, `DateTimePicker` und `SearchField` nehmen `focusNode:` und `autofocus:`, ein `TextEntry` bekommt
+seinen von dem `Focus` um ihn herum, und ein Code-Editor und ein Tabellenblatt halten einen
+([Code-Editor](CodeEditor-de#der-fokus-des-editors-ist-ein-knoten), [Spreadsheet](ListsAndData-de#spreadsheet-das-editierbare-gitter)).
+Ein `Focus` um ein Feld hört, wann es die Tastatur nimmt und wann es sie abgibt:
+
+```csharp
+public sealed class SignIn : StatefulComponent
+{
+    private readonly FocusNode _email = new();
+    private string _address = "";
+    private string _problem = "";
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children:
+        [
+            Focus(onFocusChange: hasFocus => { if (!hasFocus) Check(); },
+                child: TextInput(_address, value => SetState(() => _address = value), "Email", focusNode: _email, autofocus: true)),
+            Text(_problem),
+            Button("Sign in", onPressed: Submit),
+        ]);
+
+    private void Submit()
+    {
+        Check();
+        if (_problem != "") _email.RequestFocus();
+    }
+
+    private void Check() => SetState(() => _problem = _address.Contains('@') ? "" : "An email address has an @ in it.");
+}
+```
+
+- **Ein Autofokus unterbricht nie das Tippen.** Ein Steuerelement, das mit `autofocus: true` erscheint, nimmt die Tastatur einem
+  Button ab und lässt sie einem Feld, einem Code-Editor oder einem Tabellenblatt seines Bereichs, das sie hat. Eine App, die ein
+  Feld zeigt, während die Person in einem anderen tippt, und die Tastatur dort haben will, ruft `RequestFocus()` des Feldes auf.
+- **Der Cursor.** Tab in ein einzeiliges Feld wählt seinen Text aus, und ein Feld, das die Tastatur zum ersten Mal durch eine
+  Anforderung oder einen Autofokus bekommt, hat den Cursor am Ende des Textes. Ein Feld, das beim Fokus auswählt, tut es in
+  beiden Fällen.
+- **Ein deaktiviertes Feld** kann die Tastatur nicht bekommen, und eines in `Focus(canRequestFocus: false)` auch nicht.
+- **Solange ein anderes Fenster die Tastatur hat**, hat kein Knoten den Fokus: `HasFocus` ist falsch und `onFocusChange` hört es,
+  und der Knoten hat ihn wieder, wenn das Fenster ihn wieder hat. Eine Telefon-App behält ihn, wie die von Flutter.
+
 ### Ein Durchlauf und seine Ränder
 
 Tab, Umschalt+Tab, `NextFocus()` und `PreviousFocus()` bewegen die Tastatur nach einer Regel, einmal geschrieben und
@@ -994,5 +1040,3 @@ Liegt kein Halt des Bereichs in dieser Richtung, entscheidet sein `DirectionalTr
 `FocusScope(directionalTraversalEdgeBehavior: …)` legt es fest, wie `traversalEdgeBehavior` das von Tab festlegt. Eine
 modale Ebene hält die Bewegung in sich. Der Bildschirm `/focus` des Dashboards hat einen Ziffernblock, dessen
 Pfeiltasten die Tastatur nach Richtung bewegen.
-
-Umfang: der eigene Fokus der Text- und Bearbeitungsflächen (#1900) ist der nächste Schritt.

@@ -333,20 +333,26 @@ contenu d'un défileur.
 *Depuis **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="FocusVersion" src="src/eQuantic.UI.Primitives" -->
 
 Un IDE remet le clavier dans le code après qu'un panneau par-dessus se ferme, ou quand un fichier
-s'ouvre :
+s'ouvre. La demande appartient au MODÈLE, donc quel que soit l'hôte qui dessine la surface, il l'honore,
+une fois : une demande faite avant la première image est honorée quand la surface est dessinée, et une
+déjà honorée ne l'est pas de nouveau quand la surface est dessinée ailleurs. La barre de recherche propre
+de l'éditeur s'en sert en se fermant.
+
+`Autofocus` est honoré une fois par MONTAGE : un éditeur qui part et revient le demande de nouveau.
+
+#### Le focus de l'éditeur est un nœud
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+
+Le controller tient le `FocusNode` de l'éditeur, l'objet que [tout focus est](Interaction-fr#focus--un-composant-tient-le-clavier) :
 
 ```csharp
-editor.Editor.RequestFocus();
+editor.Editor.FocusNode.RequestFocus();
 ```
 
-La demande appartient au MODÈLE (`ICodeSurfaceModel.FocusVersion`), donc quel que soit l'hôte qui
-dessine la surface, il l'honore, une fois : une demande faite avant la première image est honorée quand
-la surface est dessinée, et une déjà honorée ne l'est pas de nouveau quand la surface est dessinée
-ailleurs. La barre de recherche propre de l'éditeur s'en sert en se fermant.
-
-`Autofocus` est honoré une fois par MONTAGE, comme un navigateur le fait : un champ ou un éditeur qui
-apparaît prend le clavier à ce qui le tenait, parce qu'il est apparu parce que quelqu'un l'a ouvert, et
-un qui part et revient le demande de nouveau.
+`HasFocus` dit si le texte a le clavier, et `Changed` prévient quand cela change. Un `Focus` autour de l'éditeur entend aussi sa
+barre de recherche et son champ d'accès à une ligne. `Autofocus` prend le clavier à un bouton, et le laisse à qui tape dans un
+champ de la même portée.
 
 ## La vue de diff
 
@@ -1350,7 +1356,7 @@ qui atteigne les enfants d'une colonne.
 | Le texte depuis la plateforme : méthodes d'entrée, touches mortes, les propres événements du presse-papiers | ✅ |
 | Colonnes mises en correspondance avec les cellules : tabulations, caractères larges, éléments de texte entiers (`CodeLineCells`) | ✅ |
 | `Height` : Hug, Fill ou fixe, avec tout dessiné fenêtré sur les lignes en vue | ✅ |
-| Demandes de focus (`RequestFocus`) et `Autofocus` une fois par montage | ✅ |
+| Demandes de focus (le `FocusNode` du controller) et `Autofocus` une fois par montage | ✅ |
 | Rendu par le serveur : la surface écrite par le serveur, redessinée là où il n'a pas pu mesurer | ✅ |
 | Comparer deux textes : lignes et mots (`CodeDiffer`) | ✅ depuis 0.2.0-preview.59 |
 | La vue de diff : côte à côte et en ligne, replis, pas, édition, patchs (`CodeDiff`) | ✅ depuis 0.2.0-preview.59 |

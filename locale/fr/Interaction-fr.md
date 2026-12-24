@@ -873,6 +873,51 @@ public sealed class FileSearch : StatefulComponent
   un groupe, et sa demande tombe sur son premier contrôle. Un nœud qui ne peut pas prendre le clavier ne fait pas
   d'arrêt, et un clic ne le focalise pas.
 
+### Le focus d'un champ est un nœud
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+
+Ce dans quoi une personne tape reçoit aussi son focus d'un `FocusNode`. `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`,
+`DatePicker`, `DateTimePicker` et `SearchField` prennent `focusNode:` et `autofocus:`, un `TextEntry` prend le sien du `Focus`
+qui l'entoure, et un éditeur de code et une feuille en tiennent un
+([Éditeur de code](CodeEditor-fr#le-focus-de-léditeur-est-un-nœud), [Spreadsheet](ListsAndData-fr#spreadsheet--la-grille-éditable)).
+Un `Focus` autour d'un champ entend quand il prend le clavier et quand il le quitte :
+
+```csharp
+public sealed class SignIn : StatefulComponent
+{
+    private readonly FocusNode _email = new();
+    private string _address = "";
+    private string _problem = "";
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children:
+        [
+            Focus(onFocusChange: hasFocus => { if (!hasFocus) Check(); },
+                child: TextInput(_address, value => SetState(() => _address = value), "Email", focusNode: _email, autofocus: true)),
+            Text(_problem),
+            Button("Sign in", onPressed: Submit),
+        ]);
+
+    private void Submit()
+    {
+        Check();
+        if (_problem != "") _email.RequestFocus();
+    }
+
+    private void Check() => SetState(() => _problem = _address.Contains('@') ? "" : "An email address has an @ in it.");
+}
+```
+
+- **Un autofocus n'interrompt jamais la frappe.** Un contrôle qui apparaît avec `autofocus: true` prend le clavier à un bouton,
+  et le laisse à un champ, un éditeur de code ou une feuille de sa portée qui l'a. Une app qui montre un champ pendant que la
+  personne tape dans un autre, et veut le clavier là, appelle le `RequestFocus()` du champ.
+- **Le curseur.** Tab dans un champ d'une ligne sélectionne son texte, et un champ qui reçoit le clavier pour la première fois
+  par une demande ou un autofocus a son curseur à la fin du texte. Un champ qui sélectionne au focus sélectionne dans les deux cas.
+- **Un champ désactivé** ne peut pas recevoir le clavier, pas plus qu'un champ dans `Focus(canRequestFocus: false)`.
+- **Pendant qu'une autre fenêtre a le clavier** aucun nœud n'a le focus : `HasFocus` est faux et `onFocusChange` l'entend, et le
+  nœud le retrouve quand la fenêtre le retrouve. Une app de téléphone le garde, comme celle de Flutter.
+
 ### Un parcours, et ses bords
 
 Tab, Maj+Tab, `NextFocus()` et `PreviousFocus()` déplacent le clavier selon une règle, écrite une fois et exécutée par
@@ -984,5 +1029,3 @@ Quand aucun arrêt de la portée ne se trouve dans ce sens, son `DirectionalTrav
 `FocusScope(directionalTraversalEdgeBehavior: …)` le règle, comme `traversalEdgeBehavior` règle celui de Tab. Une couche
 modale garde le mouvement en elle. L'écran `/focus` du dashboard a un pavé numérique dont les flèches déplacent le
 clavier par direction.
-
-Portée : le focus propre des surfaces de texte et d'édition (#1900) est la prochaine tranche.

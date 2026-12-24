@@ -18,6 +18,7 @@ whether the upgrade was worth taking.
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
 - **A dialog of your own starts and ends where it should, with one word:** `Focus(autofocus: true)` around any control says where a layer starts, and the web and Photon give the focus back by the same rules, to the button now in the place of one the dialog deleted or disabled too ([A layer starts where `Focus` says](Interaction#a-layer-starts-where-focus-says)). (#1899)
+- **A field's focus is the object a button's is:** the text, number, money, date and search fields take `focusNode:` and `autofocus:`, a code editor and a sheet hold a `FocusNode`, and one manager decides every one of them on the web and on Photon, so a form puts the keyboard back in the field it refused with `_email.RequestFocus()` ([A field's focus is a node](Interaction#a-fields-focus-is-a-node)). (#1900)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -62,6 +63,31 @@ Focus(autofocus: true, child: Button("Rename", onPressed: rename))
 - **What an app sees change with no error:** on Photon a layer that closes while the focus is on a control outside it
   leaves the focus there, as the web already did. A dialog that opens as another closes, a wizard's next step, gives the
   focus back to what opened the first. A `Dialog` drawn in the flow (`InFlow`) takes no focus.
+
+### A field's and an editor's focus is a `FocusNode`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+
+What told a field to take the keyboard, what heard it, and what an editor was asked with are the node's now:
+
+| Was | Now |
+|---|---|
+| `TextEntry(…, autofocus: true)` | `Focus(autofocus: true, child: TextEntry(…))` |
+| `TextEntry(…, onFocusChanged: F)`, `TextInput(…, onFocusChanged: F)` | `Focus(onFocusChange: F, child: TextEntry(…))`, the same around a `TextInput` |
+| `CodeSurface(…, autofocus: true)` | `Focus(autofocus: true, child: CodeSurface(…))` |
+| `editor.RequestFocus()`, and a sheet's, its formula bar's and its name box's | `editor.FocusNode.RequestFocus()` |
+| `sheet.HasKeyboard` | `sheet.FocusNode.HasFocus` |
+
+`TextInput`, `CodeEditor` and the others that had an `autofocus` keep it. A model of the app's own that implements
+`ICodeSurfaceModel` or `ISheetSurfaceModel` holds a `FocusNode` in the place of `FocusVersion` and `FocusChanged`, and hears
+its `Changed`.
+
+**What an app sees change with no error:**
+
+- An autofocus leaves the keyboard with somebody typing. A field shown while the person types in another used to take it, and now
+  the app asks, with `RequestFocus()` on the field's node. It takes it from a button, whatever control asks, where
+  `Focus(autofocus: true)` used to leave it with one of the same scope.
+- `onFocusChange` hears the window lose the keyboard and have it back, around any control.
 
 ---
 

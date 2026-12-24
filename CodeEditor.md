@@ -318,20 +318,26 @@ tall as the room under the sideways scrollbar, which a browser leaves out of a s
 
 *Since **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="FocusVersion" src="src/eQuantic.UI.Primitives" -->
 
-An IDE puts the keyboard back in the code after a panel over it closes, or when a file opens:
+An IDE puts the keyboard back in the code after a panel over it closes, or when a file opens. The request belongs to the
+MODEL, so whichever host draws the surface honours it, once: a request made before the first frame is honoured when the
+surface is drawn, and one already honoured is not honoured again when the surface is drawn somewhere else. The editor's own
+find bar uses it as it closes.
+
+`Autofocus` is honoured once per MOUNT: an editor that leaves and comes back asks again.
+
+#### The editor's focus is a node
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+
+The controller holds the editor's `FocusNode`, the object [every focus is](Interaction#focus-a-component-holds-the-keyboard):
 
 ```csharp
-editor.Editor.RequestFocus();
+editor.Editor.FocusNode.RequestFocus();
 ```
 
-The request belongs to the MODEL (`ICodeSurfaceModel.FocusVersion`), so whichever host draws the
-surface honours it, once: a request made before the first frame is honoured when the surface is
-drawn, and one already honoured is not honoured again when the surface is drawn somewhere else. The
-editor's own find bar uses it as it closes.
-
-`Autofocus` is honoured once per MOUNT, as a browser does: a field or an editor that appears takes the
-keyboard from whatever held it, because it appeared because someone opened it, and one that leaves
-and comes back asks again.
+`HasFocus` says whether the text has the keyboard, and `Changed` tells when that changes. A `Focus` around the editor hears its
+find bar and its go-to field too. `Autofocus` takes the keyboard from a button, and leaves it with somebody typing in a field
+of the same scope.
 
 ## The diff view
 
@@ -1284,7 +1290,7 @@ VS Code's default, since the vocabulary has no hover that reaches a column's chi
 | Text from the platform: input methods, dead keys, the clipboard's own events | ✅ |
 | Columns mapped to cells: tabs, wide characters, text elements whole (`CodeLineCells`) | ✅ |
 | `Height`: Hug, Fill or fixed, with everything drawn windowed to the lines in view | ✅ |
-| Focus requests (`RequestFocus`) and `Autofocus` once per mount | ✅ |
+| Focus requests (the controller's `FocusNode`) and `Autofocus` once per mount | ✅ |
 | Server rendering: the surface written by the server, redrawn where it could not measure | ✅ |
 | Comparing two texts: lines and words (`CodeDiffer`) | ✅ since 0.2.0-preview.59 |
 | The diff view: side by side and inline, folds, steps, editing, patches (`CodeDiff`) | ✅ since 0.2.0-preview.59 |

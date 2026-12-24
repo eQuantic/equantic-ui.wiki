@@ -18,10 +18,27 @@ target gives the person the keyboard, the autofill and the reading that kind nee
 so a field is one call and never an initializer:
 
 ```csharp
-TextEntry(name, Rename, label: "Name", onSubmit: Commit, autofocus: true, selectOnFocus: true)
-TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check)
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true)
+TextInput(email, SetEmail, "Email", disabled: saving)
 NumberInput(quantity, SetQuantity, "Quantity", disabled: saving)
 ```
+
+### A field takes the node that holds its focus
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+
+`TextInput`, `FormInput`, `NumberInput`, `MoneyInput`, `DatePicker`, `DateTimePicker` and `SearchField` take `focusNode:`, a
+`FocusNode` the component keeps, and `autofocus:`, which puts the keyboard in the field as it first appears:
+
+```csharp
+private readonly FocusNode _amount = new();
+
+MoneyInput(_cents, SetCents, "Amount", Currency.Euro, focusNode: _amount, autofocus: true)
+// in a handler: _amount.RequestFocus();
+```
+
+A `TextEntry`, the field the others are made of, takes both from the `Focus` around it. What a node does, and what hears it, is
+[Interaction's](Interaction#a-fields-focus-is-a-node).
 
 ### A text entry says what kind of value it takes
 

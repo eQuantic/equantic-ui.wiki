@@ -323,20 +323,26 @@ alto quanto o espaço sob a barra lateral, que o navegador deixa fora da caixa d
 
 *Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="FocusVersion" src="src/eQuantic.UI.Primitives" -->
 
-Uma IDE devolve o teclado ao código depois que um painel sobre ele fecha, ou quando um arquivo abre:
+Uma IDE devolve o teclado ao código depois que um painel sobre ele fecha, ou quando um arquivo abre. O
+pedido pertence ao MODELO, então qualquer host que desenhe a superfície o atende, uma vez: um pedido feito
+antes do primeiro frame é atendido quando a superfície é desenhada, e um já atendido não é atendido de novo
+quando a superfície é desenhada em outro lugar. A própria barra de busca do editor o usa ao fechar.
+
+O `Autofocus` é atendido uma vez por MONTAGEM: um editor que sai e volta pede de novo.
+
+#### O foco do editor é um nó
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+
+O controller guarda o `FocusNode` do editor, o objeto que [todo foco é](Interaction-pt-BR#foco-um-componente-segura-o-teclado):
 
 ```csharp
-editor.Editor.RequestFocus();
+editor.Editor.FocusNode.RequestFocus();
 ```
 
-O pedido pertence ao MODELO (`ICodeSurfaceModel.FocusVersion`), então qualquer host que desenhe a
-superfície o atende, uma vez: um pedido feito antes do primeiro frame é atendido quando a superfície é
-desenhada, e um já atendido não é atendido de novo quando a superfície é desenhada em outro lugar. A
-própria barra de busca do editor o usa ao fechar.
-
-O `Autofocus` é atendido uma vez por MONTAGEM, como um browser faz: um campo ou um editor que aparece
-toma o teclado de quem o segurava, porque ele apareceu porque alguém o abriu, e um que sai e volta pede
-de novo.
+`HasFocus` diz se o texto tem o teclado, e `Changed` avisa quando isso muda. Um `Focus` em volta do editor ouve também a
+barra de busca e o campo de ir para uma linha. O `Autofocus` toma o teclado de um botão, e o deixa com quem está digitando em
+um campo do mesmo escopo.
 
 ## A vista de diff
 
@@ -1306,7 +1312,7 @@ padrão do VS Code, já que o vocabulário não tem um hover que alcance os filh
 | Texto da plataforma: métodos de entrada, teclas mortas, os eventos da própria área de transferência | ✅ |
 | Colunas mapeadas para células: tabs, caracteres largos, elementos de texto inteiros (`CodeLineCells`) | ✅ |
 | `Height`: Hug, Fill ou fixa, com tudo que é desenhado restrito às linhas à vista | ✅ |
-| Pedidos de foco (`RequestFocus`) e `Autofocus` uma vez por montagem | ✅ |
+| Pedidos de foco (o `FocusNode` do controller) e `Autofocus` uma vez por montagem | ✅ |
 | Renderização no servidor: a superfície escrita pelo servidor, redesenhada onde ele não conseguiu medir | ✅ |
 | Comparar dois textos: linhas e palavras (`CodeDiffer`) | ✅ desde 0.2.0-preview.59 |
 | A vista de diff: lado a lado e em linha, dobras, passos, edição, patches (`CodeDiff`) | ✅ desde 0.2.0-preview.59 |

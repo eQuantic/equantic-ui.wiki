@@ -16,11 +16,9 @@ verdadeira enquanto dez mil linhas custam o que uma tela cheia custa. Write-once
 Photon e no web.
 
 ```csharp
-new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
-{
-    Width = SizeValue.Fill,
-    Height = SizeValue.Fill,   // a lista é uma JANELA, dê uma a ela
-}
+ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i),
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)   // a lista é uma JANELA, dê uma a ela
 ```
 
 A janela converge em vez de bloquear: o primeiro frame constrói contra um palpite de viewport, o frame
@@ -411,7 +409,7 @@ TreeView(
   passa por cima dele.
 
 O vocabulário por baixo dela está disponível para um composto seu: um `Navigable` com
-`Role = NavigableRole.Tree`, cujas linhas têm `Pressable`s com `Role = PressableRole.TreeItem` e um
+`role: NavigableRole.Tree`, cujas linhas têm `Pressable`s com `Role = PressableRole.TreeItem` e um
 `TreePlace` (`Level`, `PositionInSet` e `SizeOfSet`, todos a partir de um, os nomes do próprio .NET), e
 `Navigable.OnTextSearch` para a busca por digitação. Uma tecla digitada num campo dentro de um `Navigable` é do
 campo, e um `FocusNode` que o componente segura, entregue a um `Focus` em volta do composto, devolve o teclado

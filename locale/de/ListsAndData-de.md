@@ -16,11 +16,9 @@ Scrollleiste) die wahre Inhaltshöhe sehen, während zehntausend Reihen kosten, 
 kostet. Write-once: Dasselbe C# läuft auf Photon und im Web.
 
 ```csharp
-new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
-{
-    Width = SizeValue.Fill,
-    Height = SizeValue.Fill,   // die Liste ist ein FENSTER, geben Sie ihr eines
-}
+ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i),
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)   // die Liste ist ein FENSTER, geben Sie ihr eines
 ```
 
 Das Fenster konvergiert statt zu blockieren: Der erste Frame baut gegen eine Viewport-Vermutung, der
@@ -421,7 +419,7 @@ TreeView(
   Tastatur überspringt ihn.
 
 Das Vokabular darunter steht für ein eigenes Komposit bereit: ein `Navigable` mit
-`Role = NavigableRole.Tree`, dessen Zeilen `Pressable`s mit `Role = PressableRole.TreeItem` und einem
+`role: NavigableRole.Tree`, dessen Zeilen `Pressable`s mit `Role = PressableRole.TreeItem` und einem
 `TreePlace` enthalten (`Level`, `PositionInSet` und `SizeOfSet`, alle ab eins, die Namen von .NET selbst),
 und `Navigable.OnTextSearch` für die Tippsuche. Eine Taste, die in ein Feld innerhalb eines `Navigable` getippt
 wird, gehört dem Feld, und ein `FocusNode`, den die Komponente hält und einem `Focus` um das Komposit übergibt, gibt

@@ -729,6 +729,25 @@ Una code surface entrega al lector las líneas alrededor del cursor, una ventana
 el cursor cambia de línea, así que allí un cambio solo se cuenta como edición cuando termina donde
 ahora está el cursor, como escribir, borrar y pegar.
 
+### Un lector sigue el cursor por un código largo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FieldReading" src="src/eQuantic.UI.Native.Components" -->
+
+Un editor de código de cualquier tamaño se lee en Android y en Windows como los editores de esos
+sistemas ([#2262](https://github.com/eQuantic/equantic-ui/issues/2262)):
+TalkBack y Narrator leen la línea, la palabra o el carácter que el cursor recorrió, esté donde
+esté, y una edición hecha lejos del cursor, como la de reemplazar todo, también se cuenta.
+
+- Los dos reciben el texto entero, y no las líneas alrededor del cursor, así que un fragmento que un
+  lector guarda mantiene su texto mientras el cursor se mueve. En Windows, lo que el campo dice mostrar
+  son las líneas alrededor del cursor.
+- Android acepta hasta 100.000 caracteres de un campo. De un texto más largo recibe la parte alrededor
+  del cursor, y el lector oye los mismos movimientos y ediciones.
+- Un lector que llega al editor en el Mac, en iOS y en la web oye las líneas alrededor del cursor, diez
+  a cada lado, y no el archivo entero.
+- Un modelo propio detrás de una `CodeSurface` responde su texto entero en `ReadWhole()`, junto a las
+  líneas de su `Reading`.
+
 ### Cada rol presionable, en las palabras de cada plataforma
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

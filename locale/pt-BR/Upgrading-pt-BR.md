@@ -17,6 +17,7 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **Um leitor acompanha o cursor por um código longo:** o TalkBack e o Narrator recebem o texto inteiro de um editor de código e leem a linha, a palavra ou o caractere que o cursor atravessou, onde quer que ele esteja ([Um leitor acompanha o cursor por um código longo](Photon-pt-BR#um-leitor-acompanha-o-cursor-por-um-código-longo)), e no Android um slider, um combobox e um campo que ninguém está editando voltam a dizer o seu valor ao lado do nome.
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -44,6 +45,22 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### Um modelo por trás de uma `CodeSurface` responde o seu texto inteiro
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TextReading ReadWhole()" src="src/eQuantic.UI.Primitives" -->
+
+Uma classe do próprio app que implementa `ICodeSurfaceModel` encontra o CS0535 até responder `ReadWhole()`: o seu texto
+inteiro e onde a seleção está nele. Uma cujo `Reading` já é o texto inteiro responde com ele:
+
+```csharp
+public TextReading ReadWhole() => Reading;
+```
+
+- O `SemanticNode` o leva como `Whole` quando o valor de um nó é só uma parte dele. Código que desmonta um nó por posição
+  encontra um a mais.
+- `FieldEdits.Edited` sai. `FieldReading.Between` diz o que o texto e o cursor de um campo fizeram entre dois frames,
+  sobre o texto inteiro.
 
 ---
 

@@ -17,6 +17,7 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **A reader follows the caret through long code:** TalkBack and Narrator are handed a code editor's whole text and read the line, the word or the character the caret moved over wherever it stands ([A reader follows the caret through long code](Photon#a-reader-follows-the-caret-through-long-code)), and on Android a slider, a combobox and a field nobody is editing say their value again beside their name.
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -44,6 +45,22 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### A model behind a `CodeSurface` answers its whole text
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TextReading ReadWhole()" src="src/eQuantic.UI.Primitives" -->
+
+A class of the app's own that implements `ICodeSurfaceModel` meets CS0535 until it answers `ReadWhole()`: its whole text
+and where the selection stands in it. One whose `Reading` is already the whole text answers that:
+
+```csharp
+public TextReading ReadWhole() => Reading;
+```
+
+- `SemanticNode` carries it as `Whole` when a node's value is only a part of it. Code that takes a node apart by position
+  meets one more.
+- `FieldEdits.Edited` goes. `FieldReading.Between` says what a field's text and caret did between two frames, over the
+  whole text.
 
 ---
 

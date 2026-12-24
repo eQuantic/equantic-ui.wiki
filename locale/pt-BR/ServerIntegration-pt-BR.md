@@ -1017,9 +1017,10 @@ pode faltar, e o record atravessa. Também atravessa um que o calcula, como uma 
 O que o servidor escreveria num objeto assim nunca chega ao navegador, então um `PrefetchAsync` ou um membro
 `[ServerOnly]` que preenche um faz o build falhar com [`EQ2117`](Diagnostics-pt-BR). Guarde o que foi carregado num campo
 próprio, como `_name` acima, e entregue-o ao objeto no `Build`. Perguntar algo a um deles é aceito, como em
-`_navigator?.Location`. O build segue o objeto pelos nomes que o código lhe dá, uma variável local, um padrão ou um laço,
-e para dentro dos métodos privados que só o código do servidor chama. Não segue o que um método da página devolve, nem um
-método que o código do navegador também chama, que preenche lá o do próprio navegador.
+`_navigator?.Location`. O build segue o objeto pelos nomes que o código lhe dá, uma variável local, um padrão, um laço ou
+o parâmetro de uma lambda, e para dentro dos métodos privados que só o código do servidor chama. Não segue o que um método
+da página devolve, uma variável local que recebe também outro objeto, nem um método que o código do navegador também chama,
+que preenche lá o do próprio navegador.
 
 #### Um serviço que um componente recebe por uma interface
 

@@ -1038,9 +1038,10 @@ responde `new Text(Name)`: el navegador la calcula de nuevo. Cualquier otro reco
 Lo que el servidor escribiría en un objeto así nunca llega al navegador, por lo que un `PrefetchAsync` o un miembro
 `[ServerOnly]` que rellena uno hace fallar el build con [`EQ2117`](Diagnostics-es). Guarda lo que se cargó en un campo
 propio, como `_name` arriba, y entrégaselo al objeto en `Build`. Preguntarle algo a uno se acepta, como en
-`_navigator?.Location`. El build sigue el objeto por los nombres que el código le da, una variable local, un patrón o un
-bucle, y dentro de los métodos privados que solo llama el código del servidor. No sigue lo que un método de la página
-devuelve, ni un método que el código del navegador también llama, que rellena allí el del propio navegador.
+`_navigator?.Location`. El build sigue el objeto por los nombres que el código le da, una variable local, un patrón, un
+bucle o el parámetro de una lambda, y dentro de los métodos privados que solo llama el código del servidor. No sigue lo que
+un método de la página devuelve, una variable local que recibe también otro objeto, ni un método que el código del navegador
+también llama, que rellena allí el del propio navegador.
 
 #### Un servicio que un componente recibe por una interfaz
 

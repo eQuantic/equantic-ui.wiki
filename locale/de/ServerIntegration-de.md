@@ -1061,9 +1061,9 @@ Was der Server in ein solches Objekt schreiben würde, erreicht den Browser nie.
 `[ServerOnly]`-Mitglied, das eines füllt, lässt den Build deshalb mit [`EQ2117`](Diagnostics-de) fehlschlagen. Behalten
 Sie das Geladene in einem eigenen Feld, wie `_name` oben, und geben Sie es dem Objekt in `Build`. Eines etwas zu fragen
 ist erlaubt, wie `_navigator?.Location`. Der Build folgt dem Objekt über die Namen, die der Code ihm gibt, eine lokale
-Variable, ein Muster oder eine Schleife, und in die privaten Methoden, die nur der Code des Servers aufruft. Er folgt nicht
-dem, was eine Methode der Seite zurückgibt, und keiner Methode, die auch der Code des Browsers aufruft: Sie füllt dort das
-eigene Objekt des Browsers.
+Variable, ein Muster, eine Schleife oder der Parameter eines Lambdas, und in die privaten Methoden, die nur der Code des
+Servers aufruft. Er folgt nicht dem, was eine Methode der Seite zurückgibt, keiner lokalen Variablen, die auch ein anderes
+Objekt erhält, und keiner Methode, die auch der Code des Browsers aufruft: Sie füllt dort das eigene Objekt des Browsers.
 
 #### Ein Service, den eine Komponente über ein Interface erhält
 

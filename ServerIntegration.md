@@ -1000,9 +1000,9 @@ answers `new Text(Name)`: the browser computes it again. Every other record, str
 What the server would write into such an object never reaches the browser, so a `PrefetchAsync` or a `[ServerOnly]`
 member that fills one in fails the build with [`EQ2117`](Diagnostics). Keep what was loaded in a field of its own, as
 `_name` above, and hand it to the object in `Build`. Asking one something is accepted, as `_navigator?.Location` is. The
-build follows the object by the names the code gives it, a local, a pattern or a loop, and into the private methods that
-only server-only code calls. It does not follow what a method of the page hands back, nor a method the browser's code
-calls too, which fills the browser's own there.
+build follows the object by the names the code gives it, a local, a pattern, a loop or a lambda's parameter, and into the
+private methods that only server-only code calls. It does not follow what a method of the page hands back, a local that is
+given another object too, nor a method the browser's code calls too, which fills the browser's own there.
 
 #### A service a component takes through an interface
 

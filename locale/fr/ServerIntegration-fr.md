@@ -1045,9 +1045,10 @@ vous est une donnée, et traverse.
 Ce que le serveur écrirait dans un tel objet n'atteint jamais le navigateur, donc un `PrefetchAsync` ou un membre
 `[ServerOnly]` qui en remplit un fait échouer le build avec [`EQ2117`](Diagnostics-fr). Gardez ce qui a été chargé dans
 un champ à part, comme `_name` ci-dessus, et donnez-le à l'objet dans `Build`. Lui demander quelque chose est accepté,
-comme `_navigator?.Location`. Le build suit l'objet par les noms que le code lui donne, une variable locale, un motif ou
-une boucle, et dans les méthodes privées que seul le code du serveur appelle. Il ne suit pas ce qu'une méthode de la page
-renvoie, ni une méthode que le code du navigateur appelle aussi, qui y remplit celui du navigateur.
+comme `_navigator?.Location`. Le build suit l'objet par les noms que le code lui donne, une variable locale, un motif, une
+boucle ou le paramètre d'une lambda, et dans les méthodes privées que seul le code du serveur appelle. Il ne suit pas ce
+qu'une méthode de la page renvoie, ni une variable locale qui reçoit aussi un autre objet, ni une méthode que le code du
+navigateur appelle aussi, qui y remplit celui du navigateur.
 
 #### Un service qu'un composant reçoit par une interface
 

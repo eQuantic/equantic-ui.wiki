@@ -17,6 +17,8 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **A page never names what the browser does not have:** the build refuses a type of an SDK package the browser has
+  nothing of, at the line that names it, where the page was drawn by the server and stopped in the browser. (#2552)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -44,6 +46,20 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### A page that names a type the browser does not have is refused
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HasARuntimeTwin" src="src/eQuantic.UI.Compiler" -->
+
+`ApexChart`, `ChartJs` and `LottiePlayer` in a page's code fail the build with `EQ2004`, and so does every other type of
+an SDK package that only the server has. Such a page built before, and it stopped in the browser at its first render.
+Draw a chart with the [native charts](Charts), and read or build anything else of those packages in a `[ServerAction]`
+or a `[ServerOnly]` member. The two chart wrappers and the player come back to pages with
+[#2378](https://github.com/eQuantic/equantic-ui/issues/2378) and [#2379](https://github.com/eQuantic/equantic-ui/issues/2379).
+
+- A type of the vocabulary that only a host uses is refused too, with `EQ2010`: `AbsentMotionSensor`, `DeepLinkRelay`,
+  `OpenUrlPolicy`, `SystemSettings`, `SvgDocument`, `VectorPath`, `VectorSegment`, and a type test of a base the browser
+  has no class of (`node is FlexNode`). Test for the node itself, `node is Row or Column`.
 
 ---
 

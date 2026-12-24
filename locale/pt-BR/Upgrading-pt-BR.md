@@ -17,6 +17,8 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **Uma página nunca nomeia o que o browser não tem:** o build recusa um tipo de um pacote do SDK de que o browser não
+  tem nada, na linha que o nomeia, onde a página era desenhada pelo servidor e parava no browser. (#2552)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -44,6 +46,20 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### Uma página que nomeia um tipo que o browser não tem é recusada
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HasARuntimeTwin" src="src/eQuantic.UI.Compiler" -->
+
+`ApexChart`, `ChartJs` e `LottiePlayer` no código de uma página falham o build com `EQ2004`, e assim todo outro tipo de um
+pacote do SDK que só o servidor tem. Uma página dessas compilava antes, e parava no browser na primeira renderização.
+Desenhe um gráfico com os [gráficos nativos](Charts-pt-BR), e leia ou construa o resto desses pacotes num `[ServerAction]`
+ou num membro `[ServerOnly]`. Os dois wrappers de gráficos e o player voltam às páginas com
+[#2378](https://github.com/eQuantic/equantic-ui/issues/2378) e [#2379](https://github.com/eQuantic/equantic-ui/issues/2379).
+
+- Um tipo do vocabulário que só um host usa também é recusado, com `EQ2010`: `AbsentMotionSensor`, `DeepLinkRelay`,
+  `OpenUrlPolicy`, `SystemSettings`, `SvgDocument`, `VectorPath`, `VectorSegment`, e um teste de tipo de uma base de que o
+  browser não tem classe (`node is FlexNode`). Teste pelo próprio nó, `node is Row or Column`.
 
 ---
 

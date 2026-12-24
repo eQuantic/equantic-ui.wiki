@@ -17,6 +17,7 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **A button in a card needs no guard:** a press runs the innermost control under it and nothing around it, on the web as on Photon, so a card no longer opens when the button or the link in it is pressed ([A press belongs to the innermost control](Interaction#a-press-belongs-to-the-innermost-control)). (#2747)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -44,6 +45,32 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### A press belongs to the innermost control
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takesThePress" src="src/eQuantic.UI.Runtime/src/dom" -->
+
+In a browser a click used to run every control around the one a person pressed: a card heard the button and the link in
+it. It runs the innermost one alone now, as on Photon and in Flutter
+([A press belongs to the innermost control](Interaction#a-press-belongs-to-the-innermost-control)). There is no error to
+meet, so look for a `Pressable`, or a component with an `onPressed` of its own such as a card or a list row, that counted
+on hearing the press of something beside other content in it:
+
+```csharp
+// was: one pressable around the whole menu, which every link's click reached
+Pressable(Column(children: [Link("/orders", Text("Orders")), Link("/help", Text("Help"))]), CloseMenu);
+
+// now: around each link, which is followed after CloseMenu runs
+Column(children:
+[
+    Pressable(Link("/orders", Text("Orders")), CloseMenu),
+    Pressable(Link("/help", Text("Help")), CloseMenu),
+]);
+```
+
+- A button's own work and the card's, where both were wanted, are both in the button's `onPressed`.
+- What an app wrote so that the card would do nothing after a button in it, a flag or a delay, can go.
+- On Photon a link or a field in a pressable is followed or typed into, where the pressable used to take the press.
 
 ---
 

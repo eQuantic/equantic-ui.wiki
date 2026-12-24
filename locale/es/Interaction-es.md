@@ -26,6 +26,26 @@ navegador táctil no encuentra ninguna regla, y en Photon un movimiento etiqueta
 salta el hover por completo. Pressed siempre le gana a hover, y la entrada y salida del hover van en
 el mismo peldaño de 100 ms que la respuesta de pressed.
 
+### Una pulsación es del control más interno
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takesThePress" src="src/eQuantic.UI.Runtime/src/dom" -->
+
+Una pulsación es del control más interno que tiene debajo, en la web y en Photon. Un botón al final de una fila ejecuta su
+propia pulsación y la fila no la oye, un enlace en una tarjeta se sigue y la tarjeta no se pulsa, y un campo en cualquiera de
+las dos recibe el cursor. Una pulsación en cualquier otro punto de la fila es de la fila, y solo el control que se ejecuta
+muestra su aspecto pulsado.
+
+Un control que no recibe la pulsación la deja al pulsable o al enlace que lo rodea: uno deshabilitado, o uno que no tiene
+nada que ejecutar.
+
+Un pulsable cuyo contenido entero es un solo control es ese control, así que se ejecutan las dos pulsaciones, primero la
+del control. Alrededor de un único `Link`, el pulsable se ejecuta y después se sigue el enlace, con un clic, un toque, Enter o
+un lector de pantalla. Así se cierra un menú con el enlace que la persona sigue en él:
+
+```csharp
+Pressable(Link("/orders", Text("Orders")), onPressed: CloseMenu)
+```
+
 ### Los controles de selección compuestos son UNA parada de tabulación
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="PressableRole" src="src/eQuantic.UI.Primitives" -->
@@ -783,7 +803,7 @@ un arrastre lleva hacia un lado.
 
 El toque en un `Link`, y en un tramo de texto que enlaza, compite en la arena como la pulsación de un botón. Un toque
 en un enlace dentro de un detector lo sigue igual, y un gesto que gana no sigue nada, se levante donde se levante el
-puntero. Un control dentro del enlace conserva su propio toque, y uno deshabilitado no lo deja llegar al enlace.
+puntero. Un control dentro del enlace conserva su propio toque, y uno deshabilitado lo deja al enlace.
 
 ## Foco: un componente sostiene el teclado
 

@@ -24,6 +24,25 @@ browser não acha regra nenhuma, e no Photon um movimento marcado como toque pul
 pressionado sempre vence o hover, e a entrada/saída de hover pega o mesmo degrau de 100 ms do feedback
 de pressionado.
 
+### Uma pressão é do controle mais interno
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takesThePress" src="src/eQuantic.UI.Runtime/src/dom" -->
+
+Uma pressão é do controle mais interno sob ela, na web e no Photon. Um botão no fim de uma linha roda a sua própria pressão
+e a linha não a ouve, um link num cartão é seguido e o cartão não é pressionado, e um campo em qualquer dos dois recebe o
+cursor. Uma pressão em qualquer outro ponto da linha é da linha, e só o controle que roda mostra o aspecto de pressionado.
+
+Um controle que não recebe a pressão a deixa para o pressionável ou o link em volta dele: um desabilitado, ou um que não
+tem nada para rodar.
+
+Um pressionável cujo conteúdo inteiro é um só controle é esse controle, então as duas pressões rodam, a do controle
+primeiro. Em volta de um único `Link`, o pressionável roda e em seguida o link é seguido, por um clique, um toque, Enter ou um
+leitor de tela. É assim que um menu fecha com o link que a pessoa segue nele:
+
+```csharp
+Pressable(Link("/orders", Text("Orders")), onPressed: CloseMenu)
+```
+
 ### Controles de seleção compostos são UMA parada de Tab
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="PressableRole" src="src/eQuantic.UI.Primitives" -->
@@ -767,7 +786,7 @@ leva para o lado.
 
 O toque num `Link`, e num trecho de texto que é um link, disputa a arena como a pressão de um botão. Um toque num link
 dentro de um detector continua a segui-lo, e um gesto que vence não segue nada, onde quer que o ponteiro solte. Um
-controle dentro do link fica com o seu próprio toque, e um desabilitado não deixa o toque chegar ao link.
+controle dentro do link fica com o seu próprio toque, e um desabilitado o deixa para o link.
 
 ## Foco: um componente segura o teclado
 

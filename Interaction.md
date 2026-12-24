@@ -23,6 +23,25 @@ behind `@media (hover: hover)`, so a touch browser's sticky tap-hover finds no r
 Photon a touch-labelled move skips hover entirely. Pressed always beats hover, and hover in/out
 rides the same 100 ms rung as pressed feedback.
 
+### A press belongs to the innermost control
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takesThePress" src="src/eQuantic.UI.Runtime/src/dom" -->
+
+A press is the innermost control's under it, on the web and on Photon alike. A button at the end of a row runs its own
+press and the row does not hear it, a link in a card is followed and the card is not pressed, and a field in either takes
+the caret. A press anywhere else in the row is the row's, and only the control that runs shows its pressed look.
+
+A control that takes no press leaves it to the pressable or the link around it: one that is disabled, or one with nothing
+to run.
+
+A pressable whose whole content is one control is that control, so both presses run, the control's first. Around one `Link`
+the pressable runs, and then the link is followed, by a click, a tap, Enter or a screen reader. That is how a menu closes
+with the link a person follows in it:
+
+```csharp
+Pressable(Link("/orders", Text("Orders")), onPressed: CloseMenu)
+```
+
 ### Composite selection controls are ONE Tab stop
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="PressableRole" src="src/eQuantic.UI.Primitives" -->
@@ -755,7 +774,7 @@ The dashboard's `/gestures` screen shows it: cards in a scrolling list that a ho
 
 The tap of a `Link`, and of a run of text that links, competes in the arena as a button's press does. A tap on a link
 inside a detector still follows it, and a gesture that wins follows nothing, wherever the pointer comes up. A control
-inside the link keeps its own tap, and a disabled one keeps the tap from the link.
+inside the link keeps its own tap, and a disabled one leaves it to the link.
 
 ## Focus: a component holds the keyboard
 

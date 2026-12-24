@@ -25,6 +25,26 @@ Touch-Browsers überhaupt keine Regel findet, und auf Photon überspringt eine a
 etikettierte Bewegung den Hover ganz. Gedrückt schlägt immer Hover, und Hover hinein und hinaus
 nehmen dieselbe 100-ms-Stufe wie die Druckrückmeldung.
 
+### Ein Drücken gehört dem innersten Steuerelement
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takesThePress" src="src/eQuantic.UI.Runtime/src/dom" -->
+
+Ein Drücken gehört dem innersten Steuerelement darunter, im Web wie auf Photon. Ein Button am Ende einer Zeile führt sein
+eigenes Drücken aus, und die Zeile hört es nicht. Einem Link in einer Karte wird gefolgt, und die Karte wird nicht gedrückt.
+Ein Feld in einer von beiden nimmt den Cursor. Ein Drücken überall sonst in der Zeile gehört der Zeile, und nur das
+Steuerelement, das ausgeführt wird, zeigt sein gedrücktes Aussehen.
+
+Ein Steuerelement, das kein Drücken annimmt, überlässt es dem Pressable oder dem Link darum herum: ein deaktiviertes oder
+eines, das nichts auszuführen hat.
+
+Ein Pressable, dessen ganzer Inhalt ein einziges Steuerelement ist, ist dieses Steuerelement, also werden beide ausgeführt,
+das innere zuerst. Um einen einzigen `Link` herum wird das Pressable ausgeführt und dann dem Link gefolgt, mit einem Klick,
+einem Tippen, Enter oder einem Screenreader. So schließt sich ein Menü mit dem Link, dem jemand darin folgt:
+
+```csharp
+Pressable(Link("/orders", Text("Orders")), onPressed: CloseMenu)
+```
+
 ### Zusammengesetzte Auswahl-Controls sind EIN Tab-Stopp
 
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="PressableRole" src="src/eQuantic.UI.Primitives" -->
@@ -805,8 +825,7 @@ und ein Ziehen zur Seite trägt.
 
 Das Antippen eines `Link` und eines Textlaufs, der verlinkt, konkurriert in der Arena wie das Drücken eines Buttons.
 Ein Antippen eines Links in einem Detektor folgt ihm weiterhin, und eine Geste, die gewinnt, folgt nichts, wo immer der
-Zeiger losgelassen wird. Ein Steuerelement im Link behält sein eigenes Antippen, und ein deaktiviertes lässt es nicht
-bis zum Link.
+Zeiger losgelassen wird. Ein Steuerelement im Link behält sein eigenes Antippen, und ein deaktiviertes überlässt es dem Link.
 
 ## Fokus: eine Komponente hält die Tastatur
 

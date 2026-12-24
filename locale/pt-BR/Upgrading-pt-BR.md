@@ -17,6 +17,7 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **Um botão num cartão não precisa de guarda:** uma pressão roda o controle mais interno sob ela e nada em volta dele, na web como no Photon, então um cartão não abre mais quando o botão ou o link dentro dele é pressionado ([Uma pressão é do controle mais interno](Interaction-pt-BR#uma-pressão-é-do-controle-mais-interno)). (#2747)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -44,6 +45,33 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### Uma pressão é do controle mais interno
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takesThePress" src="src/eQuantic.UI.Runtime/src/dom" -->
+
+Num navegador um clique rodava todos os controles em volta daquele que a pessoa pressionou: um cartão ouvia o botão e o
+link dentro dele. Agora ele roda só o mais interno, como no Photon e no Flutter
+([Uma pressão é do controle mais interno](Interaction-pt-BR#uma-pressão-é-do-controle-mais-interno)). Não há erro que avise,
+então procure um `Pressable`, ou um componente com um `onPressed` próprio como um cartão ou uma linha de lista, que contava
+com ouvir a pressão de algo ao lado de outro conteúdo dentro dele:
+
+```csharp
+// era: um pressionável em volta do menu inteiro, ao qual chegava o clique de cada link
+Pressable(Column(children: [Link("/orders", Text("Orders")), Link("/help", Text("Help"))]), CloseMenu);
+
+// agora: em volta de cada link, que é seguido depois que CloseMenu roda
+Column(children:
+[
+    Pressable(Link("/orders", Text("Orders")), CloseMenu),
+    Pressable(Link("/help", Text("Help")), CloseMenu),
+]);
+```
+
+- O trabalho do botão e o do cartão, onde os dois eram desejados, ficam ambos no `onPressed` do botão.
+- O que um app escreveu para o cartão não fazer nada depois de um botão dentro dele, um sinalizador ou uma espera, pode sair.
+- No Photon um link ou um campo dentro de um pressionável é seguido ou recebe o texto, onde o pressionável ficava com a
+  pressão.
 
 ---
 

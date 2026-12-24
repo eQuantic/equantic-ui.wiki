@@ -25,6 +25,26 @@ le tap-survol collant d'un navigateur tactile ne trouve aucune règle, et sur Ph
 étiqueté tactile saute entièrement le survol. Pressé bat toujours survolé, et l'entrée et la sortie
 du survol prennent le même cran de 100 ms que le retour de pression.
 
+### Un appui revient au contrôle le plus intérieur
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takesThePress" src="src/eQuantic.UI.Runtime/src/dom" -->
+
+Un appui revient au contrôle le plus intérieur sous lui, sur le web comme sur Photon. Un bouton au bout d'une ligne exécute
+son propre appui et la ligne ne l'entend pas, un lien dans une carte est suivi et la carte n'est pas pressée, et un champ
+dans l'une ou l'autre prend le curseur. Un appui partout ailleurs dans la ligne est celui de la ligne, et seul le contrôle
+qui s'exécute montre son aspect pressé.
+
+Un contrôle qui ne prend pas l'appui le laisse au pressable ou au lien qui l'entoure : un contrôle désactivé, ou un
+contrôle qui n'a rien à exécuter.
+
+Un pressable dont tout le contenu est un seul contrôle est ce contrôle, donc les deux appuis s'exécutent, celui du contrôle
+d'abord. Autour d'un seul `Link`, le pressable s'exécute, puis le lien est suivi, par un clic, un toucher, Entrée ou un lecteur
+d'écran. C'est ainsi qu'un menu se ferme avec le lien que la personne y suit :
+
+```csharp
+Pressable(Link("/orders", Text("Orders")), onPressed: CloseMenu)
+```
+
 ### Les contrôles de sélection composites sont UN seul arrêt de tabulation
 
 *Depuis **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="PressableRole" src="src/eQuantic.UI.Primitives" -->
@@ -797,8 +817,7 @@ glisser emporte sur le côté.
 
 Le toucher d'un `Link`, et d'un passage de texte qui est un lien, concourt dans l'arène comme l'appui d'un bouton. Un
 toucher sur un lien à l'intérieur d'un détecteur le suit toujours, et un geste qui gagne ne suit rien, où que le
-pointeur se relâche. Un contrôle à l'intérieur du lien garde son propre toucher, et un contrôle désactivé ne le laisse
-pas atteindre le lien.
+pointeur se relâche. Un contrôle à l'intérieur du lien garde son propre toucher, et un contrôle désactivé le laisse au lien.
 
 ## Focus : un composant tient le clavier
 

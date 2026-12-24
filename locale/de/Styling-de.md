@@ -187,6 +187,24 @@ beim Hinuntergehen, ein `Pressed`-Diff zeigt sich für eine gehaltene Taste also
 `Focus` folgt dem Fokus des Controls, nicht dem eigenen `:focus-visible` der Box, das eine Box nie
 hat.
 
+### Ein Control ohne Platz für seinen Ring
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="installFocusRing" src="src/eQuantic.UI.Runtime/src/dom" -->
+
+Der Fokusring steht außerhalb seines Controls, 4dp jenseits der Kanten. Eine Karte, die beschneidet, eine Liste oder das
+Fenster würden ihn dort abschneiden, darum hat ein Control, das von einer Seite zur anderen reicht, seinen Ring innen, über
+dem, was es enthält, mit der runderen aus seiner Ecke und der der Karte:
+
+```csharp
+Box(new BoxStyle { CornerRadius = new(16), Clip = true },
+    Pressable(Image("/photos/lisbon.jpg", 320, 200, label: "Lisbon"), onPressed: open))
+```
+
+Tab auf diesem Foto zeigt den ganzen Ring, auf beiden Zielen, und die App schreibt dafür nichts. An nur einer Seite
+abgeschnitten, oder an zweien, die sich in einer Ecke treffen, bleibt der Ring außen, an den Seiten, die die Karte lässt.
+Eine Liste schneidet in der Richtung, in der sie scrollt, nichts ab, darum behält eine Zeile ihren Ring, während die Liste
+sich bewegt. Ein `Simulated`-Fokus und ein Textstück, das verlinkt, behalten ihren ebenfalls außen.
+
 ### Eine Farbe, die der Text darin erbt
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ColorToken? Foreground" src="src/eQuantic.UI.Primitives" -->

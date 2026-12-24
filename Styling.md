@@ -166,6 +166,23 @@ Where the targets differ: Photon has no held key, a key activates its control on
 
 `Focus` follows its control's focus, not the box's own `:focus-visible`, which a box never has.
 
+### A control with no room for its ring
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="installFocusRing" src="src/eQuantic.UI.Runtime/src/dom" -->
+
+The focus ring stands outside its control, 4dp past the edges. A card that clips, a list or the window would cut it there,
+so a control that goes from one side of them to the other has its ring inside, over what it holds, with the rounder of its
+corner and the card's:
+
+```csharp
+Box(new BoxStyle { CornerRadius = new(16), Clip = true },
+    Pressable(Image("/photos/lisbon.jpg", 320, 200, label: "Lisbon"), onPressed: open))
+```
+
+Tab on that photo shows the whole ring, on both targets, and the app writes nothing for it. Cut on one side, or on two that
+meet in a corner, the ring stays outside, on the sides the card leaves. A list cuts nothing along the way it scrolls, so a
+row keeps the ring it has while the list moves. A `Simulated` focus and a run of text that links keep theirs outside too.
+
 ### A colour the text inside inherits
 
 *Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ColorToken? Foreground" src="src/eQuantic.UI.Primitives" -->

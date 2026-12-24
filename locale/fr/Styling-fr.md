@@ -185,6 +185,24 @@ descente, donc un diff `Pressed` ne s'affiche pour une touche maintenue que sur 
 `Focus` suit le focus de son contrôle, pas le `:focus-visible` propre à la boîte, qu'une boîte n'a
 jamais.
 
+### Un contrôle sans place pour son anneau
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="installFocusRing" src="src/eQuantic.UI.Runtime/src/dom" -->
+
+L'anneau de focus se tient hors de son contrôle, 4dp au-delà des bords. Une carte qui rogne, une liste ou la fenêtre le
+couperaient là, donc un contrôle qui va d'un côté à l'autre de celles-ci a son anneau à l'intérieur, par-dessus ce qu'il
+contient, avec le plus arrondi de son coin et de celui de la carte :
+
+```csharp
+Box(new BoxStyle { CornerRadius = new(16), Clip = true },
+    Pressable(Image("/photos/lisbon.jpg", 320, 200, label: "Lisbon"), onPressed: open))
+```
+
+Tab sur cette photo montre l'anneau entier, sur les deux cibles, et l'application n'écrit rien pour cela. Coupé d'un seul
+côté, ou de deux qui se rejoignent dans un coin, l'anneau reste dehors, sur les côtés que la carte laisse. Une liste ne coupe
+rien dans le sens où elle défile, donc une ligne garde l'anneau qu'elle a pendant que la liste bouge. Un focus `Simulated` et
+un passage de texte qui fait lien gardent aussi le leur dehors.
+
 ### Une couleur dont hérite le texte à l'intérieur
 
 *Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ColorToken? Foreground" src="src/eQuantic.UI.Primitives" -->

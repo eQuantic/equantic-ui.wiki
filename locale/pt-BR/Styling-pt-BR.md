@@ -177,6 +177,24 @@ diff de `Pressed` aparece com uma tecla segura só na web.
 O `Focus` segue o foco do controle dela, não o `:focus-visible` da própria caixa, que uma caixa nunca
 tem.
 
+### Um controle sem espaço para o anel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="installFocusRing" src="src/eQuantic.UI.Runtime/src/dom" -->
+
+O anel de foco fica fora do controle, 4dp além das bordas. Um cartão que recorta, uma lista ou a janela o cortariam ali,
+então um controle que vai de um lado ao outro deles tem o anel por dentro, por cima do que ele contém, com o mais
+arredondado entre o canto dele e o do cartão:
+
+```csharp
+Box(new BoxStyle { CornerRadius = new(16), Clip = true },
+    Pressable(Image("/photos/lisbon.jpg", 320, 200, label: "Lisbon"), onPressed: open))
+```
+
+Tab nessa foto mostra o anel inteiro, nos dois alvos, e o app não escreve nada para isso. Cortado de um lado só, ou de dois
+que se encontram num canto, o anel continua por fora, nos lados que o cartão deixa. Uma lista não corta nada no sentido em
+que rola, então uma linha mantém o anel que tem enquanto a lista se move. Um foco de `Simulated` e um trecho de texto que é
+link também mantêm o deles por fora.
+
 ### Uma cor que o texto de dentro herda
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ColorToken? Foreground" src="src/eQuantic.UI.Primitives" -->

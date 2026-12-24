@@ -350,11 +350,25 @@ new ScrollView(content)
 ```
 
 Ils sont le canal de sortie du canal d'entrée d'`Offset`, et ils sont ce qui rend toute longue liste
-possible : sans eux le décalage vit dans l'hôte et aucun composant ne peut demander. La première image
-n'a ni l'un ni l'autre et bâtit tout, ce qui est juste pour un extrait ; la seconde connaît les deux et
-réduit. Sur le web le viewport est mesuré une fois le rendu écrit, et de nouveau dès qu'il change de
-taille sans aucun rendu (la fenêtre redimensionnée, un séparateur tiré), donc un éditeur `Fill` dans un
-panneau qui a grandi bâtit les rangées que le panneau montre maintenant.
+possible : sans eux le décalage vit dans l'hôte et aucun composant ne peut demander. La première
+image n'a ni l'un ni l'autre, et la seconde connaît les deux. Sur le web le viewport est mesuré une
+fois le rendu écrit, et de nouveau dès qu'il change de taille sans aucun rendu (la fenêtre
+redimensionnée, un séparateur tiré), donc un éditeur `Fill` dans un panneau qui a grandi bâtit les
+rangées que le panneau montre maintenant.
+
+#### Ce que bâtit la première image
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="float ViewportOf(" src="src/eQuantic.UI.Components/CodeBlock.cs" -->
+
+Une première image est bâtie avant que la mise en page ait dit quelle hauteur a le viewport, et la page
+qu'un serveur écrit aussi. Un éditeur qui fait défiler son code prend le viewport pour aussi haut qu'il
+peut l'être : la hauteur ou le `MaxHeight` qu'il déclare, et jamais plus de 4 320 dp, la hauteur d'un
+écran 8K. Un fichier de 20 000 lignes s'ouvre avec autant de lignes bâties qu'un de 1 000, le HTML de sa
+page contient les lignes qu'un viewport peut montrer, et aucune d'elles n'est vide. L'image suivante
+connaît la hauteur et réduit.
+
+Un `CodeDiff` fait de même de chaque côté. Un éditeur aussi haut que son code le bâtit en entier, parce
+qu'il est en entier à l'écran.
 
 #### La hauteur de l'éditeur
 

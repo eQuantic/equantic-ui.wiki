@@ -353,11 +353,25 @@ new ScrollView(content)
 ```
 
 Sie sind der Ausgangskanal zum Eingangskanal von `Offset`, und sie sind es, was jede lange Liste
-möglich macht: ohne sie lebt der Versatz im Host und keine Komponente kann fragen. Das erste Bild hat
-keines von beidem und baut alles, was für einen Ausschnitt richtig ist; das zweite kennt beide und
-engt ein. Im Web wird der Viewport gemessen, sobald das Rendern geschrieben ist, und erneut, wann
-immer er seine Größe ohne jedes Rendern ändert (das Fenster wurde skaliert, ein Teiler gezogen), also
-baut ein `Fill`-Editor in einem Bereich, der gewachsen ist, die Zeilen, die der Bereich jetzt zeigt.
+möglich macht: ohne sie lebt der Versatz im Host und keine Komponente kann fragen. Das erste Bild
+hat keines von beidem, und das zweite kennt beide. Im Web wird der Viewport gemessen, sobald das
+Rendern geschrieben ist, und erneut, wann immer er seine Größe ohne jedes Rendern ändert (das
+Fenster wurde skaliert, ein Teiler gezogen), also baut ein `Fill`-Editor in einem Bereich, der
+gewachsen ist, die Zeilen, die der Bereich jetzt zeigt.
+
+#### Was das erste Bild baut
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="float ViewportOf(" src="src/eQuantic.UI.Components/CodeBlock.cs" -->
+
+Ein erstes Bild wird gebaut, bevor das Layout gesagt hat, wie hoch der Viewport ist, und die Seite, die
+ein Server schreibt, ebenso. Ein Editor, der seinen Code scrollt, nimmt den Viewport so hoch an, wie er
+werden kann: die Höhe oder das `MaxHeight`, das er angibt, und nie über 4.320 dp, die Höhe eines
+8K-Bildschirms. Eine Datei mit 20.000 Zeilen öffnet sich mit so vielen gebauten Zeilen wie eine mit
+1.000, das HTML ihrer Seite enthält die Zeilen, die ein Viewport zeigen kann, und keine davon ist leer.
+Das nächste Bild kennt die Höhe und engt ein.
+
+Ein `CodeDiff` tut dasselbe auf jeder Seite. Ein Editor, der so hoch ist wie sein Code, baut ihn ganz,
+weil er ganz auf dem Bildschirm steht.
 
 #### Die Höhe des Editors
 

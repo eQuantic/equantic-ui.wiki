@@ -351,10 +351,24 @@ new ScrollView(content)
 
 Son el canal de salida al canal de entrada de `Offset`, y son lo que hace posible cualquier lista
 larga: sin ellos el desplazamiento vive en el host y ningún componente puede preguntar. El primer
-fotograma no tiene ninguno y construye todo, lo cual es correcto para un fragmento; el segundo sabe los
-dos y estrecha. En la web el viewport se mide una vez que el render se ha escrito, y otra vez cuando
-sea que cambie de tamaño sin render alguno (la ventana cambió de tamaño, se arrastró un divisor), así
-que un editor `Fill` en un panel que creció construye las filas que el panel muestra ahora.
+fotograma no tiene ninguno, y el segundo sabe los dos. En la web el viewport se mide una vez que el
+render se ha escrito, y otra vez cuando sea que cambie de tamaño sin render alguno (la ventana
+cambió de tamaño, se arrastró un divisor), así que un editor `Fill` en un panel que creció construye
+las filas que el panel muestra ahora.
+
+#### Lo que construye el primer fotograma
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="float ViewportOf(" src="src/eQuantic.UI.Components/CodeBlock.cs" -->
+
+Un primer fotograma se construye antes de que la maquetación haya dicho cuán alto es el viewport, y la
+página que escribe un servidor también. Un editor que desplaza su código toma el viewport por tan alto
+como puede llegar a ser: la altura o el `MaxHeight` que declara, y nunca más de 4.320 dp, la altura de
+una pantalla 8K. Un archivo de 20.000 líneas se abre con tantas líneas construidas como uno de 1.000, el
+HTML de su página contiene las líneas que un viewport puede mostrar, y ninguna de ellas queda en blanco.
+El fotograma siguiente sabe la altura y estrecha.
+
+Un `CodeDiff` hace lo mismo en cada lado. Un editor tan alto como su código lo construye entero, porque
+está entero en pantalla.
 
 #### La altura del editor
 

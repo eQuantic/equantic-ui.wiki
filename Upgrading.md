@@ -25,6 +25,9 @@ whether the upgrade was worth taking.
   opened a field nobody drew in a `CodeDiff`, in a cell being edited and in a sheet's name box, and the text typed next
   went to it. They go on to your app or the browser there now
   ([Where no field is drawn](CodeEditor#where-no-field-is-drawn)). (#2640)
+- **A long file opens on the lines in view:** a `CodeEditor` and a `CodeDiff` built every line of the file for their
+  first frame, and a server wrote every line into the page. They build the lines a view can show
+  ([What the first frame builds](CodeEditor#what-the-first-frame-builds)). (#2808)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

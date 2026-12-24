@@ -25,6 +25,9 @@ se valeu a pena atualizar.
   e Ctrl+Shift+O) abriam um campo que ninguém desenhava num `CodeDiff`, numa célula em edição e na caixa de nome de uma
   planilha, e o texto digitado em seguida ia para ele. Agora ali eles seguem para o seu app ou para o navegador
   ([Onde nenhum campo é desenhado](CodeEditor-pt-BR#onde-nenhum-campo-é-desenhado)). (#2640)
+- **Um arquivo longo abre nas linhas à vista:** um `CodeEditor` e um `CodeDiff` construíam todas as linhas do arquivo no
+  primeiro frame, e um servidor escrevia todas elas na página. Agora constroem as linhas que um viewport consegue mostrar
+  ([O que o primeiro frame constrói](CodeEditor-pt-BR#o-que-o-primeiro-frame-constrói)). (#2808)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

@@ -342,11 +342,25 @@ new ScrollView(content)
 ```
 
 Eles são o canal de saída para o canal de entrada do `Offset`, e são o que torna qualquer lista longa
-possível: sem eles o deslocamento vive no host e nenhum componente consegue perguntar. O primeiro frame
-não tem nenhum dos dois e constrói tudo, o que está certo para um trecho; o segundo sabe os dois e
-estreita. No web o viewport é medido assim que o render foi escrito, e de novo sempre que ele muda de
-tamanho sem render nenhum (a janela redimensionada, um divisor arrastado), então um editor `Fill` num
-painel que cresceu constrói as linhas que o painel agora mostra.
+possível: sem eles o deslocamento vive no host e nenhum componente consegue perguntar. O primeiro
+frame não tem nenhum dos dois, e o segundo sabe os dois. No web o viewport é medido assim que o render
+foi escrito, e de novo sempre que ele muda de tamanho sem render nenhum (a janela redimensionada, um
+divisor arrastado), então um editor `Fill` num painel que cresceu constrói as linhas que o painel
+agora mostra.
+
+#### O que o primeiro frame constrói
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="float ViewportOf(" src="src/eQuantic.UI.Components/CodeBlock.cs" -->
+
+O primeiro frame é construído antes de o layout dizer quão alto é o viewport, e a página que um servidor
+escreve também. Um editor que rola o código dele toma o viewport por tão alto quanto ele pode vir a ser:
+a altura ou o `MaxHeight` que ele declara, e nunca mais de 4.320 dp, a altura de uma tela 8K. Um arquivo
+de 20.000 linhas abre com tantas linhas construídas quanto um de 1.000, o HTML da página dele traz as
+linhas que um viewport consegue mostrar, e nenhuma delas fica em branco. O frame seguinte sabe a altura e
+estreita.
+
+Um `CodeDiff` faz o mesmo de cada lado. Um editor tão alto quanto o código dele constrói tudo, porque
+tudo está na tela.
 
 #### A altura do editor
 

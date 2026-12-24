@@ -335,11 +335,23 @@ new ScrollView(content)
 ```
 
 They are the out channel to `Offset`'s in channel, and they are what makes any long list possible:
-without them the offset lives in the host and no component can ask. The first frame has neither and
-builds everything, which is right for a snippet; the second knows both and narrows. On the web the
-viewport is measured once the render has been written, and again whenever it changes size with no
-render at all (the window resized, a splitter dragged), so a `Fill` editor in a pane that grew builds
-the rows the pane now shows.
+without them the offset lives in the host and no component can ask. The first frame has neither, and
+the second knows both. On the web the viewport is measured once the render has been written, and
+again whenever it changes size with no render at all (the window resized, a splitter dragged), so a
+`Fill` editor in a pane that grew builds the rows the pane now shows.
+
+#### What the first frame builds
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="float ViewportOf(" src="src/eQuantic.UI.Components/CodeBlock.cs" -->
+
+A first frame is built before layout has said how tall the view is, and so is the page a server writes.
+An editor that scrolls its code takes the view for as tall as it can turn out to be: the height or the
+`MaxHeight` it states, and never over 4,320 dp, the height of an 8K screen. A file of 20,000 lines opens
+with as many lines built as one of 1,000, its page's HTML holds the lines a view can show, and none of
+them is blank. The next frame knows the height and narrows.
+
+A `CodeDiff` does the same on each side. An editor as tall as its code builds all of it, because all of
+it is on screen.
 
 #### How tall the editor is
 

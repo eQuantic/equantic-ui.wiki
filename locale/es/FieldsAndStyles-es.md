@@ -100,6 +100,26 @@ antes y después del texto, en el color atenuado, como el `InputDecoration.prefi
 lo siguen entre paréntesis: un campo nombrado `Peso` por su `semanticLabel`, con el sufijo `g`, se anuncia como
 `Peso (g)`.
 
+### Un campo de varias líneas
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public int Lines { get; private set; }" src="src/eQuantic.UI.Components" -->
+
+`TextInput` y `FormInput` reciben `lines`, para un mensaje, una nota o una descripción:
+
+```csharp
+TextInput(message, v => SetState(() => message = v), "Mensaje", helper: "Enter empieza una línea nueva", lines: 4)
+new FormInput(form, "notes", "Notas", lines: 3)
+```
+
+El campo tiene esa altura en líneas, contenga lo que contenga, y lo que pasa de ellas se desplaza. Su primera línea está donde
+un campo de una línea tiene su texto, y `leading`, `prefix`, `suffix` y `trailing` están junto a ella.
+
+En el navegador, Enter escribe una línea. En un campo de una línea, Enter no escribe nada: un `TextEntry` o un `SearchField` lo
+oye como `onSubmit`. En Photon la caja se dibuja con su altura, y un texto de varias líneas aún se muestra en una sola, sin que
+Enter escriba otra ([#2925](https://github.com/eQuantic/equantic-ui/issues/2925)).
+
+`obscure` admite una línea: varias que ocultan lo que se escribe lanzan una excepción donde se crea el campo.
+
 ### Dinero: `MoneyInput` y `Currency`
 
 *Desde **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="class MoneyInput" src="src/eQuantic.UI.Components" -->

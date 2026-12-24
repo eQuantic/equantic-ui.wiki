@@ -101,6 +101,26 @@ et après le texte, dans la couleur atténuée, comme le `InputDecoration.prefix
 ils le suivent entre parenthèses : un champ nommé `Poids` par son `semanticLabel`, avec le suffixe `g`, est annoncé
 `Poids (g)`.
 
+### Un champ de plusieurs lignes
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public int Lines { get; private set; }" src="src/eQuantic.UI.Components" -->
+
+`TextInput` et `FormInput` reçoivent `lines`, pour un message, une note ou une description :
+
+```csharp
+TextInput(message, v => SetState(() => message = v), "Message", helper: "Entrée commence une nouvelle ligne", lines: 4)
+new FormInput(form, "notes", "Notes", lines: 3)
+```
+
+Le champ a cette hauteur en lignes, quoi qu'il contienne, et ce qui les dépasse défile. Sa première ligne se trouve là où un
+champ d'une ligne a son texte, et `leading`, `prefix`, `suffix` et `trailing` se tiennent à côté d'elle.
+
+Dans le navigateur, Entrée écrit une ligne. Dans un champ d'une ligne, Entrée n'écrit rien : un `TextEntry` ou un `SearchField`
+l'entend comme `onSubmit`. Sur Photon, la boîte est dessinée à sa hauteur, et un texte de plusieurs lignes s'affiche encore sur
+une seule, sans qu'Entrée en écrive une autre ([#2925](https://github.com/eQuantic/equantic-ui/issues/2925)).
+
+`obscure` accepte une ligne : plusieurs lignes qui cachent la saisie lèvent une exception là où le champ est créé.
+
 ### L'argent : `MoneyInput` et `Currency`
 
 *Depuis **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="class MoneyInput" src="src/eQuantic.UI.Components" -->

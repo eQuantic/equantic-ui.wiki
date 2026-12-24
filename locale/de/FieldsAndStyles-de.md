@@ -102,6 +102,26 @@ dem Text gezeichnet, in der gedämpften Farbe, wie Flutters `InputDecoration.pre
 folgen sie ihm in Klammern: Ein Feld, das sein `semanticLabel` `Gewicht` nennt, mit dem Suffix `g`, wird als
 `Gewicht (g)` angesagt.
 
+### Ein Feld mit mehreren Zeilen
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public int Lines { get; private set; }" src="src/eQuantic.UI.Components" -->
+
+`TextInput` und `FormInput` nehmen `lines`, für eine Nachricht, eine Notiz oder eine Beschreibung:
+
+```csharp
+TextInput(message, v => SetState(() => message = v), "Nachricht", helper: "Enter beginnt eine neue Zeile", lines: 4)
+new FormInput(form, "notes", "Notizen", lines: 3)
+```
+
+Das Feld ist so viele Zeilen hoch, was immer es enthält, und was darüber hinausgeht, wird gescrollt. Seine erste Zeile steht dort,
+wo ein Feld mit einer Zeile seinen Text hat, und `leading`, `prefix`, `suffix` und `trailing` stehen neben ihr.
+
+Im Browser schreibt Enter eine Zeile. In einem Feld mit einer Zeile schreibt Enter nichts: Ein `TextEntry` oder ein `SearchField`
+hört es als `onSubmit`. Auf Photon wird der Kasten in seiner Höhe gezeichnet, und ein Text mit mehreren Zeilen erscheint noch in
+einer einzigen, ohne dass Enter eine weitere schreibt ([#2925](https://github.com/eQuantic/equantic-ui/issues/2925)).
+
+`obscure` erlaubt eine Zeile: Mehrere, die die Eingabe verbergen, werfen dort eine Ausnahme, wo das Feld erzeugt wird.
+
 ### Geld: `MoneyInput` und `Currency`
 
 *Seit **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="class MoneyInput" src="src/eQuantic.UI.Components" -->

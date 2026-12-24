@@ -97,6 +97,26 @@ Beside a title they are read where they stand, after the title and before the en
 they follow it in parentheses: a field named `Weight` by its `semanticLabel`, with the suffix `g`, is announced as
 `Weight (g)`.
 
+### A field of several lines
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public int Lines { get; private set; }" src="src/eQuantic.UI.Components" -->
+
+`TextInput` and `FormInput` take `lines`, for a message, a note or a description:
+
+```csharp
+TextInput(message, v => SetState(() => message = v), "Message", helper: "Enter starts a new line", lines: 4)
+new FormInput(form, "notes", "Notes", lines: 3)
+```
+
+The field is that many lines tall whatever it holds, and what goes past them scrolls. Its first line stands where a field of
+one line has its text, and `leading`, `prefix`, `suffix` and `trailing` stand beside that line.
+
+In a browser Enter writes a line in it. In a field of one line Enter writes nothing: a `TextEntry` or a `SearchField` hears it
+as `onSubmit`. On Photon the box is drawn at its height, and a text of several lines is still shown on one, with Enter
+writing none ([#2925](https://github.com/eQuantic/equantic-ui/issues/2925)).
+
+`obscure` takes one line: several that hide what is typed throw where the field is made.
+
 ### Money: `MoneyInput` and `Currency`
 
 *Since **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="class MoneyInput" src="src/eQuantic.UI.Components" -->

@@ -214,10 +214,10 @@ Pressable(Box(new BoxStyle
   `InvalidOperationException` que nombra el miembro. Un aspecto `Collapsed` y el `ScrolledStyle` de una cabecera fija no
   admiten tamaño.
 - **Los dos se deslizan con la transición de la caja**, cuando nombra `StyleChannels.Size`, que `All` incluye. Una caja
-  cuya transición no lo nombra cambia de golpe, igual que toda caja para quien pidió menos movimiento. Una esquina se
-  desliza tal como se dibuja, limitada primero a la mitad del lado menor de la caja, en una caja que declara su ancho o su
-  alto. Una caja que no declara ninguno desliza los radios tal como se escribieron, así que un cambio desde una esquina
-  completamente redonda se ve cerca del final.
+  cuya transición no lo nombra cambia de golpe, igual que toda caja para quien pidió menos movimiento. Donde un estado
+  nombra esquinas y la caja declara su ancho o su alto, una esquina se desliza tal como se dibuja, limitada primero a la
+  mitad del lado menor de la caja. Cualquier otra caja desliza los radios tal como se escribieron, así que un cambio
+  desde una esquina completamente redonda se ve cerca del final.
 - **El aspecto de una parte también los declara.** `PartDiff` tiene `CornerRadius`, `Shape` (un paso de la escala de
   formas del tema, y las esquinas prevalecen sobre él), `Width` y `Height`, y `PartStyle` tiene `Width` y `Height`, el
   tamaño que un estado sustituye. Un aspecto más cercano que nombra un `Shape` y ninguna esquina descarta las esquinas de

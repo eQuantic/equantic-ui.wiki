@@ -209,9 +209,9 @@ Pressable(Box(new BoxStyle
   numbers, whichever side the state changes. Any other box fails where it is drawn with an `InvalidOperationException`
   that names the member. A `Collapsed` look and a pinned header's `ScrolledStyle` take no size.
 - **Both glide with the box's transition**, when it names `StyleChannels.Size`, which `All` includes. A box whose
-  transition does not name it changes at once, and so does every box for a person who asked for less motion. A corner
-  glides as it is drawn, held first to half the box's shorter side, on a box that states its width or its height. A box
-  that states neither glides the radii as written, so a change from a full corner shows near the end.
+  transition does not name it changes at once, and so does every box for a person who asked for less motion. Where a
+  state names corners and the box states its width or its height, a corner glides as it is drawn, held first to half the
+  box's shorter side. Any other box glides the radii as written, so a change from a full corner shows near the end.
 - **A part's look states them too.** `PartDiff` has `CornerRadius`, `Shape` (a step of the theme's shape scale, the
   corners winning over it), `Width` and `Height`, and `PartStyle` has `Width` and `Height`, the size a state replaces.
   A nearer look that names a `Shape` and no corners drops the corners beneath it. `MaterialTheme`'s buttons take the

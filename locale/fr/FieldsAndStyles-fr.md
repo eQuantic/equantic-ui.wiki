@@ -215,10 +215,10 @@ Pressable(Box(new BoxStyle
   dessinée, avec une `InvalidOperationException` qui nomme le membre. Une apparence `Collapsed` et le `ScrolledStyle` d'un
   en-tête épinglé n'acceptent pas de taille.
 - **Les deux glissent avec la transition de la boîte**, quand elle nomme `StyleChannels.Size`, que `All` comprend. Une
-  boîte dont la transition ne le nomme pas change d'un coup, comme toute boîte pour qui a demandé moins de mouvement. Un
-  coin glisse tel qu'il est dessiné, d'abord limité à la moitié du plus petit côté de la boîte, sur une boîte qui déclare
-  sa largeur ou sa hauteur. Une boîte qui ne déclare ni l'une ni l'autre fait glisser les rayons tels qu'écrits : un
-  changement depuis un coin entièrement arrondi n'apparaît que vers la fin.
+  boîte dont la transition ne le nomme pas change d'un coup, comme toute boîte pour qui a demandé moins de mouvement. Quand un état
+  nomme des coins et que la boîte déclare sa largeur ou sa hauteur, un coin glisse tel qu'il est dessiné, d'abord limité à
+  la moitié du plus petit côté de la boîte. Toute autre boîte fait glisser les rayons tels qu'écrits : un changement
+  depuis un coin entièrement arrondi n'apparaît que vers la fin.
 - **L'apparence d'une partie les déclare aussi.** `PartDiff` a `CornerRadius`, `Shape` (un palier de l'échelle de formes
   du thème, les coins l'emportant sur lui), `Width` et `Height`, et `PartStyle` a `Width` et `Height`, la taille qu'un
   état remplace. Une apparence plus proche qui nomme un `Shape` sans coins écarte les coins situés dessous. Les boutons de

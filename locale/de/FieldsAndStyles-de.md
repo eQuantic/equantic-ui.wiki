@@ -218,8 +218,8 @@ Pressable(Box(new BoxStyle
   angehefteten Headers nehmen keine Größe an.
 - **Beides gleitet mit der Transition der Box**, wenn sie `StyleChannels.Size` nennt, das in `All` enthalten ist. Eine
   Box, deren Transition es nicht nennt, ändert sich sofort, ebenso jede Box für jemanden, der weniger Bewegung wünscht.
-  Eine Ecke gleitet so, wie sie gezeichnet wird, zuerst auf die halbe kürzere Seite der Box begrenzt, auf einer Box, die
-  Breite oder Höhe angibt. Eine Box, die keines von beiden angibt, lässt die Radien so gleiten, wie sie geschrieben sind,
+  Wo ein Zustand Ecken nennt und die Box Breite oder Höhe angibt, gleitet eine Ecke so, wie sie gezeichnet wird, zuerst
+  auf die halbe kürzere Seite der Box begrenzt. Jede andere Box lässt die Radien so gleiten, wie sie geschrieben sind,
   sodass eine Änderung von einer voll gerundeten Ecke erst gegen Ende sichtbar wird.
 - **Auch das Aussehen eines Teils gibt sie an.** `PartDiff` hat `CornerRadius`, `Shape` (eine Stufe der Formskala des
   Themes, wobei die Ecken Vorrang haben), `Width` und `Height`, und `PartStyle` hat `Width` und `Height`, die Größe, die

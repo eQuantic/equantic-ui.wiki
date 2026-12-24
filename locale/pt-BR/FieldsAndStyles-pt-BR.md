@@ -213,9 +213,9 @@ Pressable(Box(new BoxStyle
   uma `InvalidOperationException` que nomeia o membro. Um visual `Collapsed` e o `ScrolledStyle` de um cabeçalho fixo não
   aceitam tamanho.
 - **Os dois deslizam com a transição da caixa**, quando ela nomeia `StyleChannels.Size`, que o `All` inclui. Uma caixa
-  cuja transição não o nomeia muda de uma vez, assim como toda caixa para quem pediu menos movimento. Um canto desliza
-  como é desenhado, limitado primeiro à metade do lado menor da caixa, numa caixa que declara largura ou altura. Uma
-  caixa que não declara nenhuma das duas desliza os raios como foram escritos, então a mudança a partir de um canto
+  cuja transição não o nomeia muda de uma vez, assim como toda caixa para quem pediu menos movimento. Onde um estado
+  nomeia cantos e a caixa declara largura ou altura, um canto desliza como é desenhado, limitado primeiro à metade do
+  lado menor da caixa. Qualquer outra caixa desliza os raios como foram escritos, então a mudança a partir de um canto
   totalmente redondo aparece perto do fim.
 - **O visual de uma parte também os declara.** `PartDiff` tem `CornerRadius`, `Shape` (um degrau da escala de formas do
   tema, com os cantos prevalecendo sobre ele), `Width` e `Height`, e `PartStyle` tem `Width` e `Height`, o tamanho que um

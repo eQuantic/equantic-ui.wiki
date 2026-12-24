@@ -556,9 +556,9 @@ construir.
   construído sem árvore, e suas buscas respondem null.
 - `new Theme(value, child)` entrega outro tema à sua subárvore: um componente abaixo dele lê esse tema em
   `context.Theme`, um componente ao lado lê o do app, e um tema novo constrói o que o leu. As fontes
-  do texto abaixo dele seguem o tema da subárvore em todos os alvos, como a seção a seguir diz. O
-  tamanho de um papel, a cor padrão de um texto e uma cor que um alvo escolhe sozinho para um nó (o
-  texto de um campo, um cursor, a sombra de uma elevação) ainda seguem o tema do app.
+  do texto abaixo dele, e as cores que um alvo escolhe sozinho para um nó (a cor padrão de um texto, o
+  texto de um campo, um cursor, um anel de foco), seguem o tema da subárvore em todos os alvos, como as
+  duas seções a seguir dizem. O tamanho de um papel e a sombra de uma elevação ainda seguem o tema do app.
 
 ### Uma seção com as suas próprias fontes
 
@@ -595,6 +595,30 @@ new Theme(new PricingTheme(context.Theme),
 - Uma ponte desenhada num tema próprio (`new VisualNodeComponent(node, brand)`) é uma seção assim na web, como no
   Photon: onde as fontes do tema dela diferem das da página, a raiz dela as carrega e o texto é composto e medido
   nelas. Uma ponte sem tema próprio é desenhada no tema da página.
+
+### Uma seção com as suas próprias cores
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="string ColorScope" src="src/eQuantic.UI.Web" -->
+
+Um componente dentro de uma seção lê as cores da seção em `context.Theme`. O que nenhum componente
+nomeia também é da seção, então uma seção escura de uma página clara não precisa de nada além do seu
+tema:
+
+- **A cor padrão.** Um texto, um ícone ou um desenho que não nomeia cor recebe o `TextPrimary` da seção.
+  Um `Foreground` declarado por uma caixa acima dele ainda vence, dentro da seção ou fora dela, então uma
+  seção dentro de um botão preenchido deixa o rótulo do botão como está. Um foreground declarado só para
+  um estado, um hover por exemplo, vence enquanto esse estado durar.
+- **O que se desenha em volta de um controle.** O anel de foco, o texto, o cursor, a seleção e o
+  placeholder de um campo, os cursores do editor de código e da planilha, o texto que uma seleção cobre e
+  as barras de rolagem de uma tabela. Na web, uma seção cujo tema declara `ScrollbarThumb` ou
+  `ScrollbarTrack` também colore as barras de rolagem do próprio navegador dentro dela.
+- **Mais contraste.** Cada cor segue os pares da própria seção: Standard e More na web, e Standard,
+  Medium e More no Photon, no modo claro e no escuro.
+- **O que sai do seu lugar.** Uma linha carregada sob o ponteiro e uma camada que está fechando mantêm as
+  cores da seção de onde vieram.
+
+O tema mais próximo vence, como acontece com as fontes. Onde as cores de uma seção são as que já estão em
+vigor, a página é a que era sem o `Theme`.
 
 ## Testar uma árvore sem servidor
 

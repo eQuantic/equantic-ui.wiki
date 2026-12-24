@@ -532,10 +532,10 @@ und baut nicht erneut, wenn er sich ändert. Eine `StatefulComponent` hört die 
   sonst. Eine E-Mail wird ohne Baum gebaut, und ihre Suchen antworten null.
 - `new Theme(value, child)` gibt seinem Teilbaum ein anderes Theme: eine Komponente darunter liest es aus
   `context.Theme`, eine Komponente daneben liest das der App, und ein neues Theme baut, was es gelesen
-  hat. Die Schriften des Texts darunter folgen auf jedem Ziel dem Theme des Teilbaums, wie der nächste
-  Abschnitt sagt. Die Größe einer Rolle, die Standardfarbe eines Texts und eine Farbe, die ein Ziel
-  selbst für einen Knoten wählt (der Text eines Felds, ein Cursor, der Schatten einer Erhebung), folgen
-  weiterhin dem Theme der App.
+  hat. Die Schriften des Texts darunter und die Farben, die ein Ziel selbst für einen Knoten wählt (die
+  Standardfarbe eines Texts, der Text eines Felds, ein Cursor, ein Fokusring), folgen auf jedem Ziel dem
+  Theme des Teilbaums, wie die beiden nächsten Abschnitte sagen. Die Größe einer Rolle und der Schatten
+  einer Erhebung folgen weiterhin dem Theme der App.
 
 ### Ein Abschnitt mit eigenen Schriften
 
@@ -574,6 +574,30 @@ new Theme(new PricingTheme(context.Theme),
   solcher Abschnitt, wie auf Photon: Wo die Schriften ihres Themes von denen der Seite abweichen, trägt ihre Wurzel
   sie, und ihr Text wird in ihnen gesetzt und gemessen. Eine Brücke ohne eigenes Theme wird im Theme der Seite
   gezeichnet.
+
+### Ein Abschnitt mit eigenen Farben
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="string ColorScope" src="src/eQuantic.UI.Web" -->
+
+Eine Komponente in einem Abschnitt liest dessen Farben aus `context.Theme`. Was keine Komponente nennt,
+gehört ebenfalls dem Abschnitt, ein dunkler Abschnitt einer hellen Seite braucht also nur sein Theme:
+
+- **Die Standardfarbe.** Ein Text, ein Icon oder eine Zeichnung, die keine Farbe nennt, nimmt das
+  `TextPrimary` des Abschnitts. Ein `Foreground`, das eine Box darüber angibt, gewinnt weiterhin, im
+  Abschnitt oder außerhalb davon, ein Abschnitt in einem gefüllten Button lässt dessen Beschriftung also,
+  wie sie ist. Ein Foreground, das nur für einen Zustand angegeben ist, etwa ein Hover, gewinnt, solange
+  dieser Zustand dauert.
+- **Was um ein Bedienelement gezeichnet wird.** Der Fokusring, Text, Cursor, Auswahl und Platzhalter eines
+  Felds, die Cursor des Code-Editors und der Tabellenkalkulation, der Text, den eine Auswahl bedeckt, und
+  die Bildlaufleisten einer Tabelle. Im Web färbt ein Abschnitt, dessen Theme `ScrollbarThumb` oder
+  `ScrollbarTrack` angibt, darin auch die Bildlaufleisten des Browsers selbst.
+- **Mehr Kontrast.** Jede Farbe folgt den Paaren des Abschnitts: Standard und More im Web, und Standard,
+  Medium und More auf Photon, im hellen und im dunklen Modus.
+- **Was seinen Platz verlässt.** Eine Zeile, die unter dem Zeiger getragen wird, und eine Ebene, die sich
+  schließt, behalten die Farben des Abschnitts, aus dem sie kommen.
+
+Das nächste Theme gewinnt, wie bei den Schriften. Wo die Farben eines Abschnitts die sind, die schon gelten,
+ist die Seite die, die sie ohne das `Theme` war.
 
 ## Einen Baum ohne Server testen
 

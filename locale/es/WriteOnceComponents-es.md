@@ -526,10 +526,10 @@ cuando cambia. Un `StatefulComponent` oye el cambio en `OnDependenciesChanged()`
   Un correo se construye sin árbol, y sus búsquedas responden null.
 - `new Theme(value, child)` entrega otro tema a su subárbol: un componente debajo de él lee ese tema en
   `context.Theme`, un componente a su lado lee el de la app, y un tema nuevo construye lo que lo leyó.
-  Las tipografías del texto debajo de él siguen el tema del subárbol en todos los destinos, como dice la
-  sección siguiente. El tamaño de un rol, el color por defecto de un texto y un color que un destino
-  elige por sí mismo para un nodo (el texto de un campo, un caret, la sombra de una elevación) siguen
-  el tema de la app.
+  Las tipografías del texto debajo de él, y los colores que un destino elige por sí mismo para un nodo (el
+  color por defecto de un texto, el texto de un campo, un caret, un anillo de foco), siguen el tema del
+  subárbol en todos los destinos, como dicen las dos secciones siguientes. El tamaño de un rol y la sombra
+  de una elevación siguen el tema de la app.
 
 ### Una sección con sus propias tipografías
 
@@ -567,6 +567,30 @@ new Theme(new PricingTheme(context.Theme),
 - Un puente dibujado en un tema propio (`new VisualNodeComponent(node, brand)`) es una sección así en la web, como en
   Photon: donde las fuentes de su tema difieren de las de la página, su raíz las lleva y su texto se compone y se
   mide en ellas. Un puente sin tema propio se dibuja en el tema de la página.
+
+### Una sección con sus propios colores
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="string ColorScope" src="src/eQuantic.UI.Web" -->
+
+Un componente dentro de una sección lee los colores de la sección en `context.Theme`. Lo que ningún
+componente nombra también es de la sección, así que una sección oscura de una página clara no necesita
+más que su tema:
+
+- **El color por defecto.** Un texto, un icono o un dibujo que no nombra color toma el `TextPrimary` de la
+  sección. Un `Foreground` declarado por una caja por encima sigue ganando, dentro de la sección o fuera de
+  ella, así que una sección dentro de un botón relleno deja la etiqueta del botón como está. Un foreground
+  declarado solo para un estado, un hover por ejemplo, gana mientras dura ese estado.
+- **Lo que se dibuja alrededor de un control.** El anillo de foco, el texto, el caret, la selección y el
+  placeholder de un campo, los carets del editor de código y de la hoja de cálculo, el texto que cubre una
+  selección y las barras de desplazamiento de una tabla. En la web, una sección cuyo tema declara
+  `ScrollbarThumb` o `ScrollbarTrack` colorea también las barras del propio navegador dentro de ella.
+- **Más contraste.** Cada color sigue los pares de la propia sección: Standard y More en la web, y
+  Standard, Medium y More en Photon, en el modo claro y en el oscuro.
+- **Lo que sale de su sitio.** Una fila llevada bajo el puntero y una capa que se está cerrando conservan
+  los colores de la sección de la que vienen.
+
+Gana el tema más cercano, como con las tipografías. Donde los colores de una sección son los que ya están
+en vigor, la página es la que era sin el `Theme`.
 
 ## Probar un árbol sin servidor
 

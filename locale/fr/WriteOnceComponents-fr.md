@@ -530,10 +530,10 @@ le changement dans `OnDependenciesChanged()`, avant de construire.
   Un e-mail est construit sans arbre, et ses recherches répondent null.
 - `new Theme(value, child)` donne un autre thème à son sous-arbre : un composant en dessous lit ce thème dans
   `context.Theme`, un composant à côté lit celui de l'app, et un nouveau thème construit ce qui l'a lu.
-  Les polices du texte en dessous suivent le thème du sous-arbre sur toutes les cibles, comme le dit la
-  section suivante. La taille d'un rôle, la couleur par défaut d'un texte et une couleur qu'une cible
-  choisit d'elle-même pour un nœud (le texte d'un champ, un curseur, l'ombre d'une élévation) suivent
-  toujours le thème de l'app.
+  Les polices du texte en dessous, et les couleurs qu'une cible choisit d'elle-même pour un nœud (la
+  couleur par défaut d'un texte, le texte d'un champ, un curseur, un anneau de focus), suivent le thème du
+  sous-arbre sur toutes les cibles, comme le disent les deux sections suivantes. La taille d'un rôle et
+  l'ombre d'une élévation suivent toujours le thème de l'app.
 
 ### Une section avec ses propres polices
 
@@ -571,6 +571,29 @@ new Theme(new PricingTheme(context.Theme),
 - Un pont dessiné dans un thème qui lui est propre (`new VisualNodeComponent(node, brand)`) est une telle section sur
   le web, comme sur Photon : là où les polices de son thème diffèrent de celles de la page, sa racine les porte et son
   texte est composé et mesuré dans ces polices. Un pont sans thème propre est dessiné dans le thème de la page.
+
+### Une section avec ses propres couleurs
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="string ColorScope" src="src/eQuantic.UI.Web" -->
+
+Un composant dans une section lit les couleurs de la section dans `context.Theme`. Ce qu'aucun composant ne
+nomme est aussi à la section, donc une section sombre d'une page claire n'a besoin que de son thème :
+
+- **La couleur par défaut.** Un texte, une icône ou un dessin qui ne nomme pas de couleur prend le
+  `TextPrimary` de la section. Un `Foreground` déclaré par une boîte au-dessus l'emporte toujours, dans la
+  section ou en dehors, donc une section dans un bouton plein laisse le libellé du bouton tel quel. Un
+  foreground déclaré pour un seul état, un survol par exemple, l'emporte tant que dure cet état.
+- **Ce qui se dessine autour d'un contrôle.** L'anneau de focus, le texte, le curseur, la sélection et le
+  placeholder d'un champ, les curseurs de l'éditeur de code et du tableur, le texte qu'une sélection couvre
+  et les barres de défilement d'un tableau. Sur le web, une section dont le thème déclare `ScrollbarThumb`
+  ou `ScrollbarTrack` colore aussi les barres de défilement du navigateur lui-même à l'intérieur.
+- **Plus de contraste.** Chaque couleur suit les paires de la section : Standard et More sur le web, et
+  Standard, Medium et More sur Photon, en mode clair et en mode sombre.
+- **Ce qui quitte sa place.** Une ligne portée sous le pointeur et une couche en train de se fermer gardent
+  les couleurs de la section d'où elles viennent.
+
+Le thème le plus proche l'emporte, comme pour les polices. Là où les couleurs d'une section sont celles déjà
+en vigueur, la page est celle qu'elle était sans le `Theme`.
 
 ## Tester un arbre sans serveur
 

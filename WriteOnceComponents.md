@@ -517,9 +517,9 @@ it changes. A `StatefulComponent` hears the change in `OnDependenciesChanged()`,
   An email builds with no tree, and its lookups answer null.
 - `new Theme(value, child)` hands its subtree another theme: a component below it reads that one from
   `context.Theme`, a component beside it reads the app's, and a new theme builds what read it. The
-  faces of the text below it follow the subtree's theme on every target, as the section below says. A
-  role's size, a text's default colour, and a colour a target picks for a node by itself (a field's
-  text, a caret, an elevation's shadow) still follow the app's theme.
+  faces of the text below it, and the colours a target picks for a node by itself (a text's default
+  colour, a field's text, a caret, a focus ring), follow the subtree's theme on every target, as the two
+  sections below say. A role's size and an elevation's shadow still follow the app's theme.
 
 ### A section with its own faces
 
@@ -556,6 +556,29 @@ new Theme(new PricingTheme(context.Theme),
 - A bridge drawn in a theme of its own (`new VisualNodeComponent(node, brand)`) is such a section on the web, as on
   Photon: where its theme's faces differ from the page's, its root carries them and its text is set and measured in
   them. A bridge with no theme of its own is drawn in the page's theme.
+
+### A section with its own colours
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="string ColorScope" src="src/eQuantic.UI.Web" -->
+
+A component inside a section reads the section's colours from `context.Theme`. What no component names
+is the section's too, so a dark section of a light page needs nothing but its theme:
+
+- **The default colour.** A text, an icon or a drawing that names no colour takes the section's
+  `TextPrimary`. A `Foreground` stated by a box above it still wins, inside the section or outside it, so
+  a section inside a filled button leaves the button's label as it is. A foreground stated for a state
+  alone, a hover for instance, wins while that state lasts.
+- **What is drawn around a control.** The focus ring, a field's text, caret, selection and placeholder,
+  the carets of the code editor and of the spreadsheet, the text a selection covers and a table's
+  scrollbars. On the web, a section whose theme states `ScrollbarThumb` or `ScrollbarTrack` colours the
+  browser's own scrollbars inside it as well.
+- **More contrast.** Each colour follows the section's own pairs: Standard and More on the web, and
+  Standard, Medium and More on Photon, in the light and the dark mode.
+- **What leaves its place.** A row carried under the pointer and a layer that is closing keep the
+  colours of the section they came from.
+
+The nearest theme wins, as it does for the faces. Where a section's colours are the ones already in
+effect, a page is the page it was without the `Theme`.
 
 ## Testing a tree without a server
 

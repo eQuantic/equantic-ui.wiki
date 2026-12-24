@@ -29,6 +29,7 @@ whether the upgrade was worth taking.
 - **A Photon frame costs what it paints:** each draw shades only the pixels its command can reach, where it shaded the whole surface, on Metal and on Vulkan alike. An app writes nothing for it. (#2608)
 - **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
+- **A section draws in its own colours:** inside `new Theme(value, child)` a text, an icon or a drawing that names no colour takes the section's `TextPrimary`, and the focus ring, a field, a caret, a selection and a table's scrollbars take the section's colours, where they took the app's ([A section with its own colours](WriteOnceComponents#a-section-with-its-own-colours)). A section whose theme states another `TextPrimary` looks different with no error, and a `Foreground` on a box still wins over it. (#2310, #2311)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

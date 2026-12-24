@@ -703,6 +703,19 @@ necesita.
 > ordinal, un valor insertado en medio de un enum convertiría Location en Motion en un manifiesto
 > publicado: el build en verde, y la aplicación pidiendo el permiso equivocado.
 
+### Una capacidad espera a su API
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+Una capacidad solo se declara cuando una API del SDK la usa. `Microphone`, `PhotoLibraryAdd`, `Contacts` y
+`Notifications` todavía no tienen ninguna, así que `builder.Capabilities.Use(DeviceCapability.Contacts, …)` hace
+fallar el build con [`EQ3008`](Diagnostics-es), que nombra la capacidad: App Review y Google Play rechazan una app que
+pide un permiso que no usa. Cada una vuelve con su API.
+
+Una app cuyo propio código de plataforma usa una de ellas declara el permiso de cada plataforma: la frase de Apple con
+`builder.Bundle.Key("NSMicrophoneUsageDescription", "…")`, y el de Android con el atributo de .NET
+for Android, `[assembly: Android.App.UsesPermission(Android.Manifest.Permission.RecordAudio)]`.
+
 ## Qué shell responde
 
 Un componente nunca pregunta en qué destino está. Quien elige destinos necesita saber igualmente qué

@@ -257,7 +257,7 @@ formulaires restent.
 
 ### Un membre `required` se définit avec `new`
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeavesARequiredMember" src="src/Shared" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AFactoryCanCall" src="src/Shared" -->
 
 ```csharp
 public sealed class Invoice : StatelessComponent
@@ -276,6 +276,9 @@ Un composant qui a un membre `required` ne reçoit pas de factory, ni dans une a
 prend les paramètres du constructeur, et ce membre revient à l'appelant, dans l'initialiseur. Faites du membre un paramètre
 du constructeur pour avoir la factory, ou faites en sorte que [le constructeur que la factory
 reflète](#quel-constructeur-est-reflété) le définisse et le dise avec `[SetsRequiredMembers]`.
+
+Un constructeur qui prend un `ref` ou un `out` laisse aussi son composant sans factory, et un tel composant se compose
+lui aussi avec `new`.
 
 ### Quel constructeur est reflété
 

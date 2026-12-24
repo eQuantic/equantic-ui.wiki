@@ -249,7 +249,7 @@ and the forms stay.
 
 ### A `required` member is set with `new`
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeavesARequiredMember" src="src/Shared" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AFactoryCanCall" src="src/Shared" -->
 
 ```csharp
 public sealed class Invoice : StatelessComponent
@@ -268,6 +268,9 @@ A component with a `required` member gets no factory, in a web app or a Photon o
 parameters, and this member is the caller's to set, in the initializer. Make the member a constructor parameter to have
 the factory, or have [the constructor the factory mirrors](#which-constructor-is-mirrored) set it and say so with
 `[SetsRequiredMembers]`.
+
+A constructor that takes a `ref` or an `out` leaves its component without a factory too, and such a component is also
+composed with `new`.
 
 ### Which constructor is mirrored
 

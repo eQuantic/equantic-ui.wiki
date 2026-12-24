@@ -259,7 +259,7 @@ wie [Formulare](Forms-de) beschreibt. Der Schalter unten lässt die Factorys weg
 
 ### Ein `required`-Member wird mit `new` gesetzt
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeavesARequiredMember" src="src/Shared" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AFactoryCanCall" src="src/Shared" -->
 
 ```csharp
 public sealed class Invoice : StatelessComponent
@@ -278,6 +278,9 @@ Eine Komponente mit einem `required`-Member bekommt keine Factory, weder in eine
 Factory nimmt die Parameter des Konstruktors, und dieses Member setzt der Aufrufer, im Initialisierer. Machen Sie das
 Member zu einem Konstruktorparameter, um die Factory zu haben, oder lassen Sie [den Konstruktor, den die Factory
 spiegelt](#welcher-konstruktor-gespiegelt-wird), es setzen und mit `[SetsRequiredMembers]` sagen, dass er es tut.
+
+Ein Konstruktor, der ein `ref` oder ein `out` entgegennimmt, lässt seine Komponente ebenfalls ohne Factory, und auch eine
+solche Komponente wird mit `new` zusammengesetzt.
 
 ### Welcher Konstruktor gespiegelt wird
 

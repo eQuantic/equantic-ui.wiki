@@ -65,6 +65,8 @@ Nada precisa mudar: `new SettingRow(…)` continua a compilar, e pode virar `Set
   ([Um membro `required` se define com `new`](DeclarativeSurface-pt-BR#um-membro-required-se-define-com-new)).
 - **Um construtor que termina numa coleção `params`** tem uma fábrica que pode ser chamada sem ela, como o construtor pode. O
   parâmetro dela agora é opcional, e uma chamada que passa a coleção lê-se como antes.
+- **Um componente marcado `[Obsolete]` ou `[Experimental]`** tem uma fábrica com a mesma marca, nos dois tipos de app. A marca
+  não era levada, então um app que trata avisos como erros parava no arquivo gerado.
 
 ---
 

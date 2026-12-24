@@ -248,7 +248,7 @@ descreve. A chave abaixo deixa as fábricas de fora, e os formulários ficam.
 
 ### Um membro `required` se define com `new`
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeavesARequiredMember" src="src/Shared" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AFactoryCanCall" src="src/Shared" -->
 
 ```csharp
 public sealed class Invoice : StatelessComponent
@@ -267,6 +267,9 @@ Um componente com um membro `required` não ganha fábrica, nem num app web nem 
 parâmetros do construtor, e esse membro é de quem chama definir, no inicializador. Faça do membro um parâmetro do
 construtor para ter a fábrica, ou faça [o construtor que a fábrica espelha](#qual-construtor-é-espelhado) defini-lo e dizer
 isso com `[SetsRequiredMembers]`.
+
+Um construtor que recebe um `ref` ou um `out` também deixa o componente sem fábrica, e um componente assim também é
+composto com `new`.
 
 ### Qual construtor é espelhado
 

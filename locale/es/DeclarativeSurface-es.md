@@ -255,7 +255,7 @@ app de Photon se lee igual en las dos. Una clase `[FormModel]` también recibe s
 
 ### Un miembro `required` se asigna con `new`
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeavesARequiredMember" src="src/Shared" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AFactoryCanCall" src="src/Shared" -->
 
 ```csharp
 public sealed class Invoice : StatelessComponent
@@ -274,6 +274,9 @@ Un componente con un miembro `required` no recibe factory, ni en una app web ni 
 parámetros del constructor, y ese miembro le toca a quien llama, en el inicializador. Convierte el miembro en un parámetro
 del constructor para tener la factory, o haz que [el constructor que la factory refleja](#qué-constructor-se-refleja) lo
 asigne y lo diga con `[SetsRequiredMembers]`.
+
+Un constructor que recibe un `ref` o un `out` también deja su componente sin factory, y un componente así también se
+compone con `new`.
 
 ### Qué constructor se refleja
 

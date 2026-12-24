@@ -64,6 +64,8 @@ Nothing has to change: `new SettingRow(…)` still compiles, and can become `Set
   ([A `required` member is set with `new`](DeclarativeSurface#a-required-member-is-set-with-new)).
 - **A constructor that ends in a `params` collection** has a factory that may be called without it, as the constructor may.
   Its parameter is now optional, and a call that passes the collection reads as before.
+- **A component marked `[Obsolete]` or `[Experimental]`** has a factory marked the same, in either kind of app. The mark was
+  not carried, so an app that treats warnings as errors stopped in the generated file.
 
 ---
 

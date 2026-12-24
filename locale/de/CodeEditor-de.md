@@ -1715,8 +1715,10 @@ Ein `CodeBlock` zeichnet beides, wenn Sie es verlangen:
 new CodeBlock(source, "csharp") { ShowIndentGuides = true, ColorBrackets = true };
 ```
 
-`new CodeIndentGuides(document, rules, first, last)` liest die Linien einer Folge von Zeilen: `LevelOf(line)` sagt, wie viele
-auf einer Zeile stehen, und `Around(line)`, welche die des Blocks ist, in dem sie steht.
+In einem eigenen Editor hat `editor.IndentGuides` die Linien des vorhandenen Textes und liest jede Zeile einmal, bis der
+Text sich ändert: `LevelOf(line)` sagt, wie viele auf einer Zeile stehen, und `Around(line, first, last)`, welche die des
+Blocks ist, in dem sie steht, über die Zeilen, die du zeichnest. `new CodeIndentGuides(document, rules)` liest die eines
+beliebigen Dokuments.
 `Highlighter.TokensFor(document, line, colorBrackets: true)` antwortet die Farben einer Zeile mit denen ihrer Klammern.
 
 ## Wo Sie in einer langen Datei sind

@@ -17,8 +17,8 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
-- **Uma área de rolagem abre onde lhe dizem em todo alvo:** `ScrollView.Offset` é onde ela começa, no Photon como na
-  web, e a que a pessoa ou um `Request` moveu fica onde está quando é montada de novo. (#2641)
+- **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
+  construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -47,20 +47,24 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
 
-### O `Offset` de uma área de rolagem no Photon é o seu começo, e o `Request` a move
+### O `Offset` de uma área de rolagem é o seu começo, e o `Request` a move
 
 `ScrollView.Offset` é onde uma área começa, lido quando ela é desenhada pela primeira vez, em todos os alvos. No Photon
-uma área que ninguém tinha rolado ainda também seguia um `Offset` com que era construída depois, então um app que movia a
-sua área assim a movia no desktop e no celular e não na web. Peça com um `Request` de uma versão nova, que move a área em
-todos os alvos:
+uma área que ninguém tinha rolado ainda também seguia um `Offset` com que era construída depois, e na web uma área
+desenhada em 0 seguia o primeiro, mesmo depois de a pessoa a ter rolado. Peça com um `Request` de uma versão nova, que
+move a área em todos os alvos:
 
 ```csharp
 new ScrollView(rows) { Request = new ScrollRequest(version) { Offset = 500 } }
 // antes: new ScrollView(rows) { Offset = 500 }, construída de novo sobre uma área que estava em 0
 ```
 
-Uma área aberta além do fim do que ela contém fica nesse fim, e continua lá quando chega mais conteúdo, como num
-navegador. Para um shell seu, `ScrollRegion.Fallback` e o `fallback` de `ScrollClock.ScrollBy` deixaram de existir: a
+Uma área aberta além do fim do que ela contém fica nesse fim, e continua lá quando chega mais conteúdo. Então uma página
+que carrega as suas linhas depois de desenhada e põe a pessoa de volta onde estava pede com um `Request` quando as linhas
+já chegaram. Duas áreas que se revezam no mesmo lugar são uma só para a árvore, e a segunda fica onde a primeira estava:
+dê a cada uma um `Key`, e cada uma começa no seu próprio `Offset`.
+
+Para um shell seu, `ScrollRegion.Fallback` e o `fallback` de `ScrollClock.ScrollBy` deixaram de existir: a
 posição da área guarda o seu offset desde o primeiro frame. (#2641)
 
 ---

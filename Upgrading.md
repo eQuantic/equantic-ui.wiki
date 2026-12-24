@@ -29,7 +29,7 @@ whether the upgrade was worth taking.
 - **A Photon frame costs what it paints:** each draw shades only the pixels its command can reach, where it shaded the whole surface, on Metal and on Vulkan alike. An app writes nothing for it. (#2608)
 - **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
-- **A scaled drawing keeps every row:** an `Icon`, a `Vector`, a `Drawing` and a field's text are rasterized on the device pixels they are drawn on, where a scale around them, or a box of a fractional size, repeated or lost a row and every edge stepped on the same line. An app writes nothing for it. (#2430)
+- **A scaled drawing keeps every row:** an `Icon`, a `Vector`, a `Drawing` and a field's text are rasterized on the device pixels they are drawn on, where a scale around them, or a box of a fractional size, repeated or lost a row and every edge stepped on the same line. On a Mac and an iPhone a field's words also rise by up to a point, to the line a `Text`'s stand on. An app writes nothing for it. (#2430)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

@@ -704,7 +704,7 @@ que la razón que lee un usuario se enuncia una vez, en la aplicación. Tiene qu
 
 ### El estado de la red no pregunta a nadie
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
 
 `INetworkStatus` necesita un permiso en Android, que lo concede al instalar la app y no lo muestra a nadie. Por eso su
 método no recibe ninguna razón:

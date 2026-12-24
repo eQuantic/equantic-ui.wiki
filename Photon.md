@@ -538,7 +538,7 @@ same guard answers.
 
 ### An iPhone app that has an Info.plist of its own
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
 
 No app has to have one. Where there is one, for a sign-in package that asks for its own scheme say, it counts beside
 what the app states in C#:

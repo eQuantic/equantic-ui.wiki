@@ -571,7 +571,7 @@ dans le build d'un iPhone ([`EQ3009`](Diagnostics-fr)), que la même garde réso
 
 ### Une app iPhone qui a son propre Info.plist
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
 
 Aucune app n'a besoin d'en avoir un. Là où il y en a un, pour un paquet de connexion qui demande son propre schéma par
 exemple, il compte à côté de ce que l'app déclare en C# :

@@ -20,6 +20,11 @@ whether the upgrade was worth taking.
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
+- **An iPhone app that has an Info.plist of its own keeps both sides of a list:** the schemes it answers to, the ones it
+  asks about and what the device must have are the file's and the ones the app states in C#, where the app's used to
+  replace the file's ([Photon](Photon#an-iphone-app-that-has-an-infoplist-of-its-own)). (#2658)
+- **`UseNetworkStatus()` works on Android:** the app has the permission, and starts
+  ([Capabilities](Capabilities#the-networks-state-asks-nobody)). (#2689)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -71,6 +76,18 @@ answers it. A build that treats warnings as errors fails on the line until then.
 The build now reads that guard for every fact on `builder.Bundle`, URL schemes included. A line under
 `if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
 need it. (#878)
+
+### A capability the build cannot read fails the build
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+
+A capability chosen at run time, `Use(byMap ? DeviceCapability.Location : DeviceCapability.Camera, …)`, or one whose
+reason is blank, now fails the build with [`EQ3003`](Diagnostics). The first wrote no permission and said nothing, and the
+second stopped the app as it started. Declare each capability the app may use, with a constant reason. One held in a
+constant of the app's own is read by its value now, so its permission is asked for. (#2708)
+
+An iPhone app whose `Info.plist` lists orientations turns the way its list says. The SDK's portrait used to replace the
+list: take out of it the ones the app is not drawn for. (#2658)
 
 ---
 

@@ -564,7 +564,7 @@ que declara por su nombre una de ellas, o una clave que solo un Mac lee, es un a
 
 ### Una app de iPhone que tiene un Info.plist propio
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
 
 Ninguna app necesita uno. Donde lo hay, por ejemplo para un paquete de inicio de sesión que pide su propio esquema, cuenta
 junto a lo que la app declara en C#:

@@ -549,7 +549,7 @@ que declara pelo nome uma delas, ou uma chave que só um Mac lê, é um aviso no
 
 ### Um app de iPhone que tem um Info.plist próprio
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
 
 Nenhum app precisa de um. Onde ele existe, para um pacote de login que pede o seu próprio esquema, por exemplo, ele conta
 ao lado do que o app declara em C#:

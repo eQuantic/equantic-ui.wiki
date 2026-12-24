@@ -674,7 +674,7 @@ que o usuário lê é declarada uma vez, no app. Ela precisa ser uma constante.
 
 ### O estado da rede não pergunta a ninguém
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
 
 O `INetworkStatus` precisa de uma permissão no Android, que a concede na instalação do app e não a mostra a ninguém. Por
 isso o método não recebe motivo:

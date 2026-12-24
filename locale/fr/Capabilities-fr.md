@@ -710,7 +710,7 @@ constante.
 
 ### L'état du réseau ne demande rien à personne
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
 
 `INetworkStatus` a besoin d'une autorisation sur Android, qui l'accorde à l'installation de l'app et ne la montre à
 personne. Sa méthode ne prend donc aucune raison :

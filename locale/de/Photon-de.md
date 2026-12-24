@@ -578,7 +578,7 @@ ist im Build eines iPhones eine Warnung ([`EQ3009`](Diagnostics-de)), die diesel
 
 ### Eine iPhone-App mit einer eigenen Info.plist
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
 
 Keine App braucht eine. Wo es eine gibt, etwa für ein Anmeldepaket, das sein eigenes Schema verlangt, zählt sie neben dem,
 was die App in C# deklariert:

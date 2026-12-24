@@ -721,7 +721,7 @@ den ein Nutzer liest, steht also einmal da, in der Anwendung. Er muss eine Konst
 
 ### Der Zustand des Netzes fragt niemanden
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
 
 `INetworkStatus` braucht auf Android eine Berechtigung, die bei der Installation der App erteilt und niemandem gezeigt
 wird. Deshalb nimmt die Methode keinen Grund:

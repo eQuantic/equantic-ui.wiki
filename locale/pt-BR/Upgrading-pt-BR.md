@@ -20,6 +20,11 @@ se valeu a pena atualizar.
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
   declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
+- **Um app de iPhone que tem um Info.plist próprio fica com os dois lados de uma lista:** os esquemas a que ele responde, os
+  que ele consulta e o que o aparelho precisa ter são os do arquivo e os que o app declara em C#, que antes tomavam o lugar
+  dos do arquivo ([Photon](Photon-pt-BR#um-app-de-iphone-que-tem-um-infoplist-próprio)). (#2658)
+- **`UseNetworkStatus()` funciona no Android:** o app tem a permissão, e inicia
+  ([Capacidades](Capabilities-pt-BR#o-estado-da-rede-não-pergunta-a-ninguém)). (#2689)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -72,6 +77,18 @@ falha na linha até então.
 O build passa a ler essa guarda para todo fato de `builder.Bundle`, inclusive os esquemas de URL. Uma linha sob
 `if (OperatingSystem.IsIOS())` também estava no Info.plist do Mac, e deixa de estar: tire-a do `if` quando os dois
 precisam dela. (#878)
+
+### Uma capacidade que o build não consegue ler falha o build
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+
+Uma capacidade escolhida em tempo de execução, `Use(byMap ? DeviceCapability.Location : DeviceCapability.Camera, …)`, ou
+uma cujo motivo está em branco, agora falha o build com [`EQ3003`](Diagnostics-pt-BR). A primeira não escrevia permissão
+nenhuma e não avisava, e a segunda parava o app ao iniciar. Declare cada capacidade que o app pode usar, com um motivo
+constante. Uma guardada numa constante do próprio app agora é lida pelo seu valor, e a sua permissão é pedida. (#2708)
+
+Um app de iPhone cujo `Info.plist` lista orientações gira como a lista dele diz. O retrato do SDK tomava o lugar da lista:
+tire dela as orientações para as quais o app não é desenhado. (#2658)
 
 ---
 

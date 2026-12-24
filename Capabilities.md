@@ -664,7 +664,7 @@ reason a user reads is stated once, in the app. It has to be a constant.
 
 ### The network's state asks nobody
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
 
 `INetworkStatus` needs a permission on Android, which grants it when the app is installed and shows it to nobody. So its
 method takes no reason:

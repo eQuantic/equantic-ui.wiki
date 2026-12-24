@@ -152,9 +152,9 @@ gagne. Observer la locale de l'OS *changer* à l'exécution est une barrière pa
 
 `BoxStyle.Blur` enregistre un `BeginLayer` qui porte le flou, dans la transformation où il est enregistré. Un moteur de
 rendu demande à la liste d'affichage un `BlurredLayer` : les commandes du calque déplacées dans une cible à elles, de la
-taille de ce qui est dessiné et de son halo, et seulement de ce qui atteint la surface. Il les y dessine, parcourt la
-pyramide dual-Kawase que `BackdropBlur` utilise et compose le résultat une fois, à l'alpha du calque et à travers sa
-découpe.
+taille de ce que le calque peint de la surface et d'une dispersion autour : la pyramide répète ce qui se trouve au bord de
+sa cible, donc rien ne doit s'y trouver. Il les dessine, parcourt la pyramide dual-Kawase que `BackdropBlur` utilise et
+compose le résultat une fois, à l'alpha du calque et à travers sa découpe.
 
 Le parcours est un `BlurKernel` : combien de fois la pyramide divise par deux, et à quelle distance du centre chaque passe
 lit sur chaque axe. La profondeur seule donne huit flous, chacun environ le double du précédent ; la portée donne donc les

@@ -150,9 +150,9 @@ Locale des Betriebssystems sich zur Laufzeit *ändert*, ist eine Grenze je Shell
 
 `BoxStyle.Blur` zeichnet ein `BeginLayer` auf, das die Unschärfe trägt, in der Transformation, unter der es aufgezeichnet
 wird. Ein Renderer verlangt von der Displayliste einen `BlurredLayer`: die Befehle der Ebene, verschoben in ein eigenes
-Ziel, so groß wie das Gezeichnete und sein Schein und nur wie das, was die Oberfläche erreicht. Er zeichnet sie dort,
-durchläuft die Dual-Kawase-Pyramide, die `BackdropBlur` nutzt, und setzt das Ergebnis einmal ein, mit dem Alpha der Ebene
-und durch ihren Beschnitt.
+Ziel, so groß wie das, was die Ebene von der Oberfläche bemalt, und eine Streuung darum herum: Die Pyramide wiederholt, was
+am Rand ihres Ziels liegt, also darf dort nichts liegen. Er zeichnet sie, durchläuft die Dual-Kawase-Pyramide, die
+`BackdropBlur` nutzt, und setzt das Ergebnis einmal ein, mit dem Alpha der Ebene und durch ihren Beschnitt.
 
 Der Durchlauf ist ein `BlurKernel`: wie oft die Pyramide halbiert und wie weit von seiner Mitte jeder Durchgang auf jeder
 Achse liest. Die Tiefe allein ergibt acht Unschärfen, jede etwa doppelt so groß wie die vorige, also ergibt die Reichweite

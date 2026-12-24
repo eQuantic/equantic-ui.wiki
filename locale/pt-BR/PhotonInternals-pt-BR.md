@@ -145,9 +145,10 @@ do SO *mudando* em tempo de execução é uma cerca por shell.
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
 
 `BoxStyle.Blur` grava um `BeginLayer` que leva o desfoque, na transformação em que é gravado. Um renderizador pede à
-lista de display um `BlurredLayer`: os comandos da camada movidos para um alvo só deles, do tamanho do que é desenhado e
-do seu brilho, e só do que chega à superfície. Ele os desenha ali, percorre a pirâmide dual-Kawase que o `BackdropBlur`
-usa e compõe o resultado uma vez, no alfa da camada e através do seu recorte.
+lista de display um `BlurredLayer`: os comandos da camada movidos para um alvo só deles, do tamanho do que a camada
+pinta da superfície e um espalhamento em volta: a pirâmide repete o que está na borda do seu alvo, então nada pode estar
+ali. Ele os desenha, percorre a pirâmide dual-Kawase que o `BackdropBlur` usa e compõe o resultado uma vez, no alfa da
+camada e através do seu recorte.
 
 O percurso é um `BlurKernel`: quantas vezes a pirâmide reduz à metade, e a que distância do centro cada passada lê em
 cada eixo. A profundidade sozinha dá oito desfoques, cada um cerca do dobro do anterior, então o alcance dá os desvios

@@ -145,9 +145,10 @@ at runtime is a per-shell fence.
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
 
 `BoxStyle.Blur` records a `BeginLayer` that carries the blur, in the transform it is recorded under. A renderer asks the
-display list for a `BlurredLayer`: the layer's commands moved into a target of their own, as large as what is drawn and
-its glow, of which only what reaches the surface. It draws them there, walks the dual-Kawase pyramid `BackdropBlur` uses,
-and composites the result once, at the layer's alpha and through its clip.
+display list for a `BlurredLayer`: the layer's commands moved into a target of their own, as large as what the layer
+paints of the surface and a spread around it: the pyramid repeats what lies on its target's edge, so nothing may lie there.
+It draws them, walks the dual-Kawase pyramid `BackdropBlur` uses, and composites the result once, at the layer's alpha and
+through its clip.
 
 The walk is a `BlurKernel`: how many times the pyramid halves, and how far each pass reads from its centre along each
 axis. A depth alone gives eight blurs, each about twice the last, so the reach gives the deviations between them, computed

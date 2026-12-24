@@ -150,8 +150,9 @@ ejecución es una cerca por shell.
 
 `BoxStyle.Blur` graba un `BeginLayer` que lleva el desenfoque, en la transformación en la que se graba. Un renderizador
 pide a la lista de display un `BlurredLayer`: los comandos de la capa movidos a un destino propio, del tamaño de lo
-dibujado y su resplandor, y solo de lo que llega a la superficie. Los dibuja allí, recorre la pirámide dual-Kawase que usa
-`BackdropBlur` y compone el resultado una vez, con el alfa de la capa y a través de su recorte.
+que la capa pinta de la superficie y una dispersión alrededor: la pirámide repite lo que hay en el borde de su destino, así
+que ahí no puede haber nada. Los dibuja, recorre la pirámide dual-Kawase que usa `BackdropBlur` y compone el resultado una
+vez, con el alfa de la capa y a través de su recorte.
 
 El recorrido es un `BlurKernel`: cuántas veces la pirámide reduce a la mitad, y a qué distancia del centro lee cada pasada
 en cada eje. La profundidad sola da ocho desenfoques, cada uno cerca del doble del anterior, así que el alcance da las

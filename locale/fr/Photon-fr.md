@@ -778,7 +778,7 @@ soit, et une modification faite loin du curseur, comme un remplacement partout, 
 - Les deux reçoivent le texte entier, et non les lignes autour du curseur, donc un passage qu'un lecteur
   garde conserve son texte pendant que le curseur bouge. Sur Windows, ce que le champ dit montrer est
   les lignes autour du curseur.
-- Android accepte jusqu'à 100 000 caractères d'un champ. D'un texte plus long il reçoit la partie autour
+- Android reçoit jusqu'à 32 000 caractères d'un champ. D'un texte plus long il reçoit la partie autour
   du curseur, et le lecteur entend les mêmes déplacements et modifications.
 - Un lecteur qui arrive dans l'éditeur sur le Mac, sur iOS et sur le web entend les lignes autour du
   curseur, dix de chaque côté, et non le fichier entier.

@@ -730,7 +730,7 @@ stands, and an edit made away from the caret, as a replacement everywhere makes 
 
 - Both are handed the whole text, and not the lines around the caret, so a span a reader holds keeps
   its text while the caret moves. On Windows what the field says it shows is the lines around the caret.
-- Android takes up to 100,000 characters of a field. A longer text is handed as the part of it around
+- Android is handed up to 32,000 characters of a field. A longer text goes as the part of it around
   the caret, and a reader hears the same moves and edits.
 - A reader that lands in the editor on the Mac, on iOS and on the web hears the lines around the caret,
   ten on each side, and not the whole file.

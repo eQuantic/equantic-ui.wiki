@@ -768,7 +768,7 @@ esté, y una edición hecha lejos del cursor, como la de reemplazar todo, tambi�
 - Los dos reciben el texto entero, y no las líneas alrededor del cursor, así que un fragmento que un
   lector guarda mantiene su texto mientras el cursor se mueve. En Windows, lo que el campo dice mostrar
   son las líneas alrededor del cursor.
-- Android acepta hasta 100.000 caracteres de un campo. De un texto más largo recibe la parte alrededor
+- Android recibe hasta 32.000 caracteres de un campo. De un texto más largo recibe la parte alrededor
   del cursor, y el lector oye los mismos movimientos y ediciones.
 - Un lector que llega al editor en el Mac, en iOS y en la web oye las líneas alrededor del cursor, diez
   a cada lado, y no el archivo entero.

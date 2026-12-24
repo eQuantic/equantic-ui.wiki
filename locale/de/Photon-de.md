@@ -790,7 +790,7 @@ Treffer, wird auch gemeldet.
 - Beide bekommen den ganzen Text und nicht die Zeilen um die Einfügemarke, sodass ein Abschnitt, den ein
   Screenreader festhält, seinen Text behält, während sich die Einfügemarke bewegt. Unter Windows ist das,
   was das Feld als sichtbar nennt, die Zeilen um die Einfügemarke.
-- Android nimmt bis zu 100.000 Zeichen eines Felds. Von einem längeren Text bekommt es den Teil um die
+- Android bekommt bis zu 32.000 Zeichen eines Felds. Von einem längeren Text bekommt es den Teil um die
   Einfügemarke, und der Screenreader hört dieselben Bewegungen und Bearbeitungen.
 - Ein Screenreader, der auf dem Mac, unter iOS und im Web im Editor landet, hört die Zeilen um die
   Einfügemarke, zehn auf jeder Seite, und nicht die ganze Datei.

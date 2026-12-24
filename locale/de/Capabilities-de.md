@@ -719,6 +719,19 @@ den ein Nutzer liest, steht also einmal da, in der Anwendung, neben dem Code, de
 > ausgelieferten Manifest aus Location Motion machen: der Build grün, und die Anwendung fragte nach
 > der falschen Berechtigung.
 
+### Eine Fähigkeit wartet auf ihre API
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+Eine Fähigkeit wird nur deklariert, wenn eine API des SDK sie nutzt. `Microphone`, `PhotoLibraryAdd`, `Contacts` und
+`Notifications` haben noch keine, daher lässt `builder.Capabilities.Use(DeviceCapability.Contacts, …)` den Build mit
+[`EQ3008`](Diagnostics-de) fehlschlagen, das die Fähigkeit nennt: App Review und Google Play lehnen eine App ab, die
+eine Berechtigung anfordert, die sie nicht nutzt. Jede kommt mit ihrer API zurück.
+
+Eine App, deren eigener Plattformcode eine davon nutzt, deklariert die Berechtigung jeder Plattform selbst: Apples Satz
+mit `builder.Bundle.Key("NSMicrophoneUsageDescription", "…")` und die von Android mit dem Attribut
+von .NET for Android, `[assembly: Android.App.UsesPermission(Android.Manifest.Permission.RecordAudio)]`.
+
 ## Welche Shell antwortet
 
 Eine Komponente fragt nie, auf welchem Ziel sie ist. Wer Ziele auswählt, muss trotzdem wissen, was

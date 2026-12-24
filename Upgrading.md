@@ -21,6 +21,15 @@ whether the upgrade was worth taking.
   expression in .NET's syntax, ⌥⌘F (Ctrl+H) opens it with a replace field, and replacing every match is one undo step,
   on the web and on Photon ([Code Editor](CodeEditor#find-by-pattern-and-replace)). An app that draws a `CodeEditor`
   writes nothing for it. (#1120)
+- **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
+  reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
+  states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
+- **A test reads whether a button is on:** `Announcement.Selected` answers for a button that toggles, a filter chip or
+  a `Pressable` whose `selected` is stated, where it was always null, and `PhotonTester.Semantics` lists what Photon
+  announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)). (#2624)
+- **A Photon frame costs what it paints:** each draw shades only the pixels its command can reach, where it shaded the whole surface, on Metal and on Vulkan alike. An app writes nothing for it. (#2608)
+- **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
+- **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -70,6 +79,119 @@ editor.FindNext(new CodeSearch("total"), backward: true);
 
 ⌘F, ⌥⌘F and the find's other chords are commands of the keymap now, so an app that kept one of them for itself inside
 the editor binds it to `CodeCommand.None` in `KeyBindings`. (#1120)
+
+### Four capabilities wait for their APIs
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+`UseMicrophone`, `UsePhotoLibraryAdd`, `UseContacts` and `UseNotifications` are gone from `builder.Capabilities`, and
+`Use(DeviceCapability.X, …)` for those four fails the build with `EQ3008`. They wrote a permission no API of the SDK
+used, which App Review and Google Play both reject. Remove the line: the declaration comes back with its API. An app
+whose own platform code uses one states the permission itself, as
+[Capabilities](Capabilities#a-capability-waits-for-its-api) says. (#779)
+
+### A fact only a Mac reads is named in a phone app
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+`Category`, `MinimumSystemVersion` and `Agent` of `builder.Bundle` now bring .NET's `CA1416` in an iOS or Android build,
+which never read them. Where one `Program.cs` serves a Mac too, put the call under `if (OperatingSystem.IsMacOS())`: the
+Mac's Info.plist still has it, and the phone's manifest does not. A key stated by name that an iPhone leaves out, one of
+the Mac's or one the project's file settles, brings [`EQ3009`](Diagnostics) in an iPhone's build, and the same guard
+answers it. A build that treats warnings as errors fails on the line until then.
+
+The build now reads that guard for every fact on `builder.Bundle`, URL schemes included. A line under
+`if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
+need it. (#878)
+
+### A button that toggles answers `Selected` in a test
+
+`ComponentTester.Find` answered null for the `Selected` of a button that toggles, whatever its state. It answers the state
+now (#2624), so a test that expected null of one fails, and expects what the button shows:
+
+```csharp
+Assert.True(tester.Find("Income").Selected);   // was: Assert.Null(…)
+```
+
+A button that toggles nothing still answers null.
+
+On Windows such a button offers UI Automation's Toggle in place of Invoke, as a toggle button of the system does. A UI
+Automation script that invokes a filter chip or a page of a `Pagination` toggles it instead. VoiceOver and TalkBack hear that a
+button is selected, and say nothing of one that is off.
+
+### A draw of the RHI is handed its scissor
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct RhiScissor" src="src/eQuantic.UI.Native.Engine" -->
+
+For a backend of the app's own. `IRhiCommandList.Draw` takes an `RhiScissor` beside the uniforms: the pixels the draw
+may shade, so a frame costs what it paints and not the whole surface for each command. An implementation sets it as
+the pass's scissor before it draws. The rectangle always holds a pixel and lies inside the pass's target, since the
+renderer draws nothing for a command that reaches none. (#2608)
+
+```csharp
+public void Draw(in DrawUniforms uniforms, in RhiScissor scissor)
+{
+    SetScissor(scissor.X, scissor.Y, scissor.Width, scissor.Height);   // the API's own scissor, in pixels of the target
+    DrawFullscreenTriangle(in uniforms);
+}
+```
+
+### `ButtonTheme` states each kind as a recipe
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="VariantStyles? Container" src="src/eQuantic.UI.Primitives" -->
+
+`LabelWeight`, `LabelTracking`, `OutlineWidth`, `OutlineColor`, `QuietFill` and `LinkPaddingX` are gone, so code that
+sets one meets CS0117. Each is a member of a part look in `Container`, and several go in one `Container`:
+
+```csharp
+// OutlineWidth = 2
+Container = new() { Outline = new() { BorderWidth = 2 } }
+
+// OutlineColor = color
+Container = new() { Outline = new() { BorderColor = color } }
+
+// QuietFill = color
+Container = new()
+{
+    Outline = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
+    Ghost = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
+}
+
+// LinkPaddingX = 12
+Container = new() { Link = new() { Padding = EdgeInsets.Symmetric(12, 0) } }
+
+// LabelWeight = weight, LabelTracking = tracking (the label's size is the ladder's)
+Container = new() { All = new() { Type = TypeStyle.OfSize(13, weight, tracking) } }
+```
+
+An app that set none of the six writes nothing. Under `PhotonTheme`, or a theme of its own that answers no `Button`
+slot, its buttons look as they did.
+
+An app on `MaterialTheme` sees these changes on screen:
+
+- A `Secondary` button is the filled tonal one.
+- A hover, a focus and a press are a layer of the label's colour over the button. A filled or tonal button also rises
+  to elevation 1 on hover.
+- An `Outline` button's label is on-surface-variant and its outline is outline-variant.
+- A `Ghost` button is Material's text button: a primary label and 12dp of padding at each side.
+- A `Link` button gains the state layer on hover, focus and press.
+- A disabled filled or tonal button has a container of on-surface at 0.1 and a label of on-surface-variant at 0.38. A
+  disabled outlined or text button dims its label and draws no container, and an outlined one keeps its outline.
+- A button is never narrower than 58dp, where it was 64.
+
+See [A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes).
+
+### `GradientSink.Add` answers the id a gradient is declared under
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public string Add(VectorPaint paint)" src="src/eQuantic.UI.Web" -->
+
+For a realizer of the app's own. `GradientSink.Add` takes the paint and answers the id, where it took an id the caller
+had made. `WebRealizer.GradientId` is no longer public: the page's sink owns the ids, so an id always names one
+gradient. (#1947)
+
+```csharp
+var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
+```
 
 ---
 

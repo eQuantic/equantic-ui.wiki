@@ -93,9 +93,9 @@ consonants in a row are one element of four cells, and no caret stops inside it.
 Wide characters come from another font than the code's, whose advance is not two columns. Letters
 of two cells that follow each other are one text, with the space between them that puts each on its
 cells, in a box as wide as all of them, so what follows stands on the grid. The block measures that
-text before it draws it. Where the measure is not that of its cells, as when a font draws one of the
-letters at another width, each letter has a box of its own, and so do wide punctuation and emoji
-everywhere.
+text before it draws it. Where the measure is not that of its cells, the letters come from fonts of
+two advances, as kanji and kana do on a Mac, and each stretch of one advance is a text. On a target
+that spaces no letters each has a box of its own, and so do wide punctuation and emoji everywhere.
 
 A server measures no text, so its page draws them at their font's own width, and the browser puts
 them on the grid when it hydrates.

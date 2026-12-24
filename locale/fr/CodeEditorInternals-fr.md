@@ -101,7 +101,8 @@ Les caractères larges viennent d'une autre police que celle du code, dont l'ava
 colonnes. Les lettres de deux cellules qui se suivent sont un seul texte, avec entre elles l'espace
 qui met chacune sur ses cellules, dans une boîte aussi large qu'elles toutes, et ce qui suit reste
 sur la grille. Le bloc mesure ce texte avant de le dessiner. Là où la mesure n'est pas celle de ses
-cellules, comme quand une police dessine l'une des lettres à une autre largeur, chaque lettre a sa
+cellules, les lettres viennent de polices de deux avances, comme les kanji et les kana sur un Mac, et
+chaque suite d'une même avance est un texte. Sur une cible qui n'espace pas les lettres, chacune a sa
 propre boîte, et la ponctuation large et les emojis aussi, toujours.
 
 Un serveur ne mesure aucun texte, donc sa page les dessine à la largeur de leur propre police, et le

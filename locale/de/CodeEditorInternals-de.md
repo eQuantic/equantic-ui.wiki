@@ -101,8 +101,9 @@ Breite Zeichen kommen aus einer anderen Schrift als der des Codes, deren Vorschu
 beträgt. Buchstaben von zwei Zellen, die aufeinander folgen, sind ein einziger Text, mit dem Abstand
 dazwischen, der jeden auf seine Zellen stellt, in einem Kasten so breit wie sie alle, und was darauf
 folgt, steht auf dem Raster. Der Block misst diesen Text, bevor er ihn zeichnet. Wo das Maß nicht das
-seiner Zellen ist, etwa weil eine Schrift einen der Buchstaben in anderer Breite zeichnet, hat jeder
-Buchstabe seinen eigenen Kasten, ebenso breite Satzzeichen und Emojis immer.
+seiner Zellen ist, kommen die Buchstaben aus Schriften mit zweierlei Vorschub, wie Kanji und Kana auf
+einem Mac, und jeder Abschnitt mit einem Vorschub ist ein Text. Auf einem Ziel, das keine Buchstaben
+sperrt, hat jeder seinen eigenen Kasten, ebenso breite Satzzeichen und Emojis immer.
 
 Ein Server misst keinen Text, also zeichnet seine Seite sie in der Breite ihrer eigenen Schrift, und
 der Browser stellt sie beim Hydrieren auf das Raster.

@@ -97,9 +97,10 @@ cursor para dentro dele.
 Os caracteres largos vêm de outra fonte que não a do código, com um avanço que não é de duas
 colunas. As letras de duas células que se seguem são um texto só, com o espaço entre elas que põe
 cada uma nas suas células, numa caixa tão larga quanto todas elas, e o que vem depois fica na grade.
-O bloco mede esse texto antes de desenhá-lo. Onde a medida não é a das células, como quando uma
-fonte desenha uma das letras com outra largura, cada letra tem a sua própria caixa, e também a
-pontuação larga e os emojis, sempre.
+O bloco mede esse texto antes de desenhá-lo. Onde a medida não é a das células, as letras vêm de
+fontes de dois avanços, como os kanji e os kana num Mac, e cada trecho de um mesmo avanço é um texto.
+Num alvo que não espaça letras cada uma tem a sua própria caixa, e também a pontuação larga e os
+emojis, sempre.
 
 Um servidor não mede texto, então a página dele os desenha na largura da própria fonte, e o
 navegador os põe na grade ao hidratar.

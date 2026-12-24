@@ -99,9 +99,10 @@ detiene dentro.
 Los caracteres anchos vienen de otra fuente que la del código, con un avance que no es de dos
 columnas. Las letras de dos celdas que se siguen son un solo texto, con el espacio entre ellas que
 pone cada una en sus celdas, en una caja tan ancha como todas ellas, y lo que sigue queda en la
-cuadrícula. El bloque mide ese texto antes de dibujarlo. Donde la medida no es la de sus celdas, como
-cuando una fuente dibuja una de las letras con otro ancho, cada letra tiene su propia caja, y también
-la puntuación ancha y los emojis, siempre.
+cuadrícula. El bloque mide ese texto antes de dibujarlo. Donde la medida no es la de sus celdas, las
+letras vienen de fuentes de dos avances, como los kanji y los kana en un Mac, y cada tramo de un mismo
+avance es un texto. En un destino que no espacia letras cada una tiene su propia caja, y también la
+puntuación ancha y los emojis, siempre.
 
 Un servidor no mide texto, así que su página los dibuja con el ancho de su propia fuente, y el
 navegador los pone en la cuadrícula al hidratar.

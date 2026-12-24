@@ -30,6 +30,8 @@ whether the upgrade was worth taking.
 - **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
 - **A scaled drawing keeps every row:** an `Icon`, a `Vector`, a `Drawing` and a field's text are rasterized on the device pixels they are drawn on, where a scale around them, or a box of a fractional size, repeated or lost a row and every edge stepped on the same line. On a Mac and an iPhone a field's words also rise by up to a point, to the line a `Text`'s stand on. An app writes nothing for it. (#2430)
+- **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
+  starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -200,6 +202,30 @@ var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); g
 `IconRasterCache.Get` goes. It took a size in dp and a scale, which cannot say on which pixels a curve stands. The
 realizer asks for the raster of a node by itself, so an app shows a curve with `Icon`, `Vector` or `Drawing`, and an
 `IIconRasterizer` of the app's own is asked as it was. (#2430)
+
+### A scroll view's `Offset` starts it, and `Request` moves it
+
+`ScrollView.Offset` is where a view starts, read when it is first drawn, on every target. On Photon a view nobody had
+scrolled yet also followed an `Offset` it was built with later, and on the web a view drawn at 0 followed the first one,
+even after the person had scrolled it. Ask with a `Request` of a new version, which moves the view on every target:
+
+```csharp
+new ScrollView(rows) { Request = new ScrollRequest(version) { Offset = 500 } }
+// was: new ScrollView(rows) { Offset = 500 }, built again over a view that stood at 0
+```
+
+A view opened past the end of what it holds stands at that end, and stays there when more content arrives. So a page that
+loads its rows after it is drawn and puts the person back where they were asks with a `Request` once the rows are there.
+Two views that take turns in the same place are one view to the tree, and the second stands where the first did: give
+each a `Key`, and each starts at its own `Offset`. A view that turns to its other `Axis` starts again, at the `Offset` it
+is built with then.
+
+On the web a navigation starts the next page's own scroll views at their own offsets. A sidebar that every page built for
+itself kept its place from one page to the next: put it in the [layout](ServerIntegration#uselayout-one-frame-around-every-page)
+the app names with `UseLayout`, which stays while the pages change.
+
+For a shell of your own, `ScrollRegion.Fallback` and the `fallback` of `ScrollClock.ScrollBy` are gone: the
+view's position holds its offset from the first frame. `ScrollClock.Settle` takes the view's `LayoutNode`. (#2641)
 
 ---
 

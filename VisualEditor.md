@@ -205,6 +205,18 @@ everything not set yet. Taking a member back out is a row's `×`: a sheet you ca
 leaks. Everything here is the same property machinery one level down — the same enum lists, the same
 compile guard, the same refusal when the value is written without an initializer to set it in.
 
+### A content written as a string
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ITypeSymbol? EditedAs" src="src/eQuantic.UI.Design" -->
+
+A component's contents are nodes, so that an app can put anything there, and most of them are written as
+a string: `Button("Add")`, a dialog's title. A content written that way is a property like any other,
+named as the parameter is and typed as text, wherever it is written: an argument, an initializer, or a
+value the call carries. The same goes for an interpolation, a constant, or a choice between two strings.
+
+What builds a node, as `Button(Text("Add"))` does, is still navigated on the canvas and never typed. So
+is a content that is not written: nothing there says whether you would put a word or a subtree in it.
+
 ### Every list, not only children
 
 A `Grid`'s `columns` is a collection expression whose elements have real spans, exactly like a

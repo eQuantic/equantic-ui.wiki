@@ -31,6 +31,9 @@ whether the upgrade was worth taking.
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
   starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
+- **A page that loads data keeps a form, a focus node or an editor in a field:** the browser makes its own, with its rules
+  and its listeners, where the first read of it threw, and a class of your own comes back with the lists it keeps
+  ([An object the browser makes itself](ServerIntegration#an-object-the-browser-makes-itself)). (#2922)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -219,6 +222,24 @@ For a shell of your own, `ScrollRegion.Fallback` and the `fallback` of `ScrollCl
 view's position holds its offset from the first frame. `ScrollClock.Settle` takes the view's `LayoutNode`. (#2641)
 
 ---
+
+### A prefetch that fills a form is refused (EQ2021)
+
+Compile error `EQ2021`, at the line of `PrefetchAsync` that works on an object the browser makes itself: a
+`FormController`, a `FocusNode`, a `CodeEditorController`, a `SheetController`, or a class of your own that keeps something
+no public property shows and that the browser's code reads. Such a page drew the value from the server and lost it, or
+threw, once the browser had it. Keep what was loaded, and make the object from it:
+
+```csharp
+// was: private readonly FormController _form = new();
+//      in PrefetchAsync: _form.Set("email", await profiles.EmailAsync(ct));
+private string _email = "";
+private FormController? _form;
+//      in PrefetchAsync: _email = await profiles.EmailAsync(ct);
+//      in Build:         _form ??= FormOf(_email);
+```
+
+For a class of your own, a public property that shows what it keeps is enough.
 
 ## To 0.3.0-preview.2
 

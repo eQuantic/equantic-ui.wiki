@@ -32,6 +32,9 @@ se valeu a pena atualizar.
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
   construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
+- **Uma página que carrega dados guarda um formulário, um nó de foco ou um editor em um campo:** o browser faz o seu, com
+  as regras e quem o escuta, onde a primeira leitura dele lançava, e uma classe sua volta com as listas que guarda
+  ([Um objeto que o browser faz sozinho](ServerIntegration-pt-BR#um-objeto-que-o-browser-faz-sozinho)). (#2922)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -224,6 +227,24 @@ Para um shell seu, `ScrollRegion.Fallback` e o `fallback` de `ScrollClock.Scroll
 posição da área guarda o seu offset desde o primeiro frame. `ScrollClock.Settle` recebe o `LayoutNode` da área. (#2641)
 
 ---
+
+### Um prefetch que preenche um formulário é recusado (EQ2021)
+
+Erro de compilação `EQ2021`, na linha do `PrefetchAsync` que mexe em um objeto que o browser faz sozinho: um
+`FormController`, um `FocusNode`, um `CodeEditorController`, um `SheetController`, ou uma classe sua que guarda algo que
+nenhuma propriedade pública mostra e que o código do browser lê. Uma página assim desenhava o valor no servidor e o
+perdia, ou lançava, quando o browser a recebia. Guarde o que foi carregado e faça o objeto a partir disso:
+
+```csharp
+// era: private readonly FormController _form = new();
+//      no PrefetchAsync: _form.Set("email", await profiles.EmailAsync(ct));
+private string _email = "";
+private FormController? _form;
+//      no PrefetchAsync: _email = await profiles.EmailAsync(ct);
+//      no Build:         _form ??= FormOf(_email);
+```
+
+Para uma classe sua, uma propriedade pública que mostre o que ela guarda basta.
 
 ## Para 0.3.0-preview.2
 

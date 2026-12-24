@@ -894,6 +894,54 @@ hidratação é `ACME`, o valor que o prefetch deixou. Um delegate não atravess
 o browser resolve sozinho (veja abaixo). Uma propriedade com corpo próprio não guarda nada, então o
 browser a calcula de novo a partir dos valores que atravessaram.
 
+#### Um objeto que o browser faz sozinho
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class KeepsItsOwnStateAttribute" src="src/eQuantic.UI.Primitives" -->
+
+O que atravessa é dado: uma string, um número, um record, uma lista deles, uma classe sua. Um objeto que guarda estado
+que não mostra é outra coisa. Um `FormController` guarda as regras dos campos e quem o escuta, um `FocusNode` os seus
+callbacks, o controlador de um editor de código ou de uma planilha o que pode ser desfeito. Nada disso pode ser enviado,
+então o objeto fica fora da página e o próprio código do componente faz o do browser, como fez o do servidor. Uma página
+que carrega dados guarda um deles em um campo como qualquer outra página.
+
+O valor inicial dele pode depender do que foi carregado. Guarde o que foi carregado e faça o objeto a partir disso no
+`Build`, que os dois lados executam:
+
+```csharp
+public sealed class ProfilePage : StatefulComponent, IServerPrefetch
+{
+    private string _email = "";
+    private FormController? _form;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _email = await services.GetRequiredService<IProfiles>().EmailAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        _form ??= FormOf(_email);
+        return FormInput(_form, "email", "Email");
+    }
+
+    private FormController FormOf(string email)
+    {
+        var form = new FormController();
+        form.Add("email", email, rules: [Rules.Required(), Rules.Email()]);
+        form.Changed += () => SetState(() => { });
+        return form;
+    }
+}
+```
+
+- **Um prefetch que mexe no próprio objeto é recusado.** `_form.Set("email", …)` dentro de `PrefetchAsync` mudaria o
+  formulário do servidor e deixaria o do browser vazio, então o build falha com
+  [`EQ2021`](Diagnostics-pt-BR#eq2001eq2021--o-construto-não-atravessa), naquela linha, e nomeia o campo.
+- **Uma classe sua é lida pelo código-fonte**, no app ou em um projeto que ele referencia, e não precisa de marca. Ela
+  atravessa com cada valor que mostra, feita pelo seu construtor como o System.Text.Json a faz, e uma lista atrás de uma
+  propriedade só de leitura (`Lines => _lines`) volta para dentro da lista. Ela só é recusada quando um prefetch dá à
+  página uma que guarda algo que nenhuma propriedade pública mostra e o código que o browser executa lê isso. Uma
+  propriedade pública que o mostre basta.
+
 #### Todo campo é público
 
 *Desde **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->

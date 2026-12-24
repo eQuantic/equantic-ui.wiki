@@ -911,6 +911,54 @@ el valor que dejó el prefetch. Un delegado no cruza, y tampoco una dependencia 
 resuelve por sí mismo (ver abajo). Una propiedad con un cuerpo propio no guarda nada, así que el
 navegador la computa otra vez desde los valores que sí cruzaron.
 
+#### Un objeto que el navegador crea por sí mismo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class KeepsItsOwnStateAttribute" src="src/eQuantic.UI.Primitives" -->
+
+Lo que cruza son datos: un string, un número, un record, una lista de ellos, una clase tuya. Un objeto que guarda estado
+que no muestra es otra cosa. Un `FormController` guarda las reglas de sus campos y quién lo escucha, un `FocusNode` sus
+callbacks, el controlador de un editor de código o de una hoja de cálculo lo que se puede deshacer. Nada de eso se puede
+enviar, así que el objeto queda fuera de la página y el propio código del componente crea el del navegador, como creó el
+del servidor. Una página que carga datos guarda uno en un campo como cualquier otra página.
+
+Su valor inicial puede depender de lo que se cargó. Guarda lo que se cargó y crea el objeto a partir de ello en `Build`,
+que ambos lados ejecutan:
+
+```csharp
+public sealed class ProfilePage : StatefulComponent, IServerPrefetch
+{
+    private string _email = "";
+    private FormController? _form;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _email = await services.GetRequiredService<IProfiles>().EmailAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        _form ??= FormOf(_email);
+        return FormInput(_form, "email", "Email");
+    }
+
+    private FormController FormOf(string email)
+    {
+        var form = new FormController();
+        form.Add("email", email, rules: [Rules.Required(), Rules.Email()]);
+        form.Changed += () => SetState(() => { });
+        return form;
+    }
+}
+```
+
+- **Un prefetch que trabaja sobre el propio objeto se rechaza.** `_form.Set("email", …)` dentro de `PrefetchAsync`
+  cambiaría el formulario del servidor y dejaría vacío el del navegador, así que el build falla con
+  [`EQ2021`](Diagnostics-es#eq2001eq2021-la-construcción-no-puede-cruzar), en esa línea, y nombra el campo.
+- **Una clase tuya se lee por su código fuente**, en la app o en un proyecto que esta referencia, y no necesita marca.
+  Cruza con cada valor que muestra, creada por su constructor como la crea System.Text.Json, y una lista detrás de una
+  propiedad de solo lectura (`Lines => _lines`) vuelve a la lista. Solo se rechaza cuando un prefetch da a la página una
+  que guarda algo que ninguna propiedad pública muestra y el código que el navegador ejecuta lo lee. Basta una propiedad
+  pública que lo muestre.
+
 #### Todo campo es público
 
 *Desde **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->

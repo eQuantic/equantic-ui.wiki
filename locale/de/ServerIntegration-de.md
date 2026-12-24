@@ -928,6 +928,55 @@ Wert, den der Prefetch hinterlassen hat. Ein Delegat geht nicht hinüber, und ei
 Browser selbst auflöst, auch nicht (siehe unten). Eine Eigenschaft mit eigenem Körper speichert nichts,
 also berechnet der Browser sie erneut aus den Werten, die hinübergingen.
 
+#### Ein Objekt, das der Browser selbst erzeugt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class KeepsItsOwnStateAttribute" src="src/eQuantic.UI.Primitives" -->
+
+Was hinübergeht, sind Daten: ein String, eine Zahl, ein Record, eine Liste davon, eine eigene Klasse. Ein Objekt, das
+Zustand behält, den es nicht zeigt, ist etwas anderes. Ein `FormController` behält die Regeln seiner Felder und wer ihm
+zuhört, ein `FocusNode` seine Callbacks, der Controller eines Code-Editors oder einer Tabelle, was sich rückgängig machen
+lässt. Nichts davon lässt sich senden, also bleibt das Objekt aus der Seite heraus, und der eigene Code der Komponente
+erzeugt das des Browsers, so wie er das des Servers erzeugt hat. Eine Seite, die Daten lädt, hält eines in einem Feld wie
+jede andere Seite.
+
+Sein Anfangswert darf von dem abhängen, was geladen wurde. Behalten Sie das Geladene, und erzeugen Sie das Objekt daraus in
+`Build`, das beide Seiten ausführen:
+
+```csharp
+public sealed class ProfilePage : StatefulComponent, IServerPrefetch
+{
+    private string _email = "";
+    private FormController? _form;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _email = await services.GetRequiredService<IProfiles>().EmailAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        _form ??= FormOf(_email);
+        return FormInput(_form, "email", "Email");
+    }
+
+    private FormController FormOf(string email)
+    {
+        var form = new FormController();
+        form.Add("email", email, rules: [Rules.Required(), Rules.Email()]);
+        form.Changed += () => SetState(() => { });
+        return form;
+    }
+}
+```
+
+- **Ein Prefetch, das am Objekt selbst arbeitet, wird abgelehnt.** `_form.Set("email", …)` in `PrefetchAsync` würde das
+  Formular des Servers ändern und das des Browsers leer lassen, also schlägt der Build mit
+  [`EQ2021`](Diagnostics-de#eq2001eq2021-das-konstrukt-kann-nicht-hinüber) fehl, an dieser Zeile, und nennt das Feld.
+- **Eine eigene Klasse wird an ihrem Quelltext gelesen**, in der App oder in einem Projekt, das sie referenziert, und braucht
+  keine Markierung. Sie geht mit jedem Wert hinüber, den sie zeigt, von ihrem Konstruktor erzeugt, wie System.Text.Json sie
+  erzeugt, und eine Liste hinter einer schreibgeschützten Eigenschaft (`Lines => _lines`) landet wieder in der Liste. Sie wird
+  nur abgelehnt, wenn ein Prefetch der Seite eine gibt, die etwas behält, das keine öffentliche Eigenschaft zeigt, und Code,
+  den der Browser ausführt, es liest. Eine öffentliche Eigenschaft, die es zeigt, genügt.
+
 #### Jedes Feld ist öffentlich
 
 *Seit **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->

@@ -879,6 +879,53 @@ left. A delegate does not cross, and neither does a dependency the browser resol
 below). A property with a body of its own stores nothing, so the browser computes it again from the
 values that did cross.
 
+#### An object the browser makes itself
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class KeepsItsOwnStateAttribute" src="src/eQuantic.UI.Primitives" -->
+
+What crosses is data: a string, a number, a record, a list of them, a class of your own. An object that keeps state it
+does not show is something else. A `FormController` holds its fields' rules and who listens to it, a `FocusNode` its
+callbacks, a code editor's or a spreadsheet's controller what can be undone. None of it can be sent, so the object stays
+out of the page and the component's own code makes the browser's, as it made the server's. A page that loads data keeps
+one in a field like any other page.
+
+Its first value may depend on what was loaded. Keep what was loaded, and make the object from it in `Build`, which both
+sides run:
+
+```csharp
+public sealed class ProfilePage : StatefulComponent, IServerPrefetch
+{
+    private string _email = "";
+    private FormController? _form;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _email = await services.GetRequiredService<IProfiles>().EmailAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        _form ??= FormOf(_email);
+        return FormInput(_form, "email", "Email");
+    }
+
+    private FormController FormOf(string email)
+    {
+        var form = new FormController();
+        form.Add("email", email, rules: [Rules.Required(), Rules.Email()]);
+        form.Changed += () => SetState(() => { });
+        return form;
+    }
+}
+```
+
+- **A prefetch that works on the object itself is refused.** `_form.Set("email", …)` inside `PrefetchAsync` would change
+  the server's form and leave the browser's empty, so the build fails with [`EQ2021`](Diagnostics#eq2001eq2021--the-construct-cannot-cross),
+  at that line, and names the field.
+- **A class of your own is read by its source**, in the app or in a project it references, and needs no mark. It crosses
+  with every value it shows, made by its constructor as System.Text.Json makes it, and a list behind a read-only property
+  (`Lines => _lines`) goes back into the list. It is refused only when a prefetch gives the page one that keeps something no
+  public property shows and code the browser runs reads it. A public property that shows it is enough.
+
 #### Every field is public
 
 *Since **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->

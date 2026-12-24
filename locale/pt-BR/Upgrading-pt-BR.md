@@ -33,6 +33,8 @@ se valeu a pena atualizar.
 - **Um botão, um checkbox, um chip, um pressable ou um link é uma chamada:** `Button("Save", onPressed: Save, disabled: !valid)`,
   `Checkbox(any, ToggleAll, "Select all", indeterminate: some)` e `Link("/docs", title, keepsPosition: true)`, onde uma
   tela escrevia um inicializador. (#2143)
+- **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
+  construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -221,6 +223,32 @@ Cada construtor os recebe como parâmetros opcionais depois dos que já tinha, e
 chamada posicional compila sem mudança. `Pressable.OnPressed` e `Link.Destination`, que já eram parâmetros do
 construtor, também são somente leitura. Um inicializador que definia um deles não compila mais (CS0200): passe-o pelo
 nome. (#2143)
+
+### O `Offset` de uma área de rolagem é o seu começo, e o `Request` a move
+
+`ScrollView.Offset` é onde uma área começa, lido quando ela é desenhada pela primeira vez, em todos os alvos. No Photon
+uma área que ninguém tinha rolado ainda também seguia um `Offset` com que era construída depois, e na web uma área
+desenhada em 0 seguia o primeiro, mesmo depois de a pessoa a ter rolado. Peça com um `Request` de uma versão nova, que
+move a área em todos os alvos:
+
+```csharp
+new ScrollView(rows) { Request = new ScrollRequest(version) { Offset = 500 } }
+// antes: new ScrollView(rows) { Offset = 500 }, construída de novo sobre uma área que estava em 0
+```
+
+Uma área aberta além do fim do que ela contém fica nesse fim, e continua lá quando chega mais conteúdo. Então uma página
+que carrega as suas linhas depois de desenhada e põe a pessoa de volta onde estava pede com um `Request` quando as linhas
+já chegaram. Duas áreas que se revezam no mesmo lugar são uma só para a árvore, e a segunda fica onde a primeira estava:
+dê a cada uma um `Key`, e cada uma começa no seu próprio `Offset`. Uma área que passa ao outro `Axis` começa de novo, no
+`Offset` com que é construída então.
+
+Na web uma navegação começa as áreas de rolagem da página seguinte nos seus próprios offsets. Uma barra lateral que cada
+página construía para si ficava onde estava de uma página à outra: ponha-a no
+[layout](ServerIntegration-pt-BR#uselayout-uma-moldura-em-volta-de-cada-página) que o app nomeia com `UseLayout`, e que
+fica enquanto as páginas mudam.
+
+Para um shell seu, `ScrollRegion.Fallback` e o `fallback` de `ScrollClock.ScrollBy` deixaram de existir: a
+posição da área guarda o seu offset desde o primeiro frame. `ScrollClock.Settle` recebe o `LayoutNode` da área. (#2641)
 
 ---
 

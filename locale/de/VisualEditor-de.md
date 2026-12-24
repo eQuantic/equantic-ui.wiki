@@ -225,6 +225,20 @@ Zeile: ein Blatt, dem man nur Zeilen hinzufügen kann, leckt. Alles hier ist die
 Eigenschaftsmaschinerie eine Ebene tiefer, dieselben Enum-Listen, dieselbe Kompilier-Wache, dieselbe
 Ablehnung, wenn der Wert ohne Initialisierer geschrieben ist, in dem er zu setzen wäre.
 
+### Ein Inhalt, der als String geschrieben ist
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ITypeSymbol? EditedAs" src="src/eQuantic.UI.Design" -->
+
+Die Inhalte einer Komponente sind Knoten, damit eine App dort alles einsetzen kann, und die meisten werden
+als String geschrieben: `Button("Add")`, der Titel eines Dialogs. Ein so geschriebener Inhalt ist eine
+Eigenschaft wie jede andere, mit dem Namen des Parameters und als Text bearbeitet, wo immer er steht: in
+einem Argument, in einem Initialisierer oder in einem Wert, den der Aufruf trägt. Dasselbe gilt für eine
+Interpolation, eine Konstante oder eine Wahl zwischen zwei Strings.
+
+Was einen Knoten baut, wie `Button(Text("Add"))`, wird weiterhin auf der Leinwand angesteuert und nie
+getippt. Ein Inhalt, der nicht geschrieben ist, ebenso: nichts sagt dort, ob du ein Wort oder einen
+Teilbaum einsetzen würdest.
+
 ### Jede Liste, nicht nur die Kinder
 
 Das `columns` eines `Grid` ist ein Sammlungsausdruck, dessen Elemente echte Spannen haben, genau wie

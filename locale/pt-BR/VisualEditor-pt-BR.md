@@ -214,6 +214,19 @@ só dá para acrescentar linhas vaza. Tudo aqui é a mesma máquina de proprieda
 mesmas listas de enum, o mesmo portão de compilação, a mesma recusa quando o valor está escrito sem um
 inicializador em que pôr o membro.
 
+### Um conteúdo escrito como string
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ITypeSymbol? EditedAs" src="src/eQuantic.UI.Design" -->
+
+Os conteúdos de um componente são nós, para que um app possa pôr qualquer coisa ali, e a maioria é
+escrita como string: `Button("Add")`, o título de um diálogo. Um conteúdo escrito assim é uma propriedade
+como as outras, com o nome do parâmetro e editada como texto, onde quer que esteja escrito: um argumento,
+um inicializador ou um valor que a chamada carrega. O mesmo vale para uma interpolação, uma constante ou
+uma escolha entre duas strings.
+
+O que constrói um nó, como `Button(Text("Add"))`, continua sendo navegado na tela e nunca digitado. Um
+conteúdo que não está escrito também: nada ali diz se você poria uma palavra ou uma subárvore.
+
 ### Toda lista, não só children
 
 Os `columns` de um `Grid` são uma collection expression com spans de verdade, igualzinho a um

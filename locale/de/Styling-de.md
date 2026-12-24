@@ -25,6 +25,21 @@ Theme-Farben verweisen auf `var(--eq-color-*)`-Custom-Properties. Hover- und Foc
 Adaptivität nach Fenstergrößenklasse, klebende Positionierung und Transforms sind alle Teil des
 Vokabulars, ohne jedes JavaScript.
 
+### Eine Klasse zeichnet eine Deklaration
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="uint HashState(" src="src/eQuantic.UI.Web" -->
+
+Eine atomare Klasse wird nach einem Hash ihrer Deklaration benannt, und ein Hash ist kurz, also kann zwei
+Deklarationen derselbe Name angeboten werden. Die Seite hält fest, welcher Deklaration jeder Name gegeben wurde,
+und ein vergebener Name wird nie geteilt: Die zweite Deklaration nimmt einen anderen. Was eine App aus ihren
+Daten zeichnet, die Adresse eines Avatars oder eine berechnete Breite, wird daher nie von der Regel eines
+anderen Elements gezeichnet und ändert nie das Aussehen eines anderen. Die id eines Verlaufs in einer
+Vektorzeichnung folgt derselben Regel.
+
+Der Browser liest die Namen, die der Server vergeben hat, aus den Styles der Seite, bevor er selbst etwas benennt,
+sodass die Seite mit den Klassen hydratisiert, mit denen sie ausgeliefert wurde. An dem, was eine App schreibt,
+ändert sich nichts.
+
 ### Hover ist abgeleitet, und er gilt nur für den Zeiger
 
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="MidpointWith" src="src/eQuantic.UI.Primitives" -->

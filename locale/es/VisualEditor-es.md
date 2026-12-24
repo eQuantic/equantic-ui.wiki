@@ -217,6 +217,19 @@ una hoja a la que solo puedes añadir filas tiene fugas. Todo aquí es la misma 
 propiedades un nivel más abajo, las mismas listas de enum, la misma guarda de compilación, el mismo
 rechazo cuando el valor está escrito sin un inicializador en el que ponerlo.
 
+### Un contenido escrito como cadena
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ITypeSymbol? EditedAs" src="src/eQuantic.UI.Design" -->
+
+Los contenidos de un componente son nodos, para que una aplicación pueda poner ahí cualquier cosa, y la
+mayoría se escribe como una cadena: `Button("Add")`, el título de un diálogo. Un contenido escrito así es
+una propiedad como las demás, con el nombre del parámetro y editada como texto, esté donde esté escrito:
+un argumento, un inicializador o un valor que la llamada lleva. Lo mismo vale para una interpolación, una
+constante o una elección entre dos cadenas.
+
+Lo que construye un nodo, como `Button(Text("Add"))`, se sigue navegando en el lienzo y nunca se escribe.
+Tampoco un contenido que no está escrito: nada ahí dice si pondrías una palabra o un subárbol.
+
 ### Toda lista, no solo los hijos
 
 El `columns` de un `Grid` es una expresión de colección cuyos elementos tienen tramos de verdad,

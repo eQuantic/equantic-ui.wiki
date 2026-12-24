@@ -17,6 +17,21 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **Uma lista, uma árvore ou uma célula de tabela é uma chamada de fábrica:** `ListItem(name, address, leading: Avatar(name))`,
+  `ListView(count, 44, RowFor, overscan: 5)` e `TreeView(roots, width: SizeValue.Fixed(240))`, onde uma tela escrevia um
+  inicializador. (#2145)
+- **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
+  ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
+  declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
+- **Um teste lê se um botão está ligado:** `Announcement.Selected` responde por um botão que alterna, um chip de filtro
+  ou um `Pressable` cujo `selected` é declarado, onde era sempre null, e `PhotonTester.Semantics` lista o que o Photon
+  anuncia, onde o VoiceOver, o TalkBack e o Narrator agora também ouvem esse estado
+  ([Testes](Testing-pt-BR#se-um-botão-está-ligado)). (#2624)
+- **Um quadro do Photon custa o que ele pinta:** cada desenho sombreia só os pixels que o seu comando alcança, onde antes sombreava a superfície inteira, no Metal e no Vulkan. O app não escreve nada para isso. (#2608)
+- **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
+- **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
+- **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
+  construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -44,6 +59,169 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### Os ajustes de uma lista, de uma árvore e de uma célula de tabela são argumentos
+
+```csharp
+ListItem(name, address, onPressed: Open, leading: Avatar(name), trailing: Badge(3), selected: isOpen)
+// era: new ListItem(name, address, onPressed: Open) { Leading = Avatar(name), Trailing = Badge(3), Selected = isOpen }
+ListView(count, 44, RowFor, height: SizeValue.Fill, overscan: 5)
+// era: new ListView(count, 44, RowFor) { Height = SizeValue.Fill, Overscan = 5 }
+ListDetail(list, detail, onBack: Back, placeholder: nothing, listWidth: 320)
+// era: new ListDetail(list, detail, Back) { Placeholder = nothing, ListWidth = 320 }
+TreeView(roots, openKey, Open, loadChildren: Load, label: "Files", width: SizeValue.Fixed(240))
+// era: new TreeView(roots, openKey, Open) { LoadChildren = Load, Label = "Files", Width = SizeValue.Fixed(240) }
+```
+
+Os seis ajustes de `ListItem` (`Leading`, `Trailing`, `LeadingWidth`, `SubtitleLines`, `Selected` e `Disabled`), o
+`Width`, o `Height` e o `Overscan` de `ListView`, o `Placeholder`, o `ListWidth` e o `TwoPaneFrom` de `ListDetail`, o
+`Label`, o `Role`, o `HasHeaderRow`, o `ActiveCell` e o `OnTextSearch` de `Navigable`, o `Rows`, o `Columns`, o `Role`,
+o `Selected`, o `Current` e o `Glide` de `TableViewCell`, e tudo o que `TreeView` recebia depois do seu estilo são
+somente leitura. Cada construtor os recebe como parâmetros opcionais depois dos que já tinha, e a sua fábrica os
+espelha, então uma chamada posicional compila sem mudança. As propriedades que já eram parâmetros do construtor,
+`ListItem.OnPressed` ou `Navigable.Rows`, também são somente leitura. Um inicializador que definia uma delas não compila
+mais, com CS0200 para cinco deles e CS0272 para `TreeView`, cujos setters continuam privados: passe-a pelo nome. (#2145)
+
+### Quatro capacidades esperam as suas APIs
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+`UseMicrophone`, `UsePhotoLibraryAdd`, `UseContacts` e `UseNotifications` saíram de `builder.Capabilities`, e
+`Use(DeviceCapability.X, …)` para essas quatro faz o build falhar com `EQ3008`. Elas escreviam uma permissão que
+nenhuma API do SDK usava, o que a App Review e o Google Play rejeitam. Remova a linha: a declaração volta com a sua
+API. Um app cujo próprio código de plataforma usa uma delas declara a permissão ele mesmo, como diz
+[Capacidades](Capabilities-pt-BR#uma-capacidade-espera-a-sua-api). (#779)
+
+### Um fato que só um Mac lê é nomeado num app de telefone
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+`Category`, `MinimumSystemVersion` e `Agent` de `builder.Bundle` passam a trazer o `CA1416` do .NET num build de iOS ou
+Android, que nunca os leu. Onde um só `Program.cs` serve também um Mac, ponha a chamada sob
+`if (OperatingSystem.IsMacOS())`: o Info.plist do Mac continua a tê-la, e o manifesto do telefone não. Uma chave declarada
+pelo nome que um iPhone deixa de fora, uma do Mac ou uma que o arquivo do projeto define, traz o
+[`EQ3009`](Diagnostics-pt-BR) no build de um iPhone, e a mesma guarda o resolve. Um build que trata avisos como erros
+falha na linha até então.
+
+O build passa a ler essa guarda para todo fato de `builder.Bundle`, inclusive os esquemas de URL. Uma linha sob
+`if (OperatingSystem.IsIOS())` também estava no Info.plist do Mac, e deixa de estar: tire-a do `if` quando os dois
+precisam dela. (#878)
+
+### Um botão que alterna responde `Selected` num teste
+
+O `ComponentTester.Find` respondia null para o `Selected` de um botão que alterna, qualquer que fosse o estado. Agora ele
+responde o estado (#2624), então um teste que esperava null falha, e passa a esperar o que o botão mostra:
+
+```csharp
+Assert.True(tester.Find("Income").Selected);   // antes: Assert.Null(…)
+```
+
+Um botão que não alterna nada continua respondendo null.
+
+No Windows, um botão desses oferece o Toggle do UI Automation no lugar do Invoke, como um botão de alternância do sistema. Um
+script de UI Automation que invoca um chip de filtro ou uma página de um `Pagination` passa a usar o Toggle. O VoiceOver e o
+TalkBack ouvem que um botão está selecionado, e nada dizem de um que está desligado.
+
+### Um desenho do RHI recebe o seu scissor
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct RhiScissor" src="src/eQuantic.UI.Native.Engine" -->
+
+Para um backend do próprio app. `IRhiCommandList.Draw` recebe um `RhiScissor` ao lado dos uniforms: os pixels que o
+desenho pode colorir, então um frame custa o que ele pinta, e não a superfície inteira a cada comando. Uma
+implementação o define como o scissor da passada antes de desenhar. O retângulo sempre tem algum pixel e fica dentro
+do alvo da passada, porque o renderizador não desenha nada para um comando que não alcança nenhum. (#2608)
+
+```csharp
+public void Draw(in DrawUniforms uniforms, in RhiScissor scissor)
+{
+    SetScissor(scissor.X, scissor.Y, scissor.Width, scissor.Height);   // o scissor da própria API, em pixels do alvo
+    DrawFullscreenTriangle(in uniforms);
+}
+```
+
+### `ButtonTheme` declara cada tipo como uma receita
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="VariantStyles? Container" src="src/eQuantic.UI.Primitives" -->
+
+`LabelWeight`, `LabelTracking`, `OutlineWidth`, `OutlineColor`, `QuietFill` e `LinkPaddingX` deixaram de existir,
+então o código que define um deles encontra CS0117. Cada um é um membro de um visual de parte em `Container`, e
+vários vão em um só `Container`:
+
+```csharp
+// OutlineWidth = 2
+Container = new() { Outline = new() { BorderWidth = 2 } }
+
+// OutlineColor = color
+Container = new() { Outline = new() { BorderColor = color } }
+
+// QuietFill = color
+Container = new()
+{
+    Outline = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
+    Ghost = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
+}
+
+// LinkPaddingX = 12
+Container = new() { Link = new() { Padding = EdgeInsets.Symmetric(12, 0) } }
+
+// LabelWeight = weight, LabelTracking = tracking (the label's size is the ladder's)
+Container = new() { All = new() { Type = TypeStyle.OfSize(13, weight, tracking) } }
+```
+
+Um app que não definia nenhum dos seis não escreve nada. Sob o `PhotonTheme`, ou sob um tema próprio que não responde
+o slot `Button`, os seus botões têm o visual de antes.
+
+Um app no `MaterialTheme` vê estas mudanças na tela:
+
+- Um botão `Secondary` é o preenchido tonal.
+- Um hover, um foco e uma pressão são uma camada da cor do rótulo sobre o botão. Um botão preenchido ou tonal também
+  sobe para a elevação 1 no hover.
+- O rótulo de um botão `Outline` é on-surface-variant e o contorno é outline-variant.
+- Um botão `Ghost` é o botão de texto do Material: rótulo em primary e 12dp de padding em cada lado.
+- Um botão `Link` ganha a camada de estado no hover, no foco e na pressão.
+- Um botão preenchido ou tonal desabilitado tem o container em on-surface a 0.1 e o rótulo em on-surface-variant a
+  0.38. Um botão contornado ou de texto desabilitado esmaece o rótulo e não desenha container, e o contornado mantém o contorno.
+- Um botão nunca é mais estreito que 58dp, onde eram 64.
+
+Veja [O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão).
+
+### `GradientSink.Add` responde o id com que um gradiente é declarado
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public string Add(VectorPaint paint)" src="src/eQuantic.UI.Web" -->
+
+Para um realizador do próprio app. `GradientSink.Add` recebe a pintura e responde o id, onde antes recebia um id feito
+por quem chamava. `WebRealizer.GradientId` não é mais público: o sink da página é dono dos ids, então um id nomeia
+sempre um único gradiente. (#1947)
+
+```csharp
+var id = gradients.Add(paint);   // antes: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
+```
+
+### O `Offset` de uma área de rolagem é o seu começo, e o `Request` a move
+
+`ScrollView.Offset` é onde uma área começa, lido quando ela é desenhada pela primeira vez, em todos os alvos. No Photon
+uma área que ninguém tinha rolado ainda também seguia um `Offset` com que era construída depois, e na web uma área
+desenhada em 0 seguia o primeiro, mesmo depois de a pessoa a ter rolado. Peça com um `Request` de uma versão nova, que
+move a área em todos os alvos:
+
+```csharp
+new ScrollView(rows) { Request = new ScrollRequest(version) { Offset = 500 } }
+// antes: new ScrollView(rows) { Offset = 500 }, construída de novo sobre uma área que estava em 0
+```
+
+Uma área aberta além do fim do que ela contém fica nesse fim, e continua lá quando chega mais conteúdo. Então uma página
+que carrega as suas linhas depois de desenhada e põe a pessoa de volta onde estava pede com um `Request` quando as linhas
+já chegaram. Duas áreas que se revezam no mesmo lugar são uma só para a árvore, e a segunda fica onde a primeira estava:
+dê a cada uma um `Key`, e cada uma começa no seu próprio `Offset`. Uma área que passa ao outro `Axis` começa de novo, no
+`Offset` com que é construída então.
+
+Na web uma navegação começa as áreas de rolagem da página seguinte nos seus próprios offsets. Uma barra lateral que cada
+página construía para si ficava onde estava de uma página à outra: ponha-a no
+[layout](ServerIntegration-pt-BR#uselayout-uma-moldura-em-volta-de-cada-página) que o app nomeia com `UseLayout`, e que
+fica enquanto as páginas mudam.
+
+Para um shell seu, `ScrollRegion.Fallback` e o `fallback` de `ScrollClock.ScrollBy` deixaram de existir: a
+posição da área guarda o seu offset desde o primeiro frame. `ScrollClock.Settle` recebe o `LayoutNode` da área. (#2641)
 
 ---
 

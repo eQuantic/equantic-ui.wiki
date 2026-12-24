@@ -175,6 +175,8 @@ Registros explícitos via `WithAssetProvider<T>()` têm prioridade sobre os varr
 
 ## Exemplo do mundo real: CodeBlock
 
+*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="record ScriptAsset" -->
+
 O componente `CodeBlock` demonstra o padrão completo:
 
 ```csharp
@@ -208,9 +210,9 @@ public class CodeBlock : StatelessComponent, IRequireAssets
 
 O desenvolvedor só usa `new CodeBlock(code, "csharp")`, e os scripts do Prism.js, o CSS, a troca de tema e as funções utilitárias são todos tratados automaticamente.
 
-*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="record ScriptAsset" -->
-
 ## O ícone do app, desenhado em C# (`IAppIcon`)
+
+*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
 
 O ícone é um componente como qualquer outro, no mesmo vocabulário, então não se afasta da marca que o
 app já desenha. Ele vive em `Assets/AppIcon.cs` e é escrito como qualquer outro arquivo do app: os
@@ -233,8 +235,6 @@ de tarefas ou um convite de instalação mostra. `AppIconUse.Small` é a aba de 
 segundo corte da marca, transparente e com traços mais largos, ainda se lê onde o quadrado inteiro do
 launcher viraria um borrão. Um app com uma arte só não lê nada de `use` e a desenha para os dois. Um
 PNG de designer, `Assets/AppIcon.png` com 1024 por 1024, também serve aos dois.
-
-*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
 
 Dois limites para o do launcher, ambos do meio e não do framework:
 

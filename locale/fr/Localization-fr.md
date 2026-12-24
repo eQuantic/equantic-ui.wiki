@@ -176,7 +176,7 @@ native viendra après la 1.0.
 
 *Depuis **0.2.0-preview.27***  <!-- eq:since 0.2.0-preview.27 symbol="ICultureController" -->
 
-`ICultureController` est la main de l'application sur la LANGUE, dans la forme d'`IThemeController`,
+`ICultureController` est la main de l'application sur la LANGUE, un service comme `IThemeController`,
 résolu par nom d'interface, si bien qu'un composant qui offre un sélecteur n'apprend jamais quelle
 cible a répondu. Il parle des **noms** BCP-47, jamais `CultureInfo` : le contrat traverse vers un
 navigateur où ce type n'existe pas, et un nom est la seule monnaie que .NET, le web et les deux

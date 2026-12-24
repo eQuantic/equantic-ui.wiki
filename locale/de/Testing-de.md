@@ -188,6 +188,42 @@ new ComponentTester(
     mode: ThemeMode.Dark);    // context.AppMode; hell, wenn ausgelassen
 ```
 
+### Ob ein Button eingeschaltet ist
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
+
+Ein Button, der umschaltet, ein Filter-Chip oder ein `Pressable`, dessen `selected` Sie angeben, sagt es
+mit demselben `Selected`, das ein Tab oder eine Option hat: `true`, wenn er eingeschaltet ist, `false`,
+wenn er ausgeschaltet ist, und `null` bei einem Button, der nichts umschaltet, also liest ein Test auf
+einem gewöhnlichen Button nie „aus“.
+
+```csharp
+public sealed class Filters : StatefulComponent
+{
+    private bool _income = true;
+
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children:
+    [
+        Pressable(Text("Income"), () => SetState(() => _income = !_income), selected: _income),
+        Button("Apply", onPressed: () => { }),
+    ]);
+}
+
+[Fact]
+public void AFilterThatIsOn()
+{
+    using var tester = new ComponentTester();
+    tester.Pump(new Filters());
+    Assert.True(tester.Find("Income").Selected);
+
+    tester.Tap("Income");
+    tester.Pump();
+
+    Assert.False(tester.Find("Income").Selected);
+    Assert.Null(tester.Find("Apply").Selected);
+}
+```
+
 ## Wie er zeichnet
 
 Jeder Frame wird gezeichnet, wie eine laufende App einen zeichnet. Der Tester hält den Baum im
@@ -261,6 +297,22 @@ einzeln aus. In xUnit ist das eine Zeile im Testprojekt:
 
 Ein Tester, der von einem zweiten Thread gepumpt wird, während ein anderer eingehängt ist, schlägt fehl
 und sagt, warum.
+
+### Was Photon ansagt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
+
+`Semantics` listet, was eine Photon-Shell VoiceOver, TalkBack oder Narrator im letzten Frame übergibt, in
+Lesereihenfolge. Jeder Halt ist ein `SemanticNode`: seine Rolle, sein Name in `Label`, sein Wert und
+dieselben Zustände, die ein `Announcement` hat, also ist die Frage, die Sie dem Web stellen, die, die Sie
+hier stellen.
+
+```csharp
+using var tester = new PhotonTester(width: 360, height: 640);
+tester.Pump(new Filters());
+
+Assert.True(tester.Semantics.Single(stop => stop.Label == "Income").Selected);
+```
 
 ## Eine Seite, die hydriert
 

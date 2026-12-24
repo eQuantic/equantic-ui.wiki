@@ -548,6 +548,34 @@ Eine Sache, die das SDK ohne Rückfrage richtigstellt: Apples Version besteht au
 Zahlen, und eine .NET-Vorabversion nicht, also lehnt die Notarisierung ein Bundle ab, das sie trägt.
 `0.2.0-preview.46` wird `0.2.0`, und der Build sagt es einmal.
 
+### Was ein iPhone davon liest
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+Dieselben Fakten erreichen die Info.plist eines iPhones, auch die mit ihrem Namen deklarierten:
+`builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` beantwortet die Frage, die Apple zur Verschlüsselung
+einer App stellt. Was die App deklariert, gewinnt auch dort, über den Namen und die Version, die .NET for iOS von sich
+aus schreibt.
+
+Drei bleiben draußen, weil nur ein Mac sie liest: `Category`, `MinimumSystemVersion` und `Agent`. Der Compiler sagt es
+an der Zeile selbst, mit der Warnung von .NET für eine API, mit der eine Plattform nichts anfängt (`CA1416`). Eine
+`Program.cs`, die einem Mac und einem Telefon dient, deklariert sie für den Mac:
+
+```csharp
+builder.Bundle.UrlScheme("acme");
+if (OperatingSystem.IsMacOS()) builder.Bundle.Agent().Key("CFBundleDisplayName", "Acme for Mac");
+else builder.Bundle.Key("CFBundleDisplayName", "Acme");
+```
+
+Der Build liest dieses `if`, daher erhält das Manifest jedes Systems die Zeilen, die dort ausgeführt werden: Der Name des
+Macs oben kommt nie auf das Telefon und der des Telefons nie auf den Mac. Er liest `!`, `&&`, `||` und `else`, aber kein
+`return` vor dem Aufruf.
+
+Drei Schlüssel kommen aus der Projektdatei und bleiben draußen, wenn sie mit ihrem Namen deklariert werden:
+`CFBundleIdentifier` (`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) und `CFBundleExecutable`
+(`AssemblyName`). Eine Zeile, die einen davon oder einen Schlüssel, den nur ein Mac liest, mit seinem Namen deklariert,
+ist im Build eines iPhones eine Warnung ([`EQ3009`](Diagnostics-de)), die dieselbe Abfrage löst.
+
 ### Notarisierung und ein Datenträgerabbild
 
 *Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->

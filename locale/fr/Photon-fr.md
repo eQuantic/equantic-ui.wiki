@@ -542,6 +542,33 @@ Une chose que le SDK corrige sans demander : la version d'Apple fait un à trois
 de préversion .NET n'en fait pas, donc un bundle qui la porte est refusé par la notarisation.
 `0.2.0-preview.46` devient `0.2.0`, et la compilation le dit une fois.
 
+### Ce qu'un iPhone en lit
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+Les mêmes faits atteignent l'Info.plist d'un iPhone, y compris ceux déclarés par leur nom :
+`builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` répond à la question qu'Apple pose sur le chiffrement
+d'une app. Ce que l'app déclare l'emporte là aussi, sur le nom et la version que .NET for iOS écrit de lui-même.
+
+Trois restent dehors, parce que seul un Mac les lit : `Category`, `MinimumSystemVersion` et `Agent`. Le compilateur le
+dit à la ligne même, avec l'avertissement de .NET pour une API sans usage sur une plateforme (`CA1416`). Un `Program.cs`
+qui sert un Mac et un téléphone les déclare pour le Mac :
+
+```csharp
+builder.Bundle.UrlScheme("acme");
+if (OperatingSystem.IsMacOS()) builder.Bundle.Agent().Key("CFBundleDisplayName", "Acme for Mac");
+else builder.Bundle.Key("CFBundleDisplayName", "Acme");
+```
+
+Le build lit ce `if`, donc le manifeste de chaque système reçoit les lignes qui s'y exécutent : le nom du Mac ci-dessus
+n'arrive jamais au téléphone, ni celui du téléphone au Mac. Il lit `!`, `&&`, `||` et `else`, et non un `return` placé
+avant l'appel.
+
+Trois clés viennent du fichier du projet et restent dehors quand elles sont déclarées par leur nom :
+`CFBundleIdentifier` (`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) et `CFBundleExecutable`
+(`AssemblyName`). Une ligne qui déclare par son nom l'une d'elles, ou une clé que seul un Mac lit, est un avertissement
+dans le build d'un iPhone ([`EQ3009`](Diagnostics-fr)), que la même garde résout.
+
 ### La notarisation et une image disque
 
 *Depuis **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->

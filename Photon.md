@@ -510,6 +510,32 @@ One thing the SDK fixes without asking: Apple's version is one to three integers
 prerelease version is not, so a bundle carrying it is refused by notarization. `0.2.0-preview.46`
 becomes `0.2.0`, and the build says so once.
 
+### What an iPhone reads of it
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+The same facts reach an iPhone's Info.plist, the ones stated by name included:
+`builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` answers the question Apple asks about an app's
+encryption. What the app states wins there too, over the name and the version .NET for iOS writes by itself.
+
+Three stay out, because only a Mac reads them: `Category`, `MinimumSystemVersion` and `Agent`. The compiler says so at
+the line, with .NET's own warning for an API a platform has no use for (`CA1416`). A `Program.cs` that serves a Mac
+and a phone states them for the Mac:
+
+```csharp
+builder.Bundle.UrlScheme("acme");
+if (OperatingSystem.IsMacOS()) builder.Bundle.Agent().Key("CFBundleDisplayName", "Acme for Mac");
+else builder.Bundle.Key("CFBundleDisplayName", "Acme");
+```
+
+The build reads that `if`, so each system's manifest takes the lines that run on it: the Mac's name above never reaches
+the phone, and the phone's never reaches the Mac. It reads `!`, `&&`, `||` and `else`, and not a `return` above the call.
+
+Three keys come from the project's file and are left out when stated by name: `CFBundleIdentifier` (`ApplicationId`),
+`MinimumOSVersion` (`SupportedOSPlatformVersion`) and `CFBundleExecutable` (`AssemblyName`). A line that states one of
+them, or a key only a Mac reads, by its name is a warning in an iPhone's build ([`EQ3009`](Diagnostics)), which the
+same guard answers.
+
 ### Notarization and a disk image
 
 *Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->

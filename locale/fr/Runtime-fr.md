@@ -16,6 +16,8 @@ La taille du cœur est un budget que `ServedRuntimeBudgetTests` fait respecter (
 
 ### Empaquetage et déploiement
 
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 Le runtime voyage dans le paquet qui le sert, **eQuantic.UI.Server** : le Server embarque l'ensemble et le sert sous
 `/_equantic/runtime/<set hash>/`, où l'import map de la page nomme le cœur `@equantic/runtime`, et il porte les mêmes
 fichiers sous `tools/runtime/`, avec `runtime.modules.json`, le manifeste qui dit quel module exporte chaque nom. Le SDK
@@ -43,8 +45,6 @@ wwwroot/_equantic/runtime/ du consommateur (les mêmes fichiers)
 - ✅ **La copie est le runtime servi** : ce qu'une app trouve dans `wwwroot/_equantic/runtime/` est, octet pour octet, ce que le serveur répond sous `/_equantic/runtime/<set hash>/`
 - ✅ **Aucune duplication** : une copie de chaque module, donc chaque module a un seul état
 - ✅ **Zéro dépendance** : qui le consomme reçoit le runtime automatiquement, sans Node.js ni npm
-
-*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 ## ⏱️ Quand un changement d'état atteint l'écran
 

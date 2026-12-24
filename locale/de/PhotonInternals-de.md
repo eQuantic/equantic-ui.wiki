@@ -150,13 +150,16 @@ Die native Engine wird am Browser gemessen, denn der Web-Zwilling rendert dort d
 
 - **Fill erbt die Unbestimmtheit**: auf einer Achse, auf der das Elternteil sich aus dem Inhalt bemisst, hat ein `Fill`-Kind nichts zu füllen und gibt die Frage weiter; auf einer solchen Achse wird kein Rest verteilt.
 - **Blocksemantik auf der Breite, und eine ENTSCHIEDENE Höhe gibt sich weiter**: ein Kasten, dessen Breite entschieden ist, streckt ein automatisch bemessenes CONTAINER-Kind über sie (das Kind-div eines div ist volle Breite), während ein **Button, ein Link oder ein Input dort umschließt**: sie sind inline-block, und nur ein FLEX-Strecken reicht durch sie hindurch (`StretchKind`). Die Höhen-Hälfte steht unten.
+- **flex-shrink mit einem min-content-Boden**: eine Zeile, die nicht passt, schrumpft ihre Elemente statt überzulaufen, und nie unter das min-content jedes Elements (das längste Wort eines Textes, die Summe der Kinder einer Zeile), außer ein `Flexible`, dessen Minimum null ist, wie es das `min-width: 0` des Webs (`min-height: 0` in einer Spalte) macht: Es gibt Platz über das min-content seines Kindes hinaus zurück, und ein Kind mit fester Größe läuft darüber hinaus. In einer einzeiligen Spalte schrumpfen eine Box oder ein Flex-Container, der die Spalte ohne feste Höhe füllt, und ein Scroller oder ein Table-Viewport ohne feste Höhe bis zu dem Minimum, das das Web für sie schreibt, und jedes andere Element behält die Höhe seines min-content, sodass ein Text nie abgeschnitten wird. Der Boden zählt doppelt, weil der Zuschnitt die Pixel UND den Zeiger bewacht: eine zugeschnittene Druckregion kann nicht gedrückt werden.
+- **Umfluss durch Min/Max**: wenn eine Grenze die Ausdehnung eines Kastens ändert, vermisst sich sein Kind gegen die endgültige Größe neu.
+
+### Eine entschiedene Höhe gibt sich weiter
 
 *Seit **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="hands that height to its child" src="src/eQuantic.UI.Native.Framework" -->
+
 Ein Kasten, dessen Höhe ENTSCHIEDEN ist (fest, gefüllt oder begrenzt), gibt sie an sein einziges Kind
 weiter, auf beiden Zielen, sodass eine Row in einer 64dp-Box den Boden ihrer eigenen Leiste ohne ein
 eigenes `Height = Fill` erreicht.
-- **flex-shrink mit einem min-content-Boden**: eine Zeile, die nicht passt, schrumpft ihre Elemente statt überzulaufen, und nie unter das min-content jedes Elements (das längste Wort eines Textes, die Summe der Kinder einer Zeile), außer ein `Flexible`, dessen Minimum null ist, wie es das `min-width: 0` des Webs (`min-height: 0` in einer Spalte) macht: Es gibt Platz über das min-content seines Kindes hinaus zurück, und ein Kind mit fester Größe läuft darüber hinaus. In einer einzeiligen Spalte schrumpfen eine Box oder ein Flex-Container, der die Spalte ohne feste Höhe füllt, und ein Scroller oder ein Table-Viewport ohne feste Höhe bis zu dem Minimum, das das Web für sie schreibt, und jedes andere Element behält die Höhe seines min-content, sodass ein Text nie abgeschnitten wird. Der Boden zählt doppelt, weil der Zuschnitt die Pixel UND den Zeiger bewacht: eine zugeschnittene Druckregion kann nicht gedrückt werden.
-- **Umfluss durch Min/Max**: wenn eine Grenze die Ausdehnung eines Kastens ändert, vermisst sich sein Kind gegen die endgültige Größe neu.
 
 ## Das Caret, und was eine Auswahl zeigen muss
 

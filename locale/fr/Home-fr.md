@@ -114,6 +114,7 @@ réponse.
 L'endroit où se trouve la marque détermine ce qu'elle couvre :
 
 - **Sous un titre**, elle couvre cette section, jusqu'au titre suivant de même niveau ou supérieur.
+  C'est la première chose sous le titre, et la seule marque à cet endroit.
 - **Avant tout titre**, elle couvre la page entière, et c'est ainsi qu'une page qui n'existait pas
   dans une version antérieure le dit. `Storage`, `Analytics`, `Markdown` et `Mermaid` le font
   aujourd'hui.
@@ -121,6 +122,12 @@ L'endroit où se trouve la marque détermine ce qu'elle couvre :
   propre section, sans ligne en italique, puisque le titre nomme déjà la version. Seul le
   [Changelog](Changelog) l'utilise, et un test casse le build quand le Changelog n'a pas d'entrée pour
   la version à partir de laquelle le site est construit.
+
+Ce qu'une version ultérieure ajoute à une section est une sous-section à part, avec son titre et sa
+marque, et le texte plus ancien reste au-dessus tel qu'il était. Le site donne la section entière à la
+dernière marque qu'elle contient, où que soit cette marque, donc une marque au milieu dit à qui lit
+dans une version antérieure que le texte au-dessus n'est pas dans la sienne. Un test lit chaque page
+dans chaque langue, et casse le build en nommant chaque marque qui se trouve ailleurs.
 
 Le site les lit ; un test casse le build quand le commentaire et la ligne en italique ne concordent
 pas. Les marques écrites au milieu d'une phrase ou dans une cellule de tableau sont de la prose

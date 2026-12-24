@@ -820,6 +820,20 @@ bouge avec le défilement autour.
 Portée : sur Photon le clavier atteint un bloc par un contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt
 de Tab), comme l'élément d'une liste triable ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
+### Un élément porté tombe sur ce qui est devant
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="static Point Carried(" src="src/eQuantic.UI.Primitives" -->
+
+Un bloc, ou un élément d'une `Sortable`, est offert à ce qu'un appui à l'endroit du pointeur atteindrait. Un dialogue, une
+barre ou un panneau qui se tient au-dessus de la zone sans en faire partie lui retire le bloc, et ce que la zone contient
+elle-même ne le fait pas : ses autres blocs, et une boîte qui ne peint rien. Sur Photon, un fichier déposé sur la fenêtre
+trouve son `DropTarget` de la même façon, comme dans un navigateur. Peignez donc la place où il tomberait dans la zone, comme
+un enfant de plus de son `Stack`.
+
+Un bloc retenu au bord de la zone est signalé de nouveau pour chaque `step` dont le pointeur le porte plus loin, avec la même
+`Position` et l'endroit du pointeur dans `Pointer`, et `accepts` est consulté chaque fois. Une semaine dessinée dans une seule
+zone, qui lit le jour par `Pointer`, lit son dernier jour comme les autres.
+
 ## DataTable : des colonnes qu'une personne ordonne et dimensionne
 
 *Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->

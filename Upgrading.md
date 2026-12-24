@@ -17,6 +17,7 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **Nothing lands behind what covers it:** a block, a sortable item or, on Photon, a file let go over a dialog, a bar or a panel no longer falls into the drop zone behind it, and a week drawn in one zone reads its last day like the others ([A carried item lands on what is in front](ListsAndData#a-carried-item-lands-on-what-is-in-front)). (#2834, #2832)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -44,6 +45,27 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### A sign over a drop zone is painted inside it
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="static Point Carried(" src="src/eQuantic.UI.Primitives" -->
+
+A `DropZone` and a `Sortable` take a carried item where a press would reach them, so what an app paints over one from outside
+it, under the pointer, now keeps the item from it: `OnHovered` receives null there and nothing is dropped. There is no error to
+meet. Look for an outline, a line or a label drawn beside the zone in a `Stack`, and make it a child of the zone:
+
+```csharp
+// was: over the zone, beside it
+Stack(children: [DropZone(grid, "monday", Drop), Positioned(Outline(), top: _top, start: 0)]);
+
+// now: in the zone
+grid.Add(Positioned(Outline(), top: _top, start: 0));
+DropZone(grid, "monday", Drop);
+```
+
+- A box that paints nothing covers nothing, and neither does a control the zone itself holds.
+- `OnHovered` and `Accepts` run more often for a block held at the zone's edge: once for each `Step` the pointer goes on, with
+  the same `Position` and another `Pointer`.
 
 ---
 

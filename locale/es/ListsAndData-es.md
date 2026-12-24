@@ -811,6 +811,19 @@ con el desplazamiento de alrededor.
 Alcance: en Photon el teclado llega a un bloque por un control propio (una caja sin ninguno no es una parada de Tab
 allí), como el elemento de una lista ordenable ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
+### Un elemento llevado cae en lo que está delante
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="static Point Carried(" src="src/eQuantic.UI.Primitives" -->
+
+Un bloque, o un elemento de una `Sortable`, se ofrece a lo que alcanzaría una pulsación en el lugar del puntero. Un diálogo,
+una barra o un panel que está sobre la zona sin ser parte de ella le quita el bloque, y lo que la propia zona contiene no: sus
+otros bloques, y una caja que no pinta nada. En Photon un archivo soltado en la ventana encuentra su `DropTarget` de la misma
+forma, como en un navegador. Así que pinta el lugar donde caería dentro de la zona, como un hijo más de su `Stack`.
+
+Un bloque retenido en el borde de la zona se informa de nuevo por cada `step` que el puntero lo lleva más allá, con la misma
+`Position` y el lugar propio del puntero en `Pointer`, y `accepts` se pregunta cada vez. Una semana dibujada en una sola zona
+que lee el día por `Pointer` lee su último día como los demás.
+
 ## DataTable: columnas que una persona ordena y dimensiona
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->

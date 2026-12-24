@@ -794,6 +794,19 @@ rolagem em volta.
 Escopo: no Photon o teclado chega a um bloco por um controle próprio dele (uma caixa sem nenhum não é parada do Tab
 ali), como o item de uma lista ordenável ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
+### Um item carregado cai no que está na frente
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="static Point Carried(" src="src/eQuantic.UI.Primitives" -->
+
+Um bloco, ou um item de uma `Sortable`, é oferecido ao que um toque no lugar do ponteiro alcançaria. Um diálogo, uma barra ou
+um painel que está sobre a zona sem ser parte dela tira o bloco dela, e o que a própria zona contém não: os outros blocos dela,
+e uma caixa que não pinta nada. No Photon um arquivo solto na janela encontra o seu `DropTarget` do mesmo jeito, como num
+navegador. Então pinte o lugar onde ele cairia dentro da zona, como mais um filho do `Stack` dela.
+
+Um bloco segurado na borda da zona é informado de novo a cada `step` que o ponteiro o leva adiante, com a mesma `Position` e o
+lugar do próprio ponteiro em `Pointer`, e `accepts` é perguntado a cada um. Uma semana desenhada numa zona só, que lê o dia por
+`Pointer`, lê o último dia como lê os outros.
+
 ## DataTable: colunas que a pessoa ordena e dimensiona
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->

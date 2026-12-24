@@ -827,6 +827,20 @@ Scrollen darum bewegt.
 Umfang: Auf Photon erreicht die Tastatur einen Block über ein eigenes Steuerelement (eine Box ohne eines ist dort
 kein Tab-Halt), wie ein Element einer sortierbaren Liste ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
+### Ein getragenes Element landet auf dem, was vorn steht
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="static Point Carried(" src="src/eQuantic.UI.Primitives" -->
+
+Ein Block oder ein Element einer `Sortable` wird dem angeboten, was ein Drücken an der Stelle des Zeigers erreichen würde.
+Ein Dialog, eine Leiste oder ein Panel, das über der Zone steht, ohne zu ihr zu gehören, hält den Block von ihr fern. Was die
+Zone selbst enthält, tut das nicht: ihre anderen Blöcke und eine Box, die nichts malt. Auf Photon findet eine auf dem Fenster
+abgelegte Datei ihr `DropTarget` auf dieselbe Weise, wie in einem Browser. Malen Sie den Platz, an dem er landen würde, also
+innerhalb der Zone, als weiteres Kind ihres `Stack`.
+
+Ein Block, der am Rand der Zone gehalten wird, wird für jeden `step`, um den der Zeiger ihn weiterträgt, erneut gemeldet, mit
+derselben `Position` und der eigenen Stelle des Zeigers in `Pointer`, und `accepts` wird jedes Mal gefragt. Eine Woche in
+einer einzigen Zone, die den Tag aus `Pointer` liest, liest ihren letzten Tag wie die anderen.
+
 ## DataTable: Spalten, die eine Person ordnet und bemisst
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->

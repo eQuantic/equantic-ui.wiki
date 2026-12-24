@@ -17,6 +17,7 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **Nada cai atrás do que o cobre:** um bloco, um item ordenável ou, no Photon, um arquivo solto sobre um diálogo, uma barra ou um painel não cai mais na zona de soltura atrás dele, e uma semana desenhada numa zona só lê o último dia como os outros ([Um item carregado cai no que está na frente](ListsAndData-pt-BR#um-item-carregado-cai-no-que-está-na-frente)). (#2834, #2832)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -44,6 +45,27 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### Um sinal sobre uma zona de soltura é pintado dentro dela
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="static Point Carried(" src="src/eQuantic.UI.Primitives" -->
+
+Uma `DropZone` e uma `Sortable` recebem um item carregado onde um toque as alcançaria, então o que um app pinta sobre uma
+delas do lado de fora, sob o ponteiro, agora tira o item dela: `OnHovered` recebe null ali e nada é solto. Não há erro a
+encontrar. Procure um contorno, uma linha ou um rótulo desenhado ao lado da zona num `Stack`, e faça dele um filho da zona:
+
+```csharp
+// antes: sobre a zona, ao lado dela
+Stack(children: [DropZone(grid, "monday", Drop), Positioned(Outline(), top: _top, start: 0)]);
+
+// agora: na zona
+grid.Add(Positioned(Outline(), top: _top, start: 0));
+DropZone(grid, "monday", Drop);
+```
+
+- Uma caixa que não pinta nada não cobre nada, e um controle que a própria zona contém também não.
+- `OnHovered` e `Accepts` rodam mais vezes para um bloco segurado na borda da zona: uma para cada `Step` que o ponteiro segue,
+  com a mesma `Position` e outro `Pointer`.
 
 ---
 

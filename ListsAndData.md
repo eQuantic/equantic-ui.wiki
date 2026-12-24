@@ -785,6 +785,20 @@ scroll around it.
 Scope: on Photon the keyboard reaches a block through a control of its own (a box with none is not a Tab stop there),
 as a sortable item's ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
+### A carried item lands on what is in front
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="static Point Carried(" src="src/eQuantic.UI.Primitives" -->
+
+A block, or an item of a [`Sortable`](#sortable-lists-a-pointer-puts-in-order), is offered to what a press at the pointer
+would reach. A dialog, a bar or a panel that stands over the zone without being part of it keeps the block from it, and what
+the zone itself holds does not: its other blocks, and a box that paints nothing. On Photon a file dropped on the window finds
+its `DropTarget` the same way, as in a browser. So paint the place it would land in inside the zone, as one more child of its
+`Stack`.
+
+A block held at the zone's edge is reported again for each `step` the pointer carries it on, with the same `Position` and
+the pointer's own place in `Pointer`, and `accepts` is asked for each. A week drawn in one zone that reads the day by
+`Pointer` reads its last day as it reads the others.
+
 ## DataTable: columns a person orders and sizes
 
 *Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->

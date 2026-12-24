@@ -588,7 +588,8 @@ builder.Workspace.OpensMail();             // asked about once, whichever side s
 - Une clé à valeur unique a une seule réponse : un fait déclaré par son nom en C# l'emporte sur celui du fichier, et la
   phrase du fichier pour une permission l'emporte sur celle qui est en C#.
 
-Le manifeste partiel d'un paquet compte comme le fichier de l'app.
+Ce que liste le manifeste partiel d'un paquet compte aussi. Là où le fichier de l'app remplit la même liste, .NET pour iOS
+ne garde que celle du paquet, et ce que l'app déclare en C# s'y ajoute.
 
 ### La notarisation et une image disque
 

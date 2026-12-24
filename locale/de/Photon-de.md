@@ -595,7 +595,8 @@ builder.Workspace.OpensMail();             // asked about once, whichever side s
 - Ein Schlüssel mit einem einzigen Wert hat eine einzige Antwort: Ein in C# mit seinem Namen deklarierter Fakt gewinnt über
   den der Datei, und der Satz der Datei für eine Berechtigung gewinnt über den in C#.
 
-Das Teilmanifest eines Pakets zählt wie die Datei der App.
+Was das Teilmanifest eines Pakets auflistet, zählt auch. Füllt die Datei der App dieselbe Liste, behält .NET für iOS nur
+die des Pakets, und was die App in C# angibt, kommt dort hinzu.
 
 ### Notarisierung und ein Datenträgerabbild
 

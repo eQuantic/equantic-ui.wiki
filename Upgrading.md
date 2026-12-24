@@ -92,8 +92,14 @@ reason is blank, now fails the build with [`EQ3003`](Diagnostics). The first wro
 second stopped the app as it started. Declare each capability the app may use, with a constant reason. One held in a
 constant of the app's own is read by its value now, so its permission is asked for. (#2708)
 
-An iPhone app whose `Info.plist` lists orientations turns the way its list says. The SDK's portrait used to replace the
-list: take out of it the ones the app is not drawn for. (#2658)
+### What an iPhone app's own Info.plist lists is what it ships
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+An app whose `Info.plist` lists orientations turns the way its list says. The SDK's portrait used to replace the list:
+take out of it the ones the app is not drawn for. What the file lists under `UIRequiredDeviceCapabilities` counts now too,
+beside Metal, which used to replace it: take out what the app does not need, or a device without it is not offered the
+app. (#2658)
 
 ### A button that toggles answers `Selected` in a test
 

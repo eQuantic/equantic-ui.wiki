@@ -553,7 +553,8 @@ builder.Workspace.OpensMail();             // asked about once, whichever side s
 - A key with one value has one answer: a fact stated by name in C# wins over the file's, and the file's sentence for a
   permission wins over the one in C#.
 
-A package's partial manifest counts as the app's file does.
+What a package's partial manifest lists counts too. Where the app's file fills the same list, .NET for iOS keeps the
+package's alone, and what the app states in C# joins that.
 
 ### Notarization and a disk image
 

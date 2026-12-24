@@ -94,8 +94,14 @@ uma cujo motivo está em branco, agora falha o build com [`EQ3003`](Diagnostics-
 nenhuma e não avisava, e a segunda parava o app ao iniciar. Declare cada capacidade que o app pode usar, com um motivo
 constante. Uma guardada numa constante do próprio app agora é lida pelo seu valor, e a sua permissão é pedida. (#2708)
 
-Um app de iPhone cujo `Info.plist` lista orientações gira como a lista dele diz. O retrato do SDK tomava o lugar da lista:
-tire dela as orientações para as quais o app não é desenhado. (#2658)
+### O que o Info.plist próprio de um app de iPhone lista é o que ele leva
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+Um app cujo `Info.plist` lista orientações gira como a lista dele diz. O retrato do SDK tomava o lugar da lista: tire dela
+as orientações para as quais o app não é desenhado. O que o arquivo lista em `UIRequiredDeviceCapabilities` agora também
+conta, ao lado do Metal, que antes tomava o seu lugar: tire o que o app não precisa, ou um aparelho sem aquilo não recebe
+a oferta do app. (#2658)
 
 ### Um botão que alterna responde `Selected` num teste
 

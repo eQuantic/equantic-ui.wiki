@@ -565,7 +565,8 @@ builder.Workspace.OpensMail();             // asked about once, whichever side s
 - Uma chave de um só valor tem uma só resposta: um fato declarado pelo nome em C# vence o do arquivo, e a frase do arquivo
   para uma permissão vence a que está em C#.
 
-O manifesto parcial de um pacote conta como o arquivo do app.
+O que o manifesto parcial de um pacote lista também conta. Onde o arquivo do app preenche a mesma lista, o .NET para iOS
+fica só com a do pacote, e o que o app declara em C# se junta a ela.
 
 ### Notarização e uma imagem de disco
 

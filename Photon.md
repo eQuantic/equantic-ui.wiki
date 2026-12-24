@@ -390,8 +390,8 @@ everywhere too. Two different ids stop the build ([`EQ4014`](Diagnostics)). An a
 platform gives `EqBundleId` a `Condition` on the `TargetFramework`.
 
 An app that states none is `com.equantic.` and its assembly's name in the letters both systems take: small letters, digits
-and dots, so `My_App` is `com.equantic.myapp`. The build says which it chose. Set yours before the app reaches a store,
-where an id cannot change.
+and dots, so `My_App` is `com.equantic.myapp`. A build for a phone or a Mac that is not Debug warns of it
+([`EQ4015`](Diagnostics)): set yours before the app reaches a store or a customer, since an id cannot change after that.
 
 ### Signing an app you can actually ship
 

@@ -86,13 +86,17 @@ precisam dela. (#878)
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
 
-- **`EqBundleId` e `ApplicationId` com valores diferentes** param o build com [`EQ4014`](Diagnostics-pt-BR). Fique com o que o
-  app tem na loja. Um app conhecido por um id no Mac e por outro num telefone dá ao `EqBundleId` uma `Condition`:
+- **`EqBundleId` e `ApplicationId` com valores diferentes**, mesmo que só numa letra maiúscula, param o build com
+  [`EQ4014`](Diagnostics-pt-BR). Fique com o que o app tem na loja. Um app conhecido por um id no Mac e por outro num telefone dá ao `EqBundleId` uma `Condition`:
   `Condition="$(TargetFramework.Contains('-ios'))"`.
 - **Um app que declarava só `ApplicationId`** agora tem esse id no Mac também, onde tinha o padrão.
-- **Um app de Mac que não declara id, com um `_` ou um `-` no nome do assembly**, tem outro padrão: `com.equantic.my_app`
-  agora é `com.equantic.myapp`. Defina `EqBundleId` com o antigo se o app já foi entregue a alguém, pois o macOS guarda pelo
-  id o que uma pessoa permitiu a um app.
+- **Um app que não declara nenhum** pode ter outro padrão. O do Android era o nome do assembly (`Gate` era o package
+  `Gate.Gate`) e é `com.equantic.gate`. O do Mac fica só com letras minúsculas, dígitos e pontos, então `com.equantic.my_app`
+  agora é `com.equantic.myapp`, e o mesmo vale para um `-`, um espaço ou uma letra com acento, e uma parte que começa com um
+  dígito ou é uma palavra do Java ganha `app` na frente. Defina `EqBundleId` com o antigo se o app já foi entregue a alguém:
+  com outro id ele é outro app, sem as configurações, os itens do keychain e as permissões do primeiro.
+- **Um build que não é Debug, para um telefone ou um Mac, avisa quando o app não declara id**
+  ([`EQ4015`](Diagnostics-pt-BR)). Defina `EqBundleId`, o que um build que trata avisos como erros precisa logo.
 
 ### Um botão que alterna responde `Selected` num teste
 

@@ -420,8 +420,9 @@ Der Name, den .NET dafür hat, `ApplicationId`, bekommt denselben Wert, und eine
 Plattform unter einer anderen Id erscheint, gibt `EqBundleId` eine `Condition` auf das `TargetFramework`.
 
 Eine App, die keine setzt, ist `com.equantic.` und der Name ihrer Assembly in den Zeichen, die beide Systeme annehmen:
-Kleinbuchstaben, Ziffern und Punkte, also ist `My_App` `com.equantic.myapp`. Der Build sagt, welche er gewählt hat. Setze
-deine, bevor die App in einen Store kommt, wo sich eine Id nicht mehr ändert.
+Kleinbuchstaben, Ziffern und Punkte, also ist `My_App` `com.equantic.myapp`. Ein Build für ein Telefon oder einen Mac, der
+nicht Debug ist, warnt davor ([`EQ4015`](Diagnostics-de)): Setze deine, bevor die App in einen Store oder zu einem Kunden
+kommt, denn danach ändert sich eine Id nicht mehr.
 
 ### Eine App signieren, die du wirklich ausliefern kannst
 

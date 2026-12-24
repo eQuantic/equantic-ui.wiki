@@ -413,8 +413,9 @@ en todas partes. Dos ids distintos detienen el build ([`EQ4014`](Diagnostics-es)
 una plataforma le da a `EqBundleId` una `Condition` sobre el `TargetFramework`.
 
 Una app que no declara ninguno es `com.equantic.` y el nombre de su ensamblado en las letras que aceptan los dos sistemas:
-minúsculas, dígitos y puntos, así que `My_App` es `com.equantic.myapp`. El build dice cuál eligió. Define el tuyo antes de
-que la app llegue a una tienda, donde un id ya no cambia.
+minúsculas, dígitos y puntos, así que `My_App` es `com.equantic.myapp`. Un build para un teléfono o un Mac que no es Debug
+lo avisa ([`EQ4015`](Diagnostics-es)): define el tuyo antes de que la app llegue a una tienda o a un cliente, porque después
+un id ya no cambia.
 
 ### Firmar una app que puedas entregar de verdad
 

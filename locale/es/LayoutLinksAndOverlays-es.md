@@ -211,7 +211,10 @@ No hay nada que declarar:
 - El que no cabe en ninguno de los dos lados toma el que tiene más sitio, con la altura de ese sitio. Conserva el borde y
   las esquinas y desplaza lo que contiene, así que siempre se llega a la última opción y el control sigue a la vista.
 - Un menú o una lista abierta muestra la opción en la que está el teclado, al abrirse y según avanzan las flechas.
-- Sigue a su control cuando la página se desplaza, y se queda a 8 dp de los bordes de la ventana.
+- Nada de la página lo corta ni lo cubre: abierto en una fila que se desplaza, en una celda, en una caja con `Clip` o junto
+  a una elevada, se dibuja entero sobre la página.
+- Sigue a su control cuando la página se desplaza, se va con él cuando el control sale de la vista, y se queda a 8 dp de los
+  bordes de la ventana.
 
 El `placement` es, por tanto, el lado que toma un panel cuando hay sitio en los dos. Una lista que deba ser más baja que
 su sitio lo dice en su propia caja, con `MaxHeight`.

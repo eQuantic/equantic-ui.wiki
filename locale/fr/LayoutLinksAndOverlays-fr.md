@@ -210,7 +210,10 @@ navigateur et sur Photon. Il n'y a rien à déclarer :
 - Celui qui ne tient d'aucun côté prend le côté qui a le plus de place, à la hauteur de cette place. Il garde sa bordure
   et ses coins et fait défiler ce qu'il contient : la dernière option reste donc accessible et le contrôle reste visible.
 - Un menu ou une liste ouverte montre l'option où se trouve le clavier, à l'ouverture et au fil des flèches.
-- Il suit son contrôle quand la page défile, et reste à 8 dp des bords de la fenêtre.
+- Rien de la page ne le coupe ni ne le recouvre : ouvert dans une rangée qui défile, dans une cellule, dans une boîte avec
+  `Clip` ou à côté d'une boîte surélevée, il est dessiné entier au-dessus de la page.
+- Il suit son contrôle quand la page défile, part avec lui quand le contrôle sort de la vue, et reste à 8 dp des bords de la
+  fenêtre.
 
 Le `placement` est donc le côté que prend un panneau quand il y a de la place des deux côtés. Une liste qui doit être
 plus courte que sa place le dit dans sa propre boîte, avec `MaxHeight`.

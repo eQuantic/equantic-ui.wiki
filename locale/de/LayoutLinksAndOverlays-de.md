@@ -216,7 +216,10 @@ auf Photon. Es gibt nichts zu deklarieren:
   sehen.
 - Ein offenes Menü oder eine offene Liste zeigt die Option, auf der die Tastatur steht, beim Öffnen und mit jeder
   Pfeiltaste.
-- Es folgt seinem Bedienelement, wenn die Seite scrollt, und bleibt 8 dp von den Fensterrändern entfernt.
+- Nichts von der Seite schneidet oder verdeckt es: in einer scrollenden Zeile, in einer Zelle, in einer Box mit `Clip` oder
+  neben einer erhöhten Box geöffnet, wird es ganz über der Seite gezeichnet.
+- Es folgt seinem Bedienelement, wenn die Seite scrollt, geht mit ihm, wenn das Bedienelement aus der Sicht scrollt, und
+  bleibt 8 dp von den Fensterrändern entfernt.
 
 `placement` ist also die Seite, die ein Panel nimmt, wenn auf beiden Platz ist. Eine Liste, die niedriger als ihr Platz
 sein soll, sagt das in ihrer eigenen Box, mit `MaxHeight`.

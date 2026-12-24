@@ -202,7 +202,10 @@ declare:
 - One that fits on neither side takes the side with more room and is as tall as that room. It keeps its border and its
   corners and scrolls what it holds, so its last option is always reached and the control stays in sight.
 - An open menu or list shows the option the keyboard is on, when it opens and as the arrows move.
-- It follows its control when the page scrolls, and stays 8 dp away from the window's edges.
+- Nothing of the page cuts it or covers it: opened in a row that scrolls, in a cell, in a box with `Clip` or beside a raised
+  one, it is drawn whole over the page.
+- It follows its control when the page scrolls, leaves with it when the control scrolls out of sight, and stays 8 dp away
+  from the window's edges.
 
 `placement` is therefore the side a panel takes when both have room. A list that should be shorter than its room says
 so in its own box, with `MaxHeight`.

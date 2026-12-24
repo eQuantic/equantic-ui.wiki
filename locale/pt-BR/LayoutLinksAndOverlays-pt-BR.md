@@ -203,7 +203,10 @@ declarar:
 - O que não cabe em nenhum dos lados fica com o lado de mais espaço, na altura desse espaço. Mantém a borda e os cantos e
   rola o que contém, então a última opção sempre é alcançada e o controle continua à vista.
 - Um menu ou uma lista aberta mostra a opção em que o teclado está, ao abrir e conforme as setas andam.
-- Ele acompanha o controle quando a página rola, e fica a 8 dp das bordas da janela.
+- Nada da página o corta nem o cobre: aberto em uma linha que rola, em uma célula, em uma caixa com `Clip` ou ao lado de uma
+  elevada, ele é desenhado inteiro sobre a página.
+- Ele acompanha o controle quando a página rola, sai com ele quando o controle sai de vista, e fica a 8 dp das bordas da
+  janela.
 
 O `placement` é, portanto, o lado que um painel toma quando há espaço nos dois. Uma lista que deva ser mais baixa que o
 seu espaço diz isso na própria caixa, com `MaxHeight`.

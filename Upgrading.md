@@ -20,6 +20,9 @@ whether the upgrade was worth taking.
 - **A list, a tree or a table's cell is one factory call:** `ListItem(name, address, leading: Avatar(name))`,
   `ListView(count, 44, RowFor, overscan: 5)` and `TreeView(roots, width: SizeValue.Fixed(240))`, where a screen wrote an
   initializer. (#2145)
+- **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
+  reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
+  states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -69,6 +72,29 @@ optional parameters after the ones it had, and its factory mirrors them, so a po
 properties that were already constructor parameters, `ListItem.OnPressed` or `Navigable.Rows`, are read-only too. An
 initializer that set one no longer compiles, with CS0200 for five of them and CS0272 for `TreeView`, whose setters stay
 private: pass it by name instead. (#2145)
+### Four capabilities wait for their APIs
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+`UseMicrophone`, `UsePhotoLibraryAdd`, `UseContacts` and `UseNotifications` are gone from `builder.Capabilities`, and
+`Use(DeviceCapability.X, …)` for those four fails the build with `EQ3008`. They wrote a permission no API of the SDK
+used, which App Review and Google Play both reject. Remove the line: the declaration comes back with its API. An app
+whose own platform code uses one states the permission itself, as
+[Capabilities](Capabilities#a-capability-waits-for-its-api) says. (#779)
+
+### A fact only a Mac reads is named in a phone app
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+`Category`, `MinimumSystemVersion` and `Agent` of `builder.Bundle` now bring .NET's `CA1416` in an iOS or Android build,
+which never read them. Where one `Program.cs` serves a Mac too, put the call under `if (OperatingSystem.IsMacOS())`: the
+Mac's Info.plist still has it, and the phone's manifest does not. A key stated by name that an iPhone leaves out, one of
+the Mac's or one the project's file settles, brings [`EQ3009`](Diagnostics) in an iPhone's build, and the same guard
+answers it. A build that treats warnings as errors fails on the line until then.
+
+The build now reads that guard for every fact on `builder.Bundle`, URL schemes included. A line under
+`if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
+need it. (#878)
 
 ---
 

@@ -20,6 +20,9 @@ se valeu a pena atualizar.
 - **Uma lista, uma árvore ou uma célula de tabela é uma chamada de fábrica:** `ListItem(name, address, leading: Avatar(name))`,
   `ListView(count, 44, RowFor, overscan: 5)` e `TreeView(roots, width: SizeValue.Fixed(240))`, onde uma tela escrevia um
   inicializador. (#2145)
+- **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
+  ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
+  declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -69,6 +72,30 @@ somente leitura. Cada construtor os recebe como parâmetros opcionais depois dos
 espelha, então uma chamada posicional compila sem mudança. As propriedades que já eram parâmetros do construtor,
 `ListItem.OnPressed` ou `Navigable.Rows`, também são somente leitura. Um inicializador que definia uma delas não compila
 mais, com CS0200 para cinco deles e CS0272 para `TreeView`, cujos setters continuam privados: passe-a pelo nome. (#2145)
+### Quatro capacidades esperam as suas APIs
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+`UseMicrophone`, `UsePhotoLibraryAdd`, `UseContacts` e `UseNotifications` saíram de `builder.Capabilities`, e
+`Use(DeviceCapability.X, …)` para essas quatro faz o build falhar com `EQ3008`. Elas escreviam uma permissão que
+nenhuma API do SDK usava, o que a App Review e o Google Play rejeitam. Remova a linha: a declaração volta com a sua
+API. Um app cujo próprio código de plataforma usa uma delas declara a permissão ele mesmo, como diz
+[Capacidades](Capabilities-pt-BR#uma-capacidade-espera-a-sua-api). (#779)
+
+### Um fato que só um Mac lê é nomeado num app de telefone
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+`Category`, `MinimumSystemVersion` e `Agent` de `builder.Bundle` passam a trazer o `CA1416` do .NET num build de iOS ou
+Android, que nunca os leu. Onde um só `Program.cs` serve também um Mac, ponha a chamada sob
+`if (OperatingSystem.IsMacOS())`: o Info.plist do Mac continua a tê-la, e o manifesto do telefone não. Uma chave declarada
+pelo nome que um iPhone deixa de fora, uma do Mac ou uma que o arquivo do projeto define, traz o
+[`EQ3009`](Diagnostics-pt-BR) no build de um iPhone, e a mesma guarda o resolve. Um build que trata avisos como erros
+falha na linha até então.
+
+O build passa a ler essa guarda para todo fato de `builder.Bundle`, inclusive os esquemas de URL. Uma linha sob
+`if (OperatingSystem.IsIOS())` também estava no Info.plist do Mac, e deixa de estar: tire-a do `if` quando os dois
+precisam dela. (#878)
 
 ---
 

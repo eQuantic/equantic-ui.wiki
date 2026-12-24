@@ -158,9 +158,16 @@ Assert.Equal(SemanticRole.StaticText, tester.Find("beta: 20").Role);
 
 Eine Komponente, die lädt, behält ihre Daten, solange die Seite ihr dieselben Argumente übergibt, wohin ihr `Key` sie
 auch bewegt. Ohne `Key` zeigt eine, die erhält, womit eine andere der Seite geladen wurde, die Daten dieser anderen.
-Ein Argument, das die Seite ändert, gehört der Seite. Eine Komponente, für die nichts geladen wurde, zeichnet ihre
-Standardwerte, denn auch der Browser kann ihr Prefetch nicht ausführen: Das ist der Fall zum Testen, wenn ein Tippen
-eine hinzufügt.
+Ein Argument, das die Seite ändert, gehört der Seite.
+
+Der Browser kann kein Prefetch ausführen, also wird für eine Komponente, die ein Tippen hinzufügt, nichts geladen. Mit
+einem eigenen `Key` zeichnet sie ihre Standardwerte, und das ist der Fall zum Testen. Ohne `Key` zeigt sie die Daten der
+Komponente, deren Platz sie einnimmt.
+
+Eine Komponente, die Ihr Testprojekt deklariert, ein Stellvertreter, wird nicht vom SDK gebaut. Nichts sagt also, welche
+ihrer Member die Seite ihr übergibt, und alle zählen. Erzeugt ein Stellvertreter für sich selbst eine Uhrzeit oder eine
+Id, sieht jede neue Instanz wie eine andere Komponente aus, und er behält seine Daten nur an seinem eigenen Platz: Geben
+Sie ihm einen `Key`, damit sein Platz ihm folgt.
 
 ## Was ein Tester beantwortet
 

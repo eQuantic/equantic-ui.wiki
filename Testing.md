@@ -154,8 +154,14 @@ Assert.Equal(SemanticRole.StaticText, tester.Find("beta: 20").Role);
 
 A component that loads keeps its data while the page hands it the same arguments, wherever its `Key` moves it.
 Without a `Key`, one handed what another of the page was loaded with shows that one's data. An argument the page
-changes is the page's. A component nothing was loaded for draws its defaults, since the browser cannot run its
-prefetch either: that is the case to test when a tap adds one.
+changes is the page's.
+
+The browser cannot run a prefetch, so nothing is loaded for a component a tap adds. With a `Key` of its own it
+draws its defaults, which is the case to test. With none, it shows the data of the component whose place it takes.
+
+A component your test project declares, a stand-in, is not built by the SDK, so nothing says which of its members
+the page hands it, and each one counts. When a stand-in makes a time or an id for itself, every new instance looks
+like another component, and it keeps its data in its own place alone: give it a `Key`, so its place follows it.
 
 ## What a tester answers
 

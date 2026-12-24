@@ -156,9 +156,15 @@ Assert.Equal(SemanticRole.StaticText, tester.Find("beta: 20").Role);
 
 Un componente que carga conserva sus datos mientras la página le entrega los mismos argumentos, adonde lo lleve su
 `Key`. Sin una `Key`, uno que recibe aquello con lo que cargó otro de la página muestra los datos de ese otro. Un
-argumento que la página cambia es de la página. Un componente para el que no se cargó nada dibuja sus valores por
-defecto, ya que el navegador tampoco puede ejecutar su prefetch: es el caso que hay que probar cuando un toque añade
-uno.
+argumento que la página cambia es de la página.
+
+El navegador no puede ejecutar un prefetch, así que no se carga nada para un componente que un toque añade. Con una
+`Key` propia dibuja sus valores por defecto, que es el caso que hay que probar. Sin ninguna, muestra los datos del
+componente cuyo lugar ocupa.
+
+Un componente que declara su proyecto de pruebas, un sustituto, no lo compila el SDK, así que nada dice cuáles de sus
+miembros le entrega la página, y todos cuentan. Cuando un sustituto crea una hora o un id para sí, cada instancia nueva
+parece otro componente, y solo conserva sus datos en su propio lugar: dele una `Key`, para que el lugar lo acompañe.
 
 ## Lo que responde un tester
 

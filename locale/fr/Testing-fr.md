@@ -156,9 +156,16 @@ Assert.Equal(SemanticRole.StaticText, tester.Find("beta: 20").Role);
 
 Un composant qui charge garde ses données tant que la page lui passe les mêmes arguments, où que sa `Key` le déplace.
 Sans `Key`, un composant qui reçoit ce avec quoi un autre de la page a chargé montre les données de cet autre. Un
-argument que la page change est celui de la page. Un composant pour lequel rien n'a été chargé dessine ses valeurs par
-défaut, puisque le navigateur ne peut pas non plus exécuter son prefetch : c'est le cas à tester quand un appui en
-ajoute un.
+argument que la page change est celui de la page.
+
+Le navigateur ne peut pas exécuter de prefetch : rien n'est donc chargé pour un composant qu'un appui ajoute. Avec une
+`Key` à lui, il dessine ses valeurs par défaut, et c'est le cas à tester. Sans `Key`, il montre les données du composant
+dont il prend la place.
+
+Un composant que déclare votre projet de tests, une doublure, n'est pas compilé par le SDK : rien ne dit lesquels de ses
+membres la page lui passe, et tous comptent. Quand une doublure crée pour elle-même une heure ou un identifiant, chaque
+nouvelle instance a l'air d'un autre composant, et elle ne garde ses données qu'à sa place : donnez-lui une `Key`, pour
+que sa place la suive.
 
 ## Ce que répond un testeur
 

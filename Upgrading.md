@@ -38,8 +38,8 @@ whether the upgrade was worth taking.
 - **A page keeps its navigator, or an editor's controller, in a field:** an object each side makes for itself stays with
   the side that made it, where it crossed with what the page loaded and stopped the page from starting
   ([An object each side makes stays with it](ServerIntegration#an-object-each-side-makes-stays-with-it)). (#2771)
-- **A class of your own in a page that loads data:** it comes back through its constructor, with its methods and the lists
-  it keeps, and a store its base keeps under an override has its value, where the first method that read one threw
+- **A class of your own in a page that loads data:** the browser's object keeps its methods and what its constructor gave it,
+  the lists it keeps among them, and is given what the server loaded, where the first method that read one threw
   ([A class of your own comes back as it was](ServerIntegration#a-class-of-your-own-comes-back-as-it-was)). (#2922)
 - **An iPhone app that has an Info.plist of its own keeps both sides of a list:** the schemes it answers to, the ones it
   asks about and what the device must have are the file's and the ones the app states in C#, where the app's used to
@@ -338,7 +338,9 @@ public sealed class Basket
 ```
 
 Where the class should keep it, load what it is made from into a field, and make the object in `Build`. A field of an
-interface of yours that the prefetch fills, and the browser reads, is refused too: declare the class. (#2922)
+interface of yours that the prefetch fills, and the browser reads, is refused too: declare the class. So is a Server
+Action that answers with such an object: answer with a record of what the page needs, and make the object from it in the
+browser. (#2922)
 
 ### A capability the build cannot read fails the build
 

@@ -1061,9 +1061,10 @@ aussi, qui y remplit celui du navigateur.
 
 *Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ClassTwin" src="src/eQuantic.UI.Compiler" -->
 
-Une classe à vous dans un champ est une donnée, et le navigateur la refait comme le fait System.Text.Json : par son
-constructeur, avec chaque valeur qu'elle montre donnée à son setter. Elle garde ses méthodes, et une liste derrière une
-propriété en lecture seule retourne dans la liste, donc ce que la page ajoute rejoint ce que le serveur a chargé :
+Une classe à vous dans un champ est une donnée, et ce que le navigateur y tient est un objet de cette classe. Celui que
+le code de la page a créé reste, et reçoit ce que la classe montre. Là où le champ commence vide, un objet est fait par
+le constructeur de la classe, comme le fait System.Text.Json. Dans les deux cas il a ses méthodes, et une liste derrière
+une propriété en lecture seule retourne dans la liste, donc ce que la page ajoute rejoint ce que le serveur a chargé :
 
 ```csharp
 public sealed class Basket
@@ -1090,15 +1091,18 @@ public sealed class BasketPage : StatefulComponent, IServerPrefetch
 ```
 
 Ce qu'une classe garde pour elle n'est pas envoyé : un compteur qu'aucune propriété publique ne répond, un écouteur, un
-paramètre que seules ses méthodes lisent. Là où le code du navigateur en lit un, et où c'est `PrefetchAsync` qui a donné
-l'objet à la page, le build échoue avec [`EQ2021`](Diagnostics-fr) à cette ligne, et nomme le champ et la méthode qui le
-lit. Montrez-le par une propriété publique, ou gardez dans un champ ce qui a été chargé et faites l'objet à partir de lui
-dans `Build`. Une entité avec un numéro de version privé pour son dépôt, sur une page qui dessine ce que l'entité montre,
-compile.
+paramètre que seules ses méthodes lisent. L'objet du navigateur a ce que son propre constructeur lui a donné. Là où
+`PrefetchAsync` a changé l'un d'eux et où le code du navigateur le lit, le build échoue avec [`EQ2021`](Diagnostics-fr)
+à cette ligne, et nomme le champ et la méthode qui le lit. Montrez-le par une propriété publique, ou gardez dans un
+champ ce qui a été chargé et faites l'objet à partir de lui dans `Build`. Une entité avec un numéro de version privé
+pour son dépôt, sur une page qui dessine ce que l'entité montre, compile. Une Server Action qui répond par un objet à
+vous suit la même règle. Là où `PrefetchAsync` remet la page elle-même à du code que le build ne peut pas lire, le
+`loader.Fill(this)` d'un paquet, `EQ2021` est un avertissement sur le membre qu'il a pu changer.
 
-Rien de ce qui est envoyé ne dit quelle classe se tient derrière une interface. Un membre déclaré comme une interface à vous
-commence dans le navigateur tel que le code de la page le laisse, et un membre que le prefetch remplit et que le navigateur
-lit est `EQ2021` aussi. Déclarez la classe.
+Rien de ce qui est envoyé ne dit de quelle classe est un objet. Un membre déclaré comme une interface à vous commence
+dans le navigateur tel que le code de la page le laisse, et un membre que le prefetch remplit et que le navigateur lit
+est `EQ2021` aussi, comme l'est un membre déclaré comme une classe dont d'autres dérivent, là où ce que fait le
+navigateur dépend de laquelle il s'agit. Déclarez la classe.
 
 #### Un service qu'un composant reçoit par une interface
 

@@ -1033,9 +1033,10 @@ próprio navegador.
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ClassTwin" src="src/eQuantic.UI.Compiler" -->
 
-Uma classe sua num campo é dado, e o navegador a faz de novo como o System.Text.Json faz: pelo construtor, com cada valor
-que ela mostra entregue ao seu setter. Ela mantém os métodos, e uma lista por trás de uma propriedade só de leitura volta
-para a lista, então o que a página adiciona se junta ao que o servidor carregou:
+Uma classe sua num campo é dado, e o que o navegador tem ali é um objeto dessa classe. O que o código da própria página
+criou fica, e recebe o que a classe mostra. Onde o campo começa vazio, um é feito pelo construtor da classe, como o
+System.Text.Json faz. Dos dois jeitos ele tem os seus métodos, e uma lista por trás de uma propriedade só de leitura
+volta para a lista, então o que a página adiciona se junta ao que o servidor carregou:
 
 ```csharp
 public sealed class Basket
@@ -1062,14 +1063,17 @@ public sealed class BasketPage : StatefulComponent, IServerPrefetch
 ```
 
 O que uma classe guarda para si não é enviado: um contador que nenhuma propriedade pública responde, um ouvinte, um
-parâmetro que só os métodos leem. Onde o código do navegador lê um deles, e foi o `PrefetchAsync` que deu o objeto à página,
-o build falha com [`EQ2021`](Diagnostics-pt-BR) naquela linha, e nomeia o campo e o método que o lê. Mostre-o com uma
-propriedade pública, ou guarde num campo o que foi carregado e faça o objeto a partir dele no `Build`. Uma entidade com um
-número de versão privado para o repositório, numa página que desenha o que a entidade mostra, compila.
+parâmetro que só os métodos leem. O objeto do navegador tem o que o seu próprio construtor lhe deu. Onde o
+`PrefetchAsync` mudou um deles e o código do navegador o lê, o build falha com [`EQ2021`](Diagnostics-pt-BR) naquela
+linha, e nomeia o campo e o método que o lê. Mostre-o com uma propriedade pública, ou guarde num campo o que foi
+carregado e faça o objeto a partir dele no `Build`. Uma entidade com um número de versão privado para o repositório,
+numa página que desenha o que a entidade mostra, compila. Uma Server Action que responde com um objeto seu segue a mesma
+regra. Onde o `PrefetchAsync` entrega a própria página a um código que o build não consegue ler, o `loader.Fill(this)`
+de um pacote, o `EQ2021` é um aviso no membro que ele pode ter mudado.
 
-Nada do que é enviado diz qual classe está por trás de uma interface. Um membro declarado como uma interface sua começa no
-navegador como o código da própria página o deixa, e um que o prefetch preenche e o navegador lê também é `EQ2021`. Declare
-a classe.
+Nada do que é enviado diz de qual classe é um objeto. Um membro declarado como uma interface sua começa no navegador
+como o código da própria página o deixa, e um que o prefetch preenche e o navegador lê também é `EQ2021`, assim como um
+declarado como uma classe da qual outras derivam, onde o que o navegador faz depende de qual delas é. Declare a classe.
 
 #### Um serviço que um componente recebe por uma interface
 

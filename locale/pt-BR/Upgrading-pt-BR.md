@@ -39,8 +39,8 @@ se valeu a pena atualizar.
 - **Uma página guarda o seu navegador de rotas, ou o controller de um editor, num campo:** um objeto que cada lado cria
   para si fica com o lado que o criou, onde atravessava com o que a página carregou e impedia a página de começar
   ([Um objeto que cada lado cria fica com ele](ServerIntegration-pt-BR#um-objeto-que-cada-lado-cria-fica-com-ele)). (#2771)
-- **Uma classe sua numa página que carrega dados:** ela volta pelo construtor, com os métodos e as listas que guarda, e o
-  valor que a base guarda por trás de um override está lá, onde o primeiro método que lia um deles lançava
+- **Uma classe sua numa página que carrega dados:** o objeto do navegador mantém os métodos e o que o construtor lhe deu, com
+  as listas que guarda, e recebe o que o servidor carregou, onde o primeiro método que lia uma delas lançava
   ([Uma classe sua volta como era](ServerIntegration-pt-BR#uma-classe-sua-volta-como-era)). (#2922)
 - **Um app de iPhone que tem um Info.plist próprio fica com os dois lados de uma lista:** os esquemas a que ele responde, os
   que ele consulta e o que o aparelho precisa ter são os do arquivo e os que o app declara em C#, que antes tomavam o lugar
@@ -343,8 +343,10 @@ public sealed class Basket
 }
 ```
 
-Onde a classe deve guardá-lo para si, carregue num campo aquilo de que ela é feita, e faça o objeto no `Build`. Um campo do
-tipo de uma interface sua que o prefetch preenche, e o navegador lê, também é recusado: declare a classe. (#2922)
+Onde a classe deve guardá-lo para si, carregue num campo aquilo de que ela é feita, e faça o objeto no `Build`. Um campo
+do tipo de uma interface sua que o prefetch preenche, e o navegador lê, também é recusado: declare a classe. Uma Server
+Action que responde com um objeto assim também é: responda com um record do que a página precisa, e faça o objeto a
+partir dele no navegador. (#2922)
 
 ### Uma capacidade que o build não consegue ler falha o build
 

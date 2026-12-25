@@ -1015,9 +1015,10 @@ method the browser's code calls too, which fills the browser's own there.
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ClassTwin" src="src/eQuantic.UI.Compiler" -->
 
-A class of your own in a field is data, and the browser makes it again as System.Text.Json does: by its constructor, with
-each value it shows given to its setter. It keeps its methods, and a list behind a read-only property goes back into the
-list, so what the page adds joins what the server loaded:
+A class of your own in a field is data, and what the browser holds there is an object of that class. The one the page's
+own code made stays, and is given what the class shows. Where the field starts empty, one is made by the class's
+constructor, as System.Text.Json makes it. Either way it has its methods, and a list behind a read-only property goes
+back into the list, so what the page adds joins what the server loaded:
 
 ```csharp
 public sealed class Basket
@@ -1044,13 +1045,16 @@ public sealed class BasketPage : StatefulComponent, IServerPrefetch
 ```
 
 What a class keeps to itself is not sent: a counter no public property answers with, a listener, a parameter only its
-methods read. Where the browser's code reads one, and `PrefetchAsync` gave the page the object, the build fails with
-[`EQ2021`](Diagnostics) at that line, and names the field and the method that reads it. Show it with a public property, or
-keep what was loaded in a field and make the object from it in `Build`. An entity with a private version number for its
-repository, on a page that draws what the entity shows, builds.
+methods read. The browser's object has what its own constructor gave it. Where `PrefetchAsync` changed one of these and
+the browser's code reads it, the build fails with [`EQ2021`](Diagnostics) at that line, and names the field and the
+method that reads it. Show it with a public property, or keep what was loaded in a field and make the object from it in
+`Build`. An entity with a private version number for its repository, on a page that draws what the entity shows, builds.
+A Server Action that answers with an object of yours follows the same rule. Where `PrefetchAsync` hands the page itself
+to code the build cannot read, a package's `loader.Fill(this)`, `EQ2021` is a warning on the member it may have changed.
 
-Nothing sent says which class stands behind an interface. A member declared as an interface of yours starts in the browser
-as the page's own code leaves it, and one that the prefetch fills and the browser reads is `EQ2021` too. Declare the class.
+Nothing sent says which class an object is. A member declared as an interface of yours starts in the browser as the
+page's own code leaves it, and one that the prefetch fills and the browser reads is `EQ2021` too, as is one declared as
+a class that others derive from where what the browser does depends on which it is. Declare the class.
 
 #### A service a component takes through an interface
 

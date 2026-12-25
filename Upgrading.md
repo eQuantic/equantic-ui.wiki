@@ -17,12 +17,22 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **A dialog of your own starts and ends where it should, with one word:** `Focus(autofocus: true)` around any control says where a layer starts, and the web and Photon give the focus back by the same rules, to the button now in the place of one the dialog deleted or disabled too ([A layer starts where `Focus` says](Interaction#a-layer-starts-where-focus-says)). (#1899)
 - **A list, a tree or a table's cell is one factory call:** `ListItem(name, address, leading: Avatar(name))`,
   `ListView(count, 44, RowFor, overscan: 5)` and `TreeView(roots, width: SizeValue.Fixed(240))`, where a screen wrote an
   initializer. (#2145)
+- **A value behind an interface reaches its component:** an interface marked `[NotAService]` is an argument like any other, in the factory and in the browser, where the container used to be asked for it ([An interface that is a value](Capabilities#an-interface-that-is-a-value)). (#2070)
+- **A table's text stays in its column:** what a `DataTable`'s cell or heading draws past its column is cut at the
+  column's edge, on the web and on Photon, where it used to run over the next column in a narrow window. A menu, a list or
+  a tooltip opened in a cell still shows whole
+  ([What does not fit its column is cut](ListsAndData#what-does-not-fit-its-column-is-cut)). An app writes nothing for it.
+  (#2681)
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
+- **A page keeps its navigator, or an editor's controller, in a field:** an object each side makes for itself stays with
+  the side that made it, where it crossed with what the page loaded and stopped the page from starting
+  ([An object each side makes stays with it](ServerIntegration#an-object-each-side-makes-stays-with-it)). (#2771)
 - **A test reads whether a button is on:** `Announcement.Selected` answers for a button that toggles, a filter chip or
   a `Pressable` whose `selected` is stated, where it was always null, and `PhotonTester.Semantics` lists what Photon
   announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)). (#2624)
@@ -31,6 +41,9 @@ whether the upgrade was worth taking.
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
   starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
+- **A picture drawn with no window has the window's layout:** `--Eq:Photon:ScreenshotPath` leaves the room a desktop window
+  leaves for its controls, so a toolbar under `WindowChrome.Unified` stands in the picture where it stands in the
+  window. (#2733)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -59,6 +72,23 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
 
+### A layer starts on `Focus(autofocus: true)`, and `InitialFocus` goes
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+`Button.InitialFocus` and `Pressable.InitialFocus` go, and code that set one meets CS0117. Wrap the control in
+`Focus(autofocus: true)`, which any control takes, a link or a component of your own included:
+
+```csharp
+// was: new Button("Rename", onPressed: rename) { InitialFocus = true }
+Focus(autofocus: true, child: Button("Rename", onPressed: rename))
+```
+
+- A `Dialog` still starts on its safe action, and asks nothing of you.
+- **What an app sees change with no error:** on Photon a layer that closes while the focus is on a control outside it
+  leaves the focus there, as the web already did. A dialog that opens as another closes, a wizard's next step, gives the
+  focus back to what opened the first. A `Dialog` drawn in the flow (`InFlow`) takes no focus.
+
 ### A list's, a tree's and a table cell's knobs are arguments
 
 ```csharp
@@ -80,6 +110,30 @@ optional parameters after the ones it had, and its factory mirrors them, so a po
 properties that were already constructor parameters, `ListItem.OnPressed` or `Navigable.Rows`, are read-only too. An
 initializer that set one no longer compiles, with CS0200 for five of them and CS0272 for `TreeView`, whose setters stay
 private: pass it by name instead. (#2145)
+
+### A field's formatter is an argument
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+`TextInput.Formatter` and `FormInput.Formatter` are read-only, and a screen that set one in an initializer meets
+CS0200. Pass it: `TextInput(cpf, Changed, "CPF", formatter: _mask)`, as the factory already took it.
+
+A component of the app's own that takes one of the SDK's interfaces that are values, `IAppTheme` or
+`ITextInputFormatter`, is now handed it by whoever draws it, and its factory asks for it. The server and Photon used to
+fill it from the container when the app registered one. A required parameter fails to compile at the factory's call until
+it is passed, and one with a default (`Editor(IAppTheme? theme = null)`) is null there with nothing said, so look for
+those. A component reads the theme it is drawn in from `context.Theme`. A page still gets what the app registers.
+
+A page written as DOM is now handed the services its browser code reads, where it got `undefined`. A method that only
+the server runs counts as browser code until it says otherwise: a page whose helper reads a repository only the server
+can build fails with EQ2116. Mark the helper `[ServerOnly]`, or read the service in `PrefetchAsync` or a `[ServerAction]`.
+
+### A cell that drew past its column on purpose is cut
+
+A mark or a picture an app placed past its cell's edge, over the next column, is no longer drawn there. Put it in the
+column it covers, or give its own column the width. A control's touch target ends with its cell too. A box of your own with
+`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. One with a
+transform, a blur or a backdrop blur, on it or on a box between it and the menu, still does (#2806). (#2681)
 
 ### Four capabilities wait for their APIs
 
@@ -104,6 +158,25 @@ answers it. A build that treats warnings as errors fails on the line until then.
 The build now reads that guard for every fact on `builder.Bundle`, URL schemes included. A line under
 `if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
 need it. (#878)
+
+### A page fills in no object of the browser's on the server
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/eQuantic.UI.Generators" -->
+
+A page with a `PrefetchAsync` that keeps a node, the navigator, a form's or an editor's controller, or another such object
+of the SDK in a field no longer sends it with its data: the browser starts with the one its own code makes. Where
+`PrefetchAsync` or a `[ServerOnly]` member writes into one, the build fails with [`EQ2117`](Diagnostics), since the browser
+would never see it. Load into a field of its own, and hand it to the object in `Build`:
+
+```csharp
+// was: _form.Set("name", await LoadNameAsync());               in PrefetchAsync
+_name = await LoadNameAsync();                                // in PrefetchAsync: a string? field, which crosses
+if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // in Build, on both sides
+```
+
+The server runs `Build` before the prefetch as well, with `_name` still null. A record of the app's own that is always
+given one, `record Entry(string Title, VisualNode Icon)`, stays behind too. Keep the data in a record that is given no
+node, and draw the node in `Build`. (#2771)
 
 ### A button that toggles answers `Selected` in a test
 
@@ -217,6 +290,14 @@ the app names with `UseLayout`, which stays while the pages change.
 
 For a shell of your own, `ScrollRegion.Fallback` and the `fallback` of `ScrollClock.ScrollBy` are gone: the
 view's position holds its offset from the first frame. `ScrollClock.Settle` takes the view's `LayoutNode`. (#2641)
+
+### A headless picture of a unified window moves
+
+An app with `WindowChrome.Unified` that takes its pictures with `--Eq:Photon:ScreenshotPath` gets them with its window's
+insets (#2733). On a Mac the content of `SafeArea(…, SafeEdges.WindowControls)` starts 74 further in, and a plain `SafeArea`
+starts 28 lower. On Windows the first ends 138 earlier and the second starts 32 lower. A build that compares those pictures
+takes them again. A window with the system's own title bar is drawn as it was, except in an app that applies a culture as it
+starts: the picture is drawn in that culture now, under either title bar.
 
 ---
 

@@ -17,13 +17,24 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **A dialog of your own starts and ends where it should, with one word:** `Focus(autofocus: true)` around any control says where a layer starts, and the web and Photon give the focus back by the same rules, to the button now in the place of one the dialog deleted or disabled too ([A layer starts where `Focus` says](Interaction#a-layer-starts-where-focus-says)). (#1899)
 - **A list, a tree or a table's cell is one factory call:** `ListItem(name, address, leading: Avatar(name))`,
   `ListView(count, 44, RowFor, overscan: 5)` and `TreeView(roots, width: SizeValue.Fixed(240))`, where a screen wrote an
   initializer. (#2145)
 - **A value behind an interface reaches its component:** an interface marked `[NotAService]` is an argument like any other, in the factory and in the browser, where the container used to be asked for it ([An interface that is a value](Capabilities#an-interface-that-is-a-value)). (#2070)
+- **A table's text stays in its column:** what a `DataTable`'s cell or heading draws past its column is cut at the
+  column's edge, on the web and on Photon, where it used to run over the next column in a narrow window. A menu, a list or
+  a tooltip opened in a cell still shows whole
+  ([What does not fit its column is cut](ListsAndData#what-does-not-fit-its-column-is-cut)). An app writes nothing for it.
+  (#2681)
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
+- **An iPhone app that has an Info.plist of its own keeps both sides of a list:** the schemes it answers to, the ones it
+  asks about and what the device must have are the file's and the ones the app states in C#, where the app's used to
+  replace the file's ([Photon](Photon#an-iphone-app-that-has-an-infoplist-of-its-own)). (#2658)
+- **`UseNetworkStatus()` works on Android:** the app has the permission, and starts
+  ([Capabilities](Capabilities#the-networks-state-asks-nobody)). (#2689)
 - **A test reads whether a button is on:** `Announcement.Selected` answers for a button that toggles, a filter chip or
   a `Pressable` whose `selected` is stated, where it was always null, and `PhotonTester.Semantics` lists what Photon
   announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)). (#2624)
@@ -32,6 +43,16 @@ whether the upgrade was worth taking.
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
   starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
+- **A picture drawn with no window has the window's layout:** `--Eq:Photon:ScreenshotPath` leaves the room a desktop window
+  leaves for its controls, so a toolbar under `WindowChrome.Unified` stands in the picture where it stands in the
+  window. (#2733)
+- **A Photon app open for days moves as it did when it opened:** the time of a frame keeps its precision, so a glide, a
+  loop and a scroll that settles are as even after a week as in the first minute
+  ([the time of a tick](Capabilities#the-time-of-a-tick)). (#2674)
+- **A chord with Option answers on a Mac:** `Shortcut(child, new KeyChord("c", KeyModifiers.Command | KeyModifiers.Alt), Copy)`
+  answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
+  character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
+  punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -59,6 +80,23 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### A layer starts on `Focus(autofocus: true)`, and `InitialFocus` goes
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+`Button.InitialFocus` and `Pressable.InitialFocus` go, and code that set one meets CS0117. Wrap the control in
+`Focus(autofocus: true)`, which any control takes, a link or a component of your own included:
+
+```csharp
+// was: new Button("Rename", onPressed: rename) { InitialFocus = true }
+Focus(autofocus: true, child: Button("Rename", onPressed: rename))
+```
+
+- A `Dialog` still starts on its safe action, and asks nothing of you.
+- **What an app sees change with no error:** on Photon a layer that closes while the focus is on a control outside it
+  leaves the focus there, as the web already did. A dialog that opens as another closes, a wizard's next step, gives the
+  focus back to what opened the first. A `Dialog` drawn in the flow (`InFlow`) takes no focus.
 
 ### A list's, a tree's and a table cell's knobs are arguments
 
@@ -99,6 +137,13 @@ A page written as DOM is now handed the services its browser code reads, where i
 the server runs counts as browser code until it says otherwise: a page whose helper reads a repository only the server
 can build fails with EQ2116. Mark the helper `[ServerOnly]`, or read the service in `PrefetchAsync` or a `[ServerAction]`.
 
+### A cell that drew past its column on purpose is cut
+
+A mark or a picture an app placed past its cell's edge, over the next column, is no longer drawn there. Put it in the
+column it covers, or give its own column the width. A control's touch target ends with its cell too. A box of your own with
+`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. One with a
+transform, a blur or a backdrop blur, on it or on a box between it and the menu, still does (#2806). (#2681)
+
 ### Four capabilities wait for their APIs
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
@@ -122,6 +167,24 @@ answers it. A build that treats warnings as errors fails on the line until then.
 The build now reads that guard for every fact on `builder.Bundle`, URL schemes included. A line under
 `if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
 need it. (#878)
+
+### A capability the build cannot read fails the build
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+
+A capability chosen at run time, `Use(byMap ? DeviceCapability.Location : DeviceCapability.Camera, …)`, or one whose
+reason is blank, now fails the build with [`EQ3003`](Diagnostics). The first wrote no permission and said nothing, and the
+second stopped the app as it started. Declare each capability the app may use, with a constant reason. One held in a
+constant of the app's own is read by its value now, so its permission is asked for. (#2708)
+
+### What an iPhone app's own Info.plist lists is what it ships
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+An app whose `Info.plist` lists orientations turns the way its list says. The SDK's portrait used to replace the list:
+take out of it the ones the app is not drawn for. What the file lists under `UIRequiredDeviceCapabilities` counts now too,
+beside Metal, which used to replace it: take out what the app does not need, or a device without it is not offered the
+app. (#2658)
 
 ### A button that toggles answers `Selected` in a test
 
@@ -235,6 +298,40 @@ the app names with `UseLayout`, which stays while the pages change.
 
 For a shell of your own, `ScrollRegion.Fallback` and the `fallback` of `ScrollClock.ScrollBy` are gone: the
 view's position holds its offset from the first frame. `ScrollClock.Settle` takes the view's `LayoutNode`. (#2641)
+
+### A headless picture of a unified window moves
+
+An app with `WindowChrome.Unified` that takes its pictures with `--Eq:Photon:ScreenshotPath` gets them with its window's
+insets (#2733). On a Mac the content of `SafeArea(…, SafeEdges.WindowControls)` starts 74 further in, and a plain `SafeArea`
+starts 28 lower. On Windows the first ends 138 earlier and the second starts 32 lower. A build that compares those pictures
+takes them again. A window with the system's own title bar is drawn as it was, except in an app that applies a culture as it
+starts: the picture is drawn in that culture now, under either title bar.
+
+### `FrameTick.TimeMs` is a `double`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? FrameTick.TimeMs is a double" -->
+
+The time of a frame was a `float` of milliseconds, whose steps reach 2 ms after 4 hours and 40 minutes, so motion grew uneven in an app that stayed open. It is a `double` now, and code that keeps it in a `float` meets CS0266. Keep the time as a `double` and narrow the difference:
+
+```csharp
+private double _startedAtMs;                          // was: private float _startedAtMs;
+var elapsed = (float)(tick.TimeMs - _startedAtMs);    // was: tick.TimeMs - _startedAtMs
+```
+
+`DeltaMs` stays a `float`. `LayoutContext.TimeMs` is a `double` as well, and the methods of Photon that take the time of a frame take a `double`, which a `float` still reaches. (#2674)
+
+### `HandleKey` of a code surface takes the key Option changed
+
+A type of the app's own that implements `ICodeSurfaceModel` takes one more argument in `HandleKey`, the key a press stands
+on where Option changed the character it types, or null (#2629). One that has no chord of Option with a letter ignores it:
+
+```csharp
+public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard,
+    string? unmodified = null)
+// was: HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard)
+```
+
+Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
 
 ---
 

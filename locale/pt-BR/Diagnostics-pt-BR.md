@@ -298,7 +298,7 @@ Um componente que recebe um serviço do próprio app pelo construtor o recebe no
 |---|---|
 | `EQ3001` | Uma app Photon sem programa. |
 | `EQ3002` | Uma app Photon com mais de um programa. |
-| `EQ3003` | A razão de uma capacidade precisa ser constante. |
+| `EQ3003` | Uma capacidade e sua razão precisam ser constantes. A permissão é escrita no manifesto do app durante o build, com a frase que a pessoa lê ao decidir, então uma capacidade escolhida em tempo de execução, e uma razão montada ali ou deixada em branco, nunca chegam ao aparelho. A mensagem diz qual é o caso. `UseNetworkStatus()` não recebe razão, porque ninguém a vê. |
 | `EQ3004` | A chave de um entitlement precisa ser constante — ela é assinada no app em tempo de build, então uma chave construída em runtime nunca chega à assinatura. |
 | `EQ3005` | Um fato do bundle precisa ser constante — o Info.plist é escrito em tempo de build, então um argumento construído em runtime nunca chega ao manifesto do app. Qualquer argumento conta, e seja o que for que o método receba: uma string, um bool, um `AppCategory`. |
 | `EQ3006` | Um app Photon escreve o próprio entry point. O SDK gera um a partir do `CreateApp`, então um app que manteve o `Main` dele (ou as instruções de nível superior) tem dois — o que o compilador reporta como `CS0017` contra um arquivo gerado que o app nunca viu. Apague o do app: o que ele fazia primeiro pertence ao `CreateApp`, que é a única metade que o Android roda. |

@@ -300,7 +300,7 @@ Eine Komponente, die einen eigenen Service der App über ihren Konstruktor erhä
 |---|---|
 | `EQ3001` | Eine Photon-App hat kein Programm. |
 | `EQ3002` | Eine Photon-App hat mehr als ein Programm. |
-| `EQ3003` | Der Grund einer Fähigkeit muss eine Konstante sein. |
+| `EQ3003` | Eine Fähigkeit und ihr Grund müssen Konstanten sein. Die Berechtigung wird beim Build in das Manifest der App geschrieben, zusammen mit dem Satz, den die Person bei ihrer Entscheidung liest. Eine zur Laufzeit gewählte Fähigkeit und ein dort gebildeter oder leerer Grund erreichen das Gerät deshalb nie. Die Meldung sagt, welcher Fall es ist. `UseNetworkStatus()` nimmt keinen Grund, denn niemand bekommt ihn zu sehen. |
 | `EQ3004` | Der Schlüssel einer Berechtigung muss eine Konstante sein: er wird zur Build-Zeit in die App signiert, also erreicht ein zur Laufzeit gebauter Schlüssel die Signatur nie. |
 | `EQ3005` | Eine Bundle-Tatsache muss konstant sein: die Info.plist wird zur Build-Zeit geschrieben, also erreicht ein zur Laufzeit gebautes Argument das Manifest der App nie. Jedes der Argumente zählt, und was die Methode auch nimmt: eine Zeichenkette, ein bool, ein `AppCategory`. |
 | `EQ3006` | Eine Photon-App schreibt ihren eigenen Einstiegspunkt. Das SDK erzeugt einen aus `CreateApp`, also hat eine App, die ihr `Main` (oder ihre Top-Level-Anweisungen) behielt, zwei, was der Compiler als `CS0017` gegen eine generierte Datei meldet, die die App nie gesehen hat. Lösche das der App: was es zuerst tat, gehört in `CreateApp`, die einzige Hälfte, die Android ausführt. |

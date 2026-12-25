@@ -42,6 +42,9 @@ se valeu a pena atualizar.
 - **Uma imagem desenhada sem janela tem o layout da janela:** `--Eq:Photon:ScreenshotPath` deixa o espaço que uma janela
   de desktop deixa para os seus controles, então uma barra sob `WindowChrome.Unified` fica na imagem onde fica na
   janela. (#2733)
+- **Um app Photon aberto há dias se move como quando abriu:** o tempo de um frame mantém a precisão, então um
+  deslizar, um laço e uma rolagem que assenta são tão regulares depois de uma semana quanto no primeiro minuto
+  ([o tempo de um tick](Capabilities-pt-BR#o-tempo-de-um-tick)). (#2674)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -283,6 +286,19 @@ janela (#2733). No Mac, o conteúdo de `SafeArea(…, SafeEdges.WindowControls)`
 começa 28 mais abaixo. No Windows, o primeiro termina 138 antes e o segundo começa 32 mais abaixo. Um build que compara essas
 imagens as tira de novo. Uma janela com a barra de título do próprio sistema é desenhada como era, exceto num app que
 aplica uma cultura ao iniciar: a imagem agora sai nessa cultura, com qualquer uma das duas barras.
+
+### `FrameTick.TimeMs` é um `double`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? FrameTick.TimeMs is a double" -->
+
+O tempo de um frame era um `float` de milissegundos, cujos passos chegam a 2 ms depois de 4 horas e 40 minutos, então o movimento ficava irregular num app que continuava aberto. Agora ele é um `double`, e código que o guarda num `float` encontra o CS0266. Guarde o tempo como `double` e estreite a diferença:
+
+```csharp
+private double _startedAtMs;                          // era: private float _startedAtMs;
+var elapsed = (float)(tick.TimeMs - _startedAtMs);    // era: tick.TimeMs - _startedAtMs
+```
+
+O `DeltaMs` continua um `float`. O `LayoutContext.TimeMs` também é um `double`, e os métodos do Photon que recebem o tempo de um frame recebem um `double`, ao qual um `float` ainda chega. (#2674)
 
 ---
 

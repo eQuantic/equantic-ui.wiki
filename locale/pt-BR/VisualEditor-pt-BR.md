@@ -281,6 +281,33 @@ nada a explicar sobre um arranjo que não existe.
 
 Cada gesto é um único `WorkspaceEdit`, então cada um é um undo.
 
+### Um comentário vai com o seu elemento
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class WrittenList" src="src/eQuantic.UI.Design" -->
+
+Um elemento é movido e removido com os comentários que o descrevem: as linhas logo acima dele, um ao
+lado dele e o que termina a linha dele. Um comentário acima de um filho já não fica com a posição.
+
+```csharp
+Column(gap: Space.S4, children: [
+    // O que o mês somou.
+    Text(total, TypeRole.Title, context.Theme.TextPrimary), // na moeda do leitor
+    // Embaixo do valor, uma vez.
+    Text("Tax included", TypeRole.Label, context.Theme.TextSecondary),
+])
+```
+
+Remover o total leva os dois comentários dele e deixa o do próximo elemento. Mover, por tecla, por
+arrasto ou para outro contêiner, leva os dois junto, com a indentação de onde ele cai.
+
+Um comentário que pode descrever outra coisa fica onde está: um que uma linha em branco separa, um acima
+ou no fim de uma linha que vários elementos dividem, e um na linha do colchete que abre. A cópia é só do
+elemento, então nada é dito duas vezes. O mesmo vale para uma lista com nome, como `columns`, e para um
+membro tirado de um inicializador.
+
+Uma lista escrita numa linha só continua numa linha só, a não ser que o elemento que entra tenha um
+comentário que precisa de uma linha própria.
+
 ### Pela lista
 
 A tela inteira também é uma árvore, no Explorer ao lado do Outline. Cada linha diz onde ela está

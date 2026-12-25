@@ -877,6 +877,10 @@ public sealed class StockList : StatefulComponent
   weiterhin ihre eigenen Zahlen, aber eine Zeile, die der Server nie gesehen hat, zeigte die Zahl, die ihr
   Platz hielt. Eine Stateful-Komponente bleibt mit dem, was sie geladen hat, an ihrem Platz, wie ein
   `State` in Flutter.
+- **Gib dem einen Key, was ein Layout für die Seite in der Adresse zeichnet.** Eine Navigation ändert
+  zuerst die Adresse und bringt danach die Daten der nächsten Seite. Mit `key: item` zeigt die Leiste des
+  nächsten Eintrags ihre Standardwerte, bis ihre eigenen Daten da sind. Ohne Key zeigt eine
+  Stateless-Leiste bis dahin die Daten des letzten Eintrags neben dem nächsten.
 - **Ein Argument gehört immer dem Elternteil.** Übergibt die Seite einer Komponente einen neuen Wert,
   zeigt sie ihn und behält den Rest dessen, was sie geladen hat.
 - **Eine Komponente mit einem Key, den der Server nie gesehen hat, zeigt ihre Standardwerte**, weil der Browser

@@ -22,6 +22,10 @@ whether the upgrade was worth taking.
 - **A card is grabbed by any part of it:** on the web a `Sortable`, a `DragItem`, a `Draggable` or a recognizer of the app's
   own follows a mouse that starts on a picture or a link. The browser used to take that press for a drag of its own. (#2757)
 - **A dialog of your own starts and ends where it should, with one word:** `Focus(autofocus: true)` around any control says where a layer starts, and the web and Photon give the focus back by the same rules, to the button now in the place of one the dialog deleted or disabled too ([A layer starts where `Focus` says](Interaction#a-layer-starts-where-focus-says)). (#1899)
+- **A sheet computes 113 functions, named in the page's language:** `FormulaCatalog.Standard` adds statistics with
+  conditions (`SUMIFS`, `COUNTIF`), text, dates (`EDATE`, `NETWORKDAYS`) and lookups (`VLOOKUP`, `XLOOKUP`, `INDEX`) to
+  the first 42, and a person in Brazil types and reads `=SOMA(1,5;2)` where the cell holds `=SUM(1.5,2)`, on the web and
+  on Photon ([Formulas](Formulas#the-other-tiers)). A sheet with `new FormulaCalculator()` writes nothing for it. (#989)
 - **A list, a tree or a table's cell is one factory call:** `ListItem(name, address, leading: Avatar(name))`,
   `ListView(count, 44, RowFor, overscan: 5)` and `TreeView(roots, width: SizeValue.Fixed(240))`, where a screen wrote an
   initializer. (#2145)
@@ -34,6 +38,11 @@ whether the upgrade was worth taking.
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
+- **An iPhone app that has an Info.plist of its own keeps both sides of a list:** the schemes it answers to, the ones it
+  asks about and what the device must have are the file's and the ones the app states in C#, where the app's used to
+  replace the file's ([Photon](Photon#an-iphone-app-that-has-an-infoplist-of-its-own)). (#2658)
+- **`UseNetworkStatus()` works on Android:** the app has the permission, and starts
+  ([Capabilities](Capabilities#the-networks-state-asks-nobody)). (#2689)
 - **A test reads whether a button is on:** `Announcement.Selected` answers for a button that toggles, a filter chip or
   a `Pressable` whose `selected` is stated, where it was always null, and `PhotonTester.Semantics` lists what Photon
   announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)). (#2624)
@@ -110,6 +119,98 @@ Focus(autofocus: true, child: Button("Rename", onPressed: rename))
   leaves the focus there, as the web already did. A dialog that opens as another closes, a wizard's next step, gives the
   focus back to what opened the first. A `Dialog` drawn in the flow (`InFlow`) takes no focus.
 
+### A calculator of your own computes a step in `Recalculate`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`ISheetCalculator.Dependents` and `ISheetCalculator.Evaluate` are gone, and `Recalculate(SheetRecalculation step)` takes
+their place: the calculator walks what the step wrote and hands each value over as it computes it, so a cell whose
+references are computed can wait for the cells it reads. An app that passes `new FormulaCalculator()` changes nothing.
+
+```csharp
+public void Recalculate(SheetRecalculation step)
+{
+    var follows = Following(step.Written);             // was: Dependents(changed), which also sets Circular
+    foreach (var cell in Circular) step.Hold(cell, SheetValue.FromNumber(0));
+    foreach (var cell in step.Written)
+        if (step.Owed(cell) && !follows.Contains(cell) && !Circular.Contains(cell))
+            step.Hold(cell, Compute(cell, step.Document));
+    foreach (var cell in follows)
+        step.Hold(cell, Compute(cell, step.Document)); // was: Evaluate(cell, document) => …
+}
+```
+
+Two duties were the document's and are the calculator's now: a cell of a cycle holds 0, and a cell the step wrote that
+follows no other, a `=1+1` just typed, is computed too. `step.Owed(cell)` says a written cell holds no value yet, and
+`step.Now` is the step's moment. (#2212)
+
+### The sheet's clock is the document's
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SheetDocument.Now.set" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Now` is gone, and one clock answers the chord that types the date and the formulas `TODAY` and `NOW`:
+
+```csharp
+sheet.Document.Now = () => moment; // was: sheet.Now = () => moment
+```
+
+(#2212)
+
+### A function of your own answers a `FormulaOperand`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public sealed class FormulaOperand" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`FormulaFunction.Evaluate` answers a `FormulaOperand`, a value or a reference. A lambda that answers a `SheetValue` stays
+as it is, since a value converts. A method handed over by its name changes its return type (CS0407):
+
+```csharp
+static FormulaOperand Commission(FormulaArguments args) => SheetValue.FromNumber(args.Number(0) * 0.05);
+// was: static SheetValue Commission(FormulaArguments args) => …
+```
+
+A range is still read whole by `Numbers(i)` and `Values(i)`. A parameter that is to take an expression over ranges too,
+`=SPREAD(A1:A9*2)`, says so: `new FormulaParameter("numbers", Reading: FormulaReading.Values)`. A variable that holds a
+function's delegate is a `Func<FormulaArguments, FormulaOperand>`, and `FormulaFunction` and `FormulaParameter` hold more
+members, so a deconstruction of one names them all. (#2212)
+
+### A function of your own that the catalogue now holds
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class VLookupFunction" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`FormulaCatalog.Standard.With(function)` throws an `ArgumentException` where the catalogue already holds the name, and it
+holds 71 more, `VLOOKUP`, `SUMIFS` and `TODAY` among them. Drop yours, or keep it in the place of the catalogue's:
+
+```csharp
+var catalog = FormulaCatalog.Standard.Without("VLOOKUP").With(mine); // was: FormulaCatalog.Standard.With(mine)
+```
+
+(#2211, #2212)
+
+### A date before 1 March 1900 holds Excel's serial
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="March1900" src="src/eQuantic.UI.Sheet" -->
+
+A cell's date is Excel's serial over its whole calendar, in which 1 January 1900 is 1, so a date from January or February
+1900 holds one less than it did, and every later date holds what it held. A date before 1900, which Excel has no serial
+for, stays the text that was typed. (#2212)
+
+### A date or a time is typed in the shapes Excel reads
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+A cell read what .NET's `DateTime.TryParse` reads, and reads what Excel does. A year of two digits is of 1930 to 2029, so
+`1/31/30` is in 1930 where it was in 2030, and `25:00` is a time where it was text. `1:30PM`, `January 31 2024` and
+`Wednesday, January 31, 2024`, which .NET takes and Excel does not, are text: write `1:30 PM` and `January 31, 2024`. Code that
+loads a sheet and holds the date itself writes it with `SetValue(cell, input, SheetValue.FromDate(date))`, which reads nothing
+([the shapes](ListsAndData#a-date-or-a-time-in-the-shapes-excel-reads)). (#2212)
+
+### A formula that names its own cell without reading it is calculated
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`=IF(TRUE,1,B1)` in B1 holds 1, as in Excel, where it held 0 and was reported as a circular reference
+([Formulas](Formulas#only-what-a-formula-reads-makes-a-cycle)). An app writes nothing for it. (#2212)
+
 ### A list's, a tree's and a table cell's knobs are arguments
 
 ```csharp
@@ -179,6 +280,24 @@ answers it. A build that treats warnings as errors fails on the line until then.
 The build now reads that guard for every fact on `builder.Bundle`, URL schemes included. A line under
 `if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
 need it. (#878)
+
+### A capability the build cannot read fails the build
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+
+A capability chosen at run time, `Use(byMap ? DeviceCapability.Location : DeviceCapability.Camera, …)`, or one whose
+reason is blank, now fails the build with [`EQ3003`](Diagnostics). The first wrote no permission and said nothing, and the
+second stopped the app as it started. Declare each capability the app may use, with a constant reason. One held in a
+constant of the app's own is read by its value now, so its permission is asked for. (#2708)
+
+### What an iPhone app's own Info.plist lists is what it ships
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+An app whose `Info.plist` lists orientations turns the way its list says. The SDK's portrait used to replace the list:
+take out of it the ones the app is not drawn for. What the file lists under `UIRequiredDeviceCapabilities` counts now too,
+beside Metal, which used to replace it: take out what the app does not need, or a device without it is not offered the
+app. (#2658)
 
 ### A button that toggles answers `Selected` in a test
 

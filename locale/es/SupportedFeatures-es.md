@@ -498,6 +498,10 @@ Cada construcción se resuelve mediante uno de tres mecanismos (vea `docs/DOTNET
      ensamblado del que la compilación no tiene la fuente, cuyos tipos no tienen módulo ni gemelo) y una
      construcción de un tipo de .NET que ninguna estrategia construye (`new Random()`), cada uno rechazado
      donde el código lo escribe, nombrándolo (*Desde 0.2.0-preview.64*).
+     Un sorteo de la fuente compartida, `Random.Shared.NextDouble()` y `Next` en sus tres formas, cruza a la
+     del navegador (*Desde 0.3.0-preview.3*), salvo dentro de la clave de una ordenación, de `MinBy` o de `MaxBy`:
+     `items.OrderBy(_ => Random.Shared.Next())` es `EQ2004`, y las claves se sortean antes,
+     `items.Select(item => (item, key: Random.Shared.Next())).OrderBy(drawn => drawn.key)`.
    - La frontera cliente/servidor (`EQ21xx`): una llamada, una lectura, una construcción, un grupo de métodos o
      una extensión de `System.IO`, `System.Net.Http`, `System.Net.Sockets`, EF Core / `System.Data`, threading del SO
      (`Thread`/`Monitor`/`Mutex`), `Process`, `InteropServices` (P/Invoke) o `Reflection.Emit` en código que cruza,

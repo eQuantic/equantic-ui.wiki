@@ -34,7 +34,7 @@ l'interface, layout et styles compris, et la même classe se rend sur le web et 
   type) et qui sont appliqués via un initialiseur d'objet. C'est ainsi qu'un écran déclaratif énonce
   ce que les constructeurs ne portent délibérément pas : `Pressable(child, onPressed, label:,
   selected:, disabled:, expanded:)` et `Link(destination, child, label:, current:)`. La
-  mécanique de composition et des modales (`Role`, `Mixed`, `InitialFocus`) reste réservée à
+  mécanique de composition (`Role`, `Mixed`) reste réservée à
   l'initialiseur à dessein : elle appartient aux composants qui possèdent ces motifs.
 - Un réglage passe de la queue au **constructeur**, que la fabrique reflète alors (#2122) : `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` prend ainsi chaque réglage d'un champ de texte, et un initialiseur qui en fixe un ne compile plus.
 - Les nœuds conteneurs prennent un paramètre **`children`** final, écrit comme une expression de
@@ -83,6 +83,10 @@ Link("/inbox", Icon(Icons.Mail), label: "Inbox", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
+#### Un appui qui laisse le focus où il était
+
+*Depuis **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
+
 Un contrôle pressé pendant que le clavier reste où il est, le bouton d'une barre de mise en forme à
 côté du texte qu'il met en forme ou une rangée de suggestions sous un champ, le dit avec
 `canRequestFocus: false` : la pression s'exécute, et le focus reste où il était.
@@ -91,9 +95,9 @@ côté du texte qu'il met en forme ou une rangée de suggestions sous un champ, 
 Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: false)
 ```
 
-*Depuis **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
-
 ### Le layout aussi, ce sont des paramètres
+
+*Depuis **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
 
 Un conteneur qui remplit son parent (le layout le plus courant qui soit) se passe lui aussi de `new` :
 `Column`, `Row`, `Grid`, `Stack`, `ScrollView` et `ListView` prennent `width` et `height` avant
@@ -106,9 +110,9 @@ Column(height: SizeValue.Fill, children: [ ScrollView(list, height: SizeValue.Fi
 Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
 ```
 
-*Depuis **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
-
 ### Et les contrôles de réglages
+
+*Depuis **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="new Switch(on, onChanged) { Label = label, Disabled = disabled }" src="src/eQuantic.UI.Components" -->
 
 Trois autres, selon la même règle. Un `Switch` s'annonce et devient inerte pendant qu'un lot
 s'applique ; une `Checkbox` devient inerte aussi ; et `SegmentedControl` a sa propre factory, si bien
@@ -123,9 +127,9 @@ SegmentedControl(["Apps", "Login items"], selected, onChanged: Pick, stretch: fa
 Une liste d'interrupteurs sans noms est une liste de contrôles identiques pour une technologie
 d'assistance, et c'est pourquoi `label` est le premier d'entre eux.
 
-*Depuis **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="new Switch(on, onChanged) { Label = label, Disabled = disabled }" src="src/eQuantic.UI.Components" -->
-
 ### Un lien a besoin d'un endroit où arriver
+
+*Depuis **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
 
 `Bookmark` nomme un endroit d'un écran qu'un lien peut atteindre : `Link("#features", …)` arrive au
 nœud qui dit `Bookmark = "features"`.
@@ -151,7 +155,7 @@ répété dans la page : un site a une nav de 60dp sur sa landing et une topbar 
 n'en déclare aucune. Sur Photon c'est inerte aujourd'hui : un bookmark est un endroit où défiler, et
 le défilement programmatique reste à venir.
 
-*Depuis **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
+### Ce qui est aussi un paramètre, et ce qui ne l'est pas
 
 `Stack` prend deux boutons avant `children`, donc son children est nommé,
 `Stack(Alignment.Center, children: [ … ])`, comme celui de tous les autres conteneurs.
@@ -297,12 +301,13 @@ sous un nom à eux :
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
 
-*Depuis **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
-(un glyphe de pack dessiné depuis la surface, ci-dessous ; les deux lignes depuis la 0.2.0-preview.2)
-
 Un test de conformité parcourt chaque factory, cherche des statiques sur le type qu'elle masque, et
 échoue en les nommant jusqu'à ce que chacun ait une factory nommée, si bien qu'un troisième ne peut
 pas apparaître sans qu'on le remarque.
+
+### Un glyphe de pack, par le même `Icon`
+
+*Depuis **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
 
 Un glyphe de pack n'a pas besoin d'une factory à lui : `Icon` a **un** constructeur, qui prend
 l'`IconGlyph` que distribue un paquet d'icônes, et l'enum `Icons` curé du framework se convertit en

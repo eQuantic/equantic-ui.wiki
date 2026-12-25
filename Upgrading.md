@@ -16,6 +16,12 @@ whether the upgrade was worth taking.
 ## To 0.3.0-preview.3
 
 **What got simpler.**
+- **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **A dialog of your own starts and ends where it should, with one word:** `Focus(autofocus: true)` around any control says where a layer starts, and the web and Photon give the focus back by the same rules, to the button now in the place of one the dialog deleted or disabled too ([A layer starts where `Focus` says](Interaction#a-layer-starts-where-focus-says)). (#1899)
+- **A list, a tree or a table's cell is one factory call:** `ListItem(name, address, leading: Avatar(name))`,
+  `ListView(count, 44, RowFor, overscan: 5)` and `TreeView(roots, width: SizeValue.Fixed(240))`, where a screen wrote an
+  initializer. (#2145)
+- **A value behind an interface reaches its component:** an interface marked `[NotAService]` is an argument like any other, in the factory and in the browser, where the container used to be asked for it ([An interface that is a value](Capabilities#an-interface-that-is-a-value)). (#2070)
 - **A table's text stays in its column:** what a `DataTable`'s cell or heading draws past its column is cut at the
   column's edge, on the web and on Photon, where it used to run over the next column in a narrow window. A menu, a list or
   a tooltip opened in a cell still shows whole
@@ -28,12 +34,288 @@ whether the upgrade was worth taking.
 - **A flexible grid column with a least width:** `GridTrack.Flex(1, min: 320)`
   ([A flexible column that keeps a least width](LayoutLinksAndOverlays#a-flexible-column-that-keeps-a-least-width)).
   (#2722)
+- **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
+  reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
+  states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
+- **A test reads whether a button is on:** `Announcement.Selected` answers for a button that toggles, a filter chip or
+  a `Pressable` whose `selected` is stated, where it was always null, and `PhotonTester.Semantics` lists what Photon
+  announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)). (#2624)
+- **A Photon frame costs what it paints:** each draw shades only the pixels its command can reach, where it shaded the whole surface, on Metal and on Vulkan alike. An app writes nothing for it. (#2608)
+- **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
+- **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
+- **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
+  starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
+- **A picture drawn with no window has the window's layout:** `--Eq:Photon:ScreenshotPath` leaves the room a desktop window
+  leaves for its controls, so a toolbar under `WindowChrome.Unified` stands in the picture where it stands in the
+  window. (#2733)
+- **A Photon app open for days moves as it did when it opened:** the time of a frame keeps its precision, so a glide, a
+  loop and a scroll that settles are as even after a week as in the first minute
+  ([the time of a tick](Capabilities#the-time-of-a-tick)). (#2674)
+- **A chord with Option answers on a Mac:** `Shortcut(child, new KeyChord("c", KeyModifiers.Command | KeyModifiers.Alt), Copy)`
+  answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
+  character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
+  punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+
+### The mode is read from the context, and `IThemeController` only applies one
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Apply(ThemeMode? mode)" src="src/eQuantic.UI.Primitives" -->
+
+`IThemeController.Mode` goes, and a component that read it meets CS1061. It answered light on Photon before the
+window opened, and nothing told a component when it changed. Read `context.AppMode` in `Build`, and drop the field
+that kept the mode and the `SetState` that moved it:
+
+```csharp
+// was: private bool _dark = theme.Mode == ThemeMode.Dark;
+//      …  SetState(() => _dark = !_dark);  theme.Apply(_dark ? ThemeMode.Dark : ThemeMode.Light);
+var dark = context.AppMode == ThemeMode.Dark;
+Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Light : ThemeMode.Dark));
+```
+
+- `Apply` takes a `ThemeMode?`: null ends the app's choice and follows the system again. A class of the app's own that
+  implements `IThemeController` meets CS0535 until its `Apply` takes the nullable, and drops its `Mode`.
+- An `IThemeController` registered on the server to answer a mode for each request becomes one line,
+  `options.UseInitialThemeMode(http => …)` ([A mode for each request](ServerIntegration#a-mode-for-each-request)). The page's
+  colours never asked that controller, and they follow this one.
+- **What an app sees change with no error:** on Windows a mode the app applied used to be replaced the next time the
+  system changed its own, and now stands. On iOS and Android it used to change nothing on screen, and now it is drawn.
+  An app that wants the system's back says `Apply(null)`.
+- `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
+
+Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### A layer starts on `Focus(autofocus: true)`, and `InitialFocus` goes
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+`Button.InitialFocus` and `Pressable.InitialFocus` go, and code that set one meets CS0117. Wrap the control in
+`Focus(autofocus: true)`, which any control takes, a link or a component of your own included:
+
+```csharp
+// was: new Button("Rename", onPressed: rename) { InitialFocus = true }
+Focus(autofocus: true, child: Button("Rename", onPressed: rename))
+```
+
+- A `Dialog` still starts on its safe action, and asks nothing of you.
+- **What an app sees change with no error:** on Photon a layer that closes while the focus is on a control outside it
+  leaves the focus there, as the web already did. A dialog that opens as another closes, a wizard's next step, gives the
+  focus back to what opened the first. A `Dialog` drawn in the flow (`InFlow`) takes no focus.
+
+### A list's, a tree's and a table cell's knobs are arguments
+
+```csharp
+ListItem(name, address, onPressed: Open, leading: Avatar(name), trailing: Badge(3), selected: isOpen)
+// was: new ListItem(name, address, onPressed: Open) { Leading = Avatar(name), Trailing = Badge(3), Selected = isOpen }
+ListView(count, 44, RowFor, height: SizeValue.Fill, overscan: 5)
+// was: new ListView(count, 44, RowFor) { Height = SizeValue.Fill, Overscan = 5 }
+ListDetail(list, detail, onBack: Back, placeholder: nothing, listWidth: 320)
+// was: new ListDetail(list, detail, Back) { Placeholder = nothing, ListWidth = 320 }
+TreeView(roots, openKey, Open, loadChildren: Load, label: "Files", width: SizeValue.Fixed(240))
+// was: new TreeView(roots, openKey, Open) { LoadChildren = Load, Label = "Files", Width = SizeValue.Fixed(240) }
+```
+
+`ListItem`'s six knobs (`Leading`, `Trailing`, `LeadingWidth`, `SubtitleLines`, `Selected` and `Disabled`), `ListView`'s
+`Width`, `Height` and `Overscan`, `ListDetail`'s `Placeholder`, `ListWidth` and `TwoPaneFrom`, `Navigable`'s `Label`,
+`Role`, `HasHeaderRow`, `ActiveCell` and `OnTextSearch`, `TableViewCell`'s `Rows`, `Columns`, `Role`, `Selected`,
+`Current` and `Glide`, and everything `TreeView` took after its style are read-only. Each constructor takes them as
+optional parameters after the ones it had, and its factory mirrors them, so a positional call compiles unchanged. The
+properties that were already constructor parameters, `ListItem.OnPressed` or `Navigable.Rows`, are read-only too. An
+initializer that set one no longer compiles, with CS0200 for five of them and CS0272 for `TreeView`, whose setters stay
+private: pass it by name instead. (#2145)
+
+### A field's formatter is an argument
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+`TextInput.Formatter` and `FormInput.Formatter` are read-only, and a screen that set one in an initializer meets
+CS0200. Pass it: `TextInput(cpf, Changed, "CPF", formatter: _mask)`, as the factory already took it.
+
+A component of the app's own that takes one of the SDK's interfaces that are values, `IAppTheme` or
+`ITextInputFormatter`, is now handed it by whoever draws it, and its factory asks for it. The server and Photon used to
+fill it from the container when the app registered one. A required parameter fails to compile at the factory's call until
+it is passed, and one with a default (`Editor(IAppTheme? theme = null)`) is null there with nothing said, so look for
+those. A component reads the theme it is drawn in from `context.Theme`. A page still gets what the app registers.
+
+A page written as DOM is now handed the services its browser code reads, where it got `undefined`. A method that only
+the server runs counts as browser code until it says otherwise: a page whose helper reads a repository only the server
+can build fails with EQ2116. Mark the helper `[ServerOnly]`, or read the service in `PrefetchAsync` or a `[ServerAction]`.
 
 ### A cell that drew past its column on purpose is cut
 
 A mark or a picture an app placed past its cell's edge, over the next column, is no longer drawn there. Put it in the
 column it covers, or give its own column the width. A control's touch target ends with its cell too. A box of your own with
-`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. (#2681)
+`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. One with a
+transform, a blur or a backdrop blur, on it or on a box between it and the menu, still does (#2806). (#2681)
+
+### Four capabilities wait for their APIs
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+`UseMicrophone`, `UsePhotoLibraryAdd`, `UseContacts` and `UseNotifications` are gone from `builder.Capabilities`, and
+`Use(DeviceCapability.X, …)` for those four fails the build with `EQ3008`. They wrote a permission no API of the SDK
+used, which App Review and Google Play both reject. Remove the line: the declaration comes back with its API. An app
+whose own platform code uses one states the permission itself, as
+[Capabilities](Capabilities#a-capability-waits-for-its-api) says. (#779)
+
+### A fact only a Mac reads is named in a phone app
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+`Category`, `MinimumSystemVersion` and `Agent` of `builder.Bundle` now bring .NET's `CA1416` in an iOS or Android build,
+which never read them. Where one `Program.cs` serves a Mac too, put the call under `if (OperatingSystem.IsMacOS())`: the
+Mac's Info.plist still has it, and the phone's manifest does not. A key stated by name that an iPhone leaves out, one of
+the Mac's or one the project's file settles, brings [`EQ3009`](Diagnostics) in an iPhone's build, and the same guard
+answers it. A build that treats warnings as errors fails on the line until then.
+
+The build now reads that guard for every fact on `builder.Bundle`, URL schemes included. A line under
+`if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
+need it. (#878)
+
+### A button that toggles answers `Selected` in a test
+
+`ComponentTester.Find` answered null for the `Selected` of a button that toggles, whatever its state. It answers the state
+now (#2624), so a test that expected null of one fails, and expects what the button shows:
+
+```csharp
+Assert.True(tester.Find("Income").Selected);   // was: Assert.Null(…)
+```
+
+A button that toggles nothing still answers null.
+
+On Windows such a button offers UI Automation's Toggle in place of Invoke, as a toggle button of the system does. A UI
+Automation script that invokes a filter chip or a page of a `Pagination` toggles it instead. VoiceOver and TalkBack hear that a
+button is selected, and say nothing of one that is off.
+
+### A draw of the RHI is handed its scissor
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct RhiScissor" src="src/eQuantic.UI.Native.Engine" -->
+
+For a backend of the app's own. `IRhiCommandList.Draw` takes an `RhiScissor` beside the uniforms: the pixels the draw
+may shade, so a frame costs what it paints and not the whole surface for each command. An implementation sets it as
+the pass's scissor before it draws. The rectangle always holds a pixel and lies inside the pass's target, since the
+renderer draws nothing for a command that reaches none. (#2608)
+
+```csharp
+public void Draw(in DrawUniforms uniforms, in RhiScissor scissor)
+{
+    SetScissor(scissor.X, scissor.Y, scissor.Width, scissor.Height);   // the API's own scissor, in pixels of the target
+    DrawFullscreenTriangle(in uniforms);
+}
+```
+
+### `ButtonTheme` states each kind as a recipe
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="VariantStyles? Container" src="src/eQuantic.UI.Primitives" -->
+
+`LabelWeight`, `LabelTracking`, `OutlineWidth`, `OutlineColor`, `QuietFill` and `LinkPaddingX` are gone, so code that
+sets one meets CS0117. Each is a member of a part look in `Container`, and several go in one `Container`:
+
+```csharp
+// OutlineWidth = 2
+Container = new() { Outline = new() { BorderWidth = 2 } }
+
+// OutlineColor = color
+Container = new() { Outline = new() { BorderColor = color } }
+
+// QuietFill = color
+Container = new()
+{
+    Outline = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
+    Ghost = new() { Hover = new() { Background = color }, Pressed = new() { Background = color } },
+}
+
+// LinkPaddingX = 12
+Container = new() { Link = new() { Padding = EdgeInsets.Symmetric(12, 0) } }
+
+// LabelWeight = weight, LabelTracking = tracking (the label's size is the ladder's)
+Container = new() { All = new() { Type = TypeStyle.OfSize(13, weight, tracking) } }
+```
+
+An app that set none of the six writes nothing. Under `PhotonTheme`, or a theme of its own that answers no `Button`
+slot, its buttons look as they did.
+
+An app on `MaterialTheme` sees these changes on screen:
+
+- A `Secondary` button is the filled tonal one.
+- A hover, a focus and a press are a layer of the label's colour over the button. A filled or tonal button also rises
+  to elevation 1 on hover.
+- An `Outline` button's label is on-surface-variant and its outline is outline-variant.
+- A `Ghost` button is Material's text button: a primary label and 12dp of padding at each side.
+- A `Link` button gains the state layer on hover, focus and press.
+- A disabled filled or tonal button has a container of on-surface at 0.1 and a label of on-surface-variant at 0.38. A
+  disabled outlined or text button dims its label and draws no container, and an outlined one keeps its outline.
+- A button is never narrower than 58dp, where it was 64.
+
+See [A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes).
+
+### `GradientSink.Add` answers the id a gradient is declared under
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public string Add(VectorPaint paint)" src="src/eQuantic.UI.Web" -->
+
+For a realizer of the app's own. `GradientSink.Add` takes the paint and answers the id, where it took an id the caller
+had made. `WebRealizer.GradientId` is no longer public: the page's sink owns the ids, so an id always names one
+gradient. (#1947)
+
+```csharp
+var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
+```
+
+### A scroll view's `Offset` starts it, and `Request` moves it
+
+`ScrollView.Offset` is where a view starts, read when it is first drawn, on every target. On Photon a view nobody had
+scrolled yet also followed an `Offset` it was built with later, and on the web a view drawn at 0 followed the first one,
+even after the person had scrolled it. Ask with a `Request` of a new version, which moves the view on every target:
+
+```csharp
+new ScrollView(rows) { Request = new ScrollRequest(version) { Offset = 500 } }
+// was: new ScrollView(rows) { Offset = 500 }, built again over a view that stood at 0
+```
+
+A view opened past the end of what it holds stands at that end, and stays there when more content arrives. So a page that
+loads its rows after it is drawn and puts the person back where they were asks with a `Request` once the rows are there.
+Two views that take turns in the same place are one view to the tree, and the second stands where the first did: give
+each a `Key`, and each starts at its own `Offset`. A view that turns to its other `Axis` starts again, at the `Offset` it
+is built with then.
+
+On the web a navigation starts the next page's own scroll views at their own offsets. A sidebar that every page built for
+itself kept its place from one page to the next: put it in the [layout](ServerIntegration#uselayout-one-frame-around-every-page)
+the app names with `UseLayout`, which stays while the pages change.
+
+For a shell of your own, `ScrollRegion.Fallback` and the `fallback` of `ScrollClock.ScrollBy` are gone: the
+view's position holds its offset from the first frame. `ScrollClock.Settle` takes the view's `LayoutNode`. (#2641)
+
+### A headless picture of a unified window moves
+
+An app with `WindowChrome.Unified` that takes its pictures with `--Eq:Photon:ScreenshotPath` gets them with its window's
+insets (#2733). On a Mac the content of `SafeArea(…, SafeEdges.WindowControls)` starts 74 further in, and a plain `SafeArea`
+starts 28 lower. On Windows the first ends 138 earlier and the second starts 32 lower. A build that compares those pictures
+takes them again. A window with the system's own title bar is drawn as it was, except in an app that applies a culture as it
+starts: the picture is drawn in that culture now, under either title bar.
+
+### `FrameTick.TimeMs` is a `double`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? FrameTick.TimeMs is a double" -->
+
+The time of a frame was a `float` of milliseconds, whose steps reach 2 ms after 4 hours and 40 minutes, so motion grew uneven in an app that stayed open. It is a `double` now, and code that keeps it in a `float` meets CS0266. Keep the time as a `double` and narrow the difference:
+
+```csharp
+private double _startedAtMs;                          // was: private float _startedAtMs;
+var elapsed = (float)(tick.TimeMs - _startedAtMs);    // was: tick.TimeMs - _startedAtMs
+```
+
+`DeltaMs` stays a `float`. `LayoutContext.TimeMs` is a `double` as well, and the methods of Photon that take the time of a frame take a `double`, which a `float` still reaches. (#2674)
+
+### `HandleKey` of a code surface takes the key Option changed
+
+A type of the app's own that implements `ICodeSurfaceModel` takes one more argument in `HandleKey`, the key a press stands
+on where Option changed the character it types, or null (#2629). One that has no chord of Option with a letter ignores it:
+
+```csharp
+public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard,
+    string? unmodified = null)
+// was: HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard)
+```
+
+Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
 
 ### A table's flexible column is 64 dp wide at least
 
@@ -91,7 +373,7 @@ sees. (#2722)
 - **A node keyed without `new`:** every factory takes the node's `key` as its last tail, the SDK's and the ones
   generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
   when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
-- **The server needs one call:** `app.MapUI()` answers the Server Actions too, wherever the app put its own middleware, and `AddUI` may be called by a library as well as by the app, one configuration for both ([The Server Actions endpoint](ServerIntegration#the-server-actions-endpoint), [AddUI may be called more than once](ServerIntegration#adddui-may-be-called-more-than-once)).
+- **The server needs one call:** `app.MapUI()` answers the Server Actions too, wherever the app put its own middleware, and `AddUI` may be called by a library as well as by the app, one configuration for both ([The Server Actions endpoint](ServerIntegration#the-server-actions-endpoint), [AddUI may be called more than once](ServerIntegration#addui-may-be-called-more-than-once)).
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
 - **A centred line keeps its start in reach:** a `Row` or a `Column` with `MainAlign.Center` or `MainAlign.End` whose
   children are longer than it starts them at its start on the web too, as on Photon, so a scroller around it reaches all

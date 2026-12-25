@@ -16,11 +16,9 @@ défilement) voient la vraie hauteur du contenu tandis que dix mille rangées co
 écran. Write-once : le même C# tourne sur Photon et sur le web.
 
 ```csharp
-new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
-{
-    Width = SizeValue.Fill,
-    Height = SizeValue.Fill,   // la liste est une FENÊTRE, donnez-lui en une
-}
+ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i),
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)   // la liste est une FENÊTRE, donnez-lui en une
 ```
 
 La fenêtre converge au lieu de bloquer : la première frame construit contre une supposition de
@@ -367,7 +365,7 @@ TreeView(
   saute.
 
 Le vocabulaire en dessous est là pour un composite à vous : un `Navigable` avec
-`Role = NavigableRole.Tree`, dont les lignes contiennent des `Pressable` avec
+`role: NavigableRole.Tree`, dont les lignes contiennent des `Pressable` avec
 `Role = PressableRole.TreeItem` et un `TreePlace` (`Level`, `PositionInSet` et `SizeOfSet`, tous à partir
 de un, les noms de .NET lui-même), et `Navigable.OnTextSearch` pour la recherche à la frappe. Une touche tapée
 dans un champ à l'intérieur d'un `Navigable` est celle du champ, et un `FocusNode` que le composant tient, remis à un
@@ -884,6 +882,10 @@ d'une ligne, qui se raccourcit jusqu'à sa colonne :
 ```csharp
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
+
+Portée : sur le web, un menu ouvert dans une boîte à vous qui a une transformation, un flou ou un flou d'arrière-plan,
+dans une cellule, est encore coupé au bord de la cellule, et une boîte avec une `Elevation` qui vient après le tableau
+est dessinée par-dessus un menu qui l'atteint ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
 
 ### Un tableau plus large que sa place défile sur le côté
 

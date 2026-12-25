@@ -16,11 +16,9 @@ verdadeira enquanto dez mil linhas custam o que uma tela cheia custa. Write-once
 Photon e no web.
 
 ```csharp
-new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
-{
-    Width = SizeValue.Fill,
-    Height = SizeValue.Fill,   // a lista é uma JANELA, dê uma a ela
-}
+ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i),
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)   // a lista é uma JANELA, dê uma a ela
 ```
 
 A janela converge em vez de bloquear: o primeiro frame constrói contra um palpite de viewport, o frame
@@ -361,7 +359,7 @@ TreeView(
   passa por cima dele.
 
 O vocabulário por baixo dela está disponível para um composto seu: um `Navigable` com
-`Role = NavigableRole.Tree`, cujas linhas têm `Pressable`s com `Role = PressableRole.TreeItem` e um
+`role: NavigableRole.Tree`, cujas linhas têm `Pressable`s com `Role = PressableRole.TreeItem` e um
 `TreePlace` (`Level`, `PositionInSet` e `SizeOfSet`, todos a partir de um, os nomes do próprio .NET), e
 `Navigable.OnTextSearch` para a busca por digitação. Uma tecla digitada num campo dentro de um `Navigable` é do
 campo, e um `FocusNode` que o componente segura, entregue a um `Focus` em volta do composto, devolve o teclado
@@ -853,6 +851,10 @@ encurta até a sua coluna:
 ```csharp
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
+
+Escopo: na web, um menu aberto dentro de uma caixa sua com um transform, um desfoque ou um desfoque de fundo, numa
+célula, ainda é cortado na borda da célula, e uma caixa com `Elevation` que vem depois da tabela é desenhada por cima de
+um menu que chega até ela ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
 
 ### Uma tabela mais larga do que o seu espaço rola de lado
 

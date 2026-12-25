@@ -85,6 +85,8 @@ options.ScanAssembly(typeof(Program).Assembly)
 
 ### WithSsr
 
+*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
+
 Activa o desactiva el renderizado del lado del servidor globalmente. Por defecto es `true`.
 
 ```csharp
@@ -92,12 +94,12 @@ options.WithSsr();           // Activar (por defecto)
 options.WithSsr(false);      // Desactivar
 ```
 
-*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
-
 ### UseInitialThemeMode
 
-El modo claro u oscuro en el que renderiza el **servidor**, que es lo que el navegador pinta antes de
-que corra cualquier JavaScript. `Light` salvo que se fije.
+*Desde **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
+
+El modo claro u oscuro en el que se sirve una página, que es lo que el navegador pinta antes de que
+corra cualquier JavaScript. Sin fijarlo, la página sigue el sistema de la persona.
 
 ```csharp
 options.UseInitialThemeMode(ThemeMode.Dark);
@@ -111,10 +113,36 @@ servidor**. Recordar en `localStorage` funciona perfectamente y el servidor no p
 de ello, así que la página llegaría en el modo por defecto y se corregiría en la hidratación, que es
 el destello que esto quita.
 
-Un valor de cookie no reconocido se ignora en vez de confiarse: es texto provisto por el usuario, y
-esta pregunta tiene exactamente dos respuestas.
+Un valor de cookie no reconocido se ignora en vez de confiarse: es texto provisto por el usuario.
 
-*Desde **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
+### Un modo para cada petición
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UseInitialThemeMode(Func<" src="src/eQuantic.UI.Server" -->
+
+Una app que guarda el modo en un lugar propio, el perfil de quien inició sesión o un encabezado, lo
+responde en cada petición, y null sigue el sistema:
+
+```csharp
+options.UseInitialThemeMode(http => http.User.FindFirst("theme")?.Value switch
+{
+    "dark" => ThemeMode.Dark,
+    "light" => ThemeMode.Light,
+    _ => null,
+});
+```
+
+Los colores de la página y sus componentes leen esta única respuesta: un componente que
+[muestra el modo](DesignSystem-es#un-componente-muestra-el-modo) la lee como `context.AppMode`.
+
+Un visitante que devuelve el modo a su sistema (`Apply(null)`) se recuerda en la cookie como `system`, y eso gana a
+esta respuesta como gana un modo elegido.
+
+**Aplicar un modo en el servidor no hace nada.** Un componente que ofrece un selector toma
+`IThemeController` por su constructor y recibe uno también en el servidor, donde `Apply` es inerte: no
+hay página en pantalla que cambiar, y el controlador es un **singleton**, así que un modo guardado en él
+pasaría al siguiente visitante. El modo de una petición tiene una sola fuente, la cookie del visitante y
+después `UseInitialThemeMode`, y un componente lo lee de su contexto. En el navegador el controlador fija
+el `color-scheme` de la página, escribe la cookie, y el selector se construye de nuevo esté donde esté.
 
 ### La cookie de tema es configurable, incluido apagarla
 
@@ -141,26 +169,6 @@ sobrevive, así que cada visita empieza desde `UseInitialThemeMode` o desde el S
 Nota la cerca: esto es un interruptor de **tiempo de compilación**. Una app que quiera empezar a
 persistir en el momento en que un visitante acepta un banner necesita su propia mano en la escritura:
 el framework todavía no expone un gancho de consentimiento en tiempo de ejecución.
-
-Esto existe para que nada tenga que adivinar. Un componente que ofrece un cambio de tema resuelve
-`IThemeController`; en el navegador ese es el controlador que estampa `data-theme`, pero durante el
-SSR no hay navegador, y un componente que no resolviera nada tendría que asumir un modo, una suposición
-que decide el marcado que el lector ve primero, así que adivinar mal significa que la primera pintura
-es el tema equivocado y la hidratación lo corrige delante de él.
-
-> **Lo que el cambio LEE importa tanto como lo que escribe.** Un cambio pide al controlador el modo
-> actual y aplica el otro, así que un controlador que reporta el modo equivocado aplica el modo en el
-> que la página ya está: el primer clic no hace nada y el visitante hace clic dos veces. El
-> controlador del navegador lee por tanto, en orden: su propio estilo en línea (una elección viva),
-> luego el `color-scheme` **computado** (que es como llega un modo declarado por el servidor, como
-> una regla de hoja de estilos que nunca aparece en `element.style`), y luego el SO.
-> *Desde **0.2.0-preview.12***
-
-Aplicar un modo en el servidor es deliberadamente inerte, y el modo se lee **por petición** en vez de
-capturarse: el controlador es un **singleton**, así que un valor capturado entregaría la elección de
-un visitante a la primera pintura del siguiente.
-Una app que quiera memoria por petición (una cookie, un encabezado) registra su propio
-`IThemeController`, y este se registra con `TryAdd`, así que el tuyo gana.
 
 Páginas individuales pueden quedarse fuera:
 
@@ -344,6 +352,8 @@ Lee la petición, nunca su esquema, así que es la misma detrás de un proxy que
 | `AddStyles(string)` | CSS propio de la app, después de la hoja de estilos del tema (escape hatch) |
 | `AddHeadTag(HtmlTag)` | Un elemento del head, como dato |
 
+### Lo que contiene el `<head>`
+
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="AddStyles(string css)" src="src/eQuantic.UI.Server" -->
 
 El `<head>` de una página contiene, en este orden:
@@ -366,6 +376,13 @@ hechos una vez por petición, para que la política admita los elementos del pro
 eso una etiqueta del head es un `HtmlTag` y nunca markup: el shell la renderiza en cada petición y la
 sella cuando es un script o un style. Sin política, nada lee un nonce, y no se escribe ninguno.
 
+`AddStyles` es el escape hatch para lo que un tema todavía no sabe decir. Cada llamada añade, y el CSS
+va después del SDK, así que una regla de la app gana cualquier empate y nunca borra las del SDK por
+accidente. Nada reemplaza el bloque del propio SDK: las reglas del documento son del tema, así que no
+queda nada que una app tenga que reemplazar.
+
+### Los datos de un tema son un archivo propio
+
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
 Los datos de un tema que el runtime todavía no trae no se escriben en cada documento. Son un archivo
@@ -377,6 +394,8 @@ responde a un visitante, y sale comprimido solo para una petición que no lleva 
 markup, sus clases atómicas, su estado y sus textos) y la hoja de estilos del shell. Una hoja
 enlazada retendría la primera pintura hasta llegar, un viaje de ida y vuelta después del del
 documento, así que cada página la lleva y pinta sin esperar nada.
+
+### La hoja de estilos como enlace, después de la primera página
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
 
@@ -399,20 +418,6 @@ compra y lo que cuesta:
   (`UseCookiePolicy`) sin consentimiento dado, no se escribe nada y cada página lleva la hoja;
 - el documento varía según esa cookie, así que una CDN que guarda documentos en caché tiene que
   variarlos según ella.
-
-`AddStyles`, en el orden en que se añadió.
-4. **Las etiquetas del head de la app.**
-
-Cada `<script>` y cada `<style>` que escribe el shell, en el head y debajo de la página, lleva el
-nonce de la petición: 128 bits aleatorios, hechos una vez por petición, para que una
-Content-Security-Policy admita los elementos del propio SDK y nada más. Por eso una etiqueta del head
-es un `HtmlTag` y nunca markup: el shell la renderiza en cada petición y la sella cuando es un script
-o un style.
-
-`AddStyles` es el escape hatch para lo que un tema todavía no sabe decir. Cada llamada añade, y el CSS
-va después del SDK, así que una regla de la app gana cualquier empate y nunca borra las del SDK por
-accidente. Nada reemplaza el bloque del propio SDK: las reglas del documento son del tema, así que no
-queda nada que una app tenga que reemplazar.
 
 ## MapPage: una ruta declarada al lado de cualquier otro endpoint
 
@@ -438,6 +443,8 @@ visible.
 
 Un tipo que no es un componente lanza al arrancar nombrándose a sí mismo, en vez de en la primera
 petición a una ruta que nadie puede servir.
+
+### Dos páginas con un mismo nombre
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="Task<ServerRenderResult> RenderPageAsync(Type pageType" src="src/eQuantic.UI.Server" -->
 
@@ -626,6 +633,8 @@ No hay `UseTailwind()` ni `UseLucideIcons()`, y la razón vale conocerla en vez 
 
 ### UseServerEvents
 
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="UseServerEvents" src="src/eQuantic.UI.Server" -->
+
 Deja que un componente oiga lo que el servidor publica en un topic tipado, por una conexión por
 página, y dice quién puede oír cada topic. `MapUI()` mapea los endpoints. Ver
 [Eventos de servidor](ServerEvents-es).
@@ -638,8 +647,6 @@ builder.Services.AddUI(options =>
         .Topic("room:{roomId}", rule => rule.RequireAuthorization("RoomMember")));
 });
 ```
-
-*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="UseServerEvents" src="src/eQuantic.UI.Server" -->
 
 ### UseChartJs / UseApexCharts
 
@@ -753,6 +760,8 @@ que lo rodea).
 
 ## Renderizado del lado del servidor (SSR)
 
+*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IServerPrefetch" -->
+
 Cuando el SSR está activo, el framework:
 
 1. Encuentra el componente `[Page]` que coincide con la ruta
@@ -762,8 +771,6 @@ Cuando el SSR está activo, el framework:
 5. Renderiza el árbol de componentes a HTML
 6. Serializa el estado para la hidratación del lado del cliente
 7. Sirve la página de HTML completa
-
-*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IServerPrefetch" -->
 
 ### Datos del servidor en el primer renderizado (`IServerPrefetch`)
 
@@ -817,6 +824,53 @@ Tres cosas deciden si esto funciona:
 
 Los hosts nativos renderizan localmente y no hacen prefetch de nada: un shell de Photon carga los
 mismos datos antes de construir el árbol, como una llamada explícita.
+
+#### Una lista que la página cambia
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takeServerData" src="src/eQuantic.UI.Runtime" -->
+
+Lo que el servidor cargó se queda con el componente para el que se cargó. Cuando la página añade, quita
+o reordena componentes que cargan sus propios datos, da una `Key` a cada uno:
+
+```csharp
+public sealed class StockRow(string item) : StatelessComponent, IServerPrefetch
+{
+    private int _inStock;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _inStock = await services.GetRequiredService<IStock>().CountAsync(item, cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Text($"{item}: {_inStock} in stock");
+}
+
+public sealed class StockList : StatefulComponent
+{
+    private List<string> _items = ["Bolts", "Nuts", "Washers"];
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children: [
+            Button("Remove the first", onPressed: () => SetState(() => _items = [.. _items.Skip(1)])),
+            .. _items.Select(item => StockRow(item, key: item)),
+        ]);
+}
+```
+
+- **Una key lleva los datos con su componente.** Invierte la lista y cada fila conserva su propia
+  cuenta. Quita la primera fila y su cuenta se va con ella.
+- **Sin key, un componente stateless se reconoce por sus argumentos.** Las filas de arriba seguirían
+  mostrando sus propias cuentas, pero una fila que el servidor nunca vio mostraría la cuenta que guardaba
+  su sitio. Un componente stateful se queda en su sitio con lo que cargó, como un `State` de Flutter.
+- **Da una key a lo que el layout dibuja para la página de la dirección.** Una navegación cambia primero
+  la dirección y trae después los datos de la página siguiente. Con `key: item`, la barra del elemento
+  siguiente muestra sus valores por defecto hasta que llegan sus propios datos. Sin key, una barra
+  stateless muestra hasta entonces los datos del elemento anterior junto al siguiente.
+- **Un argumento es siempre del padre.** Cuando la página entrega un valor nuevo a un componente, este
+  lo muestra y conserva el resto de lo que cargó.
+- **Un componente con una key que el servidor nunca vio muestra sus valores por defecto**, porque el navegador no
+  puede ejecutar su prefetch. Carga sus datos con una Server Action y entrégalos como argumento.
+- **Un componente que sale y vuelve** con la misma key y los mismos argumentos muestra lo que el
+  servidor cargó para él.
 
 #### Qué cruza, y bajo qué nombre
 
@@ -1071,6 +1125,8 @@ cualquier manera.
 
 ### SEO y metadatos
 
+*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IHandleMetadata" -->
+
 Los componentes implementan `IHandleMetadata` para SEO dinámico:
 
 ```csharp
@@ -1101,8 +1157,6 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `Robots(bool, bool)`        | Directivas de indexar y seguir |
 | `OpenGraph(string, string)` | Propiedad de OG         |
 | `Twitter(string, string)`   | Propiedad de tarjeta de Twitter |
-
-*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IHandleMetadata" -->
 
 #### Valores por defecto de toda la app, y una página sobrescribiéndolos
 

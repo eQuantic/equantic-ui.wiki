@@ -183,12 +183,36 @@ indenta, e o diálogo só circula um Tab que o editor deixa passar.
 
 Quando o elemento que abriu a camada já não existe ao fechar (o diálogo de confirmação apagou a linha cujo botão o abriu), o foco vai para o controle que agora está no lugar dele entre os que o Tab alcança abaixo da camada: o mesmo controle da linha seguinte, ou o último quando era a última linha, como o padrão de diálogo da WAI-ARIA pede um elemento lógico. Uma linha que só sai depois que o diálogo fechou, quando uma server action responde, passa o foco ao seu lugar nesse momento, a menos que o usuário o tenha movido, e de dois diálogos que fecham juntos, quem abriu o de baixo recebe o foco. O Photon faz tudo isso como a web: uma camada modal que abre toma o foco, no controle marcado `InitialFocus` ou no primeiro, e o devolve ao fechar, com o anel visível só quando o teclado a abriu (*Desde 0.2.0-preview.72*). Um diálogo aberto por um item de menu devolve o foco ao gatilho do menu: um item deixa o teclado no gatilho quando é pressionado, como as setas o deixam lá enquanto percorrem os itens, então o diálogo registra o gatilho mesmo que o item saia junto com o menu.
 
+#### O nome dela, e o que recebe o foco primeiro
+
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
 A camada também diz o NOME dela (`Overlay.Label`, já que o `Dialog` passa o título como `aria-label`),
 uma confirmação destrutiva é um `role="alertdialog"` anunciado assertivamente (`Overlay.Alert`), e
 o foco inicial prefere a ação SEGURA: o `Dialog` marca o botão Ghost dele (`Button.InitialFocus`),
 então Enter apertado por reflexo cancela em vez de destruir.
+
+#### Uma camada começa onde o `Focus` diz
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+Uma camada começa no primeiro controle dentro dela que pede o foco com `Focus(autofocus: true)`, em volta de um controle de qualquer tipo: um `Pressable`, um `Link`, um campo, um componente seu. Sem nenhum, ela começa no primeiro controle, e sem controle algum, na própria camada. `Button.InitialFocus` e `Pressable.InitialFocus` saíram, e o `Dialog` envolve o botão Ghost dele no mesmo `Focus` que um app escreve. Um campo de texto com o próprio `autofocus: true` fica com o teclado que toma, então um diálogo com um campo para digitar começa no campo, não no botão Ghost.
+
+```csharp
+public class RenameDialog(string name, Action<string> renamed, Action close) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Overlay(label: "Rename the file", child: Column(gap: Space.S3, children:
+        [
+            Button("Close", Variant.Ghost, onPressed: close),
+            Focus(autofocus: true, child: Button("Rename", onPressed: () => renamed(name))),
+        ]));
+}
+```
+
+O pedido do próprio app vem primeiro. `RequestFocus()` num nó da camada, chamado no handler que a abre, diz onde ela começa. Chamado num nó da página no handler que a fecha, diz para onde o foco vai em vez de voltar a quem abriu. Um pedido que não encontra onde pousar não muda nada.
+
+Uma camada que toma o lugar de outra, o passo seguinte de um assistente, devolve o foco a quem abriu a primeira, e uma camada aberta de novo começa do início, não de onde parou. As mesmas regras, escritas uma vez no `FocusManager`, rodam na web e no Photon.
 
 ### As teclas de um componente respondem onde está o teclado
 
@@ -209,6 +233,19 @@ abria a busca do último montado, onde quer que estivesse o teclado. Agora abre 
 sendo digitado, e com o teclado em nenhum deles o browser fica com a sua própria busca. Os
 `Shortcuts` do Flutter respondem sempre ao foco: este é esse tipo, ao lado do da página inteira.
 
+De dois atalhos da mesma combinação em que um envolve o outro, responde o de dentro, na web e no
+Photon, como no Flutter respondem primeiro os atalhos mais perto do foco: num diálogo, o Escape da
+barra de busca fecha a barra, e o Escape seguinte fecha o diálogo.
+
+Um atalho de Escape espera pelo editor de código ou pela planilha em que está o teclado, na web e no
+Photon, enquanto ele tem algo seu para fechar: uma lista de completação, um cartão, um snippet sendo
+percorrido, um segundo cursor, uma célula em edição. Num diálogo, o Escape fecha a lista ou cancela a
+edição e o diálogo continua aberto; o Escape seguinte fecha o diálogo. Qualquer outro atalho continua
+respondendo antes do editor, então o ⌘K de uma paleta é do app também dentro dele, e o voltar do
+Android fecha o diálogo seja o que for que o editor tenha aberto.
+
+#### Uma combinação que nem sempre está ativa
+
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="bool Enabled" src="src/eQuantic.UI.Primitives" -->
 
 Uma combinação que só vale enquanto algo está na tela fica na árvore e diz se está ativa com
@@ -225,21 +262,12 @@ teclado, na barra ou no código, e com a barra fechada um diálogo em volta do e
 próprio Escape. `Select`, `Menu`, `TimePicker` e `DatePicker` guardam as teclas do seu painel do
 mesmo jeito, então abrir um painel não move nada na árvore e o foco do teclado fica onde estava.
 
+#### `focusScoped` e `enabled` pela fábrica
+
 *Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
 
 A fábrica `Shortcut` recebe os dois, `focusScoped:` e `enabled:`, como o seu construtor, então uma tela os
 passa como argumentos e nunca os define num inicializador.
-
-De dois atalhos da mesma combinação em que um envolve o outro, responde o de dentro, na web e no
-Photon, como no Flutter respondem primeiro os atalhos mais perto do foco: num diálogo, o Escape da
-barra de busca fecha a barra, e o Escape seguinte fecha o diálogo.
-
-Um atalho de Escape espera pelo editor de código ou pela planilha em que está o teclado, na web e no
-Photon, enquanto ele tem algo seu para fechar: uma lista de completação, um cartão, um snippet sendo
-percorrido, um segundo cursor, uma célula em edição. Num diálogo, o Escape fecha a lista ou cancela a
-edição e o diálogo continua aberto; o Escape seguinte fecha o diálogo. Qualquer outro atalho continua
-respondendo antes do editor, então o ⌘K de uma paleta é do app também dentro dele, e o voltar do
-Android fecha o diálogo seja o que for que o editor tenha aberto.
 
 ### Os campos dizem à tecnologia assistiva o nome deles, e o erro
 
@@ -437,6 +465,12 @@ e uma palavra, ou um logo com rótulo, é UM só título. A web escreve um `h2` 
 fraseado (texto, seus trechos, um glifo ou imagem em linha) e uma `div` com `role="heading"` e `aria-level` quando ele
 contém uma caixa; o Photon escreve um texto estático com esse nível de título.
 
+Um título que não diz nada não é título em nenhum alvo: um vazio, um só de espaços ou um feito apenas de controles, como
+um seletor de conta. Ponha um título assim em um `Group` com um `Label`, e o rótulo é o título, com os controles ainda
+como paradas depois dele. Um texto com um link dentro nomeia o título com todas as suas palavras, e o link continua uma
+parada depois dele.
+*Desde 0.3.0-preview.3*.
+
 ### Uma parte nomeia ou descreve o que está ao seu lado
 
 *Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
@@ -467,6 +501,8 @@ então a descrição de um diálogo que está no mesmo nó de um campo que se no
 `aria-labelledby` e `aria-describedby`, então o navegador calcula as palavras e elas mudam quando o texto muda; no
 Photon a sua parada é nomeada e descrita pelo texto sob as partes, e o VoiceOver e o TalkBack leem a descrição depois
 do nome (o TalkBack a partir do Android 9 num controle que não é um campo).
+
+#### Um título que nomeia só o seu contêiner
 
 *Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool namesContainer = false" src="src/eQuantic.UI.Components" -->
 
@@ -775,7 +811,7 @@ public sealed class FileSearch : StatefulComponent
     public override VisualNode Build(ComponentContext context) =>
         Column(gap: Space.S3, children:
         [
-            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), title: "Search")),
             Button("Show results", onPressed: () => _firstResult.RequestFocus()),
             FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
                 child: Column(children:
@@ -914,5 +950,4 @@ Quando nenhuma parada do escopo fica nesse sentido, o seu `DirectionalTraversalE
 modal mantém o movimento dentro dela. A tela `/focus` do dashboard tem um teclado numérico cujas setas movem o teclado
 por direção.
 
-Escopo: o foco inicial de uma camada e a devolução do teclado ao fechar como os de um escopo (#1899), e o foco próprio
-das superfícies de texto e de edição (#1900), são as próximas fatias.
+Escopo: o foco próprio das superfícies de texto e de edição (#1900) é a próxima fatia.

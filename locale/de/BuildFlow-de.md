@@ -589,7 +589,7 @@ Server Package ✅
 └─ tools/runtime/runtime.js (the runtime it serves, as a file)
 
 Components Package ✅
-└─ tools/source/*.cs (self-contained)
+└─ tools/strings/*.resx (die Texte, die die Komponenten sprechen)
 
 SDK Package ✅
 └─ References other packages via $(PkgeQuantic_UI_*)
@@ -671,7 +671,7 @@ Bundle, das er einbettet, vor den statischen Dateien. Die Kopie ist für die Wer
 einer App außerhalb eines Servers laden (die VS-Code-Vorschau liest `wwwroot/_equantic/runtime/<set hash>/runtime.js`),
 und darum ist sie genau dieses Bundle, Byte für Byte.
 
-### Bereitstellung der Components-Quelle
+### Die Texte der Komponenten
 
 **1. Packen (Entwicklung)**
 
@@ -680,12 +680,11 @@ Während des `dotnet pack` von **eQuantic.UI.Components**:
 ```xml
 <!-- eQuantic.UI.Components.csproj -->
 <ItemGroup>
-  <Content Include="**\*.cs" Exclude="obj\**;bin\**" PackagePath="tools\source\" />
-  <Content Include="SdkResources*.resx" PackagePath="tools\source\" />
+  <Content Include="SdkResources*.resx" PackagePath="tools\strings\" />
 </ItemGroup>
 ```
 
-Das Components-Paket bettet seine eigenen C#-Dateien für die Typauflösung des Compilers ein.
+Das Components-Paket bettet die Texte ein, die seine Komponenten sprechen, und keinen Quellcode: Der Build einer Anwendung liest die Typen aus dem Assembly.
 
 **2. Kompilierung (Build des Verbrauchers)**
 
@@ -696,19 +695,17 @@ Während `dotnet build` läuft das Target **EqCompile** des SDK:
 <Target Name="EqCompile" BeforeTargets="Build"
         DependsOnTargets="ResolveReferences;FindReferenceAssembliesForReferences;GenerateGlobalUsings">
   <PropertyGroup>
-    <!-- Löst aus dem Components-Paket über eine NuGet-Eigenschaft auf -->
-    <_StandardComponentsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/source</_StandardComponentsDir>
+    <!-- Das Components-Paket, über eine NuGet-Eigenschaft -->
+    <_EqcLibraryStringsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/strings</_EqcLibraryStringsDir>
 
     <!-- Rückfall auf den Quellbaum (nur in der Entwicklung) -->
     <_DevComponentsDir>$(MSBuildThisFileDirectory)../../eQuantic.UI.Components</_DevComponentsDir>
-    <_StandardComponentsDir
-        Condition="'$(_StandardComponentsDir)' == '' And Exists('$(_DevComponentsDir)')">$(_DevComponentsDir)</_StandardComponentsDir>
-
-    <_EqcSourceDirs>$(MSBuildProjectDirectory);$(_StandardComponentsDir)</_EqcSourceDirs>
+    <_EqcLibraryStringsDir
+        Condition="'$(_EqcLibraryStringsDir)' == '' And Exists('$(_DevComponentsDir)')">$(_DevComponentsDir)</_EqcLibraryStringsDir>
   </PropertyGroup>
 
-  <Error Text="eQuantic.UI: Standard components not found. Ensure the eQuantic.UI.Components package (version $(_EqVersion)) is installed."
-         Condition="'$(_StandardComponentsDir)' == '' Or !Exists('$(_StandardComponentsDir)')" />
+  <Error Text="eQuantic.UI: the component library's strings were not found. They ship inside the eQuantic.UI.Components package (version $(_EqVersion)) at tools/strings/; try 'dotnet restore --force'."
+         Condition="'$(_EqcLibraryStringsDir)' == '' Or !Exists('$(_EqcLibraryStringsDir)')" />
 
   <!-- Was eqc übergeben wird, ist eine Datei, ein Argument je Zeile, darunter die exakten Assemblys,
        gegen die csc kompiliert (refs), damit eqcs semantisches Modell dem echten Build entspricht -->
@@ -718,7 +715,7 @@ Während `dotnet build` läuft das Target **EqCompile** des SDK:
 </Target>
 ```
 
-In `Sdk.targets` sind das drei verkettete Targets: was eqc liest (seine Quellwurzeln und die Listen der
+In `Sdk.targets` sind das drei verkettete Targets: was eqc liest (der Ordner der Anwendung, die Texte der Bibliothek und die Listen der
 Referenzen, der Icon-Packs und der referenzierten Projekte), die Antwortdatei und eqc selbst. eqc wird
 mit `RunProgram` gestartet, der Aufgabe, mit der das SDK jedes Programm startet: der Compiler und die
 Antwortdatei mit ihrem vollen Pfad, als Liste von Argumenten, ohne Shell zwischen dem Build und dem
@@ -750,6 +747,8 @@ definiert, von ihm abhängt (siehe die Ausführungsreihenfolge oben).
 
 ### Der Kern der Laufzeit und die Entwicklungslaufzeit
 
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 Eine Seite erreicht die Laufzeit als ein nacktes Modul, `@equantic/runtime`, auf das die Import-Map der Shell
 `/_equantic/runtime/<set hash>/runtime.js` zeigt. Diese Datei ist der Einstieg des KERNS, und der Kern ist der Einstieg
 und die Chunks, die er statisch importiert und die der Browser mit ihm lädt; der Abschnitt unten sagt, wie die Menge
@@ -764,17 +763,6 @@ liest die Schleife die eigenen Klassen der Laufzeit, und `instanceof` antwortet 
 - **Was eine Seite zuerst lädt**: der Kern, und nichts aus der Komponentenbibliothek, deren Module mit der Seite kommen, die sie erreicht. [Performance](Performance-de) zeigt den Kern, gemessen bei jedem Schritt seit 0.2.0-preview.80, und was jede Seite des Dashboard-Samples herunterlädt.
 - **Größe**: ein Budget, keine hier zitierte Zahl. `ServedRuntimeBudgetTests` gzippt jede Datei des Kerns, wie der Server sie einbettet (`CompressionLevel.SmallestSize`), addiert sie und vergleicht die Summe mit dem Eintrag in `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: ein Wachstum über 1 % scheitert, und ebenso ein Schrumpfen über 5 %, was einen Gewinn festhält. Eine Änderung, die eine der beiden Grenzen überschreitet, schreibt ihr eigenes Delta neben die Basis, `Budgets/served-runtime/<branch>.json`, mit `EQ_UPDATE_RUNTIME_BUDGET=1` und `EQ_RUNTIME_BOUGHT`, das sagt, was die Bytes gekauft haben, und ein Release addiert die Deltas zur Basis (`./scripts/fold-runtime-budget.sh`), sodass zwei Pull Requests nie dieselbe Zahl umschreiben
 
-*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
-
-Zwei Builds des Servers aus einem Checkout, in beliebigen zwei Konfigurationen (`dotnet watch`, das Debug neu baut,
-neben `dotnet test -c Release`), schreiben das Set nacheinander. `eqc runtime-set` hält seinen Arbeitsordner und
-`wwwroot/runtime/` während seines ganzen Laufs, wie auch immer ein Build sie benennt, über einen Link oder in anderer
-Schreibweise, und der zweite Build wartet, meldet "another build is writing the runtime's set" und findet das Set dann
-vor. Ein Build, der sie nicht binnen zehn Minuten halten kann, scheitert und nennt den Ordner und den Prozess, der ihn
-hält.
-
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="RuntimeSetLock" src="src/eQuantic.UI.Compiler" -->
-
 Die Seitenmodule sind der umgekehrte Fall. eqc führt bun mit `--splitting` aus, also ist das, was zwei
 oder mehr Module teilen, ein Chunk, der nach einem von ihnen mit einem Hash benannt ist
 (`NotFoundScreen-<hash>.js` im Dashboard-Sample ist seine Konsolen-Shell, kein zweiter Typ dieses
@@ -787,6 +775,16 @@ genommen aus dem Ordner, in dem bun läuft. Also führt eqc bun im Ordner des Pr
 selbst auch läuft, und ein Chunk behält seinen Namen von einem Build zum nächsten, solange das, was er
 enthält, dasselbe bleibt.
 
+#### Zwei Builds des Servers zur selben Zeit
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="RuntimeSetLock" src="src/eQuantic.UI.Compiler" -->
+
+Zwei Builds des Servers aus einem Checkout, in beliebigen zwei Konfigurationen (`dotnet watch`, das Debug neu baut,
+neben `dotnet test -c Release`), schreiben das Set nacheinander. `eqc runtime-set` hält seinen Arbeitsordner und
+`wwwroot/runtime/` während seines ganzen Laufs, wie auch immer ein Build sie benennt, über einen Link oder in anderer
+Schreibweise, und der zweite Build wartet, meldet "another build is writing the runtime's set" und findet das Set dann
+vor. Ein Build, der sie nicht binnen zehn Minuten halten kann, scheitert und nennt den Ordner und den Prozess, der ihn
+hält.
 
 ## Die Runtime ist eine Menge von Modulen (*Since 0.3.0-preview.1*)
 

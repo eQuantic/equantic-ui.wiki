@@ -167,11 +167,57 @@ new ComponentTester(
     culture: new CultureInfo("pt-BR"),                   // the invariant culture when omitted
     width: 400,                                          // dp; 1280 when omitted
     density: Density.Compact,
-    reducedMotion: true,                                 // a component reads it from its context; false when omitted
     services: services);                                 // what a page's prefetch resolves
 ```
 
 Without a culture, a test reads the same on every machine.
+
+### The settings a component reads
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode mode = ThemeMode.Light" src="src/eQuantic.UI.Testing/ComponentTester.cs" -->
+
+A component that reads the person's settings or the app's mode from its context is tested at each:
+
+```csharp
+new ComponentTester(
+    reducedMotion: true,      // context.ReducedMotion; false when omitted
+    mode: ThemeMode.Dark);    // context.AppMode; light when omitted
+```
+
+### Whether a button is on
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
+
+A button that toggles, a filter chip or a `Pressable` whose `selected` you state, says it through the
+same `Selected` a tab or an option has: `true` when it is on, `false` when it is off, and `null` for a
+button that toggles nothing, so a test never reads "off" on a plain button.
+
+```csharp
+public sealed class Filters : StatefulComponent
+{
+    private bool _income = true;
+
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children:
+    [
+        Pressable(Text("Income"), () => SetState(() => _income = !_income), selected: _income),
+        Button("Apply", onPressed: () => { }),
+    ]);
+}
+
+[Fact]
+public void AFilterThatIsOn()
+{
+    using var tester = new ComponentTester();
+    tester.Pump(new Filters());
+    Assert.True(tester.Find("Income").Selected);
+
+    tester.Tap("Income");
+    tester.Pump();
+
+    Assert.False(tester.Find("Income").Selected);
+    Assert.Null(tester.Find("Apply").Selected);
+}
+```
 
 ## How it draws
 
@@ -244,6 +290,21 @@ time. In xUnit that is one line in the test project:
 
 A tester pumped from a second thread while another one is mounted fails, and says so.
 
+### What Photon announces
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
+
+`Semantics` lists what a Photon shell hands VoiceOver, TalkBack or Narrator in the last frame, in
+reading order. Each stop is a `SemanticNode`: its role, its name in `Label`, its value and the same
+states an `Announcement` has, so the question you ask of the web is the one you ask here.
+
+```csharp
+using var tester = new PhotonTester(width: 360, height: 640);
+tester.Pump(new Filters());
+
+Assert.True(tester.Semantics.Single(stop => stop.Label == "Income").Selected);
+```
+
 ## A page that hydrates
 
 *Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class HydrationAssert" src="src/eQuantic.UI.Testing" -->
@@ -295,9 +356,15 @@ build finds the bun from the app the test project references.
   address, where the test serves it and a browser sends one too. A name that is not a cookie name, or a value with a
   space, a comma, a semicolon, a backslash or a control character, bare or between quotes, is refused before anything
   is served.
-- **The browser can ask for less motion.** `HydrationOptions.ReducedMotion` is what the browser reports for the person's setting, false unless said. The page hydrates with motion as the server wrote it, since the server cannot know, and settles to what the browser reports right after; `HydrationReport.Html` is the page's body once it settled, so a test reads what the person is shown.
 
 The cases are `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, over the pages of `tests/HydrationSite`.
+
+### The browser's own settings
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SystemMode" src="src/eQuantic.UI.Testing/HydrationOptions.cs" -->
+
+- **The browser can ask for less motion.** `HydrationOptions.ReducedMotion` is what the browser reports for the person's setting, false unless said. The page hydrates with motion as the server wrote it, since the server cannot know, and settles to what the browser reports right after; `HydrationReport.Html` is the page's body once it settled, so a test reads what the person is shown.
+- **The browser's system can be dark.** `HydrationOptions.SystemMode` is the mode the browser reports for the person's system, light unless said. A page no one chose a mode for is served light, hydrates as it was served, and settles: what [shows the mode](DesignSystem#a-component-shows-the-mode) says dark in `HydrationReport.Html`.
 
 ## Not yet
 

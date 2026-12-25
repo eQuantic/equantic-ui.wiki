@@ -104,12 +104,12 @@ cuando su propia cosa cambió: una flecha no es una edición, y una barra de est
 
 ### Un mapa de teclas, dos superficies, dos tradiciones
 
+*Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="enum KeyboardConvention" src="src/eQuantic.UI.Primitives" -->
+
 `CodeKeymap.Handle(editor, key, modifiers, convention, clipboard)` es donde un NOMBRE de tecla se
 vuelve un comando. Es C# simple, así que transpila con todo lo demás y las dos superficies llaman a la
 misma función: un host de Photon desde su evento de tecla, el navegador desde su `keydown`. Nada sobre
 lo que significan ⌥← o ⇧Tab se decide en un realizador.
-
-*Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="enum KeyboardConvention" src="src/eQuantic.UI.Primitives" -->
 
 Habla las dos tradiciones de teclado, porque discrepan exactamente en las teclas de las que vive un
 editor: ⌘← es «inicio de línea» en un Mac y Ctrl+← es «una palabra atrás» en todos los demás lugares.
@@ -226,6 +226,12 @@ cuando abres la búsqueda ha perdido la línea que estabas mirando. Toda coincid
 ACTUAL está delineada, porque una «siguiente coincidencia» que mueve algo invisible no te ha dicho
 nada.
 
+Un IDE con su propia UI de búsqueda se salta todo eso y pone `Search` / `SearchMatchCase`
+directamente: sus coincidencias se marcan mientras la barra propia del editor está cerrada o su campo
+vacío.
+
+#### El teclado en la barra de búsqueda
+
 *Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="CloseFind" src="src/eQuantic.UI.Components" -->
 
 - **El campo toma el teclado** cuando la barra abre, y lo conserva: Enter y los galones avanzan por las
@@ -236,10 +242,6 @@ nada.
 - **Escape cierra la barra** donde sea que esté el teclado, en la barra o en el código, y devuelve el
   teclado al código.
 - El botón de cerrar se nombra en el idioma de la interfaz (`SdkStrings.CloseFind`).
-
-Un IDE con su propia UI de búsqueda se salta todo eso y pone `Search` / `SearchMatchCase`
-directamente: sus coincidencias se marcan mientras la barra propia del editor está cerrada o su campo
-vacío.
 
 ### Llaves
 
@@ -273,32 +275,6 @@ lado para que un desplazamiento de una línea no construya nada. Arriba y abajo 
 un espaciador cada uno, así que el contenido sigue siendo tan alto como el archivo y la barra de
 desplazamiento dice la verdad.
 
-*Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="public SizeValue Height" src="src/eQuantic.UI.Components/CodeEditor.cs" -->
-
-`Height` dice cuán alto es el editor. `Hug`, el valor por defecto, es tan alto como el código, hasta
-`MaxHeight` cuando se fija uno; `Fill` toma la altura que le da su lugar, que es cómo lo usa el panel
-de un IDE; y una altura fija son esos dp. Cualquier cosa menos un `Hug` sin tope está acotada, y un
-editor acotado con un `MaxHeight` toma la altura de su lugar hasta el tope. Sin una cota no hay
-viewport y no hay ventana, y toda pulsación construye toda línea.
-
-El código de un editor acotado llena su viewport por corto que sea el archivo: una presión bajo la
-última fila pone el caret al final del documento, como en cualquier editor de código, y un arrastre
-desde ahí selecciona de vuelta hasta donde se detiene. Los rellenos de un diff después de su última
-línea también son filas, y una presión en uno aterriza en esa línea en su columna, como en cualquier
-relleno. *Desde 0.2.0-preview.61*.
-
-*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
-
-El código llena su viewport por la MAQUETACIÓN, desde el primer fotograma, y nunca hace que el editor se
-desplace por sí solo: un archivo corto no se desplaza nada, con números de línea o sin ellos, dondequiera
-que una barra de scroll ocupe espacio. Las dos vistas de scroll llenan sus viewports (ver
-[Un solo espacio de coordenadas](CodeEditorInternals-es#un-solo-espacio-de-coordenadas)), así que el
-código es tan alto como el espacio bajo la barra lateral, que el navegador deja fuera de la caja de
-contenido de un desplazador.
-
-`Fill` sigue la regla de la maquetación: en un padre sin cota propia, una página que se desplaza por
-ejemplo, es tan alto como el código, en los dos destinos. Dale un lugar con una altura.
-
 Todo lo demás que dibuja una construcción se enventana con las líneas: las bandas de la selección, las
 coincidencias de una búsqueda (encontradas una vez por búsqueda, no por construcción) y toda otra
 marca se hacen solo para las líneas a la vista, y la línea más ancha, que fija el ancho del código, se
@@ -321,6 +297,36 @@ fotograma no tiene ninguno y construye todo, lo cual es correcto para un fragmen
 dos y estrecha. En la web el viewport se mide una vez que el render se ha escrito, y otra vez cuando
 sea que cambie de tamaño sin render alguno (la ventana cambió de tamaño, se arrastró un divisor), así
 que un editor `Fill` en un panel que creció construye las filas que el panel muestra ahora.
+
+#### La altura del editor
+
+*Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="public SizeValue Height" src="src/eQuantic.UI.Components/CodeEditor.cs" -->
+
+`Height` dice cuán alto es el editor. `Hug`, el valor por defecto, es tan alto como el código, hasta
+`MaxHeight` cuando se fija uno; `Fill` toma la altura que le da su lugar, que es cómo lo usa el panel
+de un IDE; y una altura fija son esos dp. Cualquier cosa menos un `Hug` sin tope está acotada, y un
+editor acotado con un `MaxHeight` toma la altura de su lugar hasta el tope. Sin una cota no hay
+viewport y no hay ventana, y toda pulsación construye toda línea.
+
+El código de un editor acotado llena su viewport por corto que sea el archivo: una presión bajo la
+última fila pone el caret al final del documento, como en cualquier editor de código, y un arrastre
+desde ahí selecciona de vuelta hasta donde se detiene. Los rellenos de un diff después de su última
+línea también son filas, y una presión en uno aterriza en esa línea en su columna, como en cualquier
+relleno. *Desde 0.2.0-preview.61*.
+
+`Fill` sigue la regla de la maquetación: en un padre sin cota propia, una página que se desplaza por
+ejemplo, es tan alto como el código, en los dos destinos. Dale un lugar con una altura.
+
+#### Un archivo corto llena el viewport
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
+
+El código llena su viewport por la MAQUETACIÓN, desde el primer fotograma, y nunca hace que el editor se
+desplace por sí solo: un archivo corto no se desplaza nada, con números de línea o sin ellos, dondequiera
+que una barra de scroll ocupe espacio. Las dos vistas de scroll llenan sus viewports (ver
+[Un solo espacio de coordenadas](CodeEditorInternals-es#un-solo-espacio-de-coordenadas)), así que el
+código es tan alto como el espacio bajo la barra lateral, que el navegador deja fuera de la caja de
+contenido de un desplazador.
 
 ### Pedir el teclado
 

@@ -272,6 +272,8 @@ que evita que las dos se desvíen.
 
 ## Una página incrustada: `WebFrame`
 
+*Desde **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
+
 `WebFrame` muestra un documento que no es de la app, por su dirección o entregado entero, aislado
 del árbol que lo rodea: el checkout de un proveedor de pagos, un mapa, un vídeo, la vista previa
 del playground.
@@ -306,8 +308,6 @@ solo con él. Una capacidad entregada sigue siendo de la persona concederla: un 
 recibió la cámara la pide como la pediría la página, y la persona puede negarse. El monedero y la passkey también necesitan `SameOrigin`, porque a un documento sin su origen se le
 niegan ambos, y una página solo entrega lo que tiene: una cabecera `Permissions-Policy` que el host,
 o un proxy delante de él, envía negándole una capacidad a la página se la niega a todo frame en ella.
-
-*Desde **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
 
 En la web, el servidor y el navegador escriben el frame de la misma manera, el aislamiento en el
 `sandbox` del iframe y lo que la página entrega en su `allow`, así que un monedero no aparece solo

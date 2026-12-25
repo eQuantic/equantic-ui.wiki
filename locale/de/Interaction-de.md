@@ -196,6 +196,8 @@ Editor durchlässt.
 
 Gibt es das Element, das die Ebene geöffnet hat, beim Schließen nicht mehr (der Bestätigungsdialog hat die Zeile gelöscht, deren Schaltfläche ihn geöffnet hat), geht der Fokus an das Steuerelement, das jetzt an seiner Stelle unter denen steht, die Tab unterhalb der Ebene erreicht: dasselbe Steuerelement der nächsten Zeile, oder das letzte, wenn es die letzte Zeile war, wie das Dialogmuster von WAI-ARIA ein logisches Element verlangt. Eine Zeile, die erst nach dem Schließen des Dialogs geht, wenn eine Server Action antwortet, gibt den Fokus dann an ihre Stelle weiter, außer der Nutzer hat ihn inzwischen bewegt, und von zwei Dialogen, die sich zusammen schließen, erhält der Öffner des unteren den Fokus. Photon macht all das wie das Web: Eine modale Ebene, die sich öffnet, nimmt den Fokus, auf dem mit `InitialFocus` markierten Steuerelement oder dem ersten, und gibt ihn beim Schließen zurück, der Ring nur sichtbar, wenn die Tastatur sie geöffnet hat (*Seit 0.2.0-preview.72*). Ein Dialog, den ein Menüeintrag öffnet, gibt den Fokus an den Auslöser des Menüs zurück: Ein Eintrag lässt die Tastatur beim Drücken auf dem Auslöser, wie die Pfeiltasten sie dort lassen, während sie die Einträge durchlaufen, sodass der Dialog den Auslöser notiert, auch wenn der Eintrag mit seinem Menü verschwindet.
 
+#### Ihr Name, und was den Fokus zuerst bekommt
+
 *Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
 Die Ebene nennt auch ihren NAMEN (`Overlay.Label`, da der `Dialog` seinen Titel als `aria-label`
@@ -203,6 +205,28 @@ weitergibt), eine destruktive Bestätigung ist ein `role="alertdialog"`, bestimm
 (`Overlay.Alert`), und der Anfangsfokus bevorzugt die SICHERE Aktion: Der `Dialog` markiert seinen
 Ghost-Button (`Button.InitialFocus`), sodass ein aus Reflex gedrücktes Enter abbricht statt zu
 zerstören.
+
+#### Eine Ebene beginnt, wo `Focus` es sagt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+Eine Ebene beginnt bei dem ersten Steuerelement darin, das den Fokus mit `Focus(autofocus: true)` verlangt, um ein Steuerelement jeder Art: ein `Pressable`, ein `Link`, ein Feld, eine eigene Komponente. Ohne eines beginnt sie bei ihrem ersten Steuerelement, und ganz ohne Steuerelement bei der Ebene selbst. `Button.InitialFocus` und `Pressable.InitialFocus` gibt es nicht mehr, und der `Dialog` umschließt seinen Ghost-Button mit demselben `Focus`, den eine App schreibt. Ein Textfeld mit eigenem `autofocus: true` behält die Tastatur, die es nimmt, also beginnt ein Dialog mit einem Eingabefeld in diesem Feld und nicht beim Ghost-Button.
+
+```csharp
+public class RenameDialog(string name, Action<string> renamed, Action close) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Overlay(label: "Rename the file", child: Column(gap: Space.S3, children:
+        [
+            Button("Close", Variant.Ghost, onPressed: close),
+            Focus(autofocus: true, child: Button("Rename", onPressed: () => renamed(name))),
+        ]));
+}
+```
+
+Die Bitte der App geht vor. `RequestFocus()` auf einem Knoten der Ebene, aufgerufen in dem Handler, der sie öffnet, sagt, wo sie beginnt. Aufgerufen auf einem Knoten der Seite in dem Handler, der sie schließt, sagt es, wohin der Fokus geht, statt zu dem zurück, was sie geöffnet hat. Eine Bitte, die nirgends landen kann, ändert nichts.
+
+Eine Ebene, die an die Stelle einer anderen tritt, der nächste Schritt eines Assistenten, gibt den Fokus an das zurück, was die erste geöffnet hat, und eine erneut geöffnete Ebene beginnt von vorn, nicht dort, wo sie verlassen wurde. Dieselben Regeln, einmal im `FocusManager` geschrieben, laufen im Web und auf Photon.
 
 ### Die eigenen Tasten einer Komponente antworten dort, wo die Tastatur ist
 
@@ -224,6 +248,20 @@ dessen, in den jetzt getippt wird, und mit der Tastatur in keinem von beiden beh
 eigene Suche. Flutters `Shortcuts` antworten immer für den Fokus: Dieser ist von jener Sorte, neben
 dem seitenweiten.
 
+Von zwei Shortcuts eines Akkords, bei denen einer den anderen umhüllt, antwortet der innere, im Web
+und auf Photon, so wie in Flutter die Shortcuts dem Fokus am nächsten zuerst antworten: In einem
+Dialog schließt das Escape der Suchleiste die Leiste, und das nächste Escape schließt den Dialog.
+
+Ein Shortcut für Escape wartet auf den Code-Editor oder die Tabelle, in der die Tastatur ist, im Web
+und auf Photon, solange er etwas Eigenes zu schließen hat: eine Vervollständigungsliste, eine Karte,
+ein Snippet, das durchlaufen wird, einen zweiten Cursor, eine Zelle in Bearbeitung. In einem Dialog
+schließt Escape die Liste oder bricht die Bearbeitung ab, und der Dialog bleibt offen; das nächste
+Escape schließt den Dialog. Jeder andere Akkord antwortet weiterhin vor dem Editor, sodass das ⌘K
+einer Palette auch darin der App gehört, und das Zurück von Android schließt den Dialog, was der
+Editor auch offen hat.
+
+#### Ein Akkord, der nicht immer lebt
+
 *Seit **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="bool Enabled" src="src/eQuantic.UI.Primitives" -->
 
 Ein Akkord, der nur gilt, solange etwas auf dem Bildschirm ist, bleibt im Baum und sagt mit `Enabled`,
@@ -241,22 +279,12 @@ den Editor sein eigenes Escape. `Select`, `Menu`, `TimePicker` und `DatePicker` 
 ihres Panels genauso, also verschiebt das Öffnen eines Panels nichts im Baum, und der Tastaturfokus
 bleibt, wo er war.
 
+#### `focusScoped` und `enabled` über die Fabrik
+
 *Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
 
 Die Fabrik `Shortcut` nimmt beide, `focusScoped:` und `enabled:`, wie ihr Konstruktor, also übergibt ein
 Bildschirm sie als Argumente und setzt sie nie in einem Initialisierer.
-
-Von zwei Shortcuts eines Akkords, bei denen einer den anderen umhüllt, antwortet der innere, im Web
-und auf Photon, so wie in Flutter die Shortcuts dem Fokus am nächsten zuerst antworten: In einem
-Dialog schließt das Escape der Suchleiste die Leiste, und das nächste Escape schließt den Dialog.
-
-Ein Shortcut für Escape wartet auf den Code-Editor oder die Tabelle, in der die Tastatur ist, im Web
-und auf Photon, solange er etwas Eigenes zu schließen hat: eine Vervollständigungsliste, eine Karte,
-ein Snippet, das durchlaufen wird, einen zweiten Cursor, eine Zelle in Bearbeitung. In einem Dialog
-schließt Escape die Liste oder bricht die Bearbeitung ab, und der Dialog bleibt offen; das nächste
-Escape schließt den Dialog. Jeder andere Akkord antwortet weiterhin vor dem Editor, sodass das ⌘K
-einer Palette auch darin der App gehört, und das Zurück von Android schließt den Dialog, was der
-Editor auch offen hat.
 
 ### Felder nennen assistiver Technik ihren Namen und ihren Fehler
 
@@ -463,6 +491,12 @@ das Kind nur zu Fließtext-Inhalt wird (Text, seine Läufe, eine Inline-Glyphe o
 `role="heading"` und `aria-level`, wenn es eine Box enthält; Photon schreibt einen statischen Text mit dieser
 Überschriftenebene.
 
+Ein Titel, der nichts sagt, ist auf keinem Ziel eine Überschrift: ein leerer, einer aus Leerzeichen oder einer, der nur
+aus Bedienelementen besteht, etwa ein Kontowechsler. Setzen Sie einen solchen Titel in eine `Group` mit einem `Label`,
+dann ist das Label die Überschrift, und die Bedienelemente bleiben eigene Halte danach. Ein Text mit einem Link darin
+benennt die Überschrift mit all seinen Wörtern, und der Link bleibt ein eigener Halt danach.
+*Seit 0.3.0-preview.3*.
+
 ### Ein Teil benennt oder beschreibt, was neben ihm steht
 
 *Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
@@ -493,6 +527,8 @@ also benennt ein Titel daneben den Dialog um beide und nie ein Steuerelement wei
 und `aria-describedby` auf die Teile, also berechnet der Browser die Wörter und sie ändern sich mit dem Text; auf
 Photon wird sein Halt durch den Text unter den Teilen benannt und beschrieben, und VoiceOver und TalkBack lesen die
 Beschreibung nach dem Namen (TalkBack ab Android 9 bei einem Steuerelement, das kein Feld ist).
+
+#### Ein Titel, der nur seinen Container benennt
 
 *Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool namesContainer = false" src="src/eQuantic.UI.Components" -->
 
@@ -814,7 +850,7 @@ public sealed class FileSearch : StatefulComponent
     public override VisualNode Build(ComponentContext context) =>
         Column(gap: Space.S3, children:
         [
-            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), title: "Search")),
             Button("Show results", onPressed: () => _firstResult.RequestFocus()),
             FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
                 child: Column(children:
@@ -959,5 +995,4 @@ Liegt kein Halt des Bereichs in dieser Richtung, entscheidet sein `DirectionalTr
 modale Ebene hält die Bewegung in sich. Der Bildschirm `/focus` des Dashboards hat einen Ziffernblock, dessen
 Pfeiltasten die Tastatur nach Richtung bewegen.
 
-Umfang: der Anfangsfokus einer Ebene und die Rückgabe der Tastatur beim Schließen als die eines Bereichs (#1899) sowie
-der eigene Fokus der Text- und Bearbeitungsflächen (#1900) sind die nächsten Schritte.
+Umfang: der eigene Fokus der Text- und Bearbeitungsflächen (#1900) ist der nächste Schritt.

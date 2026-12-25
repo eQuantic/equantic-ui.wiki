@@ -26,9 +26,9 @@ eine eigene Seite:
 | `StatelessComponent` | Hängt nur von seinen Eigenschaften ab. Überschreiben Sie `Build(ComponentContext)`, um den Baum zurückzugeben. |
 | `StatefulComponent` | Hält dauerhaften internen Zustand; `SetState` löst einen Neuaufbau aus. |
 
-Ob die Person weniger Bewegung gewünscht hat, erreicht eine Komponente auf demselben Weg, als `context.ReducedMotion` ([Eine Komponente bittet um weniger Bewegung](DesignSystem-de#eine-komponente-bittet-um-weniger-bewegung)).
+Ob die Person weniger Bewegung gewünscht hat, erreicht eine Komponente auf demselben Weg, als `context.ReducedMotion` ([Eine Komponente bittet um weniger Bewegung](DesignSystem-de#eine-komponente-bittet-um-weniger-bewegung)). Ebenso kommt der Modus an, in dem die App zeichnet, als `context.AppMode`, für die wenigen Komponenten, die ihn zeigen ([Eine Komponente zeigt den Modus](DesignSystem-de#eine-komponente-zeigt-den-modus)).
 
-`ComponentContext` ist die moduslose Tür, durch die alles Zielabhängige kommt: das Theme, die
+`ComponentContext` ist die Tür, durch die alles Zielabhängige kommt: das Theme, die
 [Dichte](DesignSystem-de), die Textmessung (`MeasureText`/`MonoAdvance`) und die per Konstruktor
 genommenen Fähigkeitsdienste (`IThemeController`, `ITextClipboard`, Gerätefähigkeiten). Komponenten
 schreiben **Tokens, nie aufgelöste Farben**, sodass ein gebauter Baum sich hell oder dunkel
@@ -179,6 +179,8 @@ return new AdaptiveNode(
 
 #### Dieselben Ziele für jede Fensterbreite
 
+*Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
+
 Die Leiste und die Schiene sind dieselben Ziele für zwei Fensterbreiten: Geben Sie beiden eine
 `NavItem`-Liste innerhalb eines `AdaptiveNode`, wie oben, und die Shell folgt dem Fenster, die Leiste
 unten auf einem Telefon und die Schiene am Anfangsrand eines Tablets, ohne Listener und ohne zweiten
@@ -187,21 +189,19 @@ beiden ein `Drawer`. Titel, Anfangsplatz und Aktionen der App-Leiste sowie das I
 Knoten Ihrer Wahl, keine Strings und keine Glyphen des Katalogs ([Die Navigation nimmt deinen
 eigenen Inhalt](FieldsAndStyles-de#die-navigation-nimmt-deinen-eigenen-inhalt)).
 
-*Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
-
 #### Wo die Ziele der Schiene sitzen
+
+*Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
 
 Die Ziele der Schiene sitzen dort, wo ihr `Alignment` es sagt: standardmäßig oben, wo Material sie
 hinsetzt, oder in der Mitte unter einem Header.
 
-*Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
-
 #### ListDetail: eine Liste neben einem Detail
+
+*Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
 `ListDetail` ist die dritte Form und die erste Komponente im Katalog, die selbst ADAPTIV ist: eine
 Liste neben einem Detail auf einem breiten Fenster, ein Bereich auf einmal auf einem Telefon.
-
-*Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
 Die Anwendung besitzt die DATEN: einen Builder für die Liste und einen für das Detail, sobald etwas
 gewählt ist. Die Komponente besitzt die REGEL, und das ist der Teil, den jede Anwendung gerade erneut
@@ -209,16 +209,14 @@ schreiben wollte und zweimal geschrieben hätte, weil die zwei Breiten wie zwei 
 Bildschirme aussehen und keine sind:
 
 ```csharp
-new ListDetail(
+ListDetail(
     list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
-    onBack: () => SetState(() => _selected = null))
-{
-    ListTitle = "Inbox",
-    Title = _selected is { } open ? Inbox.Items[open].Title : null,
-    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
-        "Choose one on the left and it opens here."),
-}
+    onBack: () => SetState(() => _selected = null),
+    listTitle: () => "Inbox",
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null,
+    placeholder: EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."))
 ```
 
 Ein Feld antwortet auf beide Formen. Auf einem Telefon ist ein `Detail` von null ein ORT: Die Liste
@@ -244,21 +242,19 @@ Vokabular hat noch kein zielneutrales "fokussiere diesen Teilbaum").
 *Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
 
 Der Titel der Liste und der des Details sind Builder wie die Bereiche, `Func<VisualNode?>?`, weil jeder in beiden
-Formen gezeichnet wird. Sie sind Argumente nach `onBack`, anstelle der Strings `ListTitle` und `Title` im Aufruf oben.
+Formen gezeichnet wird. Sie sind Argumente nach `onBack`.
 Ein String wird über das Lambda gelesen, und jeder Knoten der Anwendung selbst, eine Glyphe neben den Wörtern oder ein
 Zähler, ist der Titel der Leiste und die Überschrift des Bildschirms:
 
 ```csharp
-new ListDetail(
+ListDetail(
     list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
     onBack: () => SetState(() => _selected = null),
     listTitle: () => Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]),
-    title: () => _selected is { } open ? Inbox.Items[open].Title : null)
-{
-    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
-        "Choose one on the left and it opens here."),
-}
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null,
+    placeholder: EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."))
 ```
 
 Der Builder des Details läuft auch, wenn nichts gewählt ist, für den breiten Bereich mit dem Placeholder, also
@@ -301,14 +297,10 @@ _confirming
 | [`Spreadsheet`](ListsAndData-de#spreadsheet-das-editierbare-gitter) | Ein editierbares Gitter aus Zellen, mit Formeln. |
 
 ```csharp
-new ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
-    new ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i))
-    {
-        Leading = new Avatar(_messages[i].From),
-    })
-{
-    Height = SizeValue.Fill,
-}
+ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
+    ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i),
+        leading: Avatar(_messages[i].From)),
+    height: SizeValue.Fill)
 ```
 
 Eine Grenze, benannt, weil sie eine Lücke ist und keine Entscheidung: Eine auswählbare Liste ist noch
@@ -318,13 +310,13 @@ eine Folge einzelner Tab-Stopps, kein einziger Stopp mit ↑/↓ und Leertaste. 
 
 #### Die Höhe einer Zeile und ihr Trenner
 
-Eine Zeile ist 52, 68 oder 88 hoch für eine, zwei und drei Zeilen (`SubtitleLines = 2` verlangt die
+*Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
+
+Eine Zeile ist 52, 68 oder 88 hoch für eine, zwei und drei Zeilen (`subtitleLines: 2` verlangt die
 dritte, damit ein Einstellungs-Untertitel einen zweiten Satz fassen kann), und die `List` rückt jeden
 Trenner bis dorthin ein, wo die Zeile darüber ihren Text beginnt, damit die Haarlinie nie ein Icon
 schneidet. Sie liest das aus dem Platz: Ein `Icon` trägt seine Größe und ein `Avatar` seine Stufe, und
 nur ein Platz, den die App selbst gebaut hat, gibt eine `LeadingWidth` an.
-
-*Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
 
 ### Berührung
 

@@ -61,6 +61,8 @@ nomment une classe pour un style, et l'hydratation ne réécrit rien.
 
 ### Ce qu'une page télécharge, mesuré
 
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 Mesuré le 2026-12-12 sur `main` à `b0bda507e`. Le runtime qu'une page charge d'abord est son cœur, `runtime.js` et les
 chunks qu'il importe statiquement ; chaque fichier est mesuré seul et les tailles additionnées (brut, `gzip -9`,
 `brotli -q 11`) :
@@ -137,5 +139,3 @@ Les documents de l'app du benchmark sur le réseau, servis en Production sur Kes
 Un visiteur connecté reçoit toujours la première colonne. Brotli est écrit à sa qualité 4 : à sa qualité 1, nourri par
 les morceaux d'environ 4 Ko qu'écrit la compression des réponses d'ASP.NET Core, `/` partait en 21,147 octets et
 `/grid` en 209,987, plus qu'en gzip, et chaque navigateur prend Brotli en premier.
-
-*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

@@ -16,11 +16,9 @@ del contenido mientras diez mil filas cuestan lo que cuesta una pantalla. Write-
 corre en Photon y en la web.
 
 ```csharp
-new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
-{
-    Width = SizeValue.Fill,
-    Height = SizeValue.Fill,   // la lista es una VENTANA, dale una
-}
+ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i),
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)   // la lista es una VENTANA, dale una
 ```
 
 La ventana converge en lugar de bloquear: el primer frame construye contra una suposición de
@@ -364,7 +362,7 @@ TreeView(
   salta.
 
 El vocabulario que tiene debajo está ahí para un compuesto propio: un `Navigable` con
-`Role = NavigableRole.Tree`, cuyas filas contienen `Pressable`s con `Role = PressableRole.TreeItem` y un
+`role: NavigableRole.Tree`, cuyas filas contienen `Pressable`s con `Role = PressableRole.TreeItem` y un
 `TreePlace` (`Level`, `PositionInSet` y `SizeOfSet`, todos desde uno, los nombres del propio .NET), y
 `Navigable.OnTextSearch` para la búsqueda al escribir. Una tecla escrita en un campo dentro de un `Navigable` es
 del campo, y un `FocusNode` que sostiene el componente, entregado a un `Focus` alrededor del compuesto, le devuelve
@@ -873,6 +871,10 @@ línea, que se acorta hasta su columna:
 ```csharp
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
+
+Alcance: en la web, un menú abierto dentro de una caja tuya con una transformación, un desenfoque o un desenfoque de
+fondo, en una celda, todavía se corta en el borde de la celda, y una caja con `Elevation` que viene después de la tabla
+se dibuja sobre un menú que llega hasta ella ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
 
 ### Una tabla más ancha que su espacio se desplaza de lado
 

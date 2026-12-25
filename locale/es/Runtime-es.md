@@ -16,6 +16,8 @@ El tamaño del núcleo es un presupuesto que `ServedRuntimeBudgetTests` hace cum
 
 ### Empaquetado y despliegue
 
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 El runtime viaja dentro del paquete que lo sirve, **eQuantic.UI.Server**: el Server incrusta el conjunto y lo responde
 en `/_equantic/runtime/<set hash>/`, donde el import map de la página nombra el núcleo como `@equantic/runtime`, y lleva
 los mismos archivos en `tools/runtime/`, con `runtime.modules.json`, el manifiesto que dice qué módulo exporta cada
@@ -43,8 +45,6 @@ wwwroot/_equantic/runtime/ del consumidor (los mismos archivos)
 - ✅ **La copia es el runtime servido**: lo que una app encuentra en `wwwroot/_equantic/runtime/` es, byte a byte, lo que el servidor responde en `/_equantic/runtime/<set hash>/`
 - ✅ **Sin duplicación**: una copia de cada módulo, así que cada módulo tiene un solo estado
 - ✅ **Cero dependencias**: quien lo consume recibe el runtime automáticamente, sin Node.js ni npm
-
-*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 ## ⏱️ Cuándo llega un cambio de estado a la pantalla
 
@@ -126,6 +126,12 @@ Una capa dentro de un brazo adaptativo que la ventana oculta no retiene nada: el
 alrededor de una capa cuando llega el Tab o el foco, con las mismas condiciones de media que aplica el CSS de los
 gates, y la capa más alta cuyos brazos están todos en pantalla se queda con el teclado. Un cajón dejado abierto en el
 brazo compacto deja el teclado a la página cuando la ventana se ensancha, y lo recupera cuando su brazo vuelve a verse.
+
+### El gestor de foco mueve el foco de una capa
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takeEarlyOpener" src="src/eQuantic.UI.Runtime" -->
+
+El controlador de arriba y su `commitFocusTraps` ya no existen. Después de cada escritura, el gestor de foco del navegador lee todas las capas `data-eq-trap` del documento, con si su brazo está en pantalla, y el `FocusManager` transpilado, el mismo que ejecuta Photon, dice qué control toma el foco y cuál lo recibe de vuelta. El foco entra en una capa en el frame siguiente a la escritura, para que la tecla que abrió un diálogo no pulse su primer control, y vuelve en la propia escritura. Una página que construye un `Overlay` tiene el módulo del gestor en su grafo precargado. Una capa en marcado que el lowering no escribió pide ese módulo al abrirse, y retiene el foco en sí misma hasta que llega.
 
 ## 💧 Hidratación (SSR)
 

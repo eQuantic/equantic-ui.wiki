@@ -169,11 +169,58 @@ new ComponentTester(
     culture: new CultureInfo("pt-BR"),                   // the invariant culture when omitted
     width: 400,                                          // dp; 1280 when omitted
     density: Density.Compact,
-    reducedMotion: true,                                 // un composant le lit dans son contexte ; false si omis
     services: services);                                 // what a page's prefetch resolves
 ```
 
 Sans culture, un test lit la même chose sur toutes les machines.
+
+### Les réglages qu'un composant lit
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode mode = ThemeMode.Light" src="src/eQuantic.UI.Testing/ComponentTester.cs" -->
+
+Un composant qui lit dans son contexte les réglages de la personne ou le mode de l'app se teste à chacun :
+
+```csharp
+new ComponentTester(
+    reducedMotion: true,      // context.ReducedMotion ; false si omis
+    mode: ThemeMode.Dark);    // context.AppMode ; clair si omis
+```
+
+### Si un bouton est activé
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
+
+Un bouton à bascule, une puce de filtre ou un `Pressable` dont vous déclarez `selected`, le dit par le
+même `Selected` qu'un onglet ou une option : `true` quand il est activé, `false` quand il est désactivé,
+et `null` pour un bouton qui ne bascule rien, donc un test ne lit jamais « désactivé » sur un bouton
+ordinaire.
+
+```csharp
+public sealed class Filters : StatefulComponent
+{
+    private bool _income = true;
+
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children:
+    [
+        Pressable(Text("Income"), () => SetState(() => _income = !_income), selected: _income),
+        Button("Apply", onPressed: () => { }),
+    ]);
+}
+
+[Fact]
+public void AFilterThatIsOn()
+{
+    using var tester = new ComponentTester();
+    tester.Pump(new Filters());
+    Assert.True(tester.Find("Income").Selected);
+
+    tester.Tap("Income");
+    tester.Pump();
+
+    Assert.False(tester.Find("Income").Selected);
+    Assert.Null(tester.Find("Apply").Selected);
+}
+```
 
 ## Comment il dessine
 
@@ -248,6 +295,22 @@ tests qui mesurent dessus. Dans xUnit, c'est une ligne dans le projet de tests :
 
 Un testeur pompé depuis un second thread pendant qu'un autre est monté échoue, et dit pourquoi.
 
+### Ce que Photon annonce
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
+
+`Semantics` liste ce qu'un shell Photon remet à VoiceOver, à TalkBack ou au Narrateur dans la dernière
+image, dans l'ordre de lecture. Chaque arrêt est un `SemanticNode` : son rôle, son nom dans `Label`, sa
+valeur et les mêmes états qu'un `Announcement`, donc la question que vous posez au web est celle que vous
+posez ici.
+
+```csharp
+using var tester = new PhotonTester(width: 360, height: 640);
+tester.Pump(new Filters());
+
+Assert.True(tester.Semantics.Single(stop => stop.Label == "Income").Selected);
+```
+
 ## Une page qui s'hydrate
 
 *Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class HydrationAssert" src="src/eQuantic.UI.Testing" -->
@@ -289,9 +352,15 @@ Une page qui s'hydrate comme le serveur l'a dessinée renvoie son `HydrationRepo
   l'envoie aussi. Un nom qui n'est pas un nom de cookie, ou une valeur avec une espace, une virgule, un point-virgule,
   une barre oblique inverse ou un caractère de contrôle, nue ou entre guillemets, est refusé avant que rien ne soit
   servi.
-- **Le navigateur peut demander moins de mouvement.** `HydrationOptions.ReducedMotion` est ce que le navigateur rapporte du réglage de la personne, false si rien n'est dit. La page s'hydrate avec le mouvement tel que le serveur l'a écrit, puisque le serveur ne peut pas le savoir, et se règle aussitôt après sur ce que rapporte le navigateur ; `HydrationReport.Html` est le corps de la page une fois réglée, de sorte qu'un test lit ce que voit la personne.
 
 Les cas sont dans `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, sur les pages de `tests/HydrationSite`.
+
+### Les réglages du navigateur lui-même
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SystemMode" src="src/eQuantic.UI.Testing/HydrationOptions.cs" -->
+
+- **Le navigateur peut demander moins de mouvement.** `HydrationOptions.ReducedMotion` est ce que le navigateur rapporte du réglage de la personne, false si rien n'est dit. La page s'hydrate avec le mouvement tel que le serveur l'a écrit, puisque le serveur ne peut pas le savoir, et se règle aussitôt après sur ce que rapporte le navigateur ; `HydrationReport.Html` est le corps de la page une fois réglée, de sorte qu'un test lit ce que voit la personne.
+- **Le système du navigateur peut être sombre.** `HydrationOptions.SystemMode` est le mode que le navigateur rapporte du système de la personne, clair si rien n'est dit. Une page pour laquelle personne n'a choisi de mode est servie claire, s'hydrate telle qu'elle a été servie et se règle : ce qui [montre le mode](DesignSystem-fr#un-composant-montre-le-mode) dit sombre dans `HydrationReport.Html`.
 
 ## Pas encore
 

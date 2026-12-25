@@ -102,12 +102,12 @@ thing changed: an arrow is not an edit, and a status bar listens to the second.
 
 ### One keymap, two surfaces, two traditions
 
+*Since **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="enum KeyboardConvention" src="src/eQuantic.UI.Primitives" -->
+
 `CodeKeymap.Handle(editor, key, modifiers, convention, clipboard)` is where a key NAME becomes a
 command. It is plain C#, so it transpiles with everything else and both surfaces call the same
 function: a Photon host from its key event, the browser from its `keydown`. Nothing about what ⌥← or
 ⇧Tab means is decided in a realizer.
-
-*Since **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="enum KeyboardConvention" src="src/eQuantic.UI.Primitives" -->
 
 It speaks both keyboard traditions, because they disagree on exactly the keys an editor lives on:
 ⌘← is "line start" on a Mac and Ctrl+← is "one word back" everywhere else. The host says which one
@@ -217,6 +217,11 @@ with it, and the digits would end up touching the first character.
 open find has lost the line you were looking at. Every match is washed and the CURRENT one is
 outlined, because "next match" that moves something invisible has told you nothing.
 
+An IDE with its own find UI skips all of it and sets `Search` / `SearchMatchCase` directly: its
+matches are marked while the editor's own bar is closed or its field empty.
+
+#### The keyboard in the find bar
+
 *Since **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="CloseFind" src="src/eQuantic.UI.Components" -->
 
 - **The field takes the keyboard** when the bar opens, and keeps it: Enter and the chevrons step
@@ -227,9 +232,6 @@ outlined, because "next match" that moves something invisible has told you nothi
 - **Escape closes the bar** wherever the keyboard is, in the bar or in the code, and gives the
   keyboard back to the code.
 - The close button is named in the interface's language (`SdkStrings.CloseFind`).
-
-An IDE with its own find UI skips all of it and sets `Search` / `SearchMatchCase` directly: its
-matches are marked while the editor's own bar is closed or its field empty.
 
 ### Brackets
 
@@ -262,30 +264,6 @@ A BOUNDED `CodeEditor` builds only the lines the viewport can show, plus a margi
 scroll of one line builds nothing. Above and below the window sits one spacer each, so the content is
 still as tall as the file and the scrollbar tells the truth.
 
-*Since **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="public SizeValue Height" src="src/eQuantic.UI.Components/CodeEditor.cs" -->
-
-`Height` says how tall the editor is. `Hug`, the default, is as tall as the code, up to `MaxHeight`
-when one is set; `Fill` takes the height its place gives it, which is how an IDE's pane uses it; and
-a fixed height is that many dp. Anything but an uncapped `Hug` is bounded, and a bounded editor with a
-`MaxHeight` takes its place's height up to the cap. Without a bound there is no viewport and no
-window, and every keystroke builds every line.
-
-A bounded editor's code fills its viewport however short the file: a press under the last row puts the
-caret at the end of the document, as in any code editor, and a drag from there selects back to where
-it stops. A diff's fillers after its last line are rows too, and a press on one lands on that line at
-its column, as on any filler. *Since 0.2.0-preview.61*.
-
-*Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
-
-The code fills its viewport by LAYOUT, from the first frame, and never makes the editor scroll by
-itself: a short file scrolls by nothing, with line numbers or without, wherever a scrollbar takes
-space. Both scroll
-views fill their viewports (see [One coordinate space](CodeEditorInternals#one-coordinate-space)), so the code is as
-tall as the room under the sideways scrollbar, which a browser leaves out of a scroller's content box.
-
-`Fill` follows the layout rule: in a parent with no bound of its own, a page that scrolls for
-instance, it is as tall as the code, on both targets. Give it a place with a height.
-
 Everything else a build draws is windowed with the lines: the selection's bands, the matches of a
 search (found once per search, not per build) and every other mark are made for the lines in view
 only, and the widest line, which sets the code's width, is measured once per document. A scroll step
@@ -307,6 +285,34 @@ builds everything, which is right for a snippet; the second knows both and narro
 viewport is measured once the render has been written, and again whenever it changes size with no
 render at all (the window resized, a splitter dragged), so a `Fill` editor in a pane that grew builds
 the rows the pane now shows.
+
+#### How tall the editor is
+
+*Since **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="public SizeValue Height" src="src/eQuantic.UI.Components/CodeEditor.cs" -->
+
+`Height` says how tall the editor is. `Hug`, the default, is as tall as the code, up to `MaxHeight`
+when one is set; `Fill` takes the height its place gives it, which is how an IDE's pane uses it; and
+a fixed height is that many dp. Anything but an uncapped `Hug` is bounded, and a bounded editor with a
+`MaxHeight` takes its place's height up to the cap. Without a bound there is no viewport and no
+window, and every keystroke builds every line.
+
+A bounded editor's code fills its viewport however short the file: a press under the last row puts the
+caret at the end of the document, as in any code editor, and a drag from there selects back to where
+it stops. A diff's fillers after its last line are rows too, and a press on one lands on that line at
+its column, as on any filler. *Since 0.2.0-preview.61*.
+
+`Fill` follows the layout rule: in a parent with no bound of its own, a page that scrolls for
+instance, it is as tall as the code, on both targets. Give it a place with a height.
+
+#### A short file fills the viewport
+
+*Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
+
+The code fills its viewport by LAYOUT, from the first frame, and never makes the editor scroll by
+itself: a short file scrolls by nothing, with line numbers or without, wherever a scrollbar takes
+space. Both scroll
+views fill their viewports (see [One coordinate space](CodeEditorInternals#one-coordinate-space)), so the code is as
+tall as the room under the sideways scrollbar, which a browser leaves out of a scroller's content box.
 
 ### Asking for the keyboard
 

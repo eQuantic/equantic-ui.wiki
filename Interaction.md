@@ -182,12 +182,36 @@ and the dialog cycles only a Tab the editor leaves.
 
 When the element that opened the layer is gone by the time it closes (the confirm dialog deleted the row whose button opened it), the focus goes to the control that now stands at its place among those Tab reaches beneath the layer: the same control of the next row, or the last one when it was the last row, as WAI-ARIA's dialog pattern asks for a logical element. A row that leaves only after the dialog closed, when a server action answers, hands the focus to its place then, unless the user moved it meanwhile, and of two dialogs closing together, the outermost's opener takes the focus. Photon does all of it as the web does: a modal layer that opens takes the focus, on the control marked `InitialFocus` or on its first, and gives it back when it closes, the ring shown only when the keyboard opened it (*Since 0.2.0-preview.72*). A dialog opened from a menu's item gives the focus back to the menu's trigger: an item leaves the keyboard on the trigger when it is pressed, as the arrows leave it there while they walk the items, so the dialog records the trigger even though the item leaves with its menu.
 
+#### Its name, and what gets the focus first
+
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
 The layer also says its NAME (`Overlay.Label`, since the `Dialog` passes its title as `aria-label`), a
 destructive confirm is a `role="alertdialog"` announced assertively (`Overlay.Alert`), and the
 initial focus prefers the SAFE action: the `Dialog` marks its Ghost button
 (`Button.InitialFocus`), so Enter pressed on reflex cancels instead of destroying.
+
+#### A layer starts where `Focus` says
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+A layer starts on the first control in it that asks for the focus with `Focus(autofocus: true)`, around a control of any kind: a `Pressable`, a `Link`, a field, a component of your own. With none it starts on its first control, and with no control on the layer itself. `Button.InitialFocus` and `Pressable.InitialFocus` are gone, and the `Dialog` wraps its Ghost button in the same `Focus` an app writes. A text field with its own `autofocus: true` keeps the keyboard it takes, so a dialog with a field to type in starts in the field, not on the Ghost button.
+
+```csharp
+public class RenameDialog(string name, Action<string> renamed, Action close) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Overlay(label: "Rename the file", child: Column(gap: Space.S3, children:
+        [
+            Button("Close", Variant.Ghost, onPressed: close),
+            Focus(autofocus: true, child: Button("Rename", onPressed: () => renamed(name))),
+        ]));
+}
+```
+
+An app's own ask goes first. `RequestFocus()` on a node of the layer, called in the handler that opens it, says where the layer starts. Called on a node of the page in the handler that closes it, it says where the focus goes instead of back to the opener. An ask that lands nowhere changes nothing.
+
+A layer that takes the place of another, the next step of a wizard, gives the focus back to what opened the first one, and a layer opened again starts from its beginning, not where it was left. The same rules, written once in `FocusManager`, run on the web and on Photon.
 
 ### A component's own keys answer where the keyboard is
 
@@ -207,6 +231,19 @@ the find of the last one mounted, wherever the keyboard was. It opens the find o
 typed into now, and with the keyboard in neither the browser keeps its own find. Flutter's
 `Shortcuts` always answer for the focus: this is that kind, beside the page-wide one.
 
+Of two shortcuts of one chord where one wraps the other, the inner one answers, on the web and on
+Photon, as the shortcuts nearest the focus answer first in Flutter: in a dialog, the find bar's
+Escape closes the bar, and the next Escape closes the dialog.
+
+A binding of Escape waits for the code editor or the spreadsheet the keyboard is in, on the web and
+on Photon, while it has something of its own to close: a completion list, a card, a snippet being
+walked, a second caret, a cell being edited. In a dialog, Escape closes the list or cancels the edit
+and the dialog stays open; the next Escape closes the dialog. Every other chord still answers before
+the editor, so a palette's ⌘K is the app's inside it too, and Android's back closes the dialog
+whatever the editor holds.
+
+#### A chord that is not always live
+
 *Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="bool Enabled" src="src/eQuantic.UI.Primitives" -->
 
 A chord that holds only while something is on screen stays in the tree and says whether it is live
@@ -223,21 +260,12 @@ the bar or the code, and while the bar is closed a dialog around the editor keep
 `Select`, `Menu`, `TimePicker` and `DatePicker` hold their panel's keys the same way, so opening a
 panel moves nothing in the tree and the keyboard focus stays where it was.
 
+#### `focusScoped` and `enabled` through the factory
+
 *Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
 
 The `Shortcut` factory takes both, `focusScoped:` and `enabled:`, as its constructor does, so a screen passes
 them as arguments and never sets them in an initializer.
-
-Of two shortcuts of one chord where one wraps the other, the inner one answers, on the web and on
-Photon, as the shortcuts nearest the focus answer first in Flutter: in a dialog, the find bar's
-Escape closes the bar, and the next Escape closes the dialog.
-
-A binding of Escape waits for the code editor or the spreadsheet the keyboard is in, on the web and
-on Photon, while it has something of its own to close: a completion list, a card, a snippet being
-walked, a second caret, a cell being edited. In a dialog, Escape closes the list or cancels the edit
-and the dialog stays open; the next Escape closes the dialog. Every other chord still answers before
-the editor, so a palette's ⌘K is the app's inside it too, and Android's back closes the dialog
-whatever the editor holds.
 
 ### Fields tell assistive tech their name, and their error
 
@@ -433,6 +461,11 @@ logo with a label, is ONE heading. The web writes an `h2` when the child lowers 
 runs, an inline glyph or image) and a `div` with `role="heading"` and `aria-level` when it holds a box; Photon
 writes a static text with that heading level.
 
+A title that says nothing is no heading on any target: an empty one, one of spaces, or one made only of controls, such as
+an account switcher. Put a title like that in a `Group` with a `Label`, and the label is the heading, with the controls
+still stops after it. A text with a link in it names the heading with all its words, and the link stays a stop after it.
+*Since 0.3.0-preview.3*.
+
 ### A part names or describes what it stands beside
 
 *Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
@@ -463,6 +496,8 @@ as a field that names itself describes the field, not the dialog. On the web the
 `aria-describedby`, so the browser computes the words and they change when the text does; on Photon its stop is named
 and described by the text under the parts, and VoiceOver and TalkBack read the description after the name (TalkBack
 from Android 9 on a control that is not a field).
+
+#### A title that names only its container
 
 *Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool namesContainer = false" src="src/eQuantic.UI.Components" -->
 
@@ -763,7 +798,7 @@ public sealed class FileSearch : StatefulComponent
     public override VisualNode Build(ComponentContext context) =>
         Column(gap: Space.S3, children:
         [
-            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), title: "Search")),
             Button("Show results", onPressed: () => _firstResult.RequestFocus()),
             FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
                 child: Column(children:
@@ -895,5 +930,4 @@ When no stop of the scope lies that way, its `DirectionalTraversalEdgeBehavior` 
 `FocusScope(directionalTraversalEdgeBehavior: …)` sets it, as `traversalEdgeBehavior` sets Tab's. A modal layer keeps
 the move inside it. The dashboard's `/focus` screen has a keypad whose arrows move the keyboard by direction.
 
-Scope: a layer's initial focus and the return of the keyboard when it closes as a scope's (#1899), and the text and
-editing surfaces' own focus (#1900), are the next slices.
+Scope: the text and editing surfaces' own focus (#1900) is the next slice.

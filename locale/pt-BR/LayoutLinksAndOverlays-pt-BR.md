@@ -262,6 +262,8 @@ próprio corpo de seletor que um toque real usa, que é o que impede os dois de 
 
 ## Uma página embutida: `WebFrame`
 
+*Desde **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
+
 `WebFrame` mostra um documento que não é do app, pelo endereço ou entregue inteiro, isolado da
 árvore ao redor: o checkout de um provedor de pagamento, um mapa, um vídeo, a pré-visualização do
 playground.
@@ -296,8 +298,6 @@ com ele. Uma capacidade entregue continua sendo da pessoa conceder: um documento
 câmera a pede como a página pediria, e a pessoa pode recusar. A carteira e a passkey também precisam de `SameOrigin`, porque um documento sem a sua origem é
 recusado nas duas, e uma página só entrega o que tem: um cabeçalho `Permissions-Policy` que o host,
 ou um proxy na frente dele, envia negando uma capacidade à página a nega a todo frame nela.
-
-*Desde **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
 
 Na web, o servidor e o navegador escrevem o frame do mesmo jeito, o isolamento no `sandbox` do
 iframe e o que a página entrega no `allow` dele, então uma carteira não aparece só depois que a

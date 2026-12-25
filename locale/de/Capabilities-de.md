@@ -54,6 +54,8 @@ einem schlechteren Moment.
 
 ### Der Thread, von dem aus eine UI berührt werden darf
 
+*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IUiDispatcher" src="src/eQuantic.UI.Primitives" -->
+
 Ein Bildschirm wird auf EINEM Thread gebaut, ausgelegt und gezeichnet: dem Haupt-Thread der
 Plattform auf jedem nativen Ziel, und dem einzigen Thread, den es in einem Browser gibt. Alles
 andere, was eine Anwendung tut, passiert anderswo: ein Scanner, der eine Platte durchläuft, ein
@@ -81,9 +83,9 @@ und einem Baum steht, der unter ihm verändert wird. Was der Dispatcher dieser A
 eine Garantie, die sich lohnt: Das `SetState`, das ein Flag SETZT, läuft inline, wenn es vom
 UI-Thread kommt, das Flag ist also schon oben, bevor die Arbeit beginnt.
 
-*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IUiDispatcher" src="src/eQuantic.UI.Primitives" -->
-
 ### Die Frame-Uhr
+
+*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
 
 `IClock` ist bewusst periodisch (Hunderte von Millisekunden und mehr), und ihr eigener Zaun sagt,
 warum Animation pro Frame darüber nicht angeboten wurde. `IFrameTicker` ist dieser andere Kontrakt:
@@ -107,7 +109,13 @@ feuert nie.
 ausdrücken kann: Physik, eine Simulation, Geometrie, die in jedem Frame aus Daten neu berechnet
 wird, die nie stillstehen.
 
-*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
+#### Die Zeit eines Ticks
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct FrameTick(double TimeMs" src="src/eQuantic.UI.Primitives" -->
+
+`tick.TimeMs` ist die Frame-Uhr des Hosts, ein `double` in Millisekunden, nach Tagen so genau wie in der ersten Minute.
+Jeder Host startet sie zu einem eigenen Zeitpunkt, eine Komponente liest also die Differenz zweier Ticks: Behalten Sie
+die Zeit als `double` und verengen Sie die Differenz.
 
 ### Wenn die Anwendung aus dem Blick gerät
 
@@ -209,6 +217,8 @@ Vordergrund anhält.
 
 ### Ein Link in die Anwendung
 
+*Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IDeepLinks" src="src/eQuantic.UI.Primitives" -->
+
 Das `acme://activate?key=…` einer Lizenz-E-Mail, ein Link zurück von einer Anmeldung im Browser,
 eine Kollegin, die einen Link auf einen Bildschirm einfügt. Das Schema zu deklarieren ist
 `builder.Bundle.UrlScheme("acme")` (siehe
@@ -258,9 +268,9 @@ oder ein Manifest.
 
 Nur Photon: Im Web ist ein Deep Link die Adressleiste, und die gehört schon dem Router.
 
-*Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IDeepLinks" src="src/eQuantic.UI.Primitives" -->
-
 ### Dateien auswählen
+
+*Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IFilePicker" src="src/eQuantic.UI.Primitives" -->
 
 `IFilePicker` bittet eine Person um Dateien zum Lesen oder Senden, und ein `DropTarget` nimmt die
 auf, die auf einer Fläche abgelegt werden. Beide antworten mit `PickedFile`: einem Namen, einem
@@ -326,9 +336,9 @@ Web und Windows (*Seit 0.2.0-preview.80*). macOS folgt in [#1216](https://github
 [#782](https://github.com/eQuantic/equantic-ui/issues/782): Bis dahin löst sich die Auswahl dort zu `null` auf, und eine Ablagefläche zeichnet
 ihr Kind und nimmt nichts auf.
 
-*Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IFilePicker" src="src/eQuantic.UI.Primitives" -->
-
 ### Eine Datei speichern, die die Seite erstellt hat
+
+*Seit **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="interface IFileSaver" src="src/eQuantic.UI.Primitives" -->
 
 `IFileSaver` ist die andere Richtung: eine Datei, die die Seite ERSTELLT hat, der Person zum Behalten
 übergeben. Wiederherstellungscodes, die einmal gezeigt werden, ein aus einer Tabelle exportierter
@@ -381,9 +391,9 @@ nennt, und eine, die `IFileSaver?` nimmt, bekommt `null`. Ein Rendern auf dem Se
 der es eine Datei anbieten könnte, also wirft ein Aufruf dort mit diesem Grund
 ([Rendern auf dem Server](#rendern-auf-dem-server)).
 
-*Seit **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="interface IFileSaver" src="src/eQuantic.UI.Primitives" -->
-
 ### Eine Person nach einer Datei fragen
+
+*Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IFileDialogs" src="src/eQuantic.UI.Primitives" -->
 
 Der eine Weg, auf dem eine Anwendung in der Sandbox irgendetwas berührt, das ihr nicht gegeben
 wurde, und der Grund, warum es `PhotonEntitlements.UserSelectedFiles` gibt.
@@ -410,9 +420,9 @@ Security-Scoped Bookmark, was eine andere Währung ist und noch nicht angeboten 
 die den Pfad speichert und ihn beim nächsten Start liest, wird ohne Erklärung abgewiesen. Nur
 Desktop: Der Picker eines Telefons antwortet mit einer Scoped URL und nicht mit einem Pfad.
 
-*Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IFileDialogs" src="src/eQuantic.UI.Primitives" -->
-
 ### Eine Datei dem System übergeben
+
+*Seit **0.2.0-preview.49***  <!-- eq:since 0.2.0-preview.49 symbol="interface IWorkspace" src="src/eQuantic.UI.Primitives" -->
 
 Die andere Hälfte von `IFileDialogs`: Jener fragt eine Person nach einem Pfad, dieser gibt einen
 Pfad an das System zurück. Was ein Festplatten-Scanner tut, nachdem er den Übeltäter gefunden hat,
@@ -433,9 +443,9 @@ wirft. `Reveal` zeigt eine Datei oder einen Ordner ausgewählt im Dateibrowser, 
 Grund wie die Dialoge: Ein Telefon hat ein Share Sheet und einen Document Provider, und das sind
 nicht diese.
 
-*Seit **0.2.0-preview.49***  <!-- eq:since 0.2.0-preview.49 symbol="interface IWorkspace" src="src/eQuantic.UI.Primitives" -->
-
 ### Einen Link öffnen
+
+*Seit **0.2.0-preview.64***  <!-- eq:since 0.2.0-preview.64 symbol="interface IUrlLauncher" src="src/eQuantic.UI.Primitives" -->
 
 Ein Link wird dem System auf einem Desktop und auf einem Telefon gleich übergeben: ein
 Einstellungsbildschirm mit einem Link auf seine eigene Datenschutzseite, ein Button "Support
@@ -458,9 +468,9 @@ der Browser leitet ihn bereits weiter. Er ist ein eigener Kontrakt, getrennt von
 denn einen Kontrakt, der auch eine Datei im Dateibrowser zeigt, könnte ein Telefon nie
 registrieren.
 
-*Seit **0.2.0-preview.64***  <!-- eq:since 0.2.0-preview.64 symbol="interface IUrlLauncher" src="src/eQuantic.UI.Primitives" -->
-
 #### Welche Links es öffnet
+
+*Seit **0.2.0-preview.50***  <!-- eq:since 0.2.0-preview.50 symbol="class OpenUrlPolicy" src="src/eQuantic.UI.Primitives" -->
 
 **Eine URL wird nach Schema übergeben, und nur nach den Schemata, die Ihre Anwendung öffnet.** Eine
 URL dem Betriebssystem zu übergeben übergibt sie dem, der ihr Schema beansprucht: `https` erreicht
@@ -487,8 +497,6 @@ wendet dieselbe Policy an, ein davon abhängiger Button verschwindet also genau 
 `OpenFile` und `Reveal`, die prüfen, dass der Pfad existiert, und nie einen Ordner starten. Eine
 Anwendung mit eigenen Regeln registriert ihre eigene `OpenUrlPolicy` vor `Build()`, und die des
 Builders tritt zurück.
-
-*Seit **0.2.0-preview.50***  <!-- eq:since 0.2.0-preview.50 symbol="class OpenUrlPolicy" src="src/eQuantic.UI.Primitives" -->
 
 #### Auf einem Telefon
 
@@ -719,6 +727,19 @@ den ein Nutzer liest, steht also einmal da, in der Anwendung, neben dem Code, de
 > ausgelieferten Manifest aus Location Motion machen: der Build grün, und die Anwendung fragte nach
 > der falschen Berechtigung.
 
+### Eine Fähigkeit wartet auf ihre API
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+Eine Fähigkeit wird nur deklariert, wenn eine API des SDK sie nutzt. `Microphone`, `PhotoLibraryAdd`, `Contacts` und
+`Notifications` haben noch keine, daher lässt `builder.Capabilities.Use(DeviceCapability.Contacts, …)` den Build mit
+[`EQ3008`](Diagnostics-de) fehlschlagen, das die Fähigkeit nennt: App Review und Google Play lehnen eine App ab, die
+eine Berechtigung anfordert, die sie nicht nutzt. Jede kommt mit ihrer API zurück.
+
+Eine App, deren eigener Plattformcode eine davon nutzt, deklariert die Berechtigung jeder Plattform selbst: Apples Satz
+mit `builder.Bundle.Key("NSMicrophoneUsageDescription", "…")` und die von Android mit dem Attribut
+von .NET for Android, `[assembly: Android.App.UsesPermission(Android.Manifest.Permission.RecordAudio)]`.
+
 ## Welche Shell antwortet
 
 Eine Komponente fragt nie, auf welchem Ziel sie ist. Wer Ziele auswählt, muss trotzdem wissen, was
@@ -832,6 +853,34 @@ gefragt, nicht aus einem Namen geraten: Ein Konstruktorparameter, dessen Typ ein
 ist eine Abhängigkeit, alles andere sind Daten, die der Aufrufer übergibt. Eine Komponente nimmt,
 was sie zeichnet (ein Label, eine Variante, einen Callback), und nichts davon ist je eine
 Schnittstelle. (`IReadOnlyList<T>` und `IEnumerable<T>` sind Daten, ausdrücklich.)
+
+### Eine Schnittstelle, die ein Wert ist
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+Eine Komponente nimmt auch Werte entgegen, die gegen eine Schnittstelle geschrieben sind: die Regel, durch die die
+Eingaben eines Feldes gehen, die Art, wie eine Zeile ihr Zeichen zeichnet. Nur die Schnittstelle selbst kann das
+sagen, und sie sagt es mit `[NotAService]`:
+
+```csharp
+[NotAService]
+public interface IRowMark
+{
+    VisualNode Draw(string name);
+}
+
+public sealed class PersonRow(string name, IRowMark mark) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children: [mark.Draw(name), Text(name)]);
+}
+```
+
+`PersonRow(name, new Initials())` übergibt ihn, in C#, in der Factory und im Browser. Die Schnittstellen des SDK, die
+eine Komponente so entgegennimmt, darunter `ITextInputFormatter`, tragen die Markierung bereits. Eine, die eine
+markierte erweitert, sagt es für sich selbst noch einmal.
+
+Eine Seite baut der Container, also übergibt er ihr das `IRowMark`, das die App registriert, wie er ihr einen Dienst
+übergibt. Eine Komponente, die die Seite zeichnet, übergibt ihr stattdessen selbst eines.
 
 ## Eine Komponente mitten in einem Baum
 

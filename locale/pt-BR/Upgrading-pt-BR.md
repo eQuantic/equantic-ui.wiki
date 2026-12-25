@@ -49,6 +49,11 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **Uma lista que a página entrega a um componente que carrega é uma só também no browser:** o que um componente com
+  prefetch no servidor acrescenta à lista que a página lhe entregou está na lista da página, como já estava em um
+  componente que não carrega nada, e dois componentes que mostram a mesma lista carregada guardam cada um a sua
+  ([De quem é a lista](ServerIntegration-pt-BR#de-quem-é-a-lista)). O código que acrescentava o item de novo
+  à lista da página, em um callback, agora o acrescenta duas vezes: tire essa linha. (#2942, #2943)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

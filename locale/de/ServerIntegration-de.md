@@ -889,6 +889,39 @@ public sealed class StockList : StatefulComponent
 - **Eine Komponente, die geht und zurückkommt**, mit demselben Key und denselben Argumenten, zeigt, was
   der Server für sie geladen hat.
 
+#### Wem die Liste gehört
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ownCopy" src="src/eQuantic.UI.Runtime" -->
+
+Eine Liste, ein Dictionary oder ein Record, den eine Komponente hält, hat im Browser einen Besitzer, wie in .NET:
+
+```csharp
+public sealed class Crate(List<string> packed, Action onPacked) : StatefulComponent, IServerPrefetch
+{
+    private string _destination = "";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _destination = await services.GetRequiredService<IStock>().DestinationAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Button($"Pack nuts for {_destination}", onPressed: () =>
+        {
+            packed.Add("Nuts");
+            onPacked();
+        });
+}
+```
+
+- **Was die Seite einer Komponente übergibt, ist das eigene Objekt der Seite.** Das `packed` oben ist die Liste,
+  die die Seite angelegt hat. Was die Komponente hinzufügt, steht also auch in der Liste der Seite, und
+  `onPacked` lässt die Seite neu bauen.
+- **Was der Server geladen hat, gehört der Komponente selbst.** Jede Instanz, die es bekommt, erhält eine neue
+  Kopie. Ein Eintrag, der in der einen gestrichen wurde, steht in der nächsten mit denselben Daten noch da.
+- **Ein Prefetch, der in ein Argument schreibt, gibt der Komponente ein eigenes Objekt.** Die Komponente zeigt,
+  was der Prefetch daraus gemacht hat, und das der Seite bleibt, wie die Seite es angelegt hat, weil der Browser
+  nie einen Prefetch ausführt. Lade in ein Feld der Komponente, dann bleibt das Argument geteilt.
+
 #### Was hinübergeht, und unter welchem Namen
 
 *Seit **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->

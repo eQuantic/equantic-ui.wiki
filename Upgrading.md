@@ -48,6 +48,11 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **A list a page hands a component that loads is one list in the browser too:** what a component with a server
+  prefetch adds to the list its page handed it is in the page's list, as it was already in a component that loads
+  nothing, and two components that show the same loaded list each hold their own
+  ([Whose list it is](ServerIntegration#whose-list-it-is)). Code that added the item to the
+  page's list again, in a callback, adds it twice now: take that line out. (#2942, #2943)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

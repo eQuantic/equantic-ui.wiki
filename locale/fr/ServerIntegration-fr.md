@@ -914,56 +914,6 @@ construit avec `"acme"` exactement comme le serveur l'a fait : ce qu'il dessine 
 navigateur résout lui-même (voir plus bas). Une propriété avec un corps à elle ne stocke rien, donc le
 navigateur la recalcule depuis les valeurs qui ont traversé.
 
-#### Un objet que le navigateur crée lui-même
-
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class KeepsItsOwnStateAttribute" src="src/eQuantic.UI.Primitives" -->
-
-Ce qui traverse, ce sont des données : une chaîne, un nombre, un record, une liste de ceux-ci, une classe à vous. Un objet
-qui garde un état qu'il ne montre pas est autre chose. Un `FormController` garde les règles de ses champs et ceux qui
-l'écoutent, un `FocusNode` ses callbacks, le contrôleur d'un éditeur de code ou d'un tableur ce qui peut être annulé. Rien
-de cela ne peut être envoyé, donc l'objet reste hors de la page et le code du composant crée celui du navigateur, comme il
-a créé celui du serveur. Une page qui charge des données en garde un dans un champ comme toute autre page.
-
-Sa valeur initiale peut dépendre de ce qui a été chargé. Gardez ce qui a été chargé et créez l'objet à partir de cela dans
-`Build`, que les deux côtés exécutent, une fois qu'il est là : le serveur construit la page avant son prefetch, pour trouver
-quoi charger, puis de nouveau après.
-
-```csharp
-public sealed class ProfilePage : StatefulComponent, IServerPrefetch
-{
-    private string? _email;
-    private FormController? _form;
-
-    [ServerOnly]
-    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
-        => _email = await services.GetRequiredService<IProfiles>().EmailAsync(cancellationToken);
-
-    public override VisualNode Build(ComponentContext context)
-    {
-        if (_email is null) return Text(""); // le serveur construit la page une fois avant que ses données soient là
-        _form ??= FormOf(_email);
-        return FormInput(_form, "email", "Email");
-    }
-
-    private FormController FormOf(string email)
-    {
-        var form = new FormController();
-        form.Add("email", email, rules: [Rules.Required(), Rules.Email()]);
-        form.Changed += () => SetState(() => { });
-        return form;
-    }
-}
-```
-
-- **Un prefetch qui travaille sur l'objet lui-même est refusé.** `_form.Set("email", …)` dans `PrefetchAsync` changerait
-  le formulaire du serveur et laisserait vide celui du navigateur, donc le build échoue avec
-  [`EQ2021`](Diagnostics-fr#eq2001eq2021--la-construction-ne-peut-pas-traverser), à cette ligne, et nomme le champ.
-- **Une classe à vous est lue par son code source**, dans l'app ou dans un projet qu'elle référence, et n'a besoin d'aucune
-  marque. Elle traverse avec chaque valeur qu'elle montre, créée par son constructeur comme System.Text.Json la crée, et une
-  liste derrière une propriété en lecture seule (`Lines => _lines`) retourne dans la liste. Elle n'est refusée que lorsqu'un
-  prefetch donne à la page une instance qui garde quelque chose qu'aucune propriété publique ne montre et que le code exécuté
-  par le navigateur le lit. Une propriété publique qui le montre suffit.
-
 #### Chaque champ est public
 
 *Depuis **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->

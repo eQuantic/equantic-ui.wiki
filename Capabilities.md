@@ -826,8 +826,11 @@ The browser takes a component's service from its container, whatever the site th
 build looks at what is passed there. The container's own passes, as a component's own dependency or an answer of
 `GetService`: `new BalanceCard(ledger)` in a component that took `ledger` itself. One the code made does not:
 `new Row(new Five(), "a")`, where `Row` takes `IStars? stars`, would draw with `Five` on the server alone, so it is
-[`EQ2116`](Diagnostics) at the argument. Mark `IStars` with `[NotAService]` when it is a value, or register it and pass
-the container's.
+[`EQ2116`](Diagnostics) at the argument, and so is the container's answer for another service. The build follows a value
+through a local, a private member, what a method answers and what a private method is called with. Where it cannot tell (a
+public method's parameter, a member another type may write) and reads no registration of `IStars`, it refuses that too,
+since the browser would have none to draw with. Mark `IStars` with `[NotAService]` when it is a value, or register it and
+pass the container's.
 
 ## A component in the middle of a tree
 

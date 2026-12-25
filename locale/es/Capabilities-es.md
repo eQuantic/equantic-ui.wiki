@@ -873,8 +873,11 @@ El navegador toma de su contenedor el servicio de un componente, pase lo que pas
 mira lo que se pasa ahí. Lo del propio contenedor pasa, sea una dependencia del componente o una respuesta de
 `GetService`: `new BalanceCard(ledger)` en un componente que recibió `ledger`. Lo que creó el código no pasa:
 `new Row(new Five(), "a")`, donde `Row` recibe `IStars? stars`, dibujaría con `Five` solo en el servidor, así que es
-[`EQ2116`](Diagnostics-es) en el argumento. Marque `IStars` con `[NotAService]` cuando sea un valor, o regístrela y pase la
-del contenedor.
+[`EQ2116`](Diagnostics-es) en el argumento, y también lo es la respuesta del contenedor para otro servicio. La compilación
+sigue un valor por una variable local, por un miembro privado, por lo que responde un método y por lo que se pasa a un método
+privado. Cuando no puede saberlo (el parámetro de un método público, un miembro en el que otro tipo puede escribir) y no lee
+ningún registro de `IStars`, también lo rechaza, porque el navegador no tendría ninguno con que dibujar. Marque `IStars` con
+`[NotAService]` cuando sea un valor, o regístrela y pase la del contenedor.
 
 ## Un componente en medio de un árbol
 

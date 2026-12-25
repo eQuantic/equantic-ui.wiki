@@ -838,7 +838,11 @@ O navegador tira do seu container o serviço de um componente, passe o que passa
 o que se passa ali. O do próprio container passa, seja uma dependência do componente, seja uma resposta de `GetService`:
 `new BalanceCard(ledger)` em um componente que recebeu `ledger`. O que o código criou não passa: `new Row(new Five(), "a")`,
 em que `Row` recebe `IStars? stars`, desenharia com `Five` só no servidor, então é [`EQ2116`](Diagnostics-pt-BR) no
-argumento. Marque `IStars` com `[NotAService]` quando for um valor, ou registre-a e passe a do container.
+argumento, e a resposta do container para outro serviço também é. O build segue um valor por uma variável local, por um
+membro privado, pelo que um método responde e pelo que se passa a um método privado. Quando ele não sabe dizer (o parâmetro
+de um método público, um membro em que outro tipo pode escrever) e não lê nenhum registro de `IStars`, recusa também, porque
+o navegador não teria nenhum com que desenhar. Marque `IStars` com `[NotAService]` quando for um valor, ou registre-a e passe
+a do container.
 
 ## Um componente no meio de uma árvore
 

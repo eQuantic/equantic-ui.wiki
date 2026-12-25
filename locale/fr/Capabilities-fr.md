@@ -879,8 +879,11 @@ Le navigateur prend dans son conteneur le service d'un composant, quoi que passe
 regarde donc ce qui est passé là. Ce qui vient du conteneur passe, que ce soit une dépendance du composant ou une réponse
 de `GetService` : `new BalanceCard(ledger)` dans un composant qui a reçu `ledger`. Ce que le code a créé ne passe pas :
 `new Row(new Five(), "a")`, où `Row` reçoit `IStars? stars`, dessinerait avec `Five` sur le serveur seulement, c'est donc
-[`EQ2116`](Diagnostics-fr) sur l'argument. Marquez `IStars` de `[NotAService]` quand c'est une valeur, ou enregistrez-la et
-passez celle du conteneur.
+[`EQ2116`](Diagnostics-fr) sur l'argument, et la réponse du conteneur pour un autre service l'est aussi. La compilation suit
+une valeur à travers une variable locale, un membre privé, ce que répond une méthode et ce qui est passé à une méthode
+privée. Quand elle ne peut pas le savoir (le paramètre d'une méthode publique, un membre qu'un autre type peut écrire) et
+qu'elle ne lit aucun enregistrement de `IStars`, elle le refuse aussi, car le navigateur n'en aurait aucun pour dessiner.
+Marquez `IStars` de `[NotAService]` quand c'est une valeur, ou enregistrez-la et passez celle du conteneur.
 
 ## Un composant au milieu d'un arbre
 

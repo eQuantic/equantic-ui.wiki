@@ -890,8 +890,12 @@ Der Browser nimmt den Dienst einer Komponente aus seinem Container, was auch imm
 sieht sich der Build an, was dort übergeben wird. Was vom Container kommt, geht durch, ob als eigene Abhängigkeit der
 Komponente oder als Antwort von `GetService`: `new BalanceCard(ledger)` in einer Komponente, die `ledger` selbst erhalten
 hat. Was der Code erzeugt hat, geht nicht durch: `new Row(new Five(), "a")`, wobei `Row` ein `IStars? stars` nimmt, würde
-nur auf dem Server mit `Five` zeichnen, also ist es [`EQ2116`](Diagnostics-de) am Argument. Markieren Sie `IStars` mit
-`[NotAService]`, wenn es ein Wert ist, oder registrieren Sie es und übergeben Sie das des Containers.
+nur auf dem Server mit `Five` zeichnen, also ist es [`EQ2116`](Diagnostics-de) am Argument, und ebenso die Antwort des
+Containers für einen anderen Dienst. Der Build folgt einem Wert durch eine lokale Variable, ein privates Member, das, was eine
+Methode antwortet, und das, was einer privaten Methode übergeben wird. Wo er es nicht sagen kann (der Parameter einer
+öffentlichen Methode, ein Member, das ein anderer Typ schreiben darf) und keine Registrierung von `IStars` liest, lehnt er es
+ebenfalls ab, denn der Browser hätte keines, mit dem er zeichnen könnte. Markieren Sie `IStars` mit `[NotAService]`, wenn es
+ein Wert ist, oder registrieren Sie es und übergeben Sie das des Containers.
 
 ## Eine Komponente mitten in einem Baum
 

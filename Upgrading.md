@@ -23,6 +23,11 @@ whether the upgrade was worth taking.
   `ListView(count, 44, RowFor, overscan: 5)` and `TreeView(roots, width: SizeValue.Fixed(240))`, where a screen wrote an
   initializer. (#2145)
 - **A value behind an interface reaches its component:** an interface marked `[NotAService]` is an argument like any other, in the factory and in the browser, where the container used to be asked for it ([An interface that is a value](Capabilities#an-interface-that-is-a-value)). (#2070)
+- **A table's text stays in its column:** what a `DataTable`'s cell or heading draws past its column is cut at the
+  column's edge, on the web and on Photon, where it used to run over the next column in a narrow window. A menu, a list or
+  a tooltip opened in a cell still shows whole
+  ([What does not fit its column is cut](ListsAndData#what-does-not-fit-its-column-is-cut)). An app writes nothing for it.
+  (#2681)
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
@@ -34,6 +39,16 @@ whether the upgrade was worth taking.
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
   starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
+- **A picture drawn with no window has the window's layout:** `--Eq:Photon:ScreenshotPath` leaves the room a desktop window
+  leaves for its controls, so a toolbar under `WindowChrome.Unified` stands in the picture where it stands in the
+  window. (#2733)
+- **A Photon app open for days moves as it did when it opened:** the time of a frame keeps its precision, so a glide, a
+  loop and a scroll that settles are as even after a week as in the first minute
+  ([the time of a tick](Capabilities#the-time-of-a-tick)). (#2674)
+- **A chord with Option answers on a Mac:** `Shortcut(child, new KeyChord("c", KeyModifiers.Command | KeyModifiers.Alt), Copy)`
+  answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
+  character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
+  punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -147,6 +162,13 @@ those. A component reads the theme it is drawn in from `context.Theme`. A page s
 A page written as DOM is now handed the services its browser code reads, where it got `undefined`. A method that only
 the server runs counts as browser code until it says otherwise: a page whose helper reads a repository only the server
 can build fails with EQ2116. Mark the helper `[ServerOnly]`, or read the service in `PrefetchAsync` or a `[ServerAction]`.
+
+### A cell that drew past its column on purpose is cut
+
+A mark or a picture an app placed past its cell's edge, over the next column, is no longer drawn there. Put it in the
+column it covers, or give its own column the width. A control's touch target ends with its cell too. A box of your own with
+`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. One with a
+transform, a blur or a backdrop blur, on it or on a box between it and the menu, still does (#2806). (#2681)
 
 ### Four capabilities wait for their APIs
 
@@ -284,6 +306,40 @@ the app names with `UseLayout`, which stays while the pages change.
 
 For a shell of your own, `ScrollRegion.Fallback` and the `fallback` of `ScrollClock.ScrollBy` are gone: the
 view's position holds its offset from the first frame. `ScrollClock.Settle` takes the view's `LayoutNode`. (#2641)
+
+### A headless picture of a unified window moves
+
+An app with `WindowChrome.Unified` that takes its pictures with `--Eq:Photon:ScreenshotPath` gets them with its window's
+insets (#2733). On a Mac the content of `SafeArea(…, SafeEdges.WindowControls)` starts 74 further in, and a plain `SafeArea`
+starts 28 lower. On Windows the first ends 138 earlier and the second starts 32 lower. A build that compares those pictures
+takes them again. A window with the system's own title bar is drawn as it was, except in an app that applies a culture as it
+starts: the picture is drawn in that culture now, under either title bar.
+
+### `FrameTick.TimeMs` is a `double`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? FrameTick.TimeMs is a double" -->
+
+The time of a frame was a `float` of milliseconds, whose steps reach 2 ms after 4 hours and 40 minutes, so motion grew uneven in an app that stayed open. It is a `double` now, and code that keeps it in a `float` meets CS0266. Keep the time as a `double` and narrow the difference:
+
+```csharp
+private double _startedAtMs;                          // was: private float _startedAtMs;
+var elapsed = (float)(tick.TimeMs - _startedAtMs);    // was: tick.TimeMs - _startedAtMs
+```
+
+`DeltaMs` stays a `float`. `LayoutContext.TimeMs` is a `double` as well, and the methods of Photon that take the time of a frame take a `double`, which a `float` still reaches. (#2674)
+
+### `HandleKey` of a code surface takes the key Option changed
+
+A type of the app's own that implements `ICodeSurfaceModel` takes one more argument in `HandleKey`, the key a press stands
+on where Option changed the character it types, or null (#2629). One that has no chord of Option with a letter ignores it:
+
+```csharp
+public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard,
+    string? unmodified = null)
+// was: HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard)
+```
+
+Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
 
 ---
 

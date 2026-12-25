@@ -493,8 +493,9 @@ and `AllowedWidths` are gone: the options are checked as the app starts. (#2367)
 
 `HtmlTemplateEngine`, `TemplateContext`, `HotReloadService`, `ServerRenderingService` with its interface and its result, the
 capabilities a render hands a page (`SsrConsent`, `SsrThemeController`, `SsrCultureController`, `SsrUiDispatcher`), the
-class `ServerActionRegistry`, `ThemeCookie`, `CultureRouteMap` and its constraint are internal, and code that names one
-meets CS0122. Nothing an app writes needed them: it takes the capability's interface, and `IServerActionRegistry` is still
+class `ServerActionRegistry`, `ThemeCookie`, `CultureRouteMap` and its constraint, and the metadata's tags (`MetaTag`,
+`NameMetaTag`, `PropertyMetaTag`, `LinkTag`) are internal, and code that names one meets CS0122. Nothing an app writes needed
+them: it takes the capability's interface, a page states its metadata on `SeoBuilder`, and `IServerActionRegistry` is still
 the registry an app replaces. `Set` is no longer offered on every `Dictionary<string, string>` of a file that imports
 `eQuantic.UI.Server`: write `headers["x"] = "y"`. (#2374)
 

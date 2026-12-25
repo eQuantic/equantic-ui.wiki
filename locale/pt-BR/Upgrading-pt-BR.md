@@ -502,9 +502,10 @@ implantações nomeia uma própria, no código ou em `Eq:Images:CacheDirectory`.
 
 `HtmlTemplateEngine`, `TemplateContext`, `HotReloadService`, `ServerRenderingService` com a sua interface e o seu resultado,
 as capacidades que uma renderização entrega a uma página (`SsrConsent`, `SsrThemeController`, `SsrCultureController`,
-`SsrUiDispatcher`), a classe `ServerActionRegistry`, `ThemeCookie`, `CultureRouteMap` e a sua constraint são internos, e
-código que nomeia um deles encontra CS0122. Nada que um app escreve precisava deles: ele recebe a interface da capacidade, e
-`IServerActionRegistry` continua sendo o registro que um app substitui. O `Set` não é mais oferecido em todo
+`SsrUiDispatcher`), a classe `ServerActionRegistry`, `ThemeCookie`, `CultureRouteMap` e a sua constraint, e as tags dos
+metadados (`MetaTag`, `NameMetaTag`, `PropertyMetaTag`, `LinkTag`) são internos, e código que nomeia um deles encontra
+CS0122. Nada que um app escreve precisava deles: ele recebe a interface da capacidade, uma página declara os seus metadados no
+`SeoBuilder`, e `IServerActionRegistry` continua sendo o registro que um app substitui. O `Set` não é mais oferecido em todo
 `Dictionary<string, string>` de um arquivo que importa `eQuantic.UI.Server`: escreva `headers["x"] = "y"`. (#2374)
 
 ---

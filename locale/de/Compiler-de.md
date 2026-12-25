@@ -577,6 +577,25 @@ Statics über `this`. Der Zwilling deklariert keine Typparameter, die TypeScript
 lesen verbietet, und nennt sie `any`. Ein Typargument, das erst zur Laufzeit bekannt ist (`Cache<U>` in
 generischem Code), nennt keinen geschlossenen Typ und wird abgelehnt (EQ2018). *Seit 0.2.0-preview.73*.
 
+### Ein Static ist eines, welche Klasse es auch benennt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class StaticsAClassHides" src="src/eQuantic.UI.Compiler" -->
+
+C# findet das Static einer Basisklasse über den Namen einer abgeleiteten, und es gibt nur eines: bei
+`class Kid : Bag` zählt `Kid.Count++` in `Bag.Count`. Eine Klasse oder ein Record, von dem man ableiten
+kann, hält seine Statics deshalb in `$slots`, jedes ein Accessor-Paar, das der abgeleitete Zwilling zum
+Schreiben und nicht nur zum Lesen erbt, sobald C# eines davon über einen anderen Namen schreiben kann: ein
+Feld, das nicht `readonly` ist, eine Eigenschaft mit Setter oder mit einem Wert, den ihre Accessoren
+hüten, ein feldartiges Ereignis. Die Initialisierer dürfen alle Konstanten sein. Eine versiegelte oder
+statische Klasse, ein Struct und ein Static, das nur die Initialisierung schreibt, behalten ihre
+schlichten Felder.
+
+Ein Static, das die abgeleitete Klasse mit `new` neu deklariert, ist ihr eigenes, und sein Wert liegt von
+Anfang an auf dieser Klasse. Jede JavaScript-Klasse hat schon ein `name` und ein `length`, also reicht der
+Zwilling jeder abgeleiteten Klasse das Static der Basis namens `Name` oder `Length` weiter. Eine generische
+Klasse, die nicht statisch ist, hat einen Zwilling für alle ihre geschlossenen Typen, deren Statics .NET
+getrennt hält, also bleibt ein Schreiben über den Namen einer abgeleiteten Klasse auf dieser Klasse.
+
 ### Was eine Typ-ANNOTATION benennen darf
 
 Das ausgegebene `.ts` wird typgeprüft (das ist die zweite der beiden Schichten), also darf eine

@@ -555,6 +555,24 @@ parámetros de tipo, que TypeScript prohíbe leer a un miembro estático, y los 
 tipo que solo se conoce en tiempo de ejecución (`Cache<U>` en código genérico) no nombra ningún tipo
 cerrado, y se rechaza (EQ2018). *Desde 0.2.0-preview.73*.
 
+### Un estático es uno solo, sea cual sea la clase que lo nombre
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class StaticsAClassHides" src="src/eQuantic.UI.Compiler" -->
+
+C# encuentra el estático de una clase base por el nombre de una derivada, y es uno solo: con
+`class Kid : Bag`, `Kid.Count++` suma en `Bag.Count`. Así que una clase o un record de los que se puede
+derivar guarda sus estáticos en `$slots`, cada uno un par de accesores que el gemelo derivado hereda para
+escribir y no solo para leer, siempre que C# pueda escribir uno de ellos por otro nombre: un campo que no
+es `readonly`, una propiedad con setter o con un valor que guardan sus accesores, un evento tipo campo.
+Los inicializadores pueden ser todos constantes. Una clase sellada o estática, un struct, y un estático
+que solo escribe la inicialización conservan sus campos simples.
+
+Un estático que la clase derivada declara de nuevo con `new` es suyo, y su valor está en esa clase desde
+el principio. Toda clase de JavaScript ya tiene un `name` y un `length`, así que el gemelo de cada clase
+derivada transmite el estático de la base llamado `Name` o `Length`. Una clase genérica que no es estática
+tiene un solo gemelo para todos sus tipos cerrados, cuyos estáticos .NET mantiene separados, así que una
+escritura por el nombre de una clase derivada se queda en esa clase.
+
 ### Qué puede nombrar una ANOTACIÓN de tipo
 
 El `.ts` emitido se comprueba con tipos (esa es la segunda de las dos capas), así que una firma nunca

@@ -562,6 +562,24 @@ déclare pas de paramètres de type, que TypeScript interdit à un membre statiq
 `any`. Un argument de type connu seulement à l'exécution (`Cache<U>` dans du code générique) ne nomme aucun
 type fermé, et il est refusé (EQ2018). *Depuis 0.2.0-preview.73*.
 
+### Un statique est un seul, quelle que soit la classe qui le nomme
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class StaticsAClassHides" src="src/eQuantic.UI.Compiler" -->
+
+C# trouve le statique d'une classe de base par le nom d'une dérivée, et il n'y en a qu'un : avec
+`class Kid : Bag`, `Kid.Count++` ajoute à `Bag.Count`. Une classe ou un record dont on peut dériver tient
+donc ses statiques dans `$slots`, chacun une paire d'accesseurs dont le jumeau dérivé hérite pour écrire
+et pas seulement pour lire, dès que C# peut écrire l'un d'eux par un autre nom : un champ qui n'est pas
+`readonly`, une propriété avec un setter ou avec une valeur que ses accesseurs gardent, un événement de
+type champ. Les initialiseurs peuvent tous être des constantes. Une classe scellée ou statique, un struct,
+et un statique que seule l'initialisation écrit gardent leurs champs ordinaires.
+
+Un statique que la classe dérivée déclare de nouveau avec `new` est le sien, et sa valeur est sur cette
+classe dès le départ. Toute classe JavaScript a déjà un `name` et un `length`, donc le jumeau de chaque
+classe dérivée transmet le statique de la base nommé `Name` ou `Length`. Une classe générique qui n'est
+pas statique a un seul jumeau pour tous ses types fermés, dont .NET garde les statiques à part, donc une
+écriture par le nom d'une classe dérivée reste sur cette classe.
+
 ### Ce qu'une ANNOTATION de type peut nommer
 
 Le `.ts` émis est vérifié en types (c'est la seconde des deux couches), donc une signature ne doit

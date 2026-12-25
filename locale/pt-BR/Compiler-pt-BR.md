@@ -542,6 +542,24 @@ TypeScript proíbe um membro estático de ler, e os nomeia `any`. Um argumento d
 de execução (`Cache<U>` em código genérico) não nomeia tipo fechado nenhum, e é recusado (EQ2018). *Desde
 0.2.0-preview.73*.
 
+### Um static é um só, seja qual for a classe que o nomeia
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class StaticsAClassHides" src="src/eQuantic.UI.Compiler" -->
+
+O C# acha o static de uma classe base pelo nome de uma derivada, e ele é um só: com `class Kid : Bag`,
+`Kid.Count++` soma em `Bag.Count`. Então uma classe ou um record de que se pode derivar guarda os seus
+statics em `$slots`, cada um um par de acessores que o gêmeo derivado herda para escrever e não só para
+ler, sempre que o C# puder escrever um deles por outro nome: um campo que não é `readonly`, uma
+propriedade com setter ou com um valor guardado pelos seus acessores, um evento de campo. Os
+inicializadores podem ser todos constantes. Uma classe selada ou estática, uma struct, e um static que só
+a inicialização escreve continuam com campos simples.
+
+Um static que a classe derivada declara de novo com `new` é dela, e o seu valor fica nessa classe desde o
+começo. Toda classe do JavaScript já tem um `name` e um `length`, então um static da base chamado `Name`
+ou `Length` é repassado pelo gêmeo de cada classe que deriva dela. Uma classe genérica que não é estática
+tem um gêmeo só para todos os seus tipos fechados, cujos statics o .NET mantém separados, então uma
+escrita pelo nome de uma classe derivada fica nessa classe.
+
 ### O que uma ANOTAÇÃO de tipo pode nomear
 
 O `.ts` emitido é checado por tipos (essa é a segunda das duas camadas), então uma assinatura nunca pode

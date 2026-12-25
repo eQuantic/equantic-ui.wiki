@@ -272,6 +272,45 @@ its own, and the app's are the app's. An internal type the library opens to the 
 build knows the app by the name its project evaluates to, so an app whose project file sets
 `<AssemblyName>` apart from its own name is the friend the library named.
 
+### What a base of it loads
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+A component of the app may derive from a class of the library that loads its data on the server, and a page may place a
+component of the library that does. What either loaded is in the browser as it was on the server, a private field of the
+library's included, and neither project writes anything for it:
+
+```csharp
+// Shop.Common: loads the rate, and keeps it to itself
+public interface IRates { Task<decimal> TodayAsync(CancellationToken cancellationToken); }
+
+public abstract class LiveRate : StatelessComponent, IServerPrefetch
+{
+    private decimal _rate;
+
+    protected string Rate => $"1 EUR = {_rate} USD";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken) =>
+        _rate = await services.GetRequiredService<IRates>().TodayAsync(cancellationToken);
+}
+
+// Shop: draws it
+public sealed class RateLine : LiveRate
+{
+    public override VisualNode Build(ComponentContext context) => Text(Rate);
+}
+```
+
+The build writes what such a component carries in `_equantic/hydration.json`, beside its module, and the server reads it
+there. `dotnet publish` takes it with the rest of the folder, and a server that does not find it says in its log which
+component and which base are left without their data.
+
+The library's component is held to the rules the app's is held to, at the library's own file: a server value the build
+cannot follow is [`EQ2114`](Diagnostics), and an object each side makes for itself, filled in on the server, is
+[`EQ2117`](Diagnostics). A type of a package that ships no source cannot be a base: nothing writes it for the browser, so
+a class, a record or a component that derives from one is [`EQ2004`](Diagnostics). Reference the project it is written in.
+
 ### Its icons
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsInlinedGlyph" src="src/eQuantic.UI.Compiler" -->

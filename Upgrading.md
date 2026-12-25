@@ -56,6 +56,9 @@ whether the upgrade was worth taking.
 - **A test draws what the page loaded after a tap too:** `ComponentTester` keeps a page's server data through the frames
   that follow, by the rule the browser follows, where a stateless component went back to its defaults. A test that
   asserted those defaults after a tap now reads the data ([Testing](Testing#a-tap-changes-the-page)). (#2726)
+- **What a class library's base loads reaches the browser:** a component of the app may derive from a class of a library
+  that loads on the server, or place one, where the browser drew the base's defaults over what the server had drawn, and
+  the build said nothing ([What a base of it loads](BuildFlow#what-a-base-of-it-loads)). An app writes nothing for it. (#2958)
 - **A picture drawn with no window has the window's layout:** `--Eq:Photon:ScreenshotPath` leaves the room a desktop window
   leaves for its controls, so a toolbar under `WindowChrome.Unified` stands in the picture where it stands in the
   window. (#2733)
@@ -304,7 +307,7 @@ need it. (#878)
 
 ### A page fills in no object of the browser's on the server
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/eQuantic.UI.Generators" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/Shared" -->
 
 A page with a `PrefetchAsync` that keeps a node, the navigator, a form's or an editor's controller, or another such object
 of the SDK in a field no longer sends it with its data: the browser starts with the one its own code makes. Where
@@ -320,6 +323,21 @@ if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // 
 The server runs `Build` before the prefetch as well, with `_name` still null. A record of the app's own that is always
 given one, `record Entry(string Title, VisualNode Icon)`, stays behind too. Keep the data in a record that is given no
 node, and draw the node in `Build`. (#2771)
+
+### A base in a class library is held to the app's rules
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+What a library's component carries is read as the app's is now, so a build may name, in the library's own file, what it
+left unsaid: a server value it cannot follow ([`EQ2114`](Diagnostics)), or an object each side makes for itself that
+`PrefetchAsync` fills in ([`EQ2117`](Diagnostics)). The change is the one the app's own page takes.
+
+A class, a record or a component that derives from a type of a package with no source fails the build with
+[`EQ2004`](Diagnostics). Its module named a base nothing wrote, and the page stopped as it loaded: reference the project
+the base is written in, or hold an object of that type on the server alone.
+
+A deployment that copies chosen files of `wwwroot/_equantic` takes `hydration.json` with the modules. `dotnet publish`
+does. (#2958)
 
 ### A capability the build cannot read fails the build
 

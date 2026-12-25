@@ -281,6 +281,46 @@ Deklaration benennt die ASSEMBLY der App, und der Build kennt die App unter dem 
 Projekt auswertet, also ist eine App, deren Projektdatei einen `<AssemblyName>` abweichend von ihrem
 eigenen Namen setzt, der Freund, den die Bibliothek benannt hat.
 
+### Was eine Basis von ihr lädt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+Eine Komponente der App darf von einer Klasse der Bibliothek ableiten, die ihre Daten auf dem Server lädt, und eine Seite
+darf eine Komponente der Bibliothek setzen, die das tut. Was die eine oder die andere geladen hat, ist im Browser, wie es auf
+dem Server war, ein privates Feld der Bibliothek eingeschlossen, und keines der beiden Projekte schreibt etwas dafür:
+
+```csharp
+// Shop.Common: loads the rate, and keeps it to itself
+public interface IRates { Task<decimal> TodayAsync(CancellationToken cancellationToken); }
+
+public abstract class LiveRate : StatelessComponent, IServerPrefetch
+{
+    private decimal _rate;
+
+    protected string Rate => $"1 EUR = {_rate} USD";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken) =>
+        _rate = await services.GetRequiredService<IRates>().TodayAsync(cancellationToken);
+}
+
+// Shop: draws it
+public sealed class RateLine : LiveRate
+{
+    public override VisualNode Build(ComponentContext context) => Text(Rate);
+}
+```
+
+Der Build schreibt in `_equantic/hydration.json`, neben ihrem Modul, was eine solche Komponente trägt, und der Server liest
+es dort. `dotnet publish` nimmt die Datei mit dem Rest des Ordners mit, und ein Server, der sie nicht findet, nennt in seinem
+Log die Komponente und die Basis, die ohne ihre Daten bleiben.
+
+Für die Komponente der Bibliothek gelten die Regeln, die für die der App gelten, in der Datei der Bibliothek selbst: Ein
+Serverwert, dem der Build nicht folgen kann, ist [`EQ2114`](Diagnostics-de), und ein Objekt, das jede Seite für sich selbst
+erzeugt und das auf dem Server befüllt wird, ist [`EQ2117`](Diagnostics-de). Ein Typ eines Pakets, das keinen Quelltext
+mitbringt, kann keine Basis sein: Nichts schreibt ihn für den Browser, also ist eine Klasse, ein Record oder eine Komponente,
+die von ihm ableitet, [`EQ2004`](Diagnostics-de). Referenziere das Projekt, in dem er geschrieben ist.
+
 ### Ihre Icons
 
 *Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsInlinedGlyph" src="src/eQuantic.UI.Compiler" -->

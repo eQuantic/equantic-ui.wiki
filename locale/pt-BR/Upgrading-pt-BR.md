@@ -45,6 +45,10 @@ se valeu a pena atualizar.
 - **Um app Photon aberto há dias se move como quando abriu:** o tempo de um frame mantém a precisão, então um
   deslizar, um laço e uma rolagem que assenta são tão regulares depois de uma semana quanto no primeiro minuto
   ([o tempo de um tick](Capabilities-pt-BR#o-tempo-de-um-tick)). (#2674)
+- **Um atalho com Option responde no Mac:** `Shortcut(child, new KeyChord("c", KeyModifiers.Command | KeyModifiers.Alt), Copy)`
+  responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
+  caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
+  uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -299,6 +303,19 @@ var elapsed = (float)(tick.TimeMs - _startedAtMs);    // era: tick.TimeMs - _sta
 ```
 
 O `DeltaMs` continua um `float`. O `LayoutContext.TimeMs` também é um `double`, e os métodos do Photon que recebem o tempo de um frame recebem um `double`, ao qual um `float` ainda chega. (#2674)
+
+### O `HandleKey` de uma superfície de código recebe a tecla que o Option mudou
+
+Um tipo do próprio app que implementa `ICodeSurfaceModel` recebe mais um argumento em `HandleKey`, a tecla pressionada
+quando o Option mudou o caractere que ela escreve, ou null (#2629). Um que não tem atalho de Option com uma letra o ignora:
+
+```csharp
+public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard,
+    string? unmodified = null)
+// antes: HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard)
+```
+
+Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
 
 ---
 

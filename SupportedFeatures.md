@@ -171,6 +171,10 @@ from its own digits and refused past the type's range in .NET's words (*Since 0.
 `Math.Clamp` over any other number, and each number type's own `Clamp` and `ClampNative`, refuse a minimum above the
 maximum with .NET's `ArgumentException`, its values written in the current culture, and compare in .NET's order, so a
 NaN bound is passed over and a negative zero keeps its sign (*Since 0.2.0-preview.73*).
+`Math.Pow` to a whole number from 3 to 1000 is the double nearest the power on every engine, where Safari's own rounds at
+every step, and `Math.ScaleB` answers as .NET does also where its power of two alone is past what a double holds.
+`Math.Pow(x, -0.5)` is the double nearest one over the root, where Safari and Firefox round twice, and
+`Math.FusedMultiplyAdd` and `double.Lerp` round their sum once, whatever the operands (*Since 0.3.0-preview.3*).
 
 ### Primitives
 
@@ -489,6 +493,9 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
      none, a static or a construction of a PACKAGE's type (an assembly the build has no source for, whose
      types have no module and no twin) and a construction of a .NET type no strategy builds
      (`new Random()`), each refused where the code writes it, naming it (*Since 0.2.0-preview.64*).
+     A draw from the shared source, `Random.Shared.NextDouble()` and `Next` in its three forms, crosses to the
+     browser's own (*Since 0.3.0-preview.3*), except inside the key of an ordering, of `MinBy` or of `MaxBy`:
+     `items.OrderBy(_ => Random.Shared.Next())` is `EQ2004`, and the keys are drawn first, `items.Select(item => (item, key: Random.Shared.Next())).OrderBy(drawn => drawn.key)`.
    - The client/server boundary (`EQ21xx`): a call, a read, a construction, a method group or an
      extension of `System.IO`, `System.Net.Http`, `System.Net.Sockets`, EF Core / `System.Data`, OS threading
      (`Thread`/`Monitor`/`Mutex`), `Process`, `InteropServices` (P/Invoke) or `Reflection.Emit` in code that

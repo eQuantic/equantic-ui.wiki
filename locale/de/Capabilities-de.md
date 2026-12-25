@@ -109,6 +109,14 @@ feuert nie.
 ausdrücken kann: Physik, eine Simulation, Geometrie, die in jedem Frame aus Daten neu berechnet
 wird, die nie stillstehen.
 
+#### Die Zeit eines Ticks
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct FrameTick(double TimeMs" src="src/eQuantic.UI.Primitives" -->
+
+`tick.TimeMs` ist die Frame-Uhr des Hosts, ein `double` in Millisekunden, nach Tagen so genau wie in der ersten Minute.
+Jeder Host startet sie zu einem eigenen Zeitpunkt, eine Komponente liest also die Differenz zweier Ticks: Behalten Sie
+die Zeit als `double` und verengen Sie die Differenz.
+
 ### Wenn die Anwendung aus dem Blick gerät
 
 *Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
@@ -705,19 +713,33 @@ als eine, die nichts sagt.
   die Person stattdessen in die Einstellungen.
 - Die Plattform kann auch eine Einschränkung melden, die der Nutzer gar nicht aufheben kann.
 
-Auf Native kommen die Texte, die das Betriebssystem bei der Abfrage zeigt, aus der Assembly:
+Auf Native kommen die Texte, die das Betriebssystem bei der Abfrage zeigt, vom Builder in `Program.cs`:
 
 ```csharp
-[assembly: PhotonCapability("camera", "Scan a barcode to add an item.")]
+builder.Capabilities.UseCamera("Scan a barcode to add an item.");
 ```
 
 Der Build liest sie in das Manifest der Plattform (`Info.plist`, das Android-Manifest), der Grund,
-den ein Nutzer liest, steht also einmal da, in der Anwendung, neben dem Code, der ihn braucht.
+den ein Nutzer liest, steht also einmal da, in der Anwendung. Er muss eine Konstante sein.
 
 > **Wandert per NAME hinüber, nie per Ordinalzahl.** Das Manifest gleicht den String der Fähigkeit
 > ab. Per Ordinalzahl würde ein Wert, der in die Mitte eines Enums eingefügt wird, in einem
 > ausgelieferten Manifest aus Location Motion machen: der Build grün, und die Anwendung fragte nach
 > der falschen Berechtigung.
+
+### Der Zustand des Netzes fragt niemanden
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+
+`INetworkStatus` braucht auf Android eine Berechtigung, die bei der Installation der App erteilt und niemandem gezeigt
+wird. Deshalb nimmt die Methode keinen Grund:
+
+```csharp
+builder.Capabilities.UseNetworkStatus();   // kein Grund: niemand bekommt je einen zu sehen
+```
+
+Ohne die Zeile verweigert Android schon das erste Lesen des Netzzustands. Ein iPhone, ein Mac und Windows verlangen
+nichts, und dort ändert die Zeile nichts.
 
 ### Eine Fähigkeit wartet auf ihre API
 

@@ -18,13 +18,28 @@ whether the upgrade was worth taking.
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
 - **A dialog of your own starts and ends where it should, with one word:** `Focus(autofocus: true)` around any control says where a layer starts, and the web and Photon give the focus back by the same rules, to the button now in the place of one the dialog deleted or disabled too ([A layer starts where `Focus` says](Interaction#a-layer-starts-where-focus-says)). (#1899)
+- **A sheet computes 113 functions, named in the page's language:** `FormulaCatalog.Standard` adds statistics with
+  conditions (`SUMIFS`, `COUNTIF`), text, dates (`EDATE`, `NETWORKDAYS`) and lookups (`VLOOKUP`, `XLOOKUP`, `INDEX`) to
+  the first 42, and a person in Brazil types and reads `=SOMA(1,5;2)` where the cell holds `=SUM(1.5,2)`, on the web and
+  on Photon ([Formulas](Formulas#the-other-tiers)). A sheet with `new FormulaCalculator()` writes nothing for it. (#989)
 - **A list, a tree or a table's cell is one factory call:** `ListItem(name, address, leading: Avatar(name))`,
   `ListView(count, 44, RowFor, overscan: 5)` and `TreeView(roots, width: SizeValue.Fixed(240))`, where a screen wrote an
   initializer. (#2145)
 - **A value behind an interface reaches its component:** an interface marked `[NotAService]` is an argument like any other, in the factory and in the browser, where the container used to be asked for it ([An interface that is a value](Capabilities#an-interface-that-is-a-value)). (#2070)
+- **A table's text stays in its column:** what a `DataTable`'s cell or heading draws past its column is cut at the
+  column's edge, on the web and on Photon, where it used to run over the next column in a narrow window. A menu, a list or
+  a tooltip opened in a cell still shows whole
+  ([What does not fit its column is cut](ListsAndData#what-does-not-fit-its-column-is-cut)). An app writes nothing for it.
+  (#2681)
+- **A reader follows the caret through long code:** TalkBack and Narrator are handed a code editor's whole text and read the line, the word or the character the caret moved over wherever it stands ([A reader follows the caret through long code](Photon#a-reader-follows-the-caret-through-long-code)), and on Android a slider, a combobox and a field nobody is editing say their value again beside their name.
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
+- **An iPhone app that has an Info.plist of its own keeps both sides of a list:** the schemes it answers to, the ones it
+  asks about and what the device must have are the file's and the ones the app states in C#, where the app's used to
+  replace the file's ([Photon](Photon#an-iphone-app-that-has-an-infoplist-of-its-own)). (#2658)
+- **`UseNetworkStatus()` works on Android:** the app has the permission, and starts
+  ([Capabilities](Capabilities#the-networks-state-asks-nobody)). (#2689)
 - **A test reads whether a button is on:** `Announcement.Selected` answers for a button that toggles, a filter chip or
   a `Pressable` whose `selected` is stated, where it was always null, and `PhotonTester.Semantics` lists what Photon
   announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)). (#2624)
@@ -34,6 +49,16 @@ whether the upgrade was worth taking.
 - **A section draws in its own colours:** inside `new Theme(value, child)` a text, an icon or a drawing that names no colour takes the section's `TextPrimary`, and the focus ring, a field, a caret, a selection and a table's scrollbars take the section's colours, where they took the app's ([A section with its own colours](WriteOnceComponents#a-section-with-its-own-colours)). A section whose theme states another `TextPrimary` looks different with no error, and a `Foreground` on a box still wins over it. (#2310, #2311)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
   starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
+- **A picture drawn with no window has the window's layout:** `--Eq:Photon:ScreenshotPath` leaves the room a desktop window
+  leaves for its controls, so a toolbar under `WindowChrome.Unified` stands in the picture where it stands in the
+  window. (#2733)
+- **A Photon app open for days moves as it did when it opened:** the time of a frame keeps its precision, so a glide, a
+  loop and a scroll that settles are as even after a week as in the first minute
+  ([the time of a tick](Capabilities#the-time-of-a-tick)). (#2674)
+- **A chord with Option answers on a Mac:** `Shortcut(child, new KeyChord("c", KeyModifiers.Command | KeyModifiers.Alt), Copy)`
+  answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
+  character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
+  punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -79,6 +104,98 @@ Focus(autofocus: true, child: Button("Rename", onPressed: rename))
   leaves the focus there, as the web already did. A dialog that opens as another closes, a wizard's next step, gives the
   focus back to what opened the first. A `Dialog` drawn in the flow (`InFlow`) takes no focus.
 
+### A calculator of your own computes a step in `Recalculate`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`ISheetCalculator.Dependents` and `ISheetCalculator.Evaluate` are gone, and `Recalculate(SheetRecalculation step)` takes
+their place: the calculator walks what the step wrote and hands each value over as it computes it, so a cell whose
+references are computed can wait for the cells it reads. An app that passes `new FormulaCalculator()` changes nothing.
+
+```csharp
+public void Recalculate(SheetRecalculation step)
+{
+    var follows = Following(step.Written);             // was: Dependents(changed), which also sets Circular
+    foreach (var cell in Circular) step.Hold(cell, SheetValue.FromNumber(0));
+    foreach (var cell in step.Written)
+        if (step.Owed(cell) && !follows.Contains(cell) && !Circular.Contains(cell))
+            step.Hold(cell, Compute(cell, step.Document));
+    foreach (var cell in follows)
+        step.Hold(cell, Compute(cell, step.Document)); // was: Evaluate(cell, document) => …
+}
+```
+
+Two duties were the document's and are the calculator's now: a cell of a cycle holds 0, and a cell the step wrote that
+follows no other, a `=1+1` just typed, is computed too. `step.Owed(cell)` says a written cell holds no value yet, and
+`step.Now` is the step's moment. (#2212)
+
+### The sheet's clock is the document's
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SheetDocument.Now.set" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Now` is gone, and one clock answers the chord that types the date and the formulas `TODAY` and `NOW`:
+
+```csharp
+sheet.Document.Now = () => moment; // was: sheet.Now = () => moment
+```
+
+(#2212)
+
+### A function of your own answers a `FormulaOperand`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public sealed class FormulaOperand" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`FormulaFunction.Evaluate` answers a `FormulaOperand`, a value or a reference. A lambda that answers a `SheetValue` stays
+as it is, since a value converts. A method handed over by its name changes its return type (CS0407):
+
+```csharp
+static FormulaOperand Commission(FormulaArguments args) => SheetValue.FromNumber(args.Number(0) * 0.05);
+// was: static SheetValue Commission(FormulaArguments args) => …
+```
+
+A range is still read whole by `Numbers(i)` and `Values(i)`. A parameter that is to take an expression over ranges too,
+`=SPREAD(A1:A9*2)`, says so: `new FormulaParameter("numbers", Reading: FormulaReading.Values)`. A variable that holds a
+function's delegate is a `Func<FormulaArguments, FormulaOperand>`, and `FormulaFunction` and `FormulaParameter` hold more
+members, so a deconstruction of one names them all. (#2212)
+
+### A function of your own that the catalogue now holds
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class VLookupFunction" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`FormulaCatalog.Standard.With(function)` throws an `ArgumentException` where the catalogue already holds the name, and it
+holds 71 more, `VLOOKUP`, `SUMIFS` and `TODAY` among them. Drop yours, or keep it in the place of the catalogue's:
+
+```csharp
+var catalog = FormulaCatalog.Standard.Without("VLOOKUP").With(mine); // was: FormulaCatalog.Standard.With(mine)
+```
+
+(#2211, #2212)
+
+### A date before 1 March 1900 holds Excel's serial
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="March1900" src="src/eQuantic.UI.Sheet" -->
+
+A cell's date is Excel's serial over its whole calendar, in which 1 January 1900 is 1, so a date from January or February
+1900 holds one less than it did, and every later date holds what it held. A date before 1900, which Excel has no serial
+for, stays the text that was typed. (#2212)
+
+### A date or a time is typed in the shapes Excel reads
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+A cell read what .NET's `DateTime.TryParse` reads, and reads what Excel does. A year of two digits is of 1930 to 2029, so
+`1/31/30` is in 1930 where it was in 2030, and `25:00` is a time where it was text. `1:30PM`, `January 31 2024` and
+`Wednesday, January 31, 2024`, which .NET takes and Excel does not, are text: write `1:30 PM` and `January 31, 2024`. Code that
+loads a sheet and holds the date itself writes it with `SetValue(cell, input, SheetValue.FromDate(date))`, which reads nothing
+([the shapes](ListsAndData#a-date-or-a-time-in-the-shapes-excel-reads)). (#2212)
+
+### A formula that names its own cell without reading it is calculated
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`=IF(TRUE,1,B1)` in B1 holds 1, as in Excel, where it held 0 and was reported as a circular reference
+([Formulas](Formulas#only-what-a-formula-reads-makes-a-cycle)). An app writes nothing for it. (#2212)
+
 ### A list's, a tree's and a table cell's knobs are arguments
 
 ```csharp
@@ -101,6 +218,18 @@ properties that were already constructor parameters, `ListItem.OnPressed` or `Na
 initializer that set one no longer compiles, with CS0200 for five of them and CS0272 for `TreeView`, whose setters stay
 private: pass it by name instead. (#2145)
 
+### On a wide window, a list-detail's open item is a level-2 heading
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int headingLevel = 1" src="src/eQuantic.UI.Components" -->
+
+A `ListDetail` on a wide window had two level-1 headings, one for each pane. The list's title is the only one now, and the
+title of the open item is an `h2` on the web and a level-2 heading on Photon. Nothing is drawn differently and nothing
+stops compiling. A test of yours that looks for the open item's title at level 1 beside a titled list looks for it at
+level 2. On a phone, and where the list has no title, it is still level 1.
+
+A list-detail under a bar of your own that names the screen says so: `ListDetail(…, headingLevel: 2)`
+([One title names the screen](Components#one-title-names-the-screen)). (#2675)
+
 ### A field's formatter is an argument
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -117,6 +246,30 @@ those. A component reads the theme it is drawn in from `context.Theme`. A page s
 A page written as DOM is now handed the services its browser code reads, where it got `undefined`. A method that only
 the server runs counts as browser code until it says otherwise: a page whose helper reads a repository only the server
 can build fails with EQ2116. Mark the helper `[ServerOnly]`, or read the service in `PrefetchAsync` or a `[ServerAction]`.
+
+### A cell that drew past its column on purpose is cut
+
+A mark or a picture an app placed past its cell's edge, over the next column, is no longer drawn there. Put it in the
+column it covers, or give its own column the width. A control's touch target ends with its cell too. A box of your own with
+`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. One with a
+transform, a blur or a backdrop blur, on it or on a box between it and the menu, still does (#2806). (#2681)
+
+### A model behind a `CodeSurface` answers its whole text
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WholeReading ReadWhole()" src="src/eQuantic.UI.Primitives" -->
+
+A class of the app's own that implements `ICodeSurfaceModel` meets CS0535 until it answers `ReadWhole()`: its whole text,
+where the selection stands in it, and which spans of it no row draws. One whose `Reading` is already the whole text
+answers that:
+
+```csharp
+public WholeReading ReadWhole() => WholeReading.Of(Reading);
+```
+
+- `SemanticNode` carries it as `Whole` when a node's value is only a part of it. Code that takes a node apart by position
+  meets one more.
+- `FieldEdits.Edited` goes. `FieldReading.Between` says what a field's text and caret did between two frames, over the
+  whole text.
 
 ### Four capabilities wait for their APIs
 
@@ -141,6 +294,24 @@ answers it. A build that treats warnings as errors fails on the line until then.
 The build now reads that guard for every fact on `builder.Bundle`, URL schemes included. A line under
 `if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
 need it. (#878)
+
+### A capability the build cannot read fails the build
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+
+A capability chosen at run time, `Use(byMap ? DeviceCapability.Location : DeviceCapability.Camera, …)`, or one whose
+reason is blank, now fails the build with [`EQ3003`](Diagnostics). The first wrote no permission and said nothing, and the
+second stopped the app as it started. Declare each capability the app may use, with a constant reason. One held in a
+constant of the app's own is read by its value now, so its permission is asked for. (#2708)
+
+### What an iPhone app's own Info.plist lists is what it ships
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+An app whose `Info.plist` lists orientations turns the way its list says. The SDK's portrait used to replace the list:
+take out of it the ones the app is not drawn for. What the file lists under `UIRequiredDeviceCapabilities` counts now too,
+beside Metal, which used to replace it: take out what the app does not need, or a device without it is not offered the
+app. (#2658)
 
 ### A button that toggles answers `Selected` in a test
 
@@ -254,6 +425,40 @@ the app names with `UseLayout`, which stays while the pages change.
 
 For a shell of your own, `ScrollRegion.Fallback` and the `fallback` of `ScrollClock.ScrollBy` are gone: the
 view's position holds its offset from the first frame. `ScrollClock.Settle` takes the view's `LayoutNode`. (#2641)
+
+### A headless picture of a unified window moves
+
+An app with `WindowChrome.Unified` that takes its pictures with `--Eq:Photon:ScreenshotPath` gets them with its window's
+insets (#2733). On a Mac the content of `SafeArea(…, SafeEdges.WindowControls)` starts 74 further in, and a plain `SafeArea`
+starts 28 lower. On Windows the first ends 138 earlier and the second starts 32 lower. A build that compares those pictures
+takes them again. A window with the system's own title bar is drawn as it was, except in an app that applies a culture as it
+starts: the picture is drawn in that culture now, under either title bar.
+
+### `FrameTick.TimeMs` is a `double`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? FrameTick.TimeMs is a double" -->
+
+The time of a frame was a `float` of milliseconds, whose steps reach 2 ms after 4 hours and 40 minutes, so motion grew uneven in an app that stayed open. It is a `double` now, and code that keeps it in a `float` meets CS0266. Keep the time as a `double` and narrow the difference:
+
+```csharp
+private double _startedAtMs;                          // was: private float _startedAtMs;
+var elapsed = (float)(tick.TimeMs - _startedAtMs);    // was: tick.TimeMs - _startedAtMs
+```
+
+`DeltaMs` stays a `float`. `LayoutContext.TimeMs` is a `double` as well, and the methods of Photon that take the time of a frame take a `double`, which a `float` still reaches. (#2674)
+
+### `HandleKey` of a code surface takes the key Option changed
+
+A type of the app's own that implements `ICodeSurfaceModel` takes one more argument in `HandleKey`, the key a press stands
+on where Option changed the character it types, or null (#2629). One that has no chord of Option with a letter ignores it:
+
+```csharp
+public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard,
+    string? unmodified = null)
+// was: HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard)
+```
+
+Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
 
 ---
 

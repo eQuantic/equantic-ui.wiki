@@ -176,6 +176,11 @@ zur Null hin abgeschnitten und außerhalb des Bereichs des Typs mit den Worten v
 `Math.Clamp` über jede andere Zahl sowie `Clamp` und `ClampNative` jedes Zahlentyps lehnen ein Minimum über dem Maximum
 mit der `ArgumentException` von .NET ab, die Werte in der aktuellen Kultur geschrieben, und vergleichen in der Reihenfolge
 von .NET, sodass eine NaN-Grenze übergangen wird und eine negative Null ihr Vorzeichen behält (*Seit 0.2.0-preview.73*).
+`Math.Pow` mit einer ganzen Zahl von 3 bis 1000 als Exponent ist in jeder Engine das double, das der Potenz am nächsten
+liegt, wo die von Safari bei jedem Schritt rundet, und `Math.ScaleB` antwortet wie .NET auch dort, wo seine Zweierpotenz
+allein über das hinausgeht, was ein double fasst. `Math.Pow(x, -0.5)` ist das double, das dem Kehrwert der Wurzel am
+nächsten liegt, wo Safari und Firefox zweimal runden, und `Math.FusedMultiplyAdd` und `double.Lerp` runden ihre Summe
+einmal, gleich welche Operanden sie haben (*Seit 0.3.0-preview.3*).
 
 ### Primitive
 
@@ -499,6 +504,10 @@ Jedes Konstrukt wird über einen von drei Mechanismen aufgelöst (siehe `docs/DO
      eines PAKETS (einer Assembly, deren Quelle der Build nicht hat, deren Typen weder Modul noch Zwilling
      haben) und eine Konstruktion eines .NET-Typs, den keine Strategie baut (`new Random()`), jeweils dort
      abgelehnt, wo der Code sie schreibt, mit Namen (*Seit 0.2.0-preview.64*).
+     Ein Zug aus der geteilten Quelle, `Random.Shared.NextDouble()` und `Next` in seinen drei Formen, geht in
+     die des Browsers über (*Seit 0.3.0-preview.3*), außer im Schlüssel einer Sortierung, von `MinBy` oder von `MaxBy`:
+     `items.OrderBy(_ => Random.Shared.Next())` ist `EQ2004`, und die Schlüssel werden vorher gezogen,
+     `items.Select(item => (item, key: Random.Shared.Next())).OrderBy(drawn => drawn.key)`.
    - Die Grenze zwischen Client und Server (`EQ21xx`): ein Aufruf, ein Lesezugriff, eine Konstruktion, eine
      Methodengruppe oder eine Erweiterung von `System.IO`, `System.Net.Http`, `System.Net.Sockets`, EF Core /
      `System.Data`, OS-Threading (`Thread`/`Monitor`/`Mutex`), `Process`, `InteropServices` (P/Invoke) oder

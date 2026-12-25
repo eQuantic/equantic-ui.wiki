@@ -175,6 +175,11 @@ do .NET (*Desde 0.2.0-preview.73*).
 `Math.Clamp` sobre qualquer outro número, e o `Clamp` e o `ClampNative` de cada tipo numérico, recusam um mínimo acima
 do máximo com a `ArgumentException` do .NET, com os valores escritos na cultura atual, e comparam na ordem do .NET, de
 modo que um limite NaN é ignorado e um zero negativo mantém o sinal (*Desde 0.2.0-preview.73*).
+`Math.Pow` elevado a um número inteiro de 3 a 1000 é o double mais próximo da potência em todo motor, onde o do Safari
+arredonda a cada passo, e o `Math.ScaleB` responde como o .NET também onde a sua potência de dois, sozinha, passa do que um
+double guarda. O `Math.Pow(x, -0.5)` é o double mais próximo do inverso da raiz, onde o Safari e o Firefox arredondam duas
+vezes, e o `Math.FusedMultiplyAdd` e o `double.Lerp` arredondam a soma uma vez só, quaisquer que sejam os operandos (*Desde
+0.3.0-preview.3*).
 
 ### Primitivos
 
@@ -499,6 +504,10 @@ Toda construção resolve por um de três mecanismos (veja `docs/DOTNET-COVERAGE
      cujo fonte o build não tem, cujos tipos não têm módulo nem gêmeo) e uma construção de um tipo .NET
      que nenhuma estratégia constrói (`new Random()`), cada um recusado onde o código o escreve,
      nomeando-o (*Desde 0.2.0-preview.64*).
+     Um sorteio da fonte compartilhada, `Random.Shared.NextDouble()` e `Next` nas suas três formas, atravessa
+     para a do browser (*Desde 0.3.0-preview.3*), menos dentro da chave de uma ordenação, de `MinBy` ou de `MaxBy`:
+     `items.OrderBy(_ => Random.Shared.Next())` é `EQ2004`, e as chaves são sorteadas antes,
+     `items.Select(item => (item, key: Random.Shared.Next())).OrderBy(drawn => drawn.key)`.
    - A fronteira cliente/servidor (`EQ21xx`): uma chamada, uma leitura, uma construção, um grupo de métodos ou
      uma extensão de `System.IO`, `System.Net.Http`, `System.Net.Sockets`, EF Core / `System.Data`, threading do SO
      (`Thread`/`Monitor`/`Mutex`), `Process`, `InteropServices` (P/Invoke) ou `Reflection.Emit` em código que

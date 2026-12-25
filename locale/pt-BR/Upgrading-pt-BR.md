@@ -59,6 +59,10 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **A classe que você registra para uma capacidade responde no navegador também:** `AddSingleton<IConsent, ShopConsent>()` toma o
+  lugar da resposta do SDK para as suas páginas e para os componentes da própria biblioteca, o aviso de cookies e o envio de
+  arquivos entre eles, onde o navegador ficava com a classe dele sem dizer nada
+  ([Uma classe sua para uma capacidade](Capabilities-pt-BR#uma-classe-sua-para-uma-capacidade)). (#2967)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -436,6 +440,23 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
+
+### Uma classe registrada para uma capacidade vai para o navegador
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+
+Uma classe que um app registra para uma interface do SDK (`IConsent`, `IAppStorage`, `IAnalytics`) respondia no servidor e no
+Photon, e o navegador seguia com a dele. Agora ela responde no navegador também, então o build a compila para o navegador, e uma que
+lê um arquivo ou recebe a requisição falha ali. Quando a classe é a resposta só do servidor, diga isso, e nada muda para ela:
+
+```csharp
+[ServerOnly]
+public sealed class SessionStorage(IHttpContextAccessor requests) : IAppStorage { … }
+```
+
+Uma capacidade registrada por uma factory ou uma instância de uma classe sua, ou com duas classes, encontra `EQ2116`: registre a
+própria classe, `AddSingleton<IConsent, ShopConsent>()`, uma vez. Uma classe que já compilava para os dois lados não precisa de nada,
+e passa a responder onde respondia a do navegador. (#2967)
 
 ---
 

@@ -896,6 +896,43 @@ markierte erweitert, sagt es für sich selbst noch einmal.
 Eine Seite baut der Container, also übergibt er ihr das `IRowMark`, das die App registriert, wie er ihr einen Dienst
 übergibt. Eine Komponente, die die Seite zeichnet, übergibt ihr stattdessen selbst eines.
 
+### Eine eigene Klasse für eine Fähigkeit
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+
+Die Klasse, die Sie für eine Schnittstelle des SDK registrieren, antwortet überall für sie: auf dem Server, auf Photon und im Browser.
+
+```csharp
+builder.Services.AddSingleton<IAnalytics, LoggedAnalytics>();
+
+public sealed class LoggedAnalytics : IAnalytics
+{
+    public void Track(string eventName, Dictionary<string, object?>? data = null) => Console.WriteLine(eventName);
+}
+```
+
+Eine Seite, die `IAnalytics` nimmt, bekommt `LoggedAnalytics`, und eine Komponente der Bibliothek, die selbst nach einer Fähigkeit
+fragt, ebenso: `CookieConsent` liest das `IConsent`, das Sie registrieren, `FileUpload` den `IFilePicker` und die `IUploads`,
+`Markdown` das `ITextClipboard`. Die Lebensdauer ist die, die Sie schreiben, und die Reihenfolge neben `AddUI()` spielt bei
+`AddSingleton`, `AddScoped` oder `AddTransient` keine Rolle.
+
+**Eine Antwort allein für den Server** ist eine Klasse mit der Markierung `[ServerOnly]`. Der Browser antwortet dann mit seiner eigenen
+Klasse, als hätten Sie nichts registriert:
+
+```csharp
+[ServerOnly]
+public sealed class SessionStorage(IHttpContextAccessor requests) : IAppStorage { … }
+```
+
+Eine Klasse ohne die Markierung geht in den Browser, also lässt eine, die eine Datei liest oder die Anfrage nimmt, den Build scheitern,
+und die Meldung nennt die Markierung. Dasselbe gilt für eine Registrierung, deren Klasse der Build nicht erkennen kann,
+[`EQ2116`](Diagnostics-de#eq2116-ein-eigener-service-der-app-im-browser): zwei Klassen für eine Fähigkeit, oder eine Klasse, die eine
+Factory oder eine Instanz übergibt. Registrieren Sie die Klasse selbst.
+
+Was der Build liest, sind `AddSingleton`, `AddScoped`, `AddTransient` und ihre `TryAdd`-Formen, in Ihren Quellen. Ein `TryAdd` zählt, wo
+der Build erkennen kann, dass es vor `AddUI()` läuft, und eine Factory, die nur die Schnittstelle nennt, lässt die Klasse des Browsers
+antworten.
+
 ## Eine Komponente mitten in einem Baum
 
 *Seit **0.2.0-preview.18***  <!-- eq:since 0.2.0-preview.18 symbol="class CapabilityScope" -->
@@ -1026,4 +1063,4 @@ habe eine Datei, die sie nie bekommen hat. Eine Seite, die einen nimmt, rendert 
 Aufruf scheitert, und ein Aufruf gehört in einen Druck-Handler, der im Browser läuft.
 
 > Mit `TryAdd` registriert, eine Anwendung mit einer echten serverseitigen Antwort (ein Speicher,
-> der von der Sitzung des Nutzers gestützt wird) registriert also ihre eigene und gewinnt.
+> der von der Sitzung des Nutzers gestützt wird) registriert also ihre eigene, mit `[ServerOnly]` markiert, und gewinnt.

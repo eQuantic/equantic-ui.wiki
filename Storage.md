@@ -101,3 +101,11 @@ builder.Services.AddSingleton<IAppStorage, MyOwnStorage>();
 ```
 
 That is the escape hatch for a store with different durability, an encrypted file, or a test double.
+
+### In the browser too
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+
+Your class answers in the browser as well, for your code and for the library's components, and it is compiled for the browser as
+any class a page uses. Mark it `[ServerOnly]` when only the server can run it, and the browser keeps its own store
+([A class of your own for a capability](Capabilities#a-class-of-your-own-for-a-capability)).

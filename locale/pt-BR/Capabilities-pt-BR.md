@@ -844,6 +844,42 @@ diz isso de novo por si.
 Uma página é construída pelo container, então ele lhe entrega o `IRowMark` que o app registra, como lhe entrega um
 serviço. Um componente que desenha a página passa um a ela.
 
+### Uma classe sua para uma capacidade
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+
+A classe que você registra para uma interface do SDK responde por ela em todo lugar: no servidor, no Photon e no navegador.
+
+```csharp
+builder.Services.AddSingleton<IAnalytics, LoggedAnalytics>();
+
+public sealed class LoggedAnalytics : IAnalytics
+{
+    public void Track(string eventName, Dictionary<string, object?>? data = null) => Console.WriteLine(eventName);
+}
+```
+
+Uma página que recebe `IAnalytics` ganha o `LoggedAnalytics`, e um componente da biblioteca que pede uma capacidade por conta
+própria também: o `CookieConsent` lê o `IConsent` que você registra, o `FileUpload` o `IFilePicker` e o `IUploads`, o `Markdown`
+o `ITextClipboard`. O tempo de vida é o que você escreve, e a ordem em relação ao `AddUI()` não importa com `AddSingleton`,
+`AddScoped` ou `AddTransient`.
+
+**Uma resposta só do servidor** é uma classe marcada com `[ServerOnly]`. O navegador responde então com a classe dele, como se você
+não tivesse registrado nada:
+
+```csharp
+[ServerOnly]
+public sealed class SessionStorage(IHttpContextAccessor requests) : IAppStorage { … }
+```
+
+Uma classe sem a marca vai para o navegador, então uma que lê um arquivo ou recebe a requisição falha o build, e a mensagem diz a
+marca. O mesmo vale para um registro cuja classe o build não consegue saber,
+[`EQ2116`](Diagnostics-pt-BR#eq2116--um-serviço-do-próprio-app-no-browser): duas classes para uma capacidade, ou uma classe entregue
+por uma factory ou uma instância. Registre a própria classe.
+
+O que o build lê é `AddSingleton`, `AddScoped`, `AddTransient` e as suas formas `TryAdd`, nos seus fontes. Um `TryAdd` conta onde o
+build consegue saber que ele roda antes do `AddUI()`, e uma factory que só diz a interface deixa a classe do navegador respondendo.
+
 ## Um componente no meio de uma árvore
 
 *Desde **0.2.0-preview.18***  <!-- eq:since 0.2.0-preview.18 symbol="class CapabilityScope" -->
@@ -966,4 +1002,4 @@ nunca recebeu. Uma página que recebe um ainda renderiza, já que só a chamada 
 pertence a um handler de pressionar, que roda no navegador.
 
 > Registrado com `TryAdd`, então um app com uma resposta genuína no servidor (um armazenamento
-> respaldado pela sessão do usuário) registra o dele e vence.
+> respaldado pela sessão do usuário) registra o dele, marcado com `[ServerOnly]`, e vence.

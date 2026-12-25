@@ -106,3 +106,11 @@ builder.Services.AddSingleton<IAppStorage, MyOwnStorage>();
 
 C'est l'échappatoire pour un magasin à la durabilité différente, un fichier chiffré ou un double de
 test.
+
+### Dans le navigateur aussi
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+
+Votre classe répond aussi dans le navigateur, pour votre code et pour les composants de la bibliothèque, et elle est compilée pour le
+navigateur comme toute classe qu'une page utilise. Marquez-la `[ServerOnly]` quand seul le serveur peut l'exécuter, et le navigateur
+garde son propre stockage ([Une classe à vous pour une capacité](Capabilities-fr#une-classe-à-vous-pour-une-capacité)).

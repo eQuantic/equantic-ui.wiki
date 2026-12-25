@@ -57,6 +57,10 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **The class you register for a capability answers in the browser too:** `AddSingleton<IConsent, ShopConsent>()` replaces the
+  SDK's answer for your pages and for the library's own components, the cookie banner and the file upload among them, where the
+  browser kept its own class with nothing said
+  ([A class of your own for a capability](Capabilities#a-class-of-your-own-for-a-capability)). (#2967)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -428,6 +432,23 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
+
+### A class registered for a capability crosses to the browser
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+
+A class an app registers for an interface of the SDK (`IConsent`, `IAppStorage`, `IAnalytics`) answered on the server and on
+Photon, and the browser went on with its own. It now answers in the browser too, so the build compiles it for the browser, and one
+that reads a file or takes the request fails there. When the class is the server's answer alone, say so, and nothing changes for it:
+
+```csharp
+[ServerOnly]
+public sealed class SessionStorage(IHttpContextAccessor requests) : IAppStorage { … }
+```
+
+A capability registered by a factory or an instance of a class of yours, or with two classes, meets `EQ2116`: register the class
+itself, `AddSingleton<IConsent, ShopConsent>()`, once. A class that already compiled for both sides needs nothing, and starts to
+answer where the browser's own did. (#2967)
 
 ---
 

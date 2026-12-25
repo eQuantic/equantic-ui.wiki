@@ -832,6 +832,42 @@ interface says it again for itself.
 The container builds a page, so it hands one the `IRowMark` the app registers, as it hands it a service. A component
 that draws the page passes it one instead.
 
+### A class of your own for a capability
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+
+The class you register for an interface of the SDK answers it everywhere: on the server, on Photon and in the browser.
+
+```csharp
+builder.Services.AddSingleton<IAnalytics, LoggedAnalytics>();
+
+public sealed class LoggedAnalytics : IAnalytics
+{
+    public void Track(string eventName, Dictionary<string, object?>? data = null) => Console.WriteLine(eventName);
+}
+```
+
+A page that takes `IAnalytics` gets `LoggedAnalytics`, and so does a component of the library that asks for a capability by
+itself: `CookieConsent` reads the `IConsent` you register, `FileUpload` the `IFilePicker` and the `IUploads`, `Markdown` the
+`ITextClipboard`. The lifetime is the one you write, and the order beside `AddUI()` does not matter with `AddSingleton`,
+`AddScoped` or `AddTransient`.
+
+**An answer for the server alone** is a class marked `[ServerOnly]`. The browser then answers with its own class, as if you had
+registered nothing:
+
+```csharp
+[ServerOnly]
+public sealed class SessionStorage(IHttpContextAccessor requests) : IAppStorage { … }
+```
+
+A class with no mark crosses to the browser, so one that reads a file or takes the request fails the build, and the message names
+the mark. So does a registration whose class the build cannot tell, [`EQ2116`](Diagnostics#eq2116--an-apps-own-service-in-the-browser):
+two classes for one capability, or a class handed by a factory or an instance. Register the class itself.
+
+What the build reads is `AddSingleton`, `AddScoped`, `AddTransient` and their `TryAdd` forms, in your sources. A `TryAdd` counts
+where the build can tell it runs before `AddUI()`, and a factory that says nothing but the interface leaves the browser's own
+class answering.
+
 ## A component in the middle of a tree
 
 *Since **0.2.0-preview.18***  <!-- eq:since 0.2.0-preview.18 symbol="class CapabilityScope" -->
@@ -954,4 +990,4 @@ received. A page that takes one still renders, since only a call fails, and a ca
 handler, which runs in the browser.
 
 > Registered with `TryAdd`, so an app with a genuine server-side answer (a storage backed by the
-> user's session) registers its own and wins.
+> user's session) registers its own, marked `[ServerOnly]`, and wins.

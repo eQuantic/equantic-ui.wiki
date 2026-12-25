@@ -103,3 +103,11 @@ builder.Services.AddSingleton<IAppStorage, MyOwnStorage>();
 
 Essa é a válvula de escape para um store com durabilidade diferente, um arquivo criptografado ou um
 dublê de teste.
+
+### No navegador também
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+
+A sua classe responde no navegador também, para o seu código e para os componentes da biblioteca, e é compilada para o navegador
+como qualquer classe que uma página usa. Marque-a com `[ServerOnly]` quando só o servidor pode rodá-la, e o navegador fica com o
+armazenamento dele ([Uma classe sua para uma capacidade](Capabilities-pt-BR#uma-classe-sua-para-uma-capacidade)).

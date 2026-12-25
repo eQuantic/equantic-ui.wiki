@@ -107,3 +107,11 @@ builder.Services.AddSingleton<IAppStorage, MyOwnStorage>();
 
 Esa es la vía de escape para un almacén con otra durabilidad, un archivo cifrado o un doble de
 pruebas.
+
+### También en el navegador
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+
+Tu clase responde también en el navegador, para tu código y para los componentes de la biblioteca, y se compila para el navegador
+como cualquier clase que usa una página. Márcala con `[ServerOnly]` cuando solo el servidor puede ejecutarla, y el navegador conserva
+su propio almacén ([Una clase tuya para una capacidad](Capabilities-es#una-clase-tuya-para-una-capacidad)).

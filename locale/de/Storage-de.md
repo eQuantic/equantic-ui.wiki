@@ -110,3 +110,11 @@ builder.Services.AddSingleton<IAppStorage, MyOwnStorage>();
 
 Das ist die Notluke für einen Speicher mit anderer Haltbarkeit, eine verschlüsselte Datei oder ein
 Test-Double.
+
+### Auch im Browser
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+
+Ihre Klasse antwortet auch im Browser, für Ihren Code und für die Komponenten der Bibliothek, und sie wird für den Browser kompiliert wie
+jede Klasse, die eine Seite benutzt. Markieren Sie sie mit `[ServerOnly]`, wenn nur der Server sie ausführen kann, und der Browser
+behält seinen eigenen Speicher ([Eine eigene Klasse für eine Fähigkeit](Capabilities-de#eine-eigene-klasse-für-eine-fähigkeit)).

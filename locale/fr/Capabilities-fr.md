@@ -885,6 +885,43 @@ marquée le dit à nouveau pour elle-même.
 Une page est construite par le conteneur : il lui remet donc le `IRowMark` que l'application enregistre, comme il lui
 remet un service. Un composant qui dessine la page lui en passe un lui-même.
 
+### Une classe à vous pour une capacité
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+
+La classe que vous enregistrez pour une interface du SDK y répond partout : sur le serveur, sur Photon et dans le navigateur.
+
+```csharp
+builder.Services.AddSingleton<IAnalytics, LoggedAnalytics>();
+
+public sealed class LoggedAnalytics : IAnalytics
+{
+    public void Track(string eventName, Dictionary<string, object?>? data = null) => Console.WriteLine(eventName);
+}
+```
+
+Une page qui prend `IAnalytics` reçoit `LoggedAnalytics`, et un composant de la bibliothèque qui demande une capacité de lui-même
+aussi : `CookieConsent` lit le `IConsent` que vous enregistrez, `FileUpload` le `IFilePicker` et le `IUploads`, `Markdown` le
+`ITextClipboard`. La durée de vie est celle que vous écrivez, et l'ordre par rapport à `AddUI()` ne compte pas avec `AddSingleton`,
+`AddScoped` ou `AddTransient`.
+
+**Une réponse pour le serveur seul** est une classe marquée `[ServerOnly]`. Le navigateur répond alors avec sa propre classe, comme si
+vous n'aviez rien enregistré :
+
+```csharp
+[ServerOnly]
+public sealed class SessionStorage(IHttpContextAccessor requests) : IAppStorage { … }
+```
+
+Une classe sans la marque passe dans le navigateur : une classe qui lit un fichier ou prend la requête fait donc échouer le build, et
+le message nomme la marque. De même pour un enregistrement dont le build ne peut pas connaître la classe,
+[`EQ2116`](Diagnostics-fr#eq2116--un-service-propre-à-lapp-dans-le-navigateur) : deux classes pour une capacité, ou une classe
+remise par une factory ou une instance. Enregistrez la classe elle-même.
+
+Ce que le build lit, ce sont `AddSingleton`, `AddScoped`, `AddTransient` et leurs formes `TryAdd`, dans vos sources. Un `TryAdd` compte
+là où le build peut savoir qu'il s'exécute avant `AddUI()`, et une factory qui ne dit que l'interface laisse répondre la classe du
+navigateur.
+
 ## Un composant au milieu d'un arbre
 
 *Depuis **0.2.0-preview.18***  <!-- eq:since 0.2.0-preview.18 symbol="class CapabilityScope" -->
@@ -1014,4 +1051,4 @@ puisque seul l'appel échoue, et un appel a sa place dans un handler de pression
 navigateur.
 
 > Enregistrée avec `TryAdd`, donc une application qui a une vraie réponse côté serveur (un stockage
-> adossé à la session de l'utilisateur) enregistre la sienne et gagne.
+> adossé à la session de l'utilisateur) enregistre la sienne, marquée `[ServerOnly]`, et gagne.

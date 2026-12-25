@@ -68,7 +68,7 @@ var project = new CSharpProject(new CSharpProjectSettings
 {
     References = [.. CSharpProjectSettings.FrameworkReferences, typeof(Order).Assembly.Location],
     Usings = ["Shop.Orders"],
-    DefineConstants = ["DEBUG"],
+    DefineConstants = ["TRIAL"],
 });
 ```
 
@@ -81,10 +81,11 @@ var project = new CSharpProject(new CSharpProjectSettings
 | `LangVersion` | `latest` |
 | `Nullable` | an |
 | `AllowUnsafeBlocks` | aus |
-| `DefineConstants` | keine |
+| `DefineConstants` | `TRACE` und `DEBUG` |
 
 `FrameworkReferences` ist das, was ein Projekt hat, das keine Referenz nennt: das .NET, für das die App geschrieben ist,
-dessen Typen ihre Dokumentation haben. Eine XML-Datei neben einer eigenen Assembly, mit deren Namen, ist ihre Dokumentation.
+dessen Typen ihre Dokumentation haben. Mit ihm kommen die Symbole, die ein Build für diese Version definiert, darunter
+`NET10_0` und `NET8_0_OR_GREATER`, was auch immer `DefineConstants` sagt. Eine XML-Datei neben einer eigenen Assembly, mit deren Namen, ist ihre Dokumentation.
 
 ## Was er vervollständigt
 
@@ -95,20 +96,24 @@ dessen Typen ihre Dokumentation haben. Eine XML-Datei neben einer eigenen Assemb
   den die Liste nennen kann, wie der eines Enums, also beginnt Enter nach jedem anderen Aufruf eine Zeile.
 - **Der ausgewählte Eintrag sagt, was er ist**: seine Signatur neben ihm, seine Dokumentation unter der Liste.
 - **Ein Eintrag, der mehr als ein Name ist, schreibt alles.** `override ToS` bietet `ToString()` an, und ihn anzunehmen
-  schreibt die ganze Methode an die Stelle des Schlüsselworts, mit der Einfügemarke in ihrem Rumpf, als einen Schritt beim
-  Rückgängigmachen.
+  schreibt die ganze Methode an die Stelle des Schlüsselworts, eingerückt wie die Datei, mit der Einfügemarke in ihrem Rumpf,
+  als einen Schritt beim Rückgängigmachen. Ein nach einem Aufruf getipptes `await` kommt vor ihn.
 - **Ein danach getipptes Zeichen nimmt den Eintrag an**, wie in Visual Studio: `Console.` nimmt `Console` an und geht
-  weiter. Ist noch kein Buchstabe des Worts getippt, nimmt es nur den erwarteten Eintrag an oder den, zu dem die Pfeile
-  gingen, sodass `items[start..]` so dasteht, wie es getippt wird. Wo das Wort ein neuer Name sein kann, der Parameter
+  weiter. Ist noch kein Buchstabe des Worts getippt, nimmt es nur den erwarteten Eintrag an oder den, zu dem eine Taste
+  oder der Zeiger ging, sodass `items[start..]` so dasteht, wie es getippt wird. Wo das Wort ein neuer Name sein kann, der Parameter
   eines Lambdas, nimmt kein Zeichen an.
 
 Ein Typ, dessen Namespace die Datei nicht importiert, wird nicht angeboten. Sein `using` käme an den Anfang der Datei, und
-ein Eintrag schreibt in seine eigene Zeile.
+ein Eintrag schreibt in seine eigene Zeile. Eine Methode zum Überschreiben wird angeboten, gleich welche Typen sie hat, und
+ohne das `using` geschrieben.
 
 ## Wo er läuft
 
 In einer Desktop-App auf [Photon](Photon-de), im Prozess der App. Keine Anfrage verlässt ihn, und kein anderer Prozess wird
 gestartet. Eine Frage arbeitet auf einem anderen Thread als dem, der zeichnet.
+
+Auf einem Telefon wird er nicht unterstützt: Das .NET, das das Paket neben einer Desktop-App veröffentlicht, bleibt aus der
+eines Telefons heraus.
 
 Eine Seite kann ihn nicht ausführen: Der Browser hat kein .NET. Eine Komponente, die im Web einen seiner Typen nennt, lässt
 den Build mit [EQ2010](Diagnostics-de) fehlschlagen.

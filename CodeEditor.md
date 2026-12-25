@@ -735,7 +735,28 @@ that ends a word), when the editor loses the keyboard and when its document is r
 
 A list opened by a character selects its first entry, which nobody asked for yet. So before a letter of the word is
 typed a commit character is typed alone, and `items[start..]` stays the range it is written as. It accepts the entry
-its provider marks `Preselect`, and the one an arrow or a page key moved to, as it does once a word is typed.
+its provider marks `Preselect`, and the one a key or the pointer moved to, as it does once a word is typed.
+
+### An entry whose text comes with its resolve
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->
+
+What an entry writes may cost too much to work out for every entry of a list: a whole method for each name a class can
+override. Such an item says `WrittenOnceResolved`, and `ResolveAsync`, asked when the entry is selected, answers it with
+its `InsertText` or its `Snippet`.
+
+```csharp
+new CodeCompletionItem("ToString()", CodeCompletionKind.Method)
+{
+    FilterText = "ToString",
+    WrittenOnceResolved = true,
+}
+```
+
+Enter before that answer waits for it, and writes the entry when it arrives. Typing on, selecting another entry or
+closing the list gives the wait up, and a character never accepts the entry before it is resolved. The edit comes after
+the key returned, so `Completion.AcceptedLate` is raised for a view of your own. `CodeEditor` hears it, and its
+`OnChanged` is called as after any edit.
 
 ### Ranking
 

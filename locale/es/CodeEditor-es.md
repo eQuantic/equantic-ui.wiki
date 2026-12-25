@@ -760,8 +760,29 @@ termina una palabra), cuando el editor pierde el teclado y cuando su documento s
 
 Una lista abierta por un carácter selecciona su primera entrada, que nadie ha pedido todavía. Así que, antes de que se
 teclee una letra de la palabra, un carácter de confirmación se teclea solo, y `items[start..]` sigue siendo el rango que
-se escribió. Acepta la entrada que su proveedor marca `Preselect`, y aquella a la que fue una flecha o una tecla de
-página, como hace una vez tecleada una palabra.
+se escribió. Acepta la entrada que su proveedor marca `Preselect`, y aquella a la que fue una tecla o el puntero,
+como hace una vez tecleada una palabra.
+
+### Una entrada cuyo texto llega con su resolve
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->
+
+Lo que una entrada escribe puede costar demasiado para calcularlo en cada entrada de una lista: un método entero por cada
+nombre que una clase puede redefinir. Un elemento así dice `WrittenOnceResolved`, y `ResolveAsync`, llamado cuando se
+selecciona la entrada, responde con su `InsertText` o su `Snippet`.
+
+```csharp
+new CodeCompletionItem("ToString()", CodeCompletionKind.Method)
+{
+    FilterText = "ToString",
+    WrittenOnceResolved = true,
+}
+```
+
+Enter antes de esa respuesta la espera, y escribe la entrada cuando llega. Seguir tecleando, seleccionar otra entrada o
+cerrar la lista abandona la espera, y un carácter nunca acepta la entrada antes de que esté resuelta. La edición llega
+después de que la tecla volvió, así que `Completion.AcceptedLate` se lanza para una vista propia. `CodeEditor` lo oye, y
+su `OnChanged` se llama como tras cualquier edición.
 
 ### Clasificación
 

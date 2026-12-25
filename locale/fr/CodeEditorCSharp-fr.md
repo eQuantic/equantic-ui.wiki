@@ -69,7 +69,7 @@ var project = new CSharpProject(new CSharpProjectSettings
 {
     References = [.. CSharpProjectSettings.FrameworkReferences, typeof(Order).Assembly.Location],
     Usings = ["Shop.Orders"],
-    DefineConstants = ["DEBUG"],
+    DefineConstants = ["TRIAL"],
 });
 ```
 
@@ -82,10 +82,11 @@ var project = new CSharpProject(new CSharpProjectSettings
 | `LangVersion` | `latest` |
 | `Nullable` | activé |
 | `AllowUnsafeBlocks` | désactivé |
-| `DefineConstants` | aucune |
+| `DefineConstants` | `TRACE` et `DEBUG` |
 
 `FrameworkReferences` est ce qu'a un projet qui ne nomme aucune référence : le .NET pour lequel l'application est écrite,
-dont les types ont leur documentation. Un fichier XML à côté d'une de vos assemblies, du même nom, est sa documentation.
+dont les types ont leur documentation. Avec lui viennent les symboles qu'une compilation définit pour cette version,
+`NET10_0` et `NET8_0_OR_GREATER` parmi eux, quoi que dise `DefineConstants`. Un fichier XML à côté d'une de vos assemblies, du même nom, est sa documentation.
 
 ## Ce qu'il complète
 
@@ -96,19 +97,24 @@ dont les types ont leur documentation. Un fichier XML à côté d'une de vos ass
   que la liste peut nommer, comme celle d'une énumération, donc Entrée après tout autre appel commence une ligne.
 - **L'entrée sélectionnée dit ce qu'elle est** : sa signature à côté d'elle, sa documentation sous la liste.
 - **Une entrée qui est plus qu'un nom écrit tout.** `override ToS` propose `ToString()`, et l'accepter écrit la méthode
-  entière à la place du mot-clé, avec le curseur dans son corps, en une seule étape d'annulation.
+  entière à la place du mot-clé, avec l'indentation du fichier et le curseur dans son corps, en une seule
+  étape d'annulation. Un `await` tapé après un appel va devant lui.
 - **Un caractère tapé à la suite accepte l'entrée**, comme dans Visual Studio : `Console.` accepte `Console` et continue.
-  Sans aucune lettre du mot tapée, il n'accepte que l'entrée attendue ou celle où les flèches sont allées, donc
+  Sans aucune lettre du mot tapée, il n'accepte que l'entrée attendue ou celle où une touche ou le pointeur est allé, donc
   `items[start..]` s'écrit comme il est tapé. Là où le mot peut être un nom nouveau, le paramètre d'une lambda, aucun
   caractère n'accepte.
 
 Un type dont le fichier n'importe pas l'espace de noms n'est pas proposé. Son `using` irait en haut du fichier, et une
-entrée écrit sur sa propre ligne.
+entrée écrit sur sa propre ligne. Une méthode à redéfinir est proposée quels que soient ses types, et s'écrit sans le
+`using`.
 
 ## Où il tourne
 
 Dans une application de bureau sur [Photon](Photon-fr), dans le processus de l'application. Aucune requête n'en sort, et
 aucun autre processus n'est démarré. Une question travaille sur un autre thread que celui qui dessine.
+
+Sur un téléphone, il n'est pas pris en charge : le .NET que le paquet publie à côté d'une application de bureau reste hors de
+celle d'un téléphone.
 
 Une page ne peut pas l'exécuter : le navigateur n'a pas .NET. Un composant qui nomme un de ses types sur le web fait
 échouer la compilation avec [EQ2010](Diagnostics-fr).

@@ -65,7 +65,7 @@ var project = new CSharpProject(new CSharpProjectSettings
 {
     References = [.. CSharpProjectSettings.FrameworkReferences, typeof(Order).Assembly.Location],
     Usings = ["Shop.Orders"],
-    DefineConstants = ["DEBUG"],
+    DefineConstants = ["TRIAL"],
 });
 ```
 
@@ -78,10 +78,11 @@ var project = new CSharpProject(new CSharpProjectSettings
 | `LangVersion` | `latest` |
 | `Nullable` | on |
 | `AllowUnsafeBlocks` | off |
-| `DefineConstants` | none |
+| `DefineConstants` | `TRACE` and `DEBUG` |
 
 `FrameworkReferences` is what a project that names no reference has: the .NET the app is written for, whose types have
-their documentation. An XML file beside an assembly of your own, of its name, is its documentation.
+their documentation. With it come the symbols a build defines for that version, `NET10_0` and `NET8_0_OR_GREATER` among
+them, whatever `DefineConstants` says. An XML file beside an assembly of your own, of its name, is its documentation.
 
 ## What it completes
 
@@ -91,18 +92,21 @@ their documentation. An XML file beside an assembly of your own, of its name, is
   an enum's, so Enter after any other call starts a line.
 - **The entry selected says what it is**: its signature beside it, its documentation under the list.
 - **An entry that is more than a name writes all of it.** `override ToS` offers `ToString()`, and accepting it
-  writes the whole method over the keyword, with the caret in its body, as one step to undo.
+  writes the whole method over the keyword, indented as the file is, with the caret in its body, as one step to undo.
+  `await` typed after a call goes before it.
 - **A character typed on accepts the entry**, as in Visual Studio: `Console.` accepts `Console` and goes on. With no
-  letter of the word typed it accepts only the entry that is expected or the one the arrows moved to, so
+  letter of the word typed it accepts only the entry that is expected or the one a key or the pointer moved to, so
   `items[start..]` is written as it is typed. Where the word may be a new name, a lambda's parameter, no character accepts.
 
 A type whose namespace the file does not import is not offered. Its `using` would go at the top of the file, and an
-entry writes on its own line.
+entry writes on its own line. A method to override is offered whatever its types are, and is written without the `using`.
 
 ## Where it runs
 
 In a desktop app on [Photon](Photon), in the process of the app. No request leaves it, and no other process is started.
 A question works on another thread than the one that draws.
+
+On a phone it is not supported: the .NET the package publishes beside a desktop app is left out of a phone's.
 
 A page cannot run it: the browser has no .NET. A component that names one of its types on the web fails the build with
 [EQ2010](Diagnostics).

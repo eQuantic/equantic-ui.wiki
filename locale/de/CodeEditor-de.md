@@ -783,8 +783,29 @@ und wenn sein Dokument ersetzt wird.
 
 Eine Liste, die ein Zeichen öffnet, wählt ihren ersten Eintrag aus, nach dem noch niemand gefragt hat. Bevor also ein
 Buchstabe des Worts getippt ist, wird ein Bestätigungszeichen nur getippt, und `items[start..]` bleibt der Bereich, als der
-es geschrieben ist. Es nimmt den Eintrag an, den sein Anbieter mit `Preselect` markiert, und den, zu dem ein Pfeil oder
-eine Seitentaste ging, wie es das tut, sobald ein Wort getippt ist.
+es geschrieben ist. Es nimmt den Eintrag an, den sein Anbieter mit `Preselect` markiert, und den, zu dem eine Taste oder
+der Zeiger ging, wie es das tut, sobald ein Wort getippt ist.
+
+### Ein Eintrag, dessen Text mit seinem Resolve kommt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->
+
+Was ein Eintrag schreibt, kann zu teuer sein, um es für jeden Eintrag einer Liste zu berechnen: eine ganze Methode für jeden
+Namen, den eine Klasse überschreiben kann. Ein solcher Eintrag sagt `WrittenOnceResolved`, und `ResolveAsync`, aufgerufen,
+wenn der Eintrag ausgewählt wird, antwortet mit seinem `InsertText` oder seinem `Snippet`.
+
+```csharp
+new CodeCompletionItem("ToString()", CodeCompletionKind.Method)
+{
+    FilterText = "ToString",
+    WrittenOnceResolved = true,
+}
+```
+
+Die Eingabetaste vor dieser Antwort wartet auf sie und schreibt den Eintrag, wenn sie ankommt. Weitertippen, einen anderen
+Eintrag auswählen oder die Liste schließen gibt das Warten auf, und ein Zeichen nimmt den Eintrag nie an, bevor er
+aufgelöst ist. Die Änderung kommt, nachdem die Taste zurückgekehrt ist, daher wird `Completion.AcceptedLate` für eine
+eigene Ansicht ausgelöst. `CodeEditor` hört es, und sein `OnChanged` wird aufgerufen wie nach jeder Änderung.
 
 ### Die Rangfolge
 

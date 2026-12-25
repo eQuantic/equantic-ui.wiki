@@ -745,8 +745,29 @@ documento é trocado.
 
 Uma lista aberta por um caractere seleciona a sua primeira entrada, que ninguém pediu ainda. Então, antes de uma letra da
 palavra ser digitada, um caractere de commit é digitado sozinho, e `items[start..]` continua o intervalo que foi escrito.
-Ele aceita a entrada que o provedor marca com `Preselect` e aquela a que uma seta ou uma tecla de página foi, como faz
+Ele aceita a entrada que o provedor marca com `Preselect` e aquela a que uma tecla ou o ponteiro foi, como faz
 depois que uma palavra é digitada.
+
+### Uma entrada cujo texto vem com o resolve
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->
+
+O que uma entrada escreve pode custar demais para ser calculado em cada entrada de uma lista: um método inteiro para cada
+nome que uma classe pode sobrescrever. Um item assim diz `WrittenOnceResolved`, e `ResolveAsync`, chamado quando a entrada
+é selecionada, responde com o `InsertText` ou o `Snippet` dela.
+
+```csharp
+new CodeCompletionItem("ToString()", CodeCompletionKind.Method)
+{
+    FilterText = "ToString",
+    WrittenOnceResolved = true,
+}
+```
+
+Enter antes dessa resposta espera por ela, e escreve a entrada quando ela chega. Continuar digitando, selecionar outra
+entrada ou fechar a lista desiste da espera, e um caractere nunca aceita a entrada antes de ela ser resolvida. A edição
+vem depois que a tecla retornou, então `Completion.AcceptedLate` é disparado para uma view sua. O `CodeEditor` o ouve, e o
+seu `OnChanged` é chamado como depois de qualquer edição.
 
 ### Ordenação
 

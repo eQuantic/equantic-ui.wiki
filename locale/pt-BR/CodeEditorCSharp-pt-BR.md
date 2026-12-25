@@ -66,7 +66,7 @@ var project = new CSharpProject(new CSharpProjectSettings
 {
     References = [.. CSharpProjectSettings.FrameworkReferences, typeof(Order).Assembly.Location],
     Usings = ["Shop.Orders"],
-    DefineConstants = ["DEBUG"],
+    DefineConstants = ["TRIAL"],
 });
 ```
 
@@ -79,10 +79,11 @@ var project = new CSharpProject(new CSharpProjectSettings
 | `LangVersion` | `latest` |
 | `Nullable` | ligado |
 | `AllowUnsafeBlocks` | desligado |
-| `DefineConstants` | nenhuma |
+| `DefineConstants` | `TRACE` e `DEBUG` |
 
 `FrameworkReferences` é o que tem um projeto que não nomeia nenhuma referência: o .NET para o qual o app é escrito, cujos
-tipos têm a sua documentação. Um arquivo XML ao lado de um assembly seu, com o nome dele, é a sua documentação.
+tipos têm a sua documentação. Com ele vêm os símbolos que um build define para essa versão, `NET10_0` e
+`NET8_0_OR_GREATER` entre eles, diga `DefineConstants` o que disser. Um arquivo XML ao lado de um assembly seu, com o nome dele, é a sua documentação.
 
 ## O que ele completa
 
@@ -93,19 +94,23 @@ tipos têm a sua documentação. Um arquivo XML ao lado de um assembly seu, com 
   como o de um enum, então Enter depois de qualquer outra chamada começa uma linha.
 - **A entrada selecionada diz o que é**: a sua assinatura ao lado dela, a sua documentação embaixo da lista.
 - **Uma entrada que é mais do que um nome escreve tudo.** `override ToS` oferece `ToString()`, e aceitá-la escreve o
-  método inteiro no lugar da palavra-chave, com o cursor no corpo dele, como um só passo de desfazer.
+  método inteiro no lugar da palavra-chave, com a indentação do arquivo e o cursor no corpo dele, como um só
+  passo de desfazer. Um `await` digitado depois de uma chamada vai para antes dela.
 - **Um caractere digitado em seguida aceita a entrada**, como no Visual Studio: `Console.` aceita `Console` e segue. Sem
-  nenhuma letra da palavra digitada, ele aceita só a entrada esperada ou aquela a que as setas foram, então
+  nenhuma letra da palavra digitada, ele aceita só a entrada esperada ou aquela a que uma tecla ou o ponteiro foi, então
   `items[start..]` fica escrito como foi digitado. Onde a palavra pode ser um nome novo, o parâmetro de uma lambda,
   nenhum caractere aceita.
 
 Um tipo cujo namespace o arquivo não importa não é oferecido. O `using` dele iria para o topo do arquivo, e uma entrada
-escreve na sua própria linha.
+escreve na sua própria linha. Um método a sobrescrever é oferecido quaisquer que sejam os seus tipos, e é escrito sem o
+`using`.
 
 ## Onde ele roda
 
 Num app de desktop no [Photon](Photon-pt-BR), no processo do app. Nenhum pedido sai dele, e nenhum outro processo é
 iniciado. Uma pergunta trabalha em outra thread que não a que desenha.
+
+Num telefone ele não é suportado: o .NET que o pacote publica ao lado de um app de desktop fica fora do de um telefone.
 
 Uma página não pode rodá-lo: o navegador não tem .NET. Um componente que nomeia um dos seus tipos na web falha o build com
 [EQ2010](Diagnostics-pt-BR).

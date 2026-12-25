@@ -769,8 +769,29 @@ remplacé.
 
 Une liste ouverte par un caractère sélectionne sa première entrée, que personne n'a encore demandée. Donc, avant qu'une
 lettre du mot soit tapée, un caractère de validation est tapé seul, et `items[start..]` reste la plage qu'il écrit. Il
-accepte l'entrée que son fournisseur marque `Preselect`, et celle où une flèche ou une touche de page est allée, comme il
+accepte l'entrée que son fournisseur marque `Preselect`, et celle où une touche ou le pointeur est allé, comme il
 le fait une fois un mot tapé.
+
+### Une entrée dont le texte vient avec son resolve
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->
+
+Ce qu'une entrée écrit peut coûter trop cher pour être calculé pour chaque entrée d'une liste : une méthode entière pour
+chaque nom qu'une classe peut redéfinir. Un tel élément dit `WrittenOnceResolved`, et `ResolveAsync`, appelé quand l'entrée
+est sélectionnée, répond avec son `InsertText` ou son `Snippet`.
+
+```csharp
+new CodeCompletionItem("ToString()", CodeCompletionKind.Method)
+{
+    FilterText = "ToString",
+    WrittenOnceResolved = true,
+}
+```
+
+Entrée avant cette réponse l'attend, et écrit l'entrée quand elle arrive. Continuer à taper, sélectionner une autre entrée
+ou fermer la liste abandonne l'attente, et un caractère n'accepte jamais l'entrée avant qu'elle soit résolue. L'édition
+vient après le retour de la touche, donc `Completion.AcceptedLate` est levé pour une vue à vous. `CodeEditor` l'entend, et
+son `OnChanged` est appelé comme après toute édition.
 
 ### Le classement
 

@@ -31,6 +31,7 @@ whether the upgrade was worth taking.
   a tooltip opened in a cell still shows whole
   ([What does not fit its column is cut](ListsAndData#what-does-not-fit-its-column-is-cut)). An app writes nothing for it.
   (#2681)
+- **A reader follows the caret through long code:** TalkBack and Narrator are handed a code editor's whole text and read the line, the word or the character the caret moved over wherever it stands ([A reader follows the caret through long code](Photon#a-reader-follows-the-caret-through-long-code)), and on Android a slider, a combobox and a field nobody is editing say their value again beside their name.
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
@@ -45,6 +46,8 @@ whether the upgrade was worth taking.
 - **A Photon frame costs what it paints:** each draw shades only the pixels its command can reach, where it shaded the whole surface, on Metal and on Vulkan alike. An app writes nothing for it. (#2608)
 - **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
+- **A scaled drawing keeps every row:** an `Icon`, a `Vector`, a `Drawing` and a field's text are rasterized on the device pixels they are drawn on, where a scale around them, or a box of a fractional size, repeated or lost a row and every edge stepped on the same line. On a Mac and an iPhone a field's words also rise by up to a point, to the line a `Text`'s stand on. An app writes nothing for it. (#2430)
+- **A box's own blur is drawn on every target:** `BoxStyle.Blur` was drawn in a browser alone, and a native window showed the same box sharp. Photon draws it now, to the radius the browser draws ([A box's own blur](Styling#a-boxs-own-blur)). An app writes nothing for it. (#2914)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
   starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
 - **A picture drawn with no window has the window's layout:** `--Eq:Photon:ScreenshotPath` leaves the room a desktop window
@@ -216,6 +219,18 @@ properties that were already constructor parameters, `ListItem.OnPressed` or `Na
 initializer that set one no longer compiles, with CS0200 for five of them and CS0272 for `TreeView`, whose setters stay
 private: pass it by name instead. (#2145)
 
+### On a wide window, a list-detail's open item is a level-2 heading
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int headingLevel = 1" src="src/eQuantic.UI.Components" -->
+
+A `ListDetail` on a wide window had two level-1 headings, one for each pane. The list's title is the only one now, and the
+title of the open item is an `h2` on the web and a level-2 heading on Photon. Nothing is drawn differently and nothing
+stops compiling. A test of yours that looks for the open item's title at level 1 beside a titled list looks for it at
+level 2. On a phone, and where the list has no title, it is still level 1.
+
+A list-detail under a bar of your own that names the screen says so: `ListDetail(…, headingLevel: 2)`
+([One title names the screen](Components#one-title-names-the-screen)). (#2675)
+
 ### A field's formatter is an argument
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -239,6 +254,23 @@ A mark or a picture an app placed past its cell's edge, over the next column, is
 column it covers, or give its own column the width. A control's touch target ends with its cell too. A box of your own with
 `Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. One with a
 transform, a blur or a backdrop blur, on it or on a box between it and the menu, still does (#2806). (#2681)
+
+### A model behind a `CodeSurface` answers its whole text
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WholeReading ReadWhole()" src="src/eQuantic.UI.Primitives" -->
+
+A class of the app's own that implements `ICodeSurfaceModel` meets CS0535 until it answers `ReadWhole()`: its whole text,
+where the selection stands in it, and which spans of it no row draws. One whose `Reading` is already the whole text
+answers that:
+
+```csharp
+public WholeReading ReadWhole() => WholeReading.Of(Reading);
+```
+
+- `SemanticNode` carries it as `Whole` when a node's value is only a part of it. Code that takes a node apart by position
+  meets one more.
+- `FieldEdits.Edited` goes. `FieldReading.Between` says what a field's text and caret did between two frames, over the
+  whole text.
 
 ### Four capabilities wait for their APIs
 
@@ -370,6 +402,22 @@ gradient. (#1947)
 ```csharp
 var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
+
+### A curve's raster is the realizer's alone
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct CurvePixels" src="src/eQuantic.UI.Native.Components" -->
+
+`IconRasterCache.Get` goes. It took a size in dp and a scale, which cannot say on which pixels a curve stands. The
+realizer asks for the raster of a node by itself, so an app shows a curve with `Icon`, `Vector` or `Drawing`, and an
+`IIconRasterizer` of the app's own is asked as it was. (#2430)
+
+### A pyramid is walked by a kernel
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+For code that draws with the engine itself: `Blur.Apply` takes a `BlurKernel` where it took a radius.
+`Blur.Apply(image, BlurKernel.Backdrop(radius))` draws what it drew, and `BlurKernel.Gaussian(x, y)` is the deviation
+`BoxStyle.Blur` names.
 
 ### A scroll view's `Offset` starts it, and `Request` moves it
 

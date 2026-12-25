@@ -622,6 +622,38 @@ wrap a line at the view's edge until wrapping rows come. Controller, editing and
 component suites drive the grid through the host; the transpiled twin runs the same moves under
 vitest, plus web-surface specs with real DOM events.
 
+### A calculator of your own computes a step
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`Evaluate` and `Dependents` are one member now, `Recalculate(step)`. The document calls it once a step, and the calculator
+hands each value over with `step.Hold(cell, value)`: for the cells the step wrote with no value yet (`step.Written`,
+`step.Owed(cell)`), and for every cell whose value follows one of those, each after the cells it reads. `step.Now` is the
+step's moment. What it replaced, side by side, is on
+[Upgrading](Upgrading#a-calculator-of-your-own-computes-a-step-in-recalculate).
+
+### A date or a time in the shapes Excel reads
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+A cell, a criterion and a function that takes a text read a date or a time as Excel does, in the culture's order, with its
+months' names and its words for the morning and the afternoon:
+
+| typed in `en-US` | holds |
+|---|---|
+| `1/31/2024`, `2024-01-31`, `31 Jan 2024`, `January 31, 2024` | 31 January 2024 |
+| `1/31/29`, `1/31/30` | 31 January 2029, 31 January 1930 |
+| `Jan 2024`, `1/2024` | 1 January 2024 |
+| `1:30 PM`, `13:30` | half past one in the afternoon |
+| `25:00`, `0:90` | twenty-five hours, an hour and a half |
+| `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | the text typed: no comma, no space, a day of the week |
+
+What the page's culture writes is read back in it, with its own characters, marks and clock: `2024年1月31日` in Japanese,
+`31.1.2024 13.30` in Finnish. A code that is no date, `A10-12`, is text.
+
+A month and one number are a year where the culture writes a day before its month and a month before its year, `jan/24` in
+`pt-BR`, and a day in any other, `Jan 24` in `en-US`. A date typed without a year is of the current year on the clock of the machine.
+
 ### Copying a formula
 
 *Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->

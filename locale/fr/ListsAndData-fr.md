@@ -649,6 +649,38 @@ figés ; l'éditeur ne coupe pas une ligne au bord de la vue avant l'arrivée de
 jumeau transpilé joue les mêmes mouvements sous vitest, plus des spécifications de surface web avec
 de vrais événements DOM.
 
+### Un calculateur à vous calcule une étape
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`Evaluate` et `Dependents` ne sont plus qu'un membre, `Recalculate(step)`. Le document l'appelle une fois par étape, et le
+calculateur remet chaque valeur avec `step.Hold(cell, value)` : celle des cellules que l'étape a écrites encore sans valeur
+(`step.Written`, `step.Owed(cell)`) et celle de chaque cellule dont la valeur en suit une, chacune après celles qu'elle lit.
+`step.Now` est le moment de l'étape. Ce qu'il remplace, côte à côte, est sur
+[Upgrading](Upgrading#a-calculator-of-your-own-computes-a-step-in-recalculate).
+
+### Une date ou une heure dans les formes qu'Excel lit
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+Une cellule, un critère et une fonction qui reçoit un texte lisent une date ou une heure comme Excel, dans l'ordre de la
+culture, avec les noms de ses mois et ses mots pour le matin et l'après-midi :
+
+| saisi en `en-US` | contient |
+|---|---|
+| `1/31/2024`, `2024-01-31`, `31 Jan 2024`, `January 31, 2024` | le 31 janvier 2024 |
+| `1/31/29`, `1/31/30` | le 31 janvier 2029, le 31 janvier 1930 |
+| `Jan 2024`, `1/2024` | le 1er janvier 2024 |
+| `1:30 PM`, `13:30` | une heure et demie de l'après-midi |
+| `25:00`, `0:90` | vingt-cinq heures, une heure et demie |
+| `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | le texte saisi : sans virgule, sans espace, avec le jour de la semaine |
+
+Ce que la culture de la page écrit y est relu, avec ses caractères, ses marques et son horloge : `2024年1月31日` en japonais,
+`31.1.2024 13.30` en finnois. Un code qui n'est pas une date, `A10-12`, est du texte.
+
+Un mois et un nombre sont une année là où la culture écrit le jour avant le mois et le mois avant l'année, `janv. 24` en
+`fr-FR`, et un jour dans toute autre, `Jan 24` en `en-US`. Une date saisie sans année est de l'année en cours à l'horloge de la machine.
+
 ### Copier une formule
 
 *Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->

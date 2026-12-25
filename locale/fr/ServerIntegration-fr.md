@@ -864,6 +864,10 @@ public sealed class StockList : StatefulComponent
   encore leurs propres comptes, mais une ligne que le serveur n'a jamais vue montrerait le compte que
   gardait sa place. Un composant stateful reste à sa place avec ce qu'il a chargé, comme un `State` de
   Flutter.
+- **Donnez une key à ce que le layout dessine pour la page de l'adresse.** Une navigation change d'abord
+  l'adresse et apporte ensuite les données de la page suivante. Avec `key: item`, la barre de l'élément
+  suivant montre ses valeurs par défaut jusqu'à l'arrivée de ses propres données. Sans key, une barre
+  stateless montre jusque-là les données de l'élément précédent à côté du suivant.
 - **Un argument appartient toujours au parent.** Quand la page passe une nouvelle valeur à un composant,
   il la montre et garde le reste de ce qu'il a chargé.
 - **Un composant dont le serveur n'a jamais vu la key montre ses valeurs par défaut**, car le navigateur ne

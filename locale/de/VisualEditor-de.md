@@ -298,6 +298,35 @@ nicht existiert.
 
 Jede Geste ist ein einziges `WorkspaceEdit`, also ist jede ein einziges Rückgängig.
 
+### Ein Kommentar geht mit seinem Element
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class WrittenList" src="src/eQuantic.UI.Design" -->
+
+Ein Element wird mit den Kommentaren verschoben und entfernt, die es beschreiben: den Zeilen direkt über
+ihm, einem neben ihm und dem, der seine Zeile beendet. Ein Kommentar über einem Kind bleibt nicht mehr bei
+der Position.
+
+```csharp
+Column(gap: Space.S4, children: [
+    // Was der Monat ergeben hat.
+    Text(total, TypeRole.Title, context.Theme.TextPrimary), // in der Währung des Lesers
+    // Unter dem Betrag, einmal.
+    Text("Tax included", TypeRole.Label, context.Theme.TextSecondary),
+])
+```
+
+Die Summe zu entfernen nimmt ihre beiden Kommentare mit und lässt dem nächsten Element seinen. Sie zu
+verschieben, per Taste, durch Ziehen oder in einen anderen Container, nimmt beide mit, eingerückt wie dort,
+wo sie landet.
+
+Ein Kommentar, der etwas anderes beschreiben könnte, bleibt, wo er ist: einer, den eine Leerzeile absetzt,
+einer über oder am Ende einer Zeile, die sich mehrere Elemente teilen, und einer in der Zeile der
+öffnenden Klammer. Die Kopie ist die des Elements allein, also wird nichts zweimal gesagt. Dasselbe gilt
+für eine benannte Liste wie `columns` und für ein Mitglied, das aus einem Initialisierer genommen wird.
+
+Eine Liste, die auf einer Zeile steht, bleibt auf einer Zeile, es sei denn, das Element, das sie aufnimmt,
+hat einen Kommentar, der eine eigene Zeile braucht.
+
 ### Aus der Liste
 
 Der ganze Bildschirm ist auch ein Baum, im Explorer neben der Gliederung. Jede Zeile sagt, wo sie

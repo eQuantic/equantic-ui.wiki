@@ -448,6 +448,31 @@ cadena de una, o un hueco de interpolación simple, se imprime como lo imprime C
 bool como "True", un enum por el nombre de su miembro, `s += flag` incluido, que ninguna regla de
 sintaxis vería.
 
+#### Un texto sumado a uno que es nulo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
+
+Un `+=` sobre un texto nulo parte del texto vacío, como en .NET, sea cual sea el destino: una variable, un campo, una
+propiedad, un elemento, una entrada de diccionario, un parámetro `ref`, un miembro tras `?.` o un `object`. El destino se lee
+y se escribe una vez:
+
+```csharp
+string? line = null;
+line += "a";                  // "a"
+var parts = new string[2];
+parts[0] += 1;                // "1"
+```
+```js
+line = (line ?? '') + 'a';
+parts[0] = (parts[0] ?? '') + 1;
+```
+
+Un destino que se sabe que guarda un texto conserva el `line += 'a'` de JavaScript. De un elemento de un array nunca se
+sabe: un `string[]` nuevo guarda nulos, sea cual sea la anotación de su tipo, y un `+` o un hueco de interpolación también
+lo lee como nada. Tampoco se sabe de un campo o una propiedad declarados `string?` que pueden volver a escribirse, haya
+escrito lo que haya escrito el código justo encima: otro método puede haberlo puesto a null entretanto, algo que el propio
+análisis de C# no ve. (#2665)
+
 ### Los operadores propios de un tipo cruzan
 
 JavaScript no puede sobrecargar `+`, así que un record o un struct que declares con operadores lleva

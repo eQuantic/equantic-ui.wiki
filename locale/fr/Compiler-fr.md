@@ -451,6 +451,31 @@ un opérande chaîne de l'une, ou un trou d'interpolation ordinaire, elle s'impr
 un nul comme rien, un bool comme "True", un enum par le nom de son membre, `s += flag` compris, qu'aucune
 règle de syntaxe ne verrait.
 
+#### Un texte ajouté à un texte nul
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
+
+Un `+=` sur un texte nul part du texte vide, comme en .NET, quelle que soit la cible : une variable, un champ, une
+propriété, un élément, une entrée de dictionnaire, un paramètre `ref`, un membre derrière `?.` ou un `object`. La cible est
+lue et écrite une seule fois :
+
+```csharp
+string? line = null;
+line += "a";                  // "a"
+var parts = new string[2];
+parts[0] += 1;                // "1"
+```
+```js
+line = (line ?? '') + 'a';
+parts[0] = (parts[0] ?? '') + 1;
+```
+
+Une cible dont on sait qu'elle contient un texte garde le `line += 'a'` de JavaScript. D'un élément de tableau, on ne le
+sait jamais : un nouveau `string[]` contient des nuls, quelle que soit l'annotation de son type, et un `+` ou un trou
+d'interpolation le lit aussi comme rien. D'un champ ou d'une propriété déclarés `string?` qui peuvent être réécrits, on ne
+le sait pas non plus, quoi qu'ait écrit le code juste au-dessus : une autre méthode a pu y mettre null entre-temps, ce que
+l'analyse de C# elle-même ne voit pas. (#2665)
+
 ### Les opérateurs propres d'un type traversent
 
 JavaScript ne peut pas surcharger `+`, donc un record ou un struct que vous déclarez avec des

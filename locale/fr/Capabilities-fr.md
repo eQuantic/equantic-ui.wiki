@@ -108,6 +108,14 @@ seul (voir [Photon](Photon-fr#un-mouvement-qui-veut-dire-ce-quil-dit)) ; le tick
 qu'un style ne peut pas exprimer : de la physique, une simulation, une géométrie recalculée à chaque
 frame à partir de données qui ne s'arrêtent jamais.
 
+#### Le temps d'un tick
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct FrameTick(double TimeMs" src="src/eQuantic.UI.Primitives" -->
+
+`tick.TimeMs` est l'horloge des frames de l'hôte, un `double` de millisecondes, aussi précise après des jours que dans la
+première minute. Chaque hôte la démarre à un moment qui lui est propre, un composant lit donc la différence entre deux
+ticks : gardez le temps en `double` et réduisez la différence.
+
 ### Quand l'application quitte la vue
 
 *Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
@@ -834,6 +842,34 @@ d'un nom : un paramètre de constructeur dont le type est une INTERFACE est une 
 reste est une donnée que l'appelant passe. Un composant prend ce qu'il dessine (un libellé, une
 variante, un callback) et aucun de ceux-là n'est jamais une interface. (`IReadOnlyList<T>` et
 `IEnumerable<T>` sont des données, explicitement.)
+
+### Une interface qui est une valeur
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+Un composant reçoit aussi des valeurs écrites contre une interface : la règle par laquelle passent les modifications
+d'un champ, la façon dont une ligne dessine sa marque. Seule l'interface peut dire qu'elle en est une, et elle le dit,
+avec `[NotAService]` :
+
+```csharp
+[NotAService]
+public interface IRowMark
+{
+    VisualNode Draw(string name);
+}
+
+public sealed class PersonRow(string name, IRowMark mark) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children: [mark.Draw(name), Text(name)]);
+}
+```
+
+`PersonRow(name, new Initials())` la remet, en C#, dans la factory et dans le navigateur. Les interfaces du SDK qu'un
+composant reçoit ainsi, `ITextInputFormatter` parmi elles, portent déjà la marque. Une interface qui en étend une
+marquée le dit à nouveau pour elle-même.
+
+Une page est construite par le conteneur : il lui remet donc le `IRowMark` que l'application enregistre, comme il lui
+remet un service. Un composant qui dessine la page lui en passe un lui-même.
 
 ## Un composant au milieu d'un arbre
 

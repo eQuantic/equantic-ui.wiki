@@ -101,6 +101,14 @@ stops. On a server there are no frames, so subscribing succeeds and never fires.
 [Photon](Photon#motion-that-means-what-it-says)); the ticker is for what a style cannot express —
 physics, a simulation, geometry recomputed every frame from data that never stops.
 
+#### The time of a tick
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct FrameTick(double TimeMs" src="src/eQuantic.UI.Primitives" -->
+
+`tick.TimeMs` is the host's frame clock, a `double` of milliseconds, as precise after days as in the first minute. Each
+host starts it at a moment of its own, so a component reads the difference between two ticks: keep the time as a `double`
+and narrow the difference.
+
 ### When the app leaves view
 
 *Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
@@ -782,6 +790,33 @@ argument after it one place along. The rule is asked of the model, not guessed f
 constructor parameter whose type is an INTERFACE is a dependency, everything else is data the caller
 passes. A component takes what it draws (a label, a variant, a callback) and none of those is ever
 an interface. (`IReadOnlyList<T>` and `IEnumerable<T>` are data, explicitly.)
+
+### An interface that is a value
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+A component also takes values written against an interface: the rule a field's edits pass through, the way a row
+draws its mark. Only the interface can say it is one, so it does, with `[NotAService]`:
+
+```csharp
+[NotAService]
+public interface IRowMark
+{
+    VisualNode Draw(string name);
+}
+
+public sealed class PersonRow(string name, IRowMark mark) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children: [mark.Draw(name), Text(name)]);
+}
+```
+
+`PersonRow(name, new Initials())` hands it over, in C#, in the factory and in the browser. The interfaces of the SDK
+that a component is handed, `ITextInputFormatter` among them, carry the mark already. One that extends a marked
+interface says it again for itself.
+
+The container builds a page, so it hands one the `IRowMark` the app registers, as it hands it a service. A component
+that draws the page passes it one instead.
 
 ## A component in the middle of a tree
 

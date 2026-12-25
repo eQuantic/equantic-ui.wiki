@@ -20,6 +20,11 @@ se valeu a pena atualizar.
 - **Uma página nunca nomeia o que o browser não tem:** o build recusa um tipo de um pacote do SDK de que o browser não
   tem nada, na linha que o nomeia, onde a página era desenhada pelo servidor e parava no browser. (#2552)
 - **Um diálogo seu começa e termina onde deve, com uma palavra:** `Focus(autofocus: true)` em volta de qualquer controle diz onde uma camada começa, e a web e o Photon devolvem o foco pelas mesmas regras, inclusive ao botão que ficou no lugar do que o diálogo apagou ou desabilitou ([Uma camada começa onde o `Focus` diz](Interaction-pt-BR#uma-camada-começa-onde-o-focus-diz)). (#1899)
+- **Uma planilha calcula 113 funções, com os nomes na língua da página:** o `FormulaCatalog.Standard` soma às 42 primeiras
+  as estatísticas com condições (`SUMIFS`, `COUNTIF`), texto, datas (`EDATE`, `NETWORKDAYS`) e buscas (`VLOOKUP`,
+  `XLOOKUP`, `INDEX`), e quem está no Brasil digita e lê `=SOMA(1,5;2)` onde a célula guarda `=SUM(1.5,2)`, na web e no
+  Photon ([Fórmulas](Formulas-pt-BR#os-outros-níveis)). Uma planilha com `new FormulaCalculator()` não escreve nada para
+  isso. (#989)
 - **Uma lista, uma árvore ou uma célula de tabela é uma chamada de fábrica:** `ListItem(name, address, leading: Avatar(name))`,
   `ListView(count, 44, RowFor, overscan: 5)` e `TreeView(roots, width: SizeValue.Fixed(240))`, onde uma tela escrevia um
   inicializador. (#2145)
@@ -123,6 +128,98 @@ Focus(autofocus: true, child: Button("Rename", onPressed: rename))
 - **O que muda para o app sem erro nenhum:** no Photon, uma camada que fecha com o foco em um controle fora dela deixa o
   foco ali, como a web já fazia. Um diálogo que abre quando outro fecha, o passo seguinte de um assistente, devolve o
   foco a quem abriu o primeiro. Um `Dialog` desenhado no fluxo (`InFlow`) não toma foco nenhum.
+
+### Um calculador seu computa um passo em `Recalculate`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`ISheetCalculator.Dependents` e `ISheetCalculator.Evaluate` saíram, e `Recalculate(SheetRecalculation step)` toma o lugar
+dos dois: o calculador percorre o que o passo escreveu e entrega cada valor conforme o computa, então uma célula cujas
+referências são computadas pode esperar pelas células que lê. Um app que passa `new FormulaCalculator()` não muda nada.
+
+```csharp
+public void Recalculate(SheetRecalculation step)
+{
+    var follows = Following(step.Written);             // antes: Dependents(changed), que também define Circular
+    foreach (var cell in Circular) step.Hold(cell, SheetValue.FromNumber(0));
+    foreach (var cell in step.Written)
+        if (step.Owed(cell) && !follows.Contains(cell) && !Circular.Contains(cell))
+            step.Hold(cell, Compute(cell, step.Document));
+    foreach (var cell in follows)
+        step.Hold(cell, Compute(cell, step.Document)); // antes: Evaluate(cell, document) => …
+}
+```
+
+Dois deveres eram do documento e agora são do calculador: uma célula de um ciclo guarda 0, e uma célula que o passo
+escreveu e que não segue nenhuma outra, um `=1+1` recém-digitado, também é calculada. `step.Owed(cell)` diz que uma célula
+escrita ainda não tem valor, e `step.Now` é o momento do passo. (#2212)
+
+### O relógio da planilha é o do documento
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SheetDocument.Now.set" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Now` saiu, e um relógio só responde ao atalho que digita a data e às fórmulas `TODAY` e `NOW`:
+
+```csharp
+sheet.Document.Now = () => moment; // antes: sheet.Now = () => moment
+```
+
+(#2212)
+
+### Uma função sua responde um `FormulaOperand`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public sealed class FormulaOperand" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`FormulaFunction.Evaluate` responde um `FormulaOperand`, um valor ou uma referência. Um lambda que responde um `SheetValue`
+fica como está, já que um valor se converte. Um método entregue pelo nome muda o seu tipo de retorno (CS0407):
+
+```csharp
+static FormulaOperand Commission(FormulaArguments args) => SheetValue.FromNumber(args.Number(0) * 0.05);
+// antes: static SheetValue Commission(FormulaArguments args) => …
+```
+
+Um intervalo continua sendo lido inteiro por `Numbers(i)` e `Values(i)`. Um parâmetro que deve aceitar também uma expressão
+sobre intervalos, `=SPREAD(A1:A9*2)`, diz isso: `new FormulaParameter("numbers", Reading: FormulaReading.Values)`. Uma variável
+que guarda o delegate de uma função é um `Func<FormulaArguments, FormulaOperand>`, e `FormulaFunction` e `FormulaParameter`
+têm mais membros, então uma desconstrução de um deles nomeia todos. (#2212)
+
+### Uma função sua que o catálogo agora tem
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class VLookupFunction" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`FormulaCatalog.Standard.With(function)` lança uma `ArgumentException` quando o catálogo já tem o nome, e ele tem mais 71,
+`VLOOKUP`, `SUMIFS` e `TODAY` entre eles. Tire a sua, ou mantenha-a no lugar da do catálogo:
+
+```csharp
+var catalog = FormulaCatalog.Standard.Without("VLOOKUP").With(mine); // antes: FormulaCatalog.Standard.With(mine)
+```
+
+(#2211, #2212)
+
+### Uma data anterior a 1º de março de 1900 guarda o serial do Excel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="March1900" src="src/eQuantic.UI.Sheet" -->
+
+A data de uma célula é o serial do Excel em todo o calendário dele, em que 1º de janeiro de 1900 é 1, então uma data de
+janeiro ou fevereiro de 1900 guarda um a menos do que guardava, e toda data posterior guarda o que guardava. Uma data
+anterior a 1900, para a qual o Excel não tem serial, continua sendo o texto digitado. (#2212)
+
+### Uma data ou uma hora é digitada nas formas que o Excel lê
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+Uma célula lia o que o `DateTime.TryParse` do .NET lê, e agora lê o que o Excel lê. Um ano de dois dígitos fica entre 1930 e
+2029, então `1/31/30` está em 1930 onde estava em 2030, e `25:00` é uma hora onde era texto. `1:30PM`, `January 31 2024` e
+`Wednesday, January 31, 2024`, que o .NET aceita e o Excel não, são texto: escreva `1:30 PM` e `January 31, 2024`. O código que
+carrega uma planilha e já tem a data a escreve com `SetValue(cell, input, SheetValue.FromDate(date))`, que não lê nada
+([as formas](ListsAndData-pt-BR#uma-data-ou-uma-hora-nas-formas-que-o-excel-lê)). (#2212)
+
+### Uma fórmula que cita a própria célula sem a ler é calculada
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`=IF(TRUE,1,B1)` em B1 guarda 1, como no Excel, onde guardava 0 e era avisada como referência circular
+([Fórmulas](Formulas-pt-BR#só-o-que-uma-fórmula-lê-forma-um-ciclo)). Um app não escreve nada por isso. (#2212)
 
 ### Os ajustes de uma lista, de uma árvore e de uma célula de tabela são argumentos
 

@@ -842,6 +842,34 @@ de constructor con un tipo que es una INTERFAZ es una dependencia, todo lo demá
 quien llama. Un componente toma lo que dibuja (una etiqueta, una variante, un callback) y nada de
 eso es nunca una interfaz. (`IReadOnlyList<T>` e `IEnumerable<T>` son datos, explícitamente.)
 
+### Una interfaz que es un valor
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+Un componente también recibe valores escritos contra una interfaz: la regla por la que pasan las ediciones de un
+campo, la forma en que una fila dibuja su marca. Solo la interfaz puede decir que lo es, y lo dice, con
+`[NotAService]`:
+
+```csharp
+[NotAService]
+public interface IRowMark
+{
+    VisualNode Draw(string name);
+}
+
+public sealed class PersonRow(string name, IRowMark mark) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children: [mark.Draw(name), Text(name)]);
+}
+```
+
+`PersonRow(name, new Initials())` lo entrega, en C#, en la factory y en el navegador. Las interfaces del SDK que un
+componente recibe así, `ITextInputFormatter` entre ellas, ya llevan la marca. Una que extiende una interfaz marcada
+lo dice de nuevo por sí misma.
+
+Una página la construye el contenedor, así que le entrega el `IRowMark` que la app registra, como le entrega un
+servicio. Un componente que dibuja la página le pasa uno propio.
+
 ## Un componente en medio de un árbol
 
 *Desde **0.2.0-preview.18***  <!-- eq:since 0.2.0-preview.18 symbol="class CapabilityScope" -->

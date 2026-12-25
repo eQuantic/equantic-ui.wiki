@@ -48,6 +48,8 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **A rectangular array works in a page:** `int[,]` and every higher rank hold each element, read and write it by its
+  indexes and answer `Length`, `Rank` and `GetLength` as .NET does. (#2651)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -309,6 +311,28 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
+### `Array.Clear` of a value typed `Array` fails the build
+
+`Array.Clear(held)` over an `Array held` builds no more. It took every element out of the array, where .NET keeps its
+length and leaves each element its type's default, and the type `Array` says neither how many dimensions the array has nor
+what that default is.
+
+```csharp
+Array held = numbers;
+Array.Clear(held);
+// error EQ2004: 'Array.Clear' of 'held', a value of the type 'System.Array', has no JavaScript translation
+```
+
+**Migration:** clear it by a variable of the array's own type, `Array.Clear(numbers)`. (#2651)
+
+### `Array.Clear` keeps the array's length, and `Array.Resize` leaves the old array
+
+`Array.Clear(numbers)` emptied the array and leaves it as long as it was now, each element its type's default, as .NET
+does. `Array.Resize(ref numbers, 5)` changed the length of the array itself, for every other name of it, and gives
+`numbers` another array now, with the type's default for the new elements.
+
+**Migration:** code that read `numbers.Length` as 0 after a clear reads the length it had. Empty a `List<T>` with its
+`Clear()`, or assign `numbers = []`. (#2666, #2693)
 
 ---
 

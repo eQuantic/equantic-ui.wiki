@@ -16,11 +16,9 @@ défilement) voient la vraie hauteur du contenu tandis que dix mille rangées co
 écran. Write-once : le même C# tourne sur Photon et sur le web.
 
 ```csharp
-new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
-{
-    Width = SizeValue.Fill,
-    Height = SizeValue.Fill,   // la liste est une FENÊTRE, donnez-lui en une
-}
+ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i),
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)   // la liste est une FENÊTRE, donnez-lui en une
 ```
 
 La fenêtre converge au lieu de bloquer : la première frame construit contre une supposition de
@@ -367,7 +365,7 @@ TreeView(
   saute.
 
 Le vocabulaire en dessous est là pour un composite à vous : un `Navigable` avec
-`Role = NavigableRole.Tree`, dont les lignes contiennent des `Pressable` avec
+`role: NavigableRole.Tree`, dont les lignes contiennent des `Pressable` avec
 `Role = PressableRole.TreeItem` et un `TreePlace` (`Level`, `PositionInSet` et `SizeOfSet`, tous à partir
 de un, les noms de .NET lui-même), et `Navigable.OnTextSearch` pour la recherche à la frappe. Une touche tapée
 dans un champ à l'intérieur d'un `Navigable` est celle du champ, et un `FocusNode` que le composant tient, remis à un
@@ -862,3 +860,29 @@ Checkbox(value, onChanged) { Label = "J'accepte les conditions" }`. *Depuis 0.3.
 
 Portée : sur Photon un en-tête qui ne trie pas ne se déplace qu'avec un pointeur, faute de contrôle à lui
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+### Ce qui ne tient pas dans sa colonne est coupé
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool cut = true" src="src/eQuantic.UI.Components/DataTable.cs" -->
+
+Une colonne garde la largeur qu'on lui a donnée, quoi que contiennent ses cellules, et une colonne flexible
+(`GridTrack.Flex`) prend ce que les autres laissent, jusqu'à rien. Ce qu'une cellule dessine au-delà du bord de sa colonne
+est coupé là, un en-tête compris, sur le web et sur Photon : aucun texte ne passe par-dessus la colonne suivante. Un
+montant plus large qu'une colonne alignée à la fin est coupé à la fin, donc ses premiers chiffres restent visibles.
+
+Ce qu'une cellule ouvre n'est pas coupé avec elle : un menu, une liste ou une infobulle se voit en entier au-dessus des
+lignes, et l'anneau de focus d'un contrôle aussi. Une case de la colonne de sélection garde toute sa zone tactile. Un
+contrôle à vous dans une cellule se presse à l'intérieur de sa cellule.
+
+Un nom se lit mieux terminé par des points de suspension que coupé au milieu d'une lettre. Donnez à la cellule un texte
+d'une ligne, qui se raccourcit jusqu'à sa colonne :
+
+```csharp
+new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
+```
+
+Portée : une colonne à laquelle les autres ne laissent aucune largeur ne montre rien. Donnez moins aux colonnes fixes, ou
+montrez-en moins, dans une fenêtre étroite. [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) fait défiler un
+tel tableau sur le côté. Sur le web, un menu ouvert dans une boîte à vous qui a une transformation, un flou ou un flou
+d'arrière-plan, dans une cellule, est encore coupé au bord de la cellule, et une boîte avec une `Elevation` qui vient après le
+tableau est dessinée par-dessus un menu qui l'atteint ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).

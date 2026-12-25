@@ -794,6 +794,53 @@ Three things decide whether this works:
 Native hosts render locally and prefetch nothing: a Photon shell loads the same data before
 constructing the tree, as an explicit call.
 
+#### A list the page changes
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takeServerData" src="src/eQuantic.UI.Runtime" -->
+
+What the server loaded stays with the component it was loaded for. When the page adds, removes or
+reorders components that load their own data, give each one a `Key`:
+
+```csharp
+public sealed class StockRow(string item) : StatelessComponent, IServerPrefetch
+{
+    private int _inStock;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _inStock = await services.GetRequiredService<IStock>().CountAsync(item, cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Text($"{item}: {_inStock} in stock");
+}
+
+public sealed class StockList : StatefulComponent
+{
+    private List<string> _items = ["Bolts", "Nuts", "Washers"];
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children: [
+            Button("Remove the first", onPressed: () => SetState(() => _items = [.. _items.Skip(1)])),
+            .. _items.Select(item => StockRow(item, key: item)),
+        ]);
+}
+```
+
+- **A key moves the data with its component.** Reverse the list and each row keeps its own count.
+  Remove the first row and its count goes with it.
+- **Without a key, a stateless component is known by its arguments.** The rows above would still show
+  their own counts, but a row the server never saw would show the count its place held. A stateful
+  component stays in its place with what it loaded, as a Flutter `State` does.
+- **Give a key to what a layout draws for the page in the address.** A navigation moves the address
+  first and brings the next page's data after. With `key: item`, the next item's bar shows its defaults
+  until its own data arrives. Without a key, a stateless one shows the last item's data beside the next
+  item until then.
+- **An argument is always the parent's.** When the page hands a component a new value, the component
+  shows it, and keeps the rest of what it loaded.
+- **A component with a key the server never saw shows its defaults**, because the browser cannot run its
+  prefetch. Load its data with a Server Action and hand it in as an argument.
+- **A component that leaves and comes back** with the same key and arguments shows what the server
+  loaded for it.
+
 #### What crosses, and under which name
 
 *Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->

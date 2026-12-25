@@ -1003,6 +1003,60 @@ laissée hors de la page, et le journal nomme le membre qui la tenait et le serv
 enregistrée : un champ typé `object` est le seul endroit où la compilation ne peut pas voir ce qu'une
 valeur est.
 
+#### Un objet que chaque côté crée y reste
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/eQuantic.UI.Generators" -->
+
+Une partie de ce qu'une page garde dans un champ n'est pas une donnée. Le navigateur de routes déplace la page où il se
+trouve, le contrôleur d'un éditeur ou d'un formulaire garde ce qui est saisi de ce côté, et un nœud est ce que la page
+construit. Celui du serveur ne dit rien au navigateur, qui a le sien, donc un tel champ ne traverse pas, et le navigateur
+commence avec celui que crée son propre code :
+
+```csharp
+[Page("/profile")]
+public sealed class ProfilePage : StatefulComponent, IServerPrefetch
+{
+    private readonly FormController _form = new();
+    private Navigator? _navigator;
+    private string? _name;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _name = await services.GetRequiredService<IProfiles>().NameAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        _navigator = Navigator.Of(context);
+        if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);
+        return Column(children: [
+            new FormInput(_form, "name", "Nom"),
+            Button("Accueil", onPressed: () => _navigator.Go("/")),
+        ]);
+    }
+}
+```
+
+`_name` traverse. `_form` et `_navigator` non, et le bouton navigue. Le serveur exécute aussi `Build` avant le prefetch,
+quand `_name` est encore nul, donc le formulaire reçoit son champ dès qu'il y a un nom.
+
+La règle lit ce qu'est le type et ne demande aucun attribut : une classe du SDK qui ne peut pas être refaite à partir de
+ce qu'elle répond en public reste, de même qu'une classe à vous qui en dérive, une liste, un tableau ou un tuple de ces
+objets, et un record ou une classe à vous qui en reçoit toujours un, comme `record Entry(string Title, VisualNode Icon)`.
+Déclarée `VisualNode?`, l'icône peut manquer, et le record traverse. Un record qui la calcule traverse aussi, comme une
+propriété `Badge` qui répond `new Text(Name)` : le navigateur la calcule de nouveau. Tout autre record, struct ou classe à
+vous est une donnée, et traverse.
+
+Ce que le serveur écrirait dans un tel objet n'atteint jamais le navigateur, donc un `PrefetchAsync` ou un membre
+`[ServerOnly]` qui en remplit un fait échouer le build avec [`EQ2117`](Diagnostics-fr). Gardez ce qui a été chargé dans
+un champ à part, comme `_name` ci-dessus, et donnez-le à l'objet dans `Build`. Lui demander quelque chose est accepté,
+comme `_navigator?.Location`, sauf par une méthode du SDK qui prend quelque chose : `Insert(text)` répond si elle a inséré,
+donc une méthode qui prend un argument est lue comme un remplissage. Le build suit l'objet par les noms que le code lui
+donne, une variable locale, un motif, une boucle ou le paramètre d'une lambda, dans une liste ou un objet qu'il garde
+(`_editor.KeyBindings`), et dans les méthodes privées que seul le code du serveur appelle. Il ne suit pas ce qu'une méthode
+de la page renvoie, ni ce que vous mettez dans une liste ou un objet à vous et relisez ensuite, ni une variable locale qui
+reçoit aussi un autre objet, ni une méthode qui reçoit la page elle-même, ni une méthode que le code du navigateur appelle
+aussi, qui y remplit celui du navigateur.
+
 #### Un service qu'un composant reçoit par une interface
 
 Un composant qui reçoit un service propre à l'app par son constructeur, comme interface, le reçoit sur

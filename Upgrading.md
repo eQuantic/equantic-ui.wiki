@@ -35,6 +35,9 @@ whether the upgrade was worth taking.
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
+- **A page keeps its navigator, or an editor's controller, in a field:** an object each side makes for itself stays with
+  the side that made it, where it crossed with what the page loaded and stopped the page from starting
+  ([An object each side makes stays with it](ServerIntegration#an-object-each-side-makes-stays-with-it)). (#2771)
 - **An iPhone app that has an Info.plist of its own keeps both sides of a list:** the schemes it answers to, the ones it
   asks about and what the device must have are the file's and the ones the app states in C#, where the app's used to
   replace the file's ([Photon](Photon#an-iphone-app-that-has-an-infoplist-of-its-own)). (#2658)
@@ -48,6 +51,7 @@ whether the upgrade was worth taking.
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
 - **A section draws in its own colours:** inside `new Theme(value, child)` a text, an icon or a drawing that names no colour takes the section's `TextPrimary`, and the focus ring, a field, a caret, a selection and a table's scrollbars take the section's colours, where they took the app's ([A section with its own colours](WriteOnceComponents#a-section-with-its-own-colours)). A section whose theme states another `TextPrimary` looks different with no error, and a `Foreground` on a box still wins over it. (#2310, #2311)
 - **A scaled drawing keeps every row:** an `Icon`, a `Vector`, a `Drawing` and a field's text are rasterized on the device pixels they are drawn on, where a scale around them, or a box of a fractional size, repeated or lost a row and every edge stepped on the same line. On a Mac and an iPhone a field's words also rise by up to a point, to the line a `Text`'s stand on. An app writes nothing for it. (#2430)
+- **A box's own blur is drawn on every target:** `BoxStyle.Blur` was drawn in a browser alone, and a native window showed the same box sharp. Photon draws it now, to the radius the browser draws ([A box's own blur](Styling#a-boxs-own-blur)). An app writes nothing for it. (#2914)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
   starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
 - **A picture drawn with no window has the window's layout:** `--Eq:Photon:ScreenshotPath` leaves the room a desktop window
@@ -296,6 +300,25 @@ The build now reads that guard for every fact on `builder.Bundle`, URL schemes i
 `if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
 need it. (#878)
 
+### A page fills in no object of the browser's on the server
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/eQuantic.UI.Generators" -->
+
+A page with a `PrefetchAsync` that keeps a node, the navigator, a form's or an editor's controller, or another such object
+of the SDK in a field no longer sends it with its data: the browser starts with the one its own code makes. Where
+`PrefetchAsync` or a `[ServerOnly]` member writes into one, the build fails with [`EQ2117`](Diagnostics), since the browser
+would never see it. Load into a field of its own, and hand it to the object in `Build`:
+
+```csharp
+// was: _form.Set("name", await LoadNameAsync());               in PrefetchAsync
+_name = await LoadNameAsync();                                // in PrefetchAsync: a string? field, which crosses
+if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // in Build, on both sides
+```
+
+The server runs `Build` before the prefetch as well, with `_name` still null. A record of the app's own that is always
+given one, `record Entry(string Title, VisualNode Icon)`, stays behind too. Keep the data in a record that is given no
+node, and draw the node in `Build`. (#2771)
+
 ### A capability the build cannot read fails the build
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
@@ -410,6 +433,14 @@ var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); g
 `IconRasterCache.Get` goes. It took a size in dp and a scale, which cannot say on which pixels a curve stands. The
 realizer asks for the raster of a node by itself, so an app shows a curve with `Icon`, `Vector` or `Drawing`, and an
 `IIconRasterizer` of the app's own is asked as it was. (#2430)
+
+### A pyramid is walked by a kernel
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+For code that draws with the engine itself: `Blur.Apply` takes a `BlurKernel` where it took a radius.
+`Blur.Apply(image, BlurKernel.Backdrop(radius))` draws what it drew, and `BlurKernel.Gaussian(x, y)` is the deviation
+`BoxStyle.Blur` names.
 
 ### A scroll view's `Offset` starts it, and `Request` moves it
 

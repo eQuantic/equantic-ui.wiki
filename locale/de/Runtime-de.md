@@ -128,6 +128,12 @@ und die oberste Ebene, deren Arme alle auf dem Bildschirm sind, behält die Tast
 gelassene Schublade überlässt der Seite die Tastatur, wenn das Fenster breiter wird, und nimmt sie zurück, sobald
 ihr Arm wieder erscheint.
 
+### Der Fokusmanager bewegt den Fokus einer Ebene
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takeEarlyOpener" src="src/eQuantic.UI.Runtime" -->
+
+Den Controller oben und sein `commitFocusTraps` gibt es nicht mehr. Nach jedem Schreiben liest der Fokusmanager des Browsers jede `data-eq-trap`-Ebene des Dokuments, und ob ihr Arm auf dem Bildschirm ist, und der transpilierte `FocusManager`, derselbe, den Photon ausführt, sagt, welches Steuerelement den Fokus nimmt und welches ihn zurückbekommt. Der Fokus geht im Frame nach dem Schreiben in eine Ebene, damit die Taste, die einen Dialog geöffnet hat, nicht dessen erstes Steuerelement drückt, und kommt im Schreiben selbst zurück. Eine Seite, die ein `Overlay` baut, hat das Modul des Managers in ihrem vorgeladenen Graphen. Eine Ebene in Markup, das das Lowering nicht geschrieben hat, fordert dieses Modul an, wenn sie sich öffnet, und hält den Fokus auf sich, bis es ankommt.
+
 ## 💧 Hydration (SSR)
 
 Die Runtime unterstützt den Vorgang der "Hydration", bei dem sie die Kontrolle über HTML übernimmt, das der Server schon gerendert hat (SSR). Statt zu zerstören und neu zu erzeugen, hängt die Runtime nur die nötigen Event-Listener an die bestehenden Elemente, was ein augenblickliches erstes Laden sichert.

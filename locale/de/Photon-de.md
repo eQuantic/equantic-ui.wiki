@@ -576,6 +576,28 @@ Drei Schlüssel kommen aus der Projektdatei und bleiben draußen, wenn sie mit i
 (`AssemblyName`). Eine Zeile, die einen davon oder einen Schlüssel, den nur ein Mac liest, mit seinem Namen deklariert,
 ist im Build eines iPhones eine Warnung ([`EQ3009`](Diagnostics-de)), die dieselbe Abfrage löst.
 
+### Eine iPhone-App mit einer eigenen Info.plist
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+Keine App braucht eine. Wo es eine gibt, etwa für ein Anmeldepaket, das sein eigenes Schema verlangt, zählt sie neben dem,
+was die App in C# deklariert:
+
+```csharp
+builder.Bundle.UrlScheme("acme");          // acme:// opens the app, beside the scheme its file lists
+builder.Workspace.OpensMail();             // asked about once, whichever side says it
+```
+
+- Die Schemas, auf die die App antwortet, die Schemas, nach denen sie fragt, und was das Gerät haben muss, vereinen die
+  beider Seiten, jedes einmal.
+- Die Ausrichtungen, die die Datei auflistet, ersetzen das Hochformat des SDK, denn eine solche Liste sagt, wohin sich die
+  App nicht dreht.
+- Ein Schlüssel mit einem einzigen Wert hat eine einzige Antwort: Ein in C# mit seinem Namen deklarierter Fakt gewinnt über
+  den der Datei, und der Satz der Datei für eine Berechtigung gewinnt über den in C#.
+
+Was das Teilmanifest eines Pakets auflistet, zählt auch. Füllt die Datei der App dieselbe Liste, behält .NET für iOS
+standardmäßig nur die des Pakets, und was die App in C# angibt, kommt dort hinzu.
+
 ### Notarisierung und ein Datenträgerabbild
 
 *Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->

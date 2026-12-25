@@ -113,10 +113,7 @@ public class ChartJsAssetProvider : IComponentAssetProvider<ChartCanvas>
 // Opción 1: escaneo automático (se descubren solos en los ensamblados escaneados)
 options.ScanAssembly(typeof(Program).Assembly);
 
-// Opción 2: registro explícito vía UIOptions
-options.WithAssetProvider<ChartJsAssetProvider>();
-
-// Opción 3: registro manual en la DI
+// Opción 2: registro manual en la DI
 services.AddSingleton<IComponentAssetProvider<ChartCanvas>, ChartJsAssetProvider>();
 ```
 
@@ -124,6 +121,16 @@ services.AddSingleton<IComponentAssetProvider<ChartCanvas>, ChartJsAssetProvider
 - Componentes de terceros que no puedes modificar
 - Sobrescrituras a nivel de aplicación de los assets de un componente del framework
 - Componentes que vienen de paquetes externos
+
+#### Nombrado en UIOptions
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AddAssetProvider<" src="src/eQuantic.UI.Server" -->
+
+Un proveedor de un ensamblado que la app no escanea se nombra, y prevalece sobre el que encuentra un escaneo:
+
+```csharp
+options.AddAssetProvider<ChartJsAssetProvider>();
+```
 
 ### Prioridad
 
@@ -136,7 +143,7 @@ La deduplicación es por `Key` con semántica de **gana el primero**. Si necesit
 
 ## Cómo funciona (la pipeline del SSR)
 
-Durante el renderizado en el servidor, `ServerRenderingService` recorre el árbol de componentes:
+Durante el renderizado en el servidor, el servidor recorre el árbol de componentes:
 
 ```
 RenderPageAsync()
@@ -147,7 +154,7 @@ RenderPageAsync()
     │     ├── Recurre en component.Children
     │     └── Para un StatelessComponent → Build() → recurre en el resultado
     ├── Renderiza el HTML
-    └── Devuelve un ServerRenderResult con los Assets
+    └── Devuelve la página con sus Assets
 ```
 
 Los assets se fusionan luego en `HtmlShellOptions.HeadTags` antes de servir la página.
@@ -171,7 +178,7 @@ builder.Services.AddUI(options =>
 
 El escaneo busca todas las clases no abstractas que implementan `IComponentAssetProvider<T>` en los ensamblados escaneados y las registra como singletons vía `TryAddSingleton`.
 
-Los registros explícitos vía `WithAssetProvider<T>()` tienen prioridad sobre los escaneados automáticamente (se registran primero).
+Los registros explícitos vía `AddAssetProvider<T>()` tienen prioridad sobre los escaneados automáticamente (se registran primero).
 
 ## Ejemplo del mundo real: CodeBlock
 

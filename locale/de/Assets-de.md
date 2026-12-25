@@ -113,10 +113,7 @@ public class ChartJsAssetProvider : IComponentAssetProvider<ChartCanvas>
 // Variante 1: automatischer Scan (werden in den gescannten Assemblys selbst gefunden)
 options.ScanAssembly(typeof(Program).Assembly);
 
-// Variante 2: ausdrückliche Registrierung über UIOptions
-options.WithAssetProvider<ChartJsAssetProvider>();
-
-// Variante 3: manuelle Registrierung in der DI
+// Variante 2: manuelle Registrierung in der DI
 services.AddSingleton<IComponentAssetProvider<ChartCanvas>, ChartJsAssetProvider>();
 ```
 
@@ -124,6 +121,16 @@ services.AddSingleton<IComponentAssetProvider<ChartCanvas>, ChartJsAssetProvider
 - Fremdkomponenten, die Sie nicht ändern können
 - Überschreibungen auf Anwendungsebene für die Assets einer Framework-Komponente
 - Komponenten aus externen Paketen
+
+#### In UIOptions genannt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AddAssetProvider<" src="src/eQuantic.UI.Server" -->
+
+Ein Anbieter aus einer Assembly, die die App nicht durchsucht, wird genannt, und er gilt vor dem, den ein Scan findet:
+
+```csharp
+options.AddAssetProvider<ChartJsAssetProvider>();
+```
 
 ### Vorrang
 
@@ -136,7 +143,7 @@ Die Deduplizierung geschieht nach `Key`, und der **erste gewinnt**. Wenn der Anb
 
 ## Wie es funktioniert (die SSR-Pipeline)
 
-Beim serverseitigen Rendern geht `ServerRenderingService` den Komponentenbaum ab:
+Beim serverseitigen Rendern geht der Server den Komponentenbaum ab:
 
 ```
 RenderPageAsync()
@@ -147,7 +154,7 @@ RenderPageAsync()
     │     ├── Rekursion in component.Children
     │     └── Für eine StatelessComponent → Build() → Rekursion auf dem Ergebnis
     ├── Rendert das HTML
-    └── Gibt ein ServerRenderResult mit den Assets zurück
+    └── Gibt die Seite mit ihren Assets zurück
 ```
 
 Die Assets werden dann in `HtmlShellOptions.HeadTags` verschmolzen, bevor die Seite ausgeliefert wird.
@@ -171,7 +178,7 @@ builder.Services.AddUI(options =>
 
 Der Scan sucht in den gescannten Assemblys alle nicht abstrakten Klassen, die `IComponentAssetProvider<T>` implementieren, und registriert sie über `TryAddSingleton` als Singletons.
 
-Ausdrückliche Registrierungen über `WithAssetProvider<T>()` haben Vorrang vor automatisch gescannten (sie werden zuerst registriert).
+Ausdrückliche Registrierungen über `AddAssetProvider<T>()` haben Vorrang vor automatisch gescannten (sie werden zuerst registriert).
 
 ## Beispiel aus der Praxis: CodeBlock
 

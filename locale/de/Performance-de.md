@@ -115,7 +115,7 @@ Die Dokumente der Benchmark-App, in Production ausgeliefert (Bytes, unkomprimier
 
 Jedes Dokument trägt das Stylesheet der Shell (hier 15,565 Bytes), also wartet das erste Zeichnen auf keine weitere
 Anfrage: Im schwachen 4G des Benchmarks machte ein verlinktes Stylesheet das erste Zeichnen einer kalten Seite etwa
-doppelt so spät. Eine App, die `UseLinkedShellStylesheet()` aufruft, spart diese Bytes auf jeder Seite nach der
+doppelt so spät. Eine App, die `LinkedShellStylesheet` einschaltet, spart diese Bytes auf jeder Seite nach der
 ersten, die die Datei aus dem Cache des Browsers verlinkt, um den Preis eines Cookies (siehe [ServerIntegration](ServerIntegration-de#htmlshelloptions)).
 
 Was bleibt, sind vor allem die atomaren Klassen des Markups: Eine Box nennt eine Klasse pro Deklaration,

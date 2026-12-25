@@ -57,6 +57,12 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **An option you have not met is where you would look for it:** in `AddUI` a switch is a property, a feature is `Use…`, a
+  list is `Add…` or `Allow…`, and the settings of one thing are `Configure…`, with one way to say each
+  ([How each option is written](ServerIntegration#how-each-option-is-written)). (#2367)
+- **A deployment is configured, not built:** the switches, the theme's cookie, a Tag Manager container's environment and the
+  image optimizer are read from `Eq:UI`, `Eq:ThemeCookie`, `Eq:Gtm` and `Eq:Images`, so staging and production run the
+  same build, and a value a setting cannot take stops the app at start with the name of its key. (#2367)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -428,6 +434,69 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
+
+### An app's options follow one rule
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class UISwitches" src="src/eQuantic.UI.Server" -->
+
+Three settings had two ways to be said, and turning something off had five. Each has one now, and the compiler names every
+line to change, with CS1061 or CS0117 (#2367):
+
+| was | write |
+| --- | --- |
+| `options.WithSsr(false)`, `options.EnableSsr = false` | `options.ServerRendering = false` |
+| `[Page("/x", DisableSsr = true)]` | `[Page("/x", ServerRendering = false)]` |
+| `options.WithoutPoweredByHeader()`, `options.DisablePoweredByHeader = true` | `options.PoweredByHeader = false` |
+| `options.UseLinkedShellStylesheet()` | `options.LinkedShellStylesheet = true` |
+| `options.UseThemeCookie("acme-theme", 30)` | `options.ConfigureThemeCookie(cookie => { cookie.Name = "acme-theme"; cookie.Days = 30; })` |
+| `options.WithoutThemeCookie()` | `options.ConfigureThemeCookie(cookie => cookie.Enabled = false)` |
+| `options.WithAssetProvider<T>()` | `options.AddAssetProvider<T>()` |
+| `options.AllowedDeserializationAssemblies.Add(assembly)` | `options.AllowServerActionTypesFrom(assembly)` |
+| `options.HtmlShell.…` | `options.ConfigureHtmlShell(shell => shell.…)` |
+| `options.ContentSecurity.…` | `options.ConfigureContentSecurityPolicy(csp => csp.…)` |
+| `shell.SetTitle("Acme")`, `shell.SetHtmlClass("dark")` | `shell.Title = "Acme"`, `shell.HtmlClass = "dark"` |
+| `shell.AddDescription("…")` | `shell.ConfigureMetadata(seo => seo.Description("…"))` |
+| `shell.AddScript(new Uri("https://…"))`, `AddStylesheet`, `AddPreconnect` | the same, with the address: `shell.AddScript("https://…")` |
+| `gtm.WithoutConsent()` | `gtm.RequireConsent = false` |
+| `gtm.WithConsentGrants(grants)` | `gtm.ConsentGrants = grants` |
+| `gtm.WithDataLayerName("eqData")` | `gtm.DataLayerName = "eqData"` |
+| `gtm.WithoutSpaPageViews()` | `gtm.TrackSpaPageViews = false` |
+| `gtm.WithEnvironment(auth, preview)` | `gtm.EnvironmentAuth = auth; gtm.EnvironmentPreview = preview;` |
+
+A property does not chain, so a shell written as one chain opens a block:
+
+```csharp
+.ConfigureHtmlShell(shell =>
+{
+    shell.Title = "Acme";
+    shell.ConfigureMetadata(seo => seo.Description("What the app is"));
+    shell.AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));
+})
+```
+
+The lambda handed to `ConfigureHtmlShell` runs once the app's services exist, where it ran inside `AddUI`. A line after
+`AddUI` that read what the lambda had set reads it too early now.
+
+### The image cache leaves the project's folder
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ImageOptimizationOptionsValidator" src="src/eQuantic.UI.Images" -->
+
+The optimized copies were kept in `obj/eQuantic/image-cache`, a folder a published app does not have. With no
+`CacheDirectory` they go to a folder of the app's own under the system's temporary folder, which the server names in its
+log, so the first request of each size is optimized once more after the upgrade. An app whose machine empties that folder
+between deployments names one of its own, in code or in `Eq:Images:CacheDirectory`. `ImageOptimizationOptions.Validate()`
+and `AllowedWidths` are gone: the options are checked as the app starts. (#2367)
+
+### The server's own types are its own
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal class ServerRenderingService" src="src/eQuantic.UI.Server" -->
+
+`HtmlTemplateEngine`, `TemplateContext`, `HotReloadService`, `ServerRenderingService` with its interface and its result, the
+capabilities a render hands a page (`SsrConsent`, `SsrThemeController`, `SsrCultureController`, `SsrUiDispatcher`), the
+class `ServerActionRegistry`, `ThemeCookie`, `CultureRouteMap` and its constraint are internal, and code that names one
+meets CS0122. Nothing an app writes needed them: it takes the capability's interface, and `IServerActionRegistry` is still
+the registry an app replaces. `Set` is no longer offered on every `Dictionary<string, string>` of a file that imports
+`eQuantic.UI.Server`: write `headers["x"] = "y"`. (#2374)
 
 ---
 

@@ -59,6 +59,13 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **Uma opção que você não conhece está onde você a procuraria:** no `AddUI` um interruptor é uma propriedade, um recurso é
+  `Use…`, uma lista é `Add…` ou `Allow…`, e as configurações de uma coisa são `Configure…`, com um jeito só de dizer cada
+  uma ([Como cada opção se escreve](ServerIntegration-pt-BR#como-cada-opção-se-escreve)). (#2367)
+- **Uma implantação se configura, não se compila:** os interruptores, o cookie do tema, o ambiente de um contêiner do Tag
+  Manager e o otimizador de imagens são lidos de `Eq:UI`, `Eq:ThemeCookie`, `Eq:Gtm` e `Eq:Images`, então staging e
+  produção rodam o mesmo build, e um valor que uma configuração não pode receber para o app na partida com o nome da
+  chave. (#2367)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -436,6 +443,69 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
+
+### As opções de um app seguem uma regra
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class UISwitches" src="src/eQuantic.UI.Server" -->
+
+Três configurações tinham dois jeitos de ser ditas, e desligar algo tinha cinco. Cada uma tem um agora, e o compilador
+nomeia cada linha a mudar, com CS1061 ou CS0117 (#2367):
+
+| era | escreva |
+| --- | --- |
+| `options.WithSsr(false)`, `options.EnableSsr = false` | `options.ServerRendering = false` |
+| `[Page("/x", DisableSsr = true)]` | `[Page("/x", ServerRendering = false)]` |
+| `options.WithoutPoweredByHeader()`, `options.DisablePoweredByHeader = true` | `options.PoweredByHeader = false` |
+| `options.UseLinkedShellStylesheet()` | `options.LinkedShellStylesheet = true` |
+| `options.UseThemeCookie("acme-theme", 30)` | `options.ConfigureThemeCookie(cookie => { cookie.Name = "acme-theme"; cookie.Days = 30; })` |
+| `options.WithoutThemeCookie()` | `options.ConfigureThemeCookie(cookie => cookie.Enabled = false)` |
+| `options.WithAssetProvider<T>()` | `options.AddAssetProvider<T>()` |
+| `options.AllowedDeserializationAssemblies.Add(assembly)` | `options.AllowServerActionTypesFrom(assembly)` |
+| `options.HtmlShell.…` | `options.ConfigureHtmlShell(shell => shell.…)` |
+| `options.ContentSecurity.…` | `options.ConfigureContentSecurityPolicy(csp => csp.…)` |
+| `shell.SetTitle("Acme")`, `shell.SetHtmlClass("dark")` | `shell.Title = "Acme"`, `shell.HtmlClass = "dark"` |
+| `shell.AddDescription("…")` | `shell.ConfigureMetadata(seo => seo.Description("…"))` |
+| `shell.AddScript(new Uri("https://…"))`, `AddStylesheet`, `AddPreconnect` | os mesmos, com o endereço: `shell.AddScript("https://…")` |
+| `gtm.WithoutConsent()` | `gtm.RequireConsent = false` |
+| `gtm.WithConsentGrants(grants)` | `gtm.ConsentGrants = grants` |
+| `gtm.WithDataLayerName("eqData")` | `gtm.DataLayerName = "eqData"` |
+| `gtm.WithoutSpaPageViews()` | `gtm.TrackSpaPageViews = false` |
+| `gtm.WithEnvironment(auth, preview)` | `gtm.EnvironmentAuth = auth; gtm.EnvironmentPreview = preview;` |
+
+Uma propriedade não encadeia, então um shell escrito como uma corrente só abre um bloco:
+
+```csharp
+.ConfigureHtmlShell(shell =>
+{
+    shell.Title = "Acme";
+    shell.ConfigureMetadata(seo => seo.Description("O que o app é"));
+    shell.AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));
+})
+```
+
+A lambda entregue ao `ConfigureHtmlShell` roda quando os serviços do app já existem, e antes rodava dentro do `AddUI`. Uma
+linha depois do `AddUI` que lia o que a lambda tinha posto agora lê cedo demais.
+
+### O cache de imagens sai da pasta do projeto
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ImageOptimizationOptionsValidator" src="src/eQuantic.UI.Images" -->
+
+As cópias otimizadas ficavam em `obj/eQuantic/image-cache`, uma pasta que um app publicado não tem. Sem `CacheDirectory`
+elas vão para uma pasta do próprio app sob a pasta temporária do sistema, que o servidor nomeia no log, então o primeiro
+pedido de cada tamanho é otimizado mais uma vez depois da atualização. Um app cuja máquina esvazia essa pasta entre
+implantações nomeia uma própria, no código ou em `Eq:Images:CacheDirectory`. O `ImageOptimizationOptions.Validate()` e o
+`AllowedWidths` saíram: as opções são conferidas na partida do app. (#2367)
+
+### Os tipos do servidor são dele
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal class ServerRenderingService" src="src/eQuantic.UI.Server" -->
+
+`HtmlTemplateEngine`, `TemplateContext`, `HotReloadService`, `ServerRenderingService` com a sua interface e o seu resultado,
+as capacidades que uma renderização entrega a uma página (`SsrConsent`, `SsrThemeController`, `SsrCultureController`,
+`SsrUiDispatcher`), a classe `ServerActionRegistry`, `ThemeCookie`, `CultureRouteMap` e a sua constraint são internos, e
+código que nomeia um deles encontra CS0122. Nada que um app escreve precisava deles: ele recebe a interface da capacidade, e
+`IServerActionRegistry` continua sendo o registro que um app substitui. O `Set` não é mais oferecido em todo
+`Dictionary<string, string>` de um arquivo que importa `eQuantic.UI.Server`: escreva `headers["x"] = "y"`. (#2374)
 
 ---
 

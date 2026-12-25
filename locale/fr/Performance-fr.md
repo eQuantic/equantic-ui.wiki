@@ -115,7 +115,7 @@ Les documents de l'app du benchmark, servis en Production (octets, non compress�
 
 Chaque document porte la feuille de style du shell (15,565 octets ici), donc le premier rendu n'attend aucune autre
 requête : sur la 4G faible du benchmark, une feuille liée rendait le premier rendu d'une page à froid environ deux
-fois plus tardif. Une app qui appelle `UseLinkedShellStylesheet()` économise ces octets sur chaque page après la
+fois plus tardif. Une app qui active `LinkedShellStylesheet` économise ces octets sur chaque page après la
 première, qui lie le fichier depuis le cache du navigateur, au prix d'un cookie (voir [ServerIntegration](ServerIntegration-fr#htmlshelloptions)).
 
 Ce qui reste est surtout les classes atomiques du markup : une boîte nomme une classe par déclaration, et

@@ -129,7 +129,7 @@ GET /_equantic/image?url=<caminho>&w=<largura>&q=<qualidade>
 | Parâmetro | Regra |
 | --- | --- |
 | `url` | Obrigatório. Precisa começar com `/` e não pode conter `..`, então não sai da raiz de conteúdo. |
-| `w` | Obrigatório. Precisa ser um dos `AllowedWidths`, senão a resposta é **400** nomeando os valores aceitos. |
+| `w` | Obrigatório. Precisa ser um dos `DeviceSizes` ou `ImageSizes`, senão a resposta é **400** nomeando os valores aceitos. |
 | `q` | Opcional, 1–100, arredondado para a mais próxima das `Qualities` (*Desde 0.2.0-preview.68*). Cai para o `DefaultQuality`. |
 
 O formato da resposta é negociado a partir do cabeçalho `Accept` contra os `Formats`, com um
@@ -163,12 +163,32 @@ então não há nada para instalar nem chave de licença para configurar.
 | `Qualities` | `50, 75, 90, 100` | As qualidades em que ele codifica; o `q` de uma requisição é arredondado para a mais próxima, então um arquivo não vira uma cópia por `q` (*Desde 0.2.0-preview.68*). O `DefaultQuality` é uma delas. |
 | `DeviceSizes` | `640, 750, 828, 1080, 1200, 1920, 2048, 3840` | Larguras para imagens de largura total. |
 | `ImageSizes` | `32, 48, 64, 96, 128, 256, 384` | Larguras para imagens menores que a viewport. |
-| `AllowedWidths` | derivado | `DeviceSizes` e `ImageSizes`, sem repetição e ordenados. É a lista da validação. |
 | `Formats` | `image/webp` | Formatos de saída, melhor primeiro: `image/webp`, `image/png`, `image/jpeg`. |
 | `CacheTtlSeconds` | `14400` | O que a resposta diz ao browser. |
-| `CacheDirectory` | `obj/eQuantic/image-cache` | Onde os resultados codificados ficam. |
+| `CacheDirectory` | `<temp>/equantic-images/<app>` (*Desde 0.3.0-preview.3*) | Onde os resultados codificados ficam. |
 | `MaxCacheSize` | `512 MiB` | O máximo que o cache guarda em disco; passando dele, saem as cópias mais antigas (*Desde 0.2.0-preview.68*). Há uma cópia por arquivo, seja qual for a grafia da url. |
 | `MaxSourceSize` | `10 MB` | Acima disso a fonte é recusada, lida pelo endpoint ou entregue por quem chama. |
+
+### Configurações por ambiente
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ImageOptimizationOptionsValidator" src="src/eQuantic.UI.Images" -->
+
+Cada opção também é lida da configuração do app, e o que o `UseImageOptimization` diz vale sobre ela:
+
+```json
+"Eq": {
+  "Images": {
+    "Qualities": [ 60, 80 ],
+    "DefaultQuality": 80,
+    "CacheDirectory": "/var/cache/acme/images"
+  }
+}
+```
+
+Uma lista que a seção nomeia toma o lugar da padrão. Um `CacheDirectory` relativo fica sob a raiz de conteúdo do app, e
+sem nenhum as cópias vão para uma pasta do próprio app sob a pasta temporária do sistema, então um app publicado não
+precisa de configuração para guardá-las. O servidor registra no log a pasta que usa. Um valor que o otimizador não pode
+receber para o app na partida, com um erro que nomeia a chave.
 
 ## Placeholders desfocados
 

@@ -113,10 +113,7 @@ public class ChartJsAssetProvider : IComponentAssetProvider<ChartCanvas>
 // Option 1 : scan automatique (découverts seuls dans les assemblys scannés)
 options.ScanAssembly(typeof(Program).Assembly);
 
-// Option 2 : enregistrement explicite via UIOptions
-options.WithAssetProvider<ChartJsAssetProvider>();
-
-// Option 3 : enregistrement manuel dans la DI
+// Option 2 : enregistrement manuel dans la DI
 services.AddSingleton<IComponentAssetProvider<ChartCanvas>, ChartJsAssetProvider>();
 ```
 
@@ -124,6 +121,16 @@ services.AddSingleton<IComponentAssetProvider<ChartCanvas>, ChartJsAssetProvider
 - Les composants tiers que vous ne pouvez pas modifier
 - Les surcharges au niveau de l'application des assets d'un composant du framework
 - Les composants venus de paquets externes
+
+#### Nommé dans UIOptions
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AddAssetProvider<" src="src/eQuantic.UI.Server" -->
+
+Un fournisseur d'un assemblage que l'app ne balaye pas est nommé, et il l'emporte sur celui qu'un scan trouve :
+
+```csharp
+options.AddAssetProvider<ChartJsAssetProvider>();
+```
 
 ### Priorité
 
@@ -136,7 +143,7 @@ La déduplication se fait par `Key` avec une sémantique de **premier arrivé ga
 
 ## Comment cela marche (la pipeline du SSR)
 
-Pendant le rendu côté serveur, `ServerRenderingService` parcourt l'arbre de composants :
+Pendant le rendu côté serveur, le serveur parcourt l'arbre de composants :
 
 ```
 RenderPageAsync()
@@ -147,7 +154,7 @@ RenderPageAsync()
     │     ├── Récurse dans component.Children
     │     └── Pour un StatelessComponent → Build() → récurse sur le résultat
     ├── Rend le HTML
-    └── Renvoie un ServerRenderResult avec les Assets
+    └── Renvoie la page avec ses Assets
 ```
 
 Les assets sont ensuite fusionnés dans `HtmlShellOptions.HeadTags` avant de servir la page.
@@ -171,7 +178,7 @@ builder.Services.AddUI(options =>
 
 Le scan cherche toutes les classes non abstraites qui implémentent `IComponentAssetProvider<T>` dans les assemblys scannés et les enregistre en singletons via `TryAddSingleton`.
 
-Les enregistrements explicites via `WithAssetProvider<T>()` ont la priorité sur ceux scannés automatiquement (ils sont enregistrés d'abord).
+Les enregistrements explicites via `AddAssetProvider<T>()` ont la priorité sur ceux scannés automatiquement (ils sont enregistrés d'abord).
 
 ## Exemple du monde réel : CodeBlock
 

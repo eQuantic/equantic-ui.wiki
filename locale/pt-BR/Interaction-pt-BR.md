@@ -192,6 +192,28 @@ uma confirmação destrutiva é um `role="alertdialog"` anunciado assertivamente
 o foco inicial prefere a ação SEGURA: o `Dialog` marca o botão Ghost dele (`Button.InitialFocus`),
 então Enter apertado por reflexo cancela em vez de destruir.
 
+#### Uma camada começa onde o `Focus` diz
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+Uma camada começa no primeiro controle dentro dela que pede o foco com `Focus(autofocus: true)`, em volta de um controle de qualquer tipo: um `Pressable`, um `Link`, um campo, um componente seu. Sem nenhum, ela começa no primeiro controle, e sem controle algum, na própria camada. `Button.InitialFocus` e `Pressable.InitialFocus` saíram, e o `Dialog` envolve o botão Ghost dele no mesmo `Focus` que um app escreve. Um campo de texto com o próprio `autofocus: true` fica com o teclado que toma, então um diálogo com um campo para digitar começa no campo, não no botão Ghost.
+
+```csharp
+public class RenameDialog(string name, Action<string> renamed, Action close) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Overlay(label: "Rename the file", child: Column(gap: Space.S3, children:
+        [
+            Button("Close", Variant.Ghost, onPressed: close),
+            Focus(autofocus: true, child: Button("Rename", onPressed: () => renamed(name))),
+        ]));
+}
+```
+
+O pedido do próprio app vem primeiro. `RequestFocus()` num nó da camada, chamado no handler que a abre, diz onde ela começa. Chamado num nó da página no handler que a fecha, diz para onde o foco vai em vez de voltar a quem abriu. Um pedido que não encontra onde pousar não muda nada.
+
+Uma camada que toma o lugar de outra, o passo seguinte de um assistente, devolve o foco a quem abriu a primeira, e uma camada aberta de novo começa do início, não de onde parou. As mesmas regras, escritas uma vez no `FocusManager`, rodam na web e no Photon.
+
 ### As teclas de um componente respondem onde está o teclado
 
 *Desde **0.2.0-preview.59***  <!-- eq:since 0.2.0-preview.59 symbol="bool FocusScoped" src="src/eQuantic.UI.Primitives" -->
@@ -936,5 +958,4 @@ Quando nenhuma parada do escopo fica nesse sentido, o seu `DirectionalTraversalE
 modal mantém o movimento dentro dela. A tela `/focus` do dashboard tem um teclado numérico cujas setas movem o teclado
 por direção.
 
-Escopo: o foco inicial de uma camada e a devolução do teclado ao fechar como os de um escopo (#1899), e o foco próprio
-das superfícies de texto e de edição (#1900), são as próximas fatias.
+Escopo: o foco próprio das superfícies de texto e de edição (#1900) é a próxima fatia.

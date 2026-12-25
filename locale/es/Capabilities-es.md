@@ -107,6 +107,14 @@ solo (vea [Photon](Photon-es#movimiento-que-significa-lo-que-dice)); el ticker e
 puede expresar: física, una simulación, geometría recalculada en cada frame a partir de datos que
 nunca se detienen.
 
+#### El tiempo de un tick
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct FrameTick(double TimeMs" src="src/eQuantic.UI.Primitives" -->
+
+`tick.TimeMs` es el reloj de frames del host, un `double` de milisegundos, tan preciso después de días como en el primer
+minuto. Cada host lo inicia en un momento propio, así que un componente lee la diferencia entre dos ticks: guarde el
+tiempo como `double` y reduzca la diferencia.
+
 ### Cuando la aplicación sale de la vista
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
@@ -828,6 +836,34 @@ argumento que le sigue. La regla se le pregunta al modelo, no se adivina por un 
 de constructor con un tipo que es una INTERFAZ es una dependencia, todo lo demás son datos que pasa
 quien llama. Un componente toma lo que dibuja (una etiqueta, una variante, un callback) y nada de
 eso es nunca una interfaz. (`IReadOnlyList<T>` e `IEnumerable<T>` son datos, explícitamente.)
+
+### Una interfaz que es un valor
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+Un componente también recibe valores escritos contra una interfaz: la regla por la que pasan las ediciones de un
+campo, la forma en que una fila dibuja su marca. Solo la interfaz puede decir que lo es, y lo dice, con
+`[NotAService]`:
+
+```csharp
+[NotAService]
+public interface IRowMark
+{
+    VisualNode Draw(string name);
+}
+
+public sealed class PersonRow(string name, IRowMark mark) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children: [mark.Draw(name), Text(name)]);
+}
+```
+
+`PersonRow(name, new Initials())` lo entrega, en C#, en la factory y en el navegador. Las interfaces del SDK que un
+componente recibe así, `ITextInputFormatter` entre ellas, ya llevan la marca. Una que extiende una interfaz marcada
+lo dice de nuevo por sí misma.
+
+Una página la construye el contenedor, así que le entrega el `IRowMark` que la app registra, como le entrega un
+servicio. Un componente que dibuja la página le pasa uno propio.
 
 ## Un componente en medio de un árbol
 

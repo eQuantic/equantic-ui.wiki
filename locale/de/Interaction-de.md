@@ -206,6 +206,28 @@ weitergibt), eine destruktive Bestätigung ist ein `role="alertdialog"`, bestimm
 Ghost-Button (`Button.InitialFocus`), sodass ein aus Reflex gedrücktes Enter abbricht statt zu
 zerstören.
 
+#### Eine Ebene beginnt, wo `Focus` es sagt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+Eine Ebene beginnt bei dem ersten Steuerelement darin, das den Fokus mit `Focus(autofocus: true)` verlangt, um ein Steuerelement jeder Art: ein `Pressable`, ein `Link`, ein Feld, eine eigene Komponente. Ohne eines beginnt sie bei ihrem ersten Steuerelement, und ganz ohne Steuerelement bei der Ebene selbst. `Button.InitialFocus` und `Pressable.InitialFocus` gibt es nicht mehr, und der `Dialog` umschließt seinen Ghost-Button mit demselben `Focus`, den eine App schreibt. Ein Textfeld mit eigenem `autofocus: true` behält die Tastatur, die es nimmt, also beginnt ein Dialog mit einem Eingabefeld in diesem Feld und nicht beim Ghost-Button.
+
+```csharp
+public class RenameDialog(string name, Action<string> renamed, Action close) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Overlay(label: "Rename the file", child: Column(gap: Space.S3, children:
+        [
+            Button("Close", Variant.Ghost, onPressed: close),
+            Focus(autofocus: true, child: Button("Rename", onPressed: () => renamed(name))),
+        ]));
+}
+```
+
+Die Bitte der App geht vor. `RequestFocus()` auf einem Knoten der Ebene, aufgerufen in dem Handler, der sie öffnet, sagt, wo sie beginnt. Aufgerufen auf einem Knoten der Seite in dem Handler, der sie schließt, sagt es, wohin der Fokus geht, statt zu dem zurück, was sie geöffnet hat. Eine Bitte, die nirgends landen kann, ändert nichts.
+
+Eine Ebene, die an die Stelle einer anderen tritt, der nächste Schritt eines Assistenten, gibt den Fokus an das zurück, was die erste geöffnet hat, und eine erneut geöffnete Ebene beginnt von vorn, nicht dort, wo sie verlassen wurde. Dieselben Regeln, einmal im `FocusManager` geschrieben, laufen im Web und auf Photon.
+
 ### Die eigenen Tasten einer Komponente antworten dort, wo die Tastatur ist
 
 *Seit **0.2.0-preview.59***  <!-- eq:since 0.2.0-preview.59 symbol="bool FocusScoped" src="src/eQuantic.UI.Primitives" -->
@@ -982,5 +1004,4 @@ Liegt kein Halt des Bereichs in dieser Richtung, entscheidet sein `DirectionalTr
 modale Ebene hält die Bewegung in sich. Der Bildschirm `/focus` des Dashboards hat einen Ziffernblock, dessen
 Pfeiltasten die Tastatur nach Richtung bewegen.
 
-Umfang: der Anfangsfokus einer Ebene und die Rückgabe der Tastatur beim Schließen als die eines Bereichs (#1899) sowie
-der eigene Fokus der Text- und Bearbeitungsflächen (#1900) sind die nächsten Schritte.
+Umfang: der eigene Fokus der Text- und Bearbeitungsflächen (#1900) ist der nächste Schritt.

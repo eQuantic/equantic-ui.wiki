@@ -171,7 +171,7 @@ nothing to install and no license key to set.
 | `ImageSizes` | `32, 48, 64, 96, 128, 256, 384` | Widths for smaller-than-viewport images. |
 | `Formats` | `image/webp` | Output formats, best first: `image/webp`, `image/png`, `image/jpeg`. |
 | `CacheTtlSeconds` | `14400` | What the response tells the browser. |
-| `CacheDirectory` | `<temp>/equantic-images/<app>` (*Since 0.3.0-preview.3*) | Where the encoded results live. |
+| `CacheDirectory` | `<temp>/equantic-images-<user>/<app>` (*Since 0.3.0-preview.3*) | Where the encoded results live. |
 | `MaxCacheSize` | `512 MiB` | The most the cache keeps on disk; past it, the oldest copies go (*Since 0.2.0-preview.68*). A copy is kept per file, whatever the url's spelling. |
 | `MaxSourceSize` | `10 MB` | Above this a source is refused, read by the endpoint or handed over by a caller. |
 
@@ -192,8 +192,9 @@ Every option is read from the configuration too, and what `UseImageOptimization`
 ```
 
 A list the section names takes the place of the default one. A relative `CacheDirectory` is under the app's content root,
-and with none the copies go to a folder of the app's own under the system's temporary folder, so a published app needs
-no setting to keep them. The server logs the folder it uses. A value the optimizer cannot take stops the app at start,
+and with none the copies go to a folder of the app's own under the system's temporary folder, which no other user of the
+machine can open, so a published app needs no setting to keep them. The server logs the folder it uses, and a folder it
+may not write to costs the copies alone: each image is then optimized for the request that asks for it. A value the optimizer cannot take stops the app at start,
 with an error that names its key.
 
 ## Blur placeholders

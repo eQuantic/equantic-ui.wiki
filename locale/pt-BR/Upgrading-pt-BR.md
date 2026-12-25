@@ -504,7 +504,7 @@ nomeia cada linha a mudar, com CS1061 ou CS0117 (#2367):
 | `options.ContentSecurity.…` | `options.ConfigureContentSecurityPolicy(csp => csp.…)` |
 | `shell.SetTitle("Acme")`, `shell.SetHtmlClass("dark")` | `shell.Title = "Acme"`, `shell.HtmlClass = "dark"` |
 | `shell.AddDescription("…")` | `shell.ConfigureMetadata(seo => seo.Description("…"))` |
-| `shell.AddScript(new Uri("https://…"))`, `AddStylesheet`, `AddPreconnect` | os mesmos, com o endereço: `shell.AddScript("https://…")` |
+| `shell.AddScript(new Uri("https://…"))`, `AddStylesheet`, `AddPreconnect` | os mesmos, com o endereço: `shell.AddScript("https://…")`, ou um arquivo do app a partir da raiz, `"/js/app.js"` |
 | `gtm.WithoutConsent()` | `gtm.RequireConsent = false` |
 | `gtm.WithConsentGrants(grants)` | `gtm.ConsentGrants = grants` |
 | `gtm.WithDataLayerName("eqData")` | `gtm.DataLayerName = "eqData"` |

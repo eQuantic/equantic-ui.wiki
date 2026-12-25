@@ -172,7 +172,7 @@ le paquet, il n'y a donc rien à installer et aucune clé de licence à poser.
 | `ImageSizes` | `32, 48, 64, 96, 128, 256, 384` | Largeurs pour les images plus petites que le viewport. |
 | `Formats` | `image/webp` | Formats de sortie, le meilleur d'abord : `image/webp`, `image/png`, `image/jpeg`. |
 | `CacheTtlSeconds` | `14400` | Ce que la réponse dit au navigateur. |
-| `CacheDirectory` | `<temp>/equantic-images/<app>` (*Depuis 0.3.0-preview.3*) | Où vivent les résultats encodés. |
+| `CacheDirectory` | `<temp>/equantic-images-<user>/<app>` (*Depuis 0.3.0-preview.3*) | Où vivent les résultats encodés. |
 | `MaxCacheSize` | `512 Mio` | Le plus que le cache garde sur disque ; au-delà, les copies les plus anciennes partent (*Depuis 0.2.0-preview.68*). Il y a une copie par fichier, quelle que soit l'écriture de l'url. |
 | `MaxSourceSize` | `10 Mo` | Au-delà, une source est refusée, qu'elle soit lue par l'endpoint ou remise par un appelant. |
 
@@ -193,8 +193,10 @@ Chaque option est aussi lue dans la configuration, et ce que dit `UseImageOptimi
 ```
 
 Une liste que la section nomme prend la place de celle par défaut. Un `CacheDirectory` relatif est sous la racine de
-contenu de l'app, et sans lui les copies vont dans un dossier propre à l'app sous le dossier temporaire du système, donc
-une app publiée n'a besoin d'aucun réglage pour les garder. Le serveur écrit dans son journal le dossier qu'il utilise.
+contenu de l'app, et sans lui les copies vont dans un dossier propre à l'app sous le dossier temporaire du système, qu'aucun
+autre utilisateur de la machine ne peut ouvrir, donc une app publiée n'a besoin d'aucun réglage pour les garder. Le serveur
+écrit dans son journal le dossier qu'il utilise, et un dossier où il ne peut pas écrire ne coûte que les copies : chaque
+image est alors optimisée pour la requête qui la demande.
 Une valeur que l'optimiseur ne peut pas recevoir arrête l'app au démarrage, avec une erreur qui nomme sa clé.
 
 ## Placeholders flous

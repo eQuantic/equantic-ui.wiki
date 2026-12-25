@@ -495,7 +495,7 @@ line to change, with CS1061 or CS0117 (#2367):
 | `options.ContentSecurity.…` | `options.ConfigureContentSecurityPolicy(csp => csp.…)` |
 | `shell.SetTitle("Acme")`, `shell.SetHtmlClass("dark")` | `shell.Title = "Acme"`, `shell.HtmlClass = "dark"` |
 | `shell.AddDescription("…")` | `shell.ConfigureMetadata(seo => seo.Description("…"))` |
-| `shell.AddScript(new Uri("https://…"))`, `AddStylesheet`, `AddPreconnect` | the same, with the address: `shell.AddScript("https://…")` |
+| `shell.AddScript(new Uri("https://…"))`, `AddStylesheet`, `AddPreconnect` | the same, with the address: `shell.AddScript("https://…")`, or a file of the app's from its root, `"/js/app.js"` |
 | `gtm.WithoutConsent()` | `gtm.RequireConsent = false` |
 | `gtm.WithConsentGrants(grants)` | `gtm.ConsentGrants = grants` |
 | `gtm.WithDataLayerName("eqData")` | `gtm.DataLayerName = "eqData"` |

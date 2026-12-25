@@ -165,7 +165,7 @@ então não há nada para instalar nem chave de licença para configurar.
 | `ImageSizes` | `32, 48, 64, 96, 128, 256, 384` | Larguras para imagens menores que a viewport. |
 | `Formats` | `image/webp` | Formatos de saída, melhor primeiro: `image/webp`, `image/png`, `image/jpeg`. |
 | `CacheTtlSeconds` | `14400` | O que a resposta diz ao browser. |
-| `CacheDirectory` | `<temp>/equantic-images/<app>` (*Desde 0.3.0-preview.3*) | Onde os resultados codificados ficam. |
+| `CacheDirectory` | `<temp>/equantic-images-<user>/<app>` (*Desde 0.3.0-preview.3*) | Onde os resultados codificados ficam. |
 | `MaxCacheSize` | `512 MiB` | O máximo que o cache guarda em disco; passando dele, saem as cópias mais antigas (*Desde 0.2.0-preview.68*). Há uma cópia por arquivo, seja qual for a grafia da url. |
 | `MaxSourceSize` | `10 MB` | Acima disso a fonte é recusada, lida pelo endpoint ou entregue por quem chama. |
 
@@ -186,8 +186,10 @@ Cada opção também é lida da configuração do app, e o que o `UseImageOptimi
 ```
 
 Uma lista que a seção nomeia toma o lugar da padrão. Um `CacheDirectory` relativo fica sob a raiz de conteúdo do app, e
-sem nenhum as cópias vão para uma pasta do próprio app sob a pasta temporária do sistema, então um app publicado não
-precisa de configuração para guardá-las. O servidor registra no log a pasta que usa. Um valor que o otimizador não pode
+sem nenhum as cópias vão para uma pasta do próprio app sob a pasta temporária do sistema, que nenhum outro usuário da
+máquina consegue abrir, então um app publicado não precisa de configuração para guardá-las. O servidor registra no log a
+pasta que usa, e uma pasta em que ele não pode escrever custa só as cópias: cada imagem é então otimizada para a
+requisição que a pede. Um valor que o otimizador não pode
 receber para o app na partida, com um erro que nomeia a chave.
 
 ## Placeholders desfocados

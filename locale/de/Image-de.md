@@ -173,7 +173,7 @@ keinen Lizenzschlüssel zu setzen.
 | `ImageSizes` | `32, 48, 64, 96, 128, 256, 384` | Breiten für Bilder kleiner als der Viewport. |
 | `Formats` | `image/webp` | Ausgabeformate, das beste zuerst: `image/webp`, `image/png`, `image/jpeg`. |
 | `CacheTtlSeconds` | `14400` | Was die Antwort dem Browser sagt. |
-| `CacheDirectory` | `<temp>/equantic-images/<app>` (*Seit 0.3.0-preview.3*) | Wo die kodierten Ergebnisse liegen. |
+| `CacheDirectory` | `<temp>/equantic-images-<user>/<app>` (*Seit 0.3.0-preview.3*) | Wo die kodierten Ergebnisse liegen. |
 | `MaxCacheSize` | `512 MiB` | Das Meiste, was der Cache auf der Festplatte hält; darüber gehen die ältesten Kopien (*Seit 0.2.0-preview.68*). Es gibt eine Kopie je Datei, wie auch immer die URL geschrieben ist. |
 | `MaxSourceSize` | `10 MB` | Darüber wird eine Quelle abgelehnt, vom Endpoint gelesen oder von einem Aufrufer übergeben. |
 
@@ -195,8 +195,9 @@ Jede Option wird auch aus der Konfiguration gelesen, und was `UseImageOptimizati
 
 Eine Liste, die der Abschnitt nennt, tritt an die Stelle der vorgegebenen. Ein relatives `CacheDirectory` liegt unter dem
 Inhaltsstamm der App, und ohne eines gehen die Kopien in einen eigenen Ordner der App unter dem temporären Ordner des
-Systems, also braucht eine veröffentlichte App keine Einstellung, um sie zu behalten. Der Server schreibt den Ordner, den er
-nutzt, in sein Log. Ein Wert, den der Optimierer nicht annehmen kann, hält die App beim Start an, mit einem Fehler, der seinen
+Systems, den kein anderer Benutzer der Maschine öffnen kann, also braucht eine veröffentlichte App keine Einstellung, um sie
+zu behalten. Der Server schreibt den Ordner, den er nutzt, in sein Log, und ein Ordner, in den er nicht schreiben darf, kostet
+nur die Kopien: Jedes Bild wird dann für die Anfrage optimiert, die es verlangt. Ein Wert, den der Optimierer nicht annehmen kann, hält die App beim Start an, mit einem Fehler, der seinen
 Schlüssel nennt.
 
 ## Unscharfe Platzhalter

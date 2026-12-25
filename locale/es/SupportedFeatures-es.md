@@ -174,6 +174,11 @@ con las palabras de .NET (*Desde 0.2.0-preview.73*).
 `Math.Clamp` sobre cualquier otro número, y el `Clamp` y el `ClampNative` de cada tipo numérico, rechazan un mínimo
 mayor que el máximo con la `ArgumentException` de .NET, con los valores escritos en la cultura actual, y comparan en el
 orden de .NET, de modo que un límite NaN se ignora y un cero negativo conserva su signo (*Desde 0.2.0-preview.73*).
+`Math.Pow` elevado a un número entero de 3 a 1000 es el double más cercano a la potencia en todos los motores, donde el de
+Safari redondea en cada paso, y `Math.ScaleB` responde como .NET también donde su potencia de dos, por sí sola, pasa de lo
+que un double guarda. `Math.Pow(x, -0.5)` es el double más cercano al inverso de la raíz, donde Safari y Firefox redondean
+dos veces, y `Math.FusedMultiplyAdd` y `double.Lerp` redondean su suma una sola vez, sean cuales sean los operandos (*Desde
+0.3.0-preview.3*).
 
 ### Primitivos
 

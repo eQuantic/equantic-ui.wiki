@@ -830,6 +830,10 @@ public sealed class StockList : StatefulComponent
 - **Without a key, a stateless component is known by its arguments.** The rows above would still show
   their own counts, but a row the server never saw would show the count its place held. A stateful
   component stays in its place with what it loaded, as a Flutter `State` does.
+- **Give a key to what a layout draws for the page in the address.** A navigation moves the address
+  first and brings the next page's data after. With `key: item`, the next item's bar shows its defaults
+  until its own data arrives. Without a key, a stateless one shows the last item's data beside the next
+  item until then.
 - **An argument is always the parent's.** When the page hands a component a new value, the component
   shows it, and keeps the rest of what it loaded.
 - **A component with a key the server never saw shows its defaults**, because the browser cannot run its

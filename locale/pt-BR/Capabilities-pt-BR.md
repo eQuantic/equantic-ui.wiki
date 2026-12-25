@@ -102,6 +102,14 @@ movimento parar. Num servidor não há frames, então assinar funciona e nunca d
 [Photon](Photon-pt-BR)); o ticker é para o que um estilo não consegue exprimir — física, uma
 simulação, geometria recalculada a cada frame a partir de dados que não param.
 
+#### O tempo de um tick
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct FrameTick(double TimeMs" src="src/eQuantic.UI.Primitives" -->
+
+O `tick.TimeMs` é o relógio de frames do host, um `double` de milissegundos, tão preciso depois de dias quanto no
+primeiro minuto. Cada host o começa num momento seu, então um componente lê a diferença entre dois ticks: guarde o tempo
+como `double` e estreite a diferença.
+
 ### Quando o app sai de vista
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->

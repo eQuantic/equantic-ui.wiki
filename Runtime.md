@@ -124,6 +124,12 @@ the Tab or the focus arrives, from the media conditions the gates' CSS applies, 
 arm is on screen owns the keyboard. A drawer left open in the compact arm lets the page have the keyboard when the
 window widens, and takes it back when its arm shows again.
 
+### The focus manager moves the focus of a layer
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takeEarlyOpener" src="src/eQuantic.UI.Runtime" -->
+
+The controller above and its `commitFocusTraps` are gone. After each write the browser's focus manager reads every `data-eq-trap` layer of the document, with whether its arm is on screen, and the transpiled `FocusManager`, the one Photon runs, says which control takes the focus and which gets it back. The focus goes into a layer in the frame after the write, so the key that opened a dialog does not press the dialog's first control, and comes back in the write itself. A page that builds an `Overlay` has the manager's module in its preloaded graph. A layer in markup the lowering did not write asks for that module when it opens, and holds the focus on itself until it arrives.
+
 ## 💧 Hydration (SSR)
 
 The runtime supports the "Hydration" process, where it takes control of HTML already rendered by the server (SSR). Instead of destroying and recreating, the runtime only attaches the necessary event listeners to the existing elements, ensuring an instantaneous initial load.

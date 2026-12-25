@@ -219,6 +219,18 @@ espelha, então uma chamada posicional compila sem mudança. As propriedades que
 `ListItem.OnPressed` ou `Navigable.Rows`, também são somente leitura. Um inicializador que definia uma delas não compila
 mais, com CS0200 para cinco deles e CS0272 para `TreeView`, cujos setters continuam privados: passe-a pelo nome. (#2145)
 
+### Numa janela larga, o item aberto de uma lista com detalhe é um cabeçalho de nível 2
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int headingLevel = 1" src="src/eQuantic.UI.Components" -->
+
+Um `ListDetail` numa janela larga tinha dois cabeçalhos de nível 1, um para cada painel. O título da lista passa a ser o
+único, e o título do item aberto é um `h2` na web e um cabeçalho de nível 2 no Photon. Nada é desenhado de outro jeito e
+nada deixa de compilar. Um teste seu que procura no nível 1 o título do item aberto, ao lado de uma lista com título,
+passa a procurá-lo no nível 2. Num telefone, e quando a lista não tem título, ele continua no nível 1.
+
+Uma lista com detalhe sob uma barra sua que nomeia a tela diz isso: `ListDetail(…, headingLevel: 2)`
+([Um título nomeia a tela](Components-pt-BR#um-título-nomeia-a-tela)). (#2675)
+
 ### O formatador de um campo é um argumento
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->

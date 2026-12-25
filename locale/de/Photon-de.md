@@ -792,10 +792,12 @@ Treffer, wird auch gemeldet.
   was das Feld als sichtbar nennt, die Zeilen um die Einfügemarke.
 - Android bekommt bis zu 32.000 Zeichen eines Felds. Von einem längeren Text bekommt es den Teil um die
   Einfügemarke, und der Screenreader hört dieselben Bewegungen und Bearbeitungen.
+- Eine Einfügemarke, die über einen eingeklappten Abschnitt geht, wird über die gezeichneten Zeilen
+  gehört und nicht über das, was verborgen ist.
 - Ein Screenreader, der auf dem Mac, unter iOS und im Web im Editor landet, hört die Zeilen um die
   Einfügemarke, zehn auf jeder Seite, und nicht die ganze Datei.
 - Ein eigenes Modell hinter einer `CodeSurface` nennt seinen ganzen Text in `ReadWhole()`, neben den
-  Zeilen seines `Reading`.
+  Zeilen seines `Reading`, und sagt dort, welche Abschnitte davon keine Zeile zeichnet.
 
 ### Jede drückbare Rolle, in den Worten jeder Plattform
 

@@ -780,10 +780,12 @@ soit, et une modification faite loin du curseur, comme un remplacement partout, 
   les lignes autour du curseur.
 - Android reçoit jusqu'à 32 000 caractères d'un champ. D'un texte plus long il reçoit la partie autour
   du curseur, et le lecteur entend les mêmes déplacements et modifications.
+- Un curseur qui passe par-dessus un passage replié est entendu sur les lignes dessinées, et non sur ce
+  qui est caché.
 - Un lecteur qui arrive dans l'éditeur sur le Mac, sur iOS et sur le web entend les lignes autour du
   curseur, dix de chaque côté, et non le fichier entier.
 - Un modèle à vous derrière une `CodeSurface` donne son texte entier dans `ReadWhole()`, à côté des
-  lignes de son `Reading`.
+  lignes de son `Reading`, et y dit quels passages aucune ligne ne dessine.
 
 ### Chaque rôle pressable, dans les mots de chaque plateforme
 

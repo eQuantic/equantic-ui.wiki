@@ -57,13 +57,14 @@ Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
 
 ### A model behind a `CodeSurface` answers its whole text
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TextReading ReadWhole()" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WholeReading ReadWhole()" src="src/eQuantic.UI.Primitives" -->
 
-A class of the app's own that implements `ICodeSurfaceModel` meets CS0535 until it answers `ReadWhole()`: its whole text
-and where the selection stands in it. One whose `Reading` is already the whole text answers that:
+A class of the app's own that implements `ICodeSurfaceModel` meets CS0535 until it answers `ReadWhole()`: its whole text,
+where the selection stands in it, and which spans of it no row draws. One whose `Reading` is already the whole text
+answers that:
 
 ```csharp
-public TextReading ReadWhole() => Reading;
+public WholeReading ReadWhole() => WholeReading.Of(Reading);
 ```
 
 - `SemanticNode` carries it as `Whole` when a node's value is only a part of it. Code that takes a node apart by position

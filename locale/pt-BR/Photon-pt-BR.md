@@ -751,10 +751,12 @@ ele esteja, e uma edição feita longe do cursor, como a de substituir tudo, tam
   em volta do cursor.
 - O Android recebe até 32.000 caracteres de um campo. De um texto maior ele recebe a parte em volta do
   cursor, e o leitor ouve os mesmos movimentos e edições.
+- Um cursor que passa por cima de um trecho dobrado é ouvido sobre as linhas desenhadas, e não sobre o
+  que está escondido.
 - Um leitor que chega ao editor no Mac, no iOS e na web ouve as linhas em volta do cursor, dez de cada
   lado, e não o arquivo inteiro.
 - Um modelo seu por trás de uma `CodeSurface` responde o texto inteiro em `ReadWhole()`, ao lado das
-  linhas do seu `Reading`.
+  linhas do seu `Reading`, e diz ali que trechos dele nenhuma linha desenha.
 
 ### Cada papel de pressionável, nas palavras de cada plataforma
 

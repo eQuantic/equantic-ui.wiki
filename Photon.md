@@ -732,10 +732,11 @@ stands, and an edit made away from the caret, as a replacement everywhere makes 
   its text while the caret moves. On Windows what the field says it shows is the lines around the caret.
 - Android is handed up to 32,000 characters of a field. A longer text goes as the part of it around
   the caret, and a reader hears the same moves and edits.
+- A caret that steps over a fold is heard over the lines that are drawn, and not over what the fold hides.
 - A reader that lands in the editor on the Mac, on iOS and on the web hears the lines around the caret,
   ten on each side, and not the whole file.
 - A model of your own behind a `CodeSurface` answers its whole text in `ReadWhole()`, beside the lines
-  of its `Reading`.
+  of its `Reading`, and says there which spans of it no row draws.
 
 ### Each pressable role, in each platform's words
 

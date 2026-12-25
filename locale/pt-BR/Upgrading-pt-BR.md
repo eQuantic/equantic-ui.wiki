@@ -58,13 +58,14 @@ Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
 
 ### Um modelo por trás de uma `CodeSurface` responde o seu texto inteiro
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TextReading ReadWhole()" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WholeReading ReadWhole()" src="src/eQuantic.UI.Primitives" -->
 
 Uma classe do próprio app que implementa `ICodeSurfaceModel` encontra o CS0535 até responder `ReadWhole()`: o seu texto
-inteiro e onde a seleção está nele. Uma cujo `Reading` já é o texto inteiro responde com ele:
+inteiro, onde a seleção está nele e que trechos dele nenhuma linha desenha. Uma cujo `Reading` já é o texto inteiro
+responde com ele:
 
 ```csharp
-public TextReading ReadWhole() => Reading;
+public WholeReading ReadWhole() => WholeReading.Of(Reading);
 ```
 
 - O `SemanticNode` o leva como `Whole` quando o valor de um nó é só uma parte dele. Código que desmonta um nó por posição

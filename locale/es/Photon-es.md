@@ -770,10 +770,12 @@ esté, y una edición hecha lejos del cursor, como la de reemplazar todo, tambi�
   son las líneas alrededor del cursor.
 - Android recibe hasta 32.000 caracteres de un campo. De un texto más largo recibe la parte alrededor
   del cursor, y el lector oye los mismos movimientos y ediciones.
+- Un cursor que pasa por encima de un fragmento plegado se oye sobre las líneas dibujadas, y no sobre lo
+  que está oculto.
 - Un lector que llega al editor en el Mac, en iOS y en la web oye las líneas alrededor del cursor, diez
   a cada lado, y no el archivo entero.
 - Un modelo propio detrás de una `CodeSurface` responde su texto entero en `ReadWhole()`, junto a las
-  líneas de su `Reading`.
+  líneas de su `Reading`, y dice allí qué fragmentos de él no dibuja ninguna línea.
 
 ### Cada rol presionable, en las palabras de cada plataforma
 

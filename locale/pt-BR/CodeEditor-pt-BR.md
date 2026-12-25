@@ -739,6 +739,15 @@ movimento do cursor não. Deixa o cursor depois do texto, e é um passo de desfa
 seleção, um caractere que termina uma palavra), quando o editor perde o teclado e quando o seu
 documento é trocado.
 
+### Um caractere de commit antes de uma palavra digitada
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+Uma lista aberta por um caractere seleciona a sua primeira entrada, que ninguém pediu ainda. Então, antes de uma letra da
+palavra ser digitada, um caractere de commit é digitado sozinho, e `items[start..]` continua o intervalo que foi escrito.
+Ele aceita a entrada que o provedor marca com `Preselect` e aquela a que uma seta ou uma tecla de página foi, como faz
+depois que uma palavra é digitada.
+
 ### Ordenação
 
 `CodeFuzzyMatch` é o filtro, e é público para qualquer outra coisa que estreita enquanto alguém

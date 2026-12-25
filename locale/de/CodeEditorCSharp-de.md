@@ -1,0 +1,124 @@
+# C# im Code-Editor
+
+> 🌐 Diese Seite auf: [English](CodeEditorCSharp) · [Português](CodeEditorCSharp-pt-BR) · [Español](CodeEditorCSharp-es) · [Français](CodeEditorCSharp-fr) · **Deutsch**
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CSharpProject" src="src/eQuantic.UI.Code.CSharp" -->
+
+Ein [Code-Editor](CodeEditor-de) färbt C# und vervollständigt seine Schlüsselwörter von sich aus. Um die Typen hinter einem
+Namen zu kennen, das, was auf einen Punkt folgt, und das, was eine Methode nimmt, braucht er den Compiler.
+`eQuantic.UI.Code.CSharp` stellt Roslyn, den Compiler von .NET selbst, hinter den Editor. Es ist ein eigenes Paket, also
+bringt eine App, die kein C# bearbeitet, nichts davon mit.
+
+## Einschalten
+
+```xml
+<PackageReference Include="eQuantic.UI.Code.CSharp" />
+```
+
+```csharp
+using eQuantic.UI.Code.CSharp;
+
+public sealed class ScriptScreen : StatefulComponent
+{
+    private readonly CSharpProject _project = new();
+    private string _code = "var total = new[] { 1, 2, 3 }.Sum();";
+
+    public override VisualNode Build(ComponentContext context) => new CodeEditor(_code, "csharp")
+    {
+        Height = SizeValue.Fill,
+        OnChanged = code => _code = code,
+        Completions = [_project.File("Script.cs")],
+    };
+}
+```
+
+Ein `CSharpProject` ist ein C#-Projekt im Speicher, und `File` ist eine Datei davon, die der Editor fragt. Jede Frage trägt
+den Text des Editors selbst, also gibt es nichts aktuell zu halten, während jemand tippt.
+
+Legen Sie das Projekt einmal an, mit dem Bildschirm oder im Container, und nicht in `Build`. Es anzulegen startet die
+Dienste des Compilers, und eine Datei zu nennen beginnt, das Projekt zu lesen, sodass ein kurz darauf geöffneter Editor auf
+keines von beiden wartet.
+
+## Die Dateien des Projekts
+
+`Add` legt eine Datei in das Projekt, und jede andere Datei sieht ihre Typen.
+
+```csharp
+_project.Add("Shapes.cs", File.ReadAllText(path));
+_project.Remove("Old.cs");
+```
+
+Der Pfad ist der Name, unter dem das Projekt die Datei kennt. Nichts wird von der Festplatte gelesen: Eine App, die Dateien
+bearbeitet, übergibt deren Text.
+
+Zwei Editoren über zwei Dateien eines Projekts teilen es sich. Eine Datei ist für die anderen der Text, mit dem sie zuletzt
+gefragt wurde. Setzen Sie `Document`, wenn sich der Text eines Editors ändert, und der andere sieht die Änderung bei seiner
+nächsten Frage:
+
+```csharp
+OnChanged = code => _shapes.Document = CodeDocument.FromText(code),
+```
+
+## Die Einstellungen des Projekts
+
+`CSharpProjectSettings` sagt, was eine csproj sagt, mit denselben Wörtern. Jede hat den Wert eines neuen Projekts.
+
+```csharp
+var project = new CSharpProject(new CSharpProjectSettings
+{
+    References = [.. CSharpProjectSettings.FrameworkReferences, typeof(Order).Assembly.Location],
+    Usings = ["Shop.Orders"],
+    DefineConstants = ["DEBUG"],
+});
+```
+
+| Einstellung | Ohne sie |
+|---|---|
+| `AssemblyName` | `App` |
+| `References`, die Pfade der Assemblys | das .NET, auf dem die App läuft |
+| `ImplicitUsings` | an: `System`, `System.Linq` und die anderen eines neuen Projekts |
+| `Usings`, Namespaces, die jede Datei außerdem sieht | keine |
+| `LangVersion` | `latest` |
+| `Nullable` | an |
+| `AllowUnsafeBlocks` | aus |
+| `DefineConstants` | keine |
+
+`FrameworkReferences` ist das, was ein Projekt hat, das keine Referenz nennt: das .NET, für das die App geschrieben ist,
+dessen Typen ihre Dokumentation haben. Eine XML-Datei neben einer eigenen Assembly, mit deren Namen, ist ihre Dokumentation.
+
+## Was er vervollständigt
+
+- **Member, Typen, lokale Variablen und Schlüsselwörter** der Stelle, an der die Einfügemarke steht, aus dem ganzen Projekt
+  und seinen Referenzen.
+- **Nach einem Zeichen, das etwas beginnt**: einem Punkt, dem Leerzeichen nach `new` oder `override`, `<` in einem
+  Dokumentationskommentar, `#` einer Direktive. Ein `(` oder ein `[` öffnet nur dort eine Liste, wo ein Wert erwartet wird,
+  den die Liste nennen kann, wie der eines Enums, also beginnt Enter nach jedem anderen Aufruf eine Zeile.
+- **Der ausgewählte Eintrag sagt, was er ist**: seine Signatur neben ihm, seine Dokumentation unter der Liste.
+- **Ein Eintrag, der mehr als ein Name ist, schreibt alles.** `override ToS` bietet `ToString()` an, und ihn anzunehmen
+  schreibt die ganze Methode an die Stelle des Schlüsselworts, mit der Einfügemarke in ihrem Rumpf, als einen Schritt beim
+  Rückgängigmachen.
+- **Ein danach getipptes Zeichen nimmt den Eintrag an**, wie in Visual Studio: `Console.` nimmt `Console` an und geht
+  weiter. Ist noch kein Buchstabe des Worts getippt, nimmt es nur den erwarteten Eintrag an oder den, zu dem die Pfeile
+  gingen, sodass `items[start..]` so dasteht, wie es getippt wird. Wo das Wort ein neuer Name sein kann, der Parameter
+  eines Lambdas, nimmt kein Zeichen an.
+
+Ein Typ, dessen Namespace die Datei nicht importiert, wird nicht angeboten. Sein `using` käme an den Anfang der Datei, und
+ein Eintrag schreibt in seine eigene Zeile.
+
+## Wo er läuft
+
+In einer Desktop-App auf [Photon](Photon-de), im Prozess der App. Keine Anfrage verlässt ihn, und kein anderer Prozess wird
+gestartet. Eine Frage arbeitet auf einem anderen Thread als dem, der zeichnet.
+
+Eine Seite kann ihn nicht ausführen: Der Browser hat kein .NET. Eine Komponente, die im Web einen seiner Typen nennt, lässt
+den Build mit [EQ2010](Diagnostics-de) fehlschlagen.
+
+## Die App veröffentlichen
+
+Es gibt nichts zu deklarieren. Die App vervollständigt veröffentlicht genauso wie aus ihrem Build, samt Dokumentation: mit
+Trimming, in einer einzigen Datei oder auf einem Rechner ohne installiertes .NET. Vorab kompiliert (`PublishAot`) wird sie
+nicht unterstützt.
+
+`dotnet publish` schreibt das .NET, aus dem Ihr Code vervollständigt wird, 37 MB, in den Ordner `csharp-references` neben
+der App. Er geht dorthin, wohin die App geht. Roslyn bleibt ganz, daher ist eine App mit Trimming mit dem Paket rund 40 MB
+größer als ohne, und ihr Build nennt die Assemblys von Roslyn in der Warnung IL2104. Sie ist erwartet.

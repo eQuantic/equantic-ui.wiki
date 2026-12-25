@@ -1,0 +1,120 @@
+# C# no editor de código
+
+> 🌐 Esta página em: [English](CodeEditorCSharp) · **Português** · [Español](CodeEditorCSharp-es) · [Français](CodeEditorCSharp-fr) · [Deutsch](CodeEditorCSharp-de)
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CSharpProject" src="src/eQuantic.UI.Code.CSharp" -->
+
+Um [editor de código](CodeEditor-pt-BR) colore C# e completa as suas palavras-chave sozinho. Para conhecer os tipos por
+trás de um nome, o que vem depois de um ponto e o que um método recebe, ele precisa do compilador. O
+`eQuantic.UI.Code.CSharp` põe o Roslyn, o compilador do próprio .NET, por trás do editor. É um pacote à parte, então um
+app que não edita C# não traz nada dele.
+
+## Como ativar
+
+```xml
+<PackageReference Include="eQuantic.UI.Code.CSharp" />
+```
+
+```csharp
+using eQuantic.UI.Code.CSharp;
+
+public sealed class ScriptScreen : StatefulComponent
+{
+    private readonly CSharpProject _project = new();
+    private string _code = "var total = new[] { 1, 2, 3 }.Sum();";
+
+    public override VisualNode Build(ComponentContext context) => new CodeEditor(_code, "csharp")
+    {
+        Height = SizeValue.Fill,
+        OnChanged = code => _code = code,
+        Completions = [_project.File("Script.cs")],
+    };
+}
+```
+
+Um `CSharpProject` é um projeto C# guardado em memória, e `File` é um arquivo dele, que é a quem o editor pergunta. Cada
+pergunta leva o texto do próprio editor, então não há nada a manter em dia enquanto alguém digita.
+
+Crie o projeto uma vez, com a tela ou no contêiner, e não no `Build`. Criá-lo inicia os serviços do compilador, e nomear
+um arquivo começa a ler o projeto, então um editor aberto um instante depois não espera por nenhum dos dois.
+
+## Os arquivos do projeto
+
+`Add` põe um arquivo no projeto, e todos os outros veem os tipos dele.
+
+```csharp
+_project.Add("Shapes.cs", File.ReadAllText(path));
+_project.Remove("Old.cs");
+```
+
+O caminho é o nome pelo qual o projeto conhece o arquivo. Nada é lido do disco: um app que edita arquivos entrega o texto
+deles.
+
+Dois editores sobre dois arquivos de um projeto o compartilham. Um arquivo é, para os outros, o texto com que foi
+perguntado por último. Defina `Document` quando o texto de um editor muda, e o outro vê a mudança na sua próxima pergunta:
+
+```csharp
+OnChanged = code => _shapes.Document = CodeDocument.FromText(code),
+```
+
+## As configurações do projeto
+
+`CSharpProjectSettings` diz o que um csproj diz, com as mesmas palavras. Cada uma tem o valor de um projeto novo.
+
+```csharp
+var project = new CSharpProject(new CSharpProjectSettings
+{
+    References = [.. CSharpProjectSettings.FrameworkReferences, typeof(Order).Assembly.Location],
+    Usings = ["Shop.Orders"],
+    DefineConstants = ["DEBUG"],
+});
+```
+
+| Configuração | Sem ela |
+|---|---|
+| `AssemblyName` | `App` |
+| `References`, os caminhos dos assemblies | o .NET em que o app roda |
+| `ImplicitUsings` | ligado: `System`, `System.Linq` e os outros de um projeto novo |
+| `Usings`, namespaces que todo arquivo também vê | nenhum |
+| `LangVersion` | `latest` |
+| `Nullable` | ligado |
+| `AllowUnsafeBlocks` | desligado |
+| `DefineConstants` | nenhuma |
+
+`FrameworkReferences` é o que tem um projeto que não nomeia nenhuma referência: o .NET para o qual o app é escrito, cujos
+tipos têm a sua documentação. Um arquivo XML ao lado de um assembly seu, com o nome dele, é a sua documentação.
+
+## O que ele completa
+
+- **Membros, tipos, variáveis locais e palavras-chave** do lugar em que o cursor está, de todo o projeto e das suas
+  referências.
+- **Depois de um caractere que começa algo**: um ponto, o espaço depois de `new` ou `override`, `<` num comentário de
+  documentação, `#` de uma diretiva. Um `(` ou um `[` abre uma lista só onde se espera um valor que a lista pode nomear,
+  como o de um enum, então Enter depois de qualquer outra chamada começa uma linha.
+- **A entrada selecionada diz o que é**: a sua assinatura ao lado dela, a sua documentação embaixo da lista.
+- **Uma entrada que é mais do que um nome escreve tudo.** `override ToS` oferece `ToString()`, e aceitá-la escreve o
+  método inteiro no lugar da palavra-chave, com o cursor no corpo dele, como um só passo de desfazer.
+- **Um caractere digitado em seguida aceita a entrada**, como no Visual Studio: `Console.` aceita `Console` e segue. Sem
+  nenhuma letra da palavra digitada, ele aceita só a entrada esperada ou aquela a que as setas foram, então
+  `items[start..]` fica escrito como foi digitado. Onde a palavra pode ser um nome novo, o parâmetro de uma lambda,
+  nenhum caractere aceita.
+
+Um tipo cujo namespace o arquivo não importa não é oferecido. O `using` dele iria para o topo do arquivo, e uma entrada
+escreve na sua própria linha.
+
+## Onde ele roda
+
+Num app de desktop no [Photon](Photon-pt-BR), no processo do app. Nenhum pedido sai dele, e nenhum outro processo é
+iniciado. Uma pergunta trabalha em outra thread que não a que desenha.
+
+Uma página não pode rodá-lo: o navegador não tem .NET. Um componente que nomeia um dos seus tipos na web falha o build com
+[EQ2010](Diagnostics-pt-BR).
+
+## Publicar o app
+
+Não há nada a declarar. O app completa igual publicado e a partir do seu build, com a documentação: com trimming, em um único
+arquivo, ou numa máquina sem .NET instalado. Compilado antes da execução (`PublishAot`) não é suportado.
+
+`dotnet publish` escreve o .NET do qual o seu código é completado, 37 MB, na pasta `csharp-references` ao lado do app.
+Ela vai aonde o app for. O Roslyn é mantido inteiro, por isso um app com trimming fica cerca de 40 MB maior com o pacote do que
+sem ele, e o seu build nomeia os assemblies do Roslyn no aviso IL2104. É esperado.

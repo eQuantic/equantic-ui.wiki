@@ -754,6 +754,15 @@ un movimiento del caret no. Deja el caret después del texto, y es un paso de de
 cierra cuando el caret deja la palabra (otra línea, antes de su inicio, una selección, un carácter que
 termina una palabra), cuando el editor pierde el teclado y cuando su documento se reemplaza.
 
+### Un carácter de confirmación antes de teclear una palabra
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+Una lista abierta por un carácter selecciona su primera entrada, que nadie ha pedido todavía. Así que, antes de que se
+teclee una letra de la palabra, un carácter de confirmación se teclea solo, y `items[start..]` sigue siendo el rango que
+se escribió. Acepta la entrada que su proveedor marca `Preselect`, y aquella a la que fue una flecha o una tecla de
+página, como hace una vez tecleada una palabra.
+
 ### Clasificación
 
 `CodeFuzzyMatch` es el filtro, y es público para cualquier otra cosa que estreche mientras una persona

@@ -777,6 +777,15 @@ Rückgängig-Schritt. Die Liste schließt, wenn das Caret das Wort verlässt (ei
 seinem Anfang, eine Auswahl, ein Zeichen, das ein Wort beendet), wenn der Editor die Tastatur verliert
 und wenn sein Dokument ersetzt wird.
 
+### Ein Bestätigungszeichen, bevor ein Wort getippt ist
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+Eine Liste, die ein Zeichen öffnet, wählt ihren ersten Eintrag aus, nach dem noch niemand gefragt hat. Bevor also ein
+Buchstabe des Worts getippt ist, wird ein Bestätigungszeichen nur getippt, und `items[start..]` bleibt der Bereich, als der
+es geschrieben ist. Es nimmt den Eintrag an, den sein Anbieter mit `Preselect` markiert, und den, zu dem ein Pfeil oder
+eine Seitentaste ging, wie es das tut, sobald ein Wort getippt ist.
+
 ### Die Rangfolge
 
 `CodeFuzzyMatch` ist der Filter, und er ist öffentlich für alles andere, das einengt, während eine

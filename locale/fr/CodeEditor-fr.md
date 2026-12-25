@@ -763,6 +763,15 @@ d'annulation. La liste se ferme quand le caret quitte le mot (une autre ligne, a
 sélection, un caractère qui termine un mot), quand l'éditeur perd le clavier et quand son document est
 remplacé.
 
+### Un caractère de validation avant qu'un mot soit tapé
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+Une liste ouverte par un caractère sélectionne sa première entrée, que personne n'a encore demandée. Donc, avant qu'une
+lettre du mot soit tapée, un caractère de validation est tapé seul, et `items[start..]` reste la plage qu'il écrit. Il
+accepte l'entrée que son fournisseur marque `Preselect`, et celle où une flèche ou une touche de page est allée, comme il
+le fait une fois un mot tapé.
+
 ### Le classement
 
 `CodeFuzzyMatch` est le filtre, et il est public pour tout ce qui d'autre réduit pendant qu'une

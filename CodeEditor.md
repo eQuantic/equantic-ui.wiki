@@ -729,6 +729,14 @@ the caret does not. It leaves the caret after the text, and is one undo step. Th
 list closes when the caret leaves the word (another line, before its start, a selection, a character
 that ends a word), when the editor loses the keyboard and when its document is replaced.
 
+### A commit character before a word is typed
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+A list opened by a character selects its first entry, which nobody asked for yet. So before a letter of the word is
+typed a commit character is typed alone, and `items[start..]` stays the range it is written as. It accepts the entry
+its provider marks `Preselect`, and the one an arrow or a page key moved to, as it does once a word is typed.
+
 ### Ranking
 
 `CodeFuzzyMatch` is the filter, and it is public for anything else that narrows as a person types:

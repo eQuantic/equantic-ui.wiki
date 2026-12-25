@@ -786,6 +786,15 @@ Buchstabe des Worts getippt ist, wird ein Bestätigungszeichen nur getippt, und 
 es geschrieben ist. Es nimmt den Eintrag an, den sein Anbieter mit `Preselect` markiert, und den, zu dem eine Taste oder
 der Zeiger ging, wie es das tut, sobald ein Wort getippt ist.
 
+### Enter nach einem Leerzeichen
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_openedBySpace" src="src/eQuantic.UI.Code" -->
+
+Ein Anbieter kann seine Liste nach einem Leerzeichen öffnen, etwa mit den Membern eines Objektinitialisierers. An einem
+Leerzeichen wird auch eine Zeile umbrochen, also beendet Enter in einer solchen Liste die Zeile, bis ein Buchstabe des Worts
+getippt ist. Tab nimmt den Eintrag sofort an, und Enter nimmt den mit `Preselect` markierten an und den, zu dem eine Taste
+oder der Zeiger ging.
+
 ### Ein Eintrag, dessen Text mit seinem Resolve kommt
 
 *Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->

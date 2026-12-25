@@ -93,8 +93,11 @@ dont les types ont leur documentation. Avec lui viennent les symboles qu'une com
 - **Membres, types, variables locales et mots-clés** de l'endroit où est le curseur, de tout le projet et de ses
   références.
 - **Après un caractère qui commence quelque chose** : un point, l'espace après `new` ou `override`, `<` dans un
-  commentaire de documentation, `#` d'une directive. Un `(` ou un `[` n'ouvre une liste que là où l'on attend une valeur
-  que la liste peut nommer, comme celle d'une énumération, donc Entrée après tout autre appel commence une ligne.
+  commentaire de documentation, `#` d'une directive. Un argument, après un `(`, un `[` ou une virgule et son espace, n'ouvre
+  une liste que là où l'on attend une valeur que la liste peut nommer, comme celle d'une énumération, donc Entrée après tout
+  autre commence une ligne.
+- **Dans une chaîne qui est un motif** : les parties d'une expression régulière et du format d'une date, écrites comme la
+  chaîne les demande, échappements compris.
 - **L'entrée sélectionnée dit ce qu'elle est** : sa signature à côté d'elle, sa documentation sous la liste.
 - **Une entrée qui est plus qu'un nom écrit tout.** `override ToS` propose `ToString()`, et l'accepter écrit la méthode
   entière à la place du mot-clé, avec l'indentation du fichier et le curseur dans son corps, en une seule
@@ -162,7 +165,8 @@ Il n'y a rien à déclarer. L'application complète de la même façon publiée 
 avec trimming, en un seul fichier, ou sur une machine sans .NET installé. Compilée à l'avance (`PublishAot`), elle n'est pas
 prise en charge.
 
-`dotnet publish` écrit le .NET à partir duquel votre code est complété, 37 Mo, dans le dossier `csharp-references` à côté
-de l'application. Il va où va l'application. Roslyn est gardé entier : une application avec trimming pèse donc environ 40 Mo de
-plus avec le paquet que sans lui, et sa compilation nomme les assemblies de Roslyn dans l'avertissement
-IL2104. Il est attendu.
+`dotnet publish` écrit le .NET à partir duquel votre code est complété, 37 Mo, dans le dossier `csharp-references` à
+côté de l'application. Il va où va l'application. Une application qui emporte son .NET (`SelfContained`) a aussi ce
+dossier à côté de son build. Roslyn est gardé entier : une application avec trimming pèse donc environ 40 Mo de plus
+avec le paquet que sans lui, et sa compilation nomme les assemblies de Roslyn dans l'avertissement IL2104. Il est
+attendu.

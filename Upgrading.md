@@ -481,6 +481,9 @@ Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles
 A provider of the app's own whose entries carry `CommitCharacters` sees one of them typed alone while no letter of the
 word is typed, where it used to accept the list's first entry. Nothing fails to compile (#2933).
 
+Enter does the same in a list a space opened (`' '` in `TriggerCharacters`): it ends the line while no letter of the word is
+typed. Tab accepts the first entry as before.
+
 Mark the entry to be taken there `Preselect = true`. An entry a key or the pointer moved to is accepted too.
 
 ---

@@ -737,6 +737,14 @@ A list opened by a character selects its first entry, which nobody asked for yet
 typed a commit character is typed alone, and `items[start..]` stays the range it is written as. It accepts the entry
 its provider marks `Preselect`, and the one a key or the pointer moved to, as it does once a word is typed.
 
+### Enter after a space
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_openedBySpace" src="src/eQuantic.UI.Code" -->
+
+A provider may open its list after a space, with the members of an object initializer, say. A space is also where a line
+is broken, so in such a list Enter ends the line until a letter of the word is typed. Tab accepts the entry at once, and
+Enter accepts the one marked `Preselect` and the one a key or the pointer moved to.
+
 ### An entry whose text comes with its resolve
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->

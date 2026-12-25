@@ -763,6 +763,15 @@ teclee una letra de la palabra, un carácter de confirmación se teclea solo, y 
 se escribió. Acepta la entrada que su proveedor marca `Preselect`, y aquella a la que fue una tecla o el puntero,
 como hace una vez tecleada una palabra.
 
+### Enter después de un espacio
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_openedBySpace" src="src/eQuantic.UI.Code" -->
+
+Un proveedor puede abrir su lista después de un espacio, con los miembros de un inicializador de objeto, por ejemplo. Un
+espacio es también donde se parte una línea, así que en una lista así Enter termina la línea hasta que se teclea una letra
+de la palabra. Tab acepta la entrada en el acto, y Enter acepta la marcada `Preselect` y aquella a la que fue una tecla o
+el puntero.
+
 ### Una entrada cuyo texto llega con su resolve
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->

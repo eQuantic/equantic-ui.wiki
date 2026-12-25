@@ -92,8 +92,11 @@ cuyos tipos tienen su documentación. Con él vienen los símbolos que una compi
 - **Miembros, tipos, variables locales y palabras clave** del lugar en que está el cursor, de todo el proyecto y de sus
   referencias.
 - **Después de un carácter que empieza algo**: un punto, el espacio después de `new` u `override`, `<` en un comentario de
-  documentación, `#` de una directiva. Un `(` o un `[` abre una lista solo donde se espera un valor que la lista puede
-  nombrar, como el de un enum, así que Enter después de cualquier otra llamada empieza una línea.
+  documentación, `#` de una directiva. Un argumento, después de un `(`, de un `[` o de una coma y su espacio, abre una
+  lista solo donde se espera un valor que la lista puede nombrar, como el de un enum, así que Enter después de cualquier
+  otro empieza una línea.
+- **Dentro de una cadena que es un patrón**: las partes de una expresión regular y del formato de una fecha, escritas como
+  la cadena las necesita, con sus escapes.
 - **La entrada seleccionada dice lo que es**: su firma al lado, su documentación debajo de la lista.
 - **Una entrada que es más que un nombre lo escribe todo.** `override ToS` ofrece `ToString()`, y aceptarla escribe el
   método entero en lugar de la palabra clave, con la sangría del archivo y el cursor en su cuerpo, como un solo
@@ -160,5 +163,6 @@ No hay nada que declarar. La app completa igual publicada que desde su compilaci
 único archivo, o en una máquina sin .NET instalado. Compilada antes de la ejecución (`PublishAot`) no es compatible.
 
 `dotnet publish` escribe el .NET del que se completa tu código, 37 MB, en la carpeta `csharp-references` junto a la app.
-Va adonde vaya la app. Roslyn se conserva entero, así que una app con trimming ocupa unos 40 MB más con el paquete que sin él,
-y su compilación nombra los ensamblados de Roslyn en el aviso IL2104. Es lo esperado.
+Va adonde vaya la app. Una app que lleva su .NET (`SelfContained`) tiene la carpeta también junto a su compilación.
+Roslyn se conserva entero, así que una app con trimming ocupa unos 40 MB más con el paquete que sin él, y su compilación
+nombra los ensamblados de Roslyn en el aviso IL2104. Es lo esperado.

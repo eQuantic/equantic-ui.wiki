@@ -217,6 +217,19 @@ una hoja a la que solo puedes añadir filas tiene fugas. Todo aquí es la misma 
 propiedades un nivel más abajo, las mismas listas de enum, la misma guarda de compilación, el mismo
 rechazo cuando el valor está escrito sin un inicializador en el que ponerlo.
 
+### Un contenido escrito como cadena
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ITypeSymbol? EditedAs" src="src/eQuantic.UI.Design" -->
+
+Los contenidos de un componente son nodos, para que una aplicación pueda poner ahí cualquier cosa, y la
+mayoría se escribe como una cadena: `Button("Add")`, el título de un diálogo. Un contenido escrito así es
+una propiedad como las demás, con el nombre del parámetro y editada como texto, esté donde esté escrito:
+un argumento, un inicializador o un valor que la llamada lleva. Lo mismo vale para una interpolación, una
+constante o una elección entre dos cadenas.
+
+Lo que construye un nodo, como `Button(Text("Add"))`, se sigue navegando en el lienzo y nunca se escribe.
+Tampoco un contenido que no está escrito: nada ahí dice si pondrías una palabra o un subárbol.
+
 ### Toda lista, no solo los hijos
 
 El `columns` de un `Grid` es una expresión de colección cuyos elementos tienen tramos de verdad,
@@ -273,6 +286,33 @@ nada que explicar sobre un arreglo que no existe.
   que queda seleccionado, porque es la cosa que acabas de hacer.
 
 Cada gesto es un solo `WorkspaceEdit`, así que cada uno es un solo deshacer.
+
+### Un comentario va con su elemento
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class WrittenList" src="src/eQuantic.UI.Design" -->
+
+Un elemento se mueve y se quita con los comentarios que lo describen: las líneas justo encima de él, uno
+a su lado y el que termina su línea. Un comentario encima de un hijo ya no se queda con la posición.
+
+```csharp
+Column(gap: Space.S4, children: [
+    // Lo que sumó el mes.
+    Text(total, TypeRole.Title, context.Theme.TextPrimary), // en la moneda del lector
+    // Debajo de la cifra, una vez.
+    Text("Tax included", TypeRole.Label, context.Theme.TextSecondary),
+])
+```
+
+Quitar el total se lleva sus dos comentarios y deja el del elemento siguiente. Moverlo, con una tecla,
+arrastrándolo o a otro contenedor, lleva los dos consigo, con la sangría de donde aterriza.
+
+Un comentario que podría describir otra cosa se queda donde está: uno que una línea en blanco separa, uno
+encima o al final de una línea que comparten varios elementos, y uno en la línea del corchete que abre. La
+copia es solo del elemento, así que nada se dice dos veces. Lo mismo vale para una lista con nombre, como
+`columns`, y para un miembro sacado de un inicializador.
+
+Una lista escrita en una sola línea sigue en una sola línea, salvo que el elemento que entra tenga un
+comentario que necesita una línea propia.
 
 ### Desde la lista
 

@@ -101,6 +101,14 @@ stops. On a server there are no frames, so subscribing succeeds and never fires.
 [Photon](Photon#motion-that-means-what-it-says)); the ticker is for what a style cannot express —
 physics, a simulation, geometry recomputed every frame from data that never stops.
 
+#### The time of a tick
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct FrameTick(double TimeMs" src="src/eQuantic.UI.Primitives" -->
+
+`tick.TimeMs` is the host's frame clock, a `double` of milliseconds, as precise after days as in the first minute. Each
+host starts it at a moment of its own, so a component reads the difference between two ticks: keep the time as a `double`
+and narrow the difference.
+
 ### When the app leaves view
 
 *Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
@@ -649,18 +657,45 @@ answer. An app showing a stale "online" is worse than one that says nothing.
   a button that re-asks is a button that does nothing; send them to settings instead.
 - The platform may also report a restriction the user cannot lift at all.
 
-On native, the strings the OS shows at the prompt come from the assembly:
+On native, the strings the OS shows at the prompt come from the builder, in `Program.cs`:
 
 ```csharp
-[assembly: PhotonCapability("camera", "Scan a barcode to add an item.")]
+builder.Capabilities.UseCamera("Scan a barcode to add an item.");
 ```
 
 The build reads those into the platform's manifest (`Info.plist`, the Android manifest), so the
-reason a user reads is stated once, in the app, next to the code that needs it.
+reason a user reads is stated once, in the app. It has to be a constant.
 
 > **Crosses by NAME, never by ordinal.** The manifest matches the capability's string. By ordinal,
 > a value inserted into the middle of an enum would turn Location into Motion in a shipped manifest:
 > the build green, and the app asking for the wrong permission.
+
+### The network's state asks nobody
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+
+`INetworkStatus` needs a permission on Android, which grants it when the app is installed and shows it to nobody. So its
+method takes no reason:
+
+```csharp
+builder.Capabilities.UseNetworkStatus();   // no reason: nobody is ever shown one
+```
+
+Without the line, Android refuses the first read of the network's state. An iPhone, a Mac and Windows ask for nothing, and
+the line changes nothing there.
+
+### A capability waits for its API
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+A capability is declared only when an API of the SDK uses it. `Microphone`, `PhotoLibraryAdd`, `Contacts` and
+`Notifications` have none yet, so `builder.Capabilities.Use(DeviceCapability.Contacts, …)` fails the build with
+[`EQ3008`](Diagnostics), naming the capability: App Review and Google Play both reject an app that asks for a
+permission it does not use. Each comes back with its API.
+
+An app whose own platform code uses one of them states each platform's permission itself: Apple's sentence with
+`builder.Bundle.Key("NSMicrophoneUsageDescription", "…")`, and Android's with .NET for Android's
+attribute, `[assembly: Android.App.UsesPermission(Android.Manifest.Permission.RecordAudio)]`.
 
 ## Which shell answers
 
@@ -769,6 +804,33 @@ argument after it one place along. The rule is asked of the model, not guessed f
 constructor parameter whose type is an INTERFACE is a dependency, everything else is data the caller
 passes. A component takes what it draws (a label, a variant, a callback) and none of those is ever
 an interface. (`IReadOnlyList<T>` and `IEnumerable<T>` are data, explicitly.)
+
+### An interface that is a value
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+A component also takes values written against an interface: the rule a field's edits pass through, the way a row
+draws its mark. Only the interface can say it is one, so it does, with `[NotAService]`:
+
+```csharp
+[NotAService]
+public interface IRowMark
+{
+    VisualNode Draw(string name);
+}
+
+public sealed class PersonRow(string name, IRowMark mark) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children: [mark.Draw(name), Text(name)]);
+}
+```
+
+`PersonRow(name, new Initials())` hands it over, in C#, in the factory and in the browser. The interfaces of the SDK
+that a component is handed, `ITextInputFormatter` among them, carry the mark already. One that extends a marked
+interface says it again for itself.
+
+The container builds a page, so it hands one the `IRowMark` the app registers, as it hands it a service. A component
+that draws the page passes it one instead.
 
 ## A component in the middle of a tree
 

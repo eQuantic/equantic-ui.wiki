@@ -16,11 +16,9 @@ del contenido mientras diez mil filas cuestan lo que cuesta una pantalla. Write-
 corre en Photon y en la web.
 
 ```csharp
-new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
-{
-    Width = SizeValue.Fill,
-    Height = SizeValue.Fill,   // la lista es una VENTANA, dale una
-}
+ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i),
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)   // la lista es una VENTANA, dale una
 ```
 
 La ventana converge en lugar de bloquear: el primer frame construye contra una suposición de
@@ -364,7 +362,7 @@ TreeView(
   salta.
 
 El vocabulario que tiene debajo está ahí para un compuesto propio: un `Navigable` con
-`Role = NavigableRole.Tree`, cuyas filas contienen `Pressable`s con `Role = PressableRole.TreeItem` y un
+`role: NavigableRole.Tree`, cuyas filas contienen `Pressable`s con `Role = PressableRole.TreeItem` y un
 `TreePlace` (`Level`, `PositionInSet` y `SizeOfSet`, todos desde uno, los nombres del propio .NET), y
 `Navigable.OnTextSearch` para la búsqueda al escribir. Una tecla escrita en un campo dentro de un `Navigable` es
 del campo, y un `FocusNode` que sostiene el componente, entregado a un `Focus` alrededor del compuesto, le devuelve
@@ -648,6 +646,38 @@ suites de controlador, de edición y de componente recorren la cuadrícula a tra
 transpilado corre los mismos movimientos bajo vitest, más especificaciones de superficie web con
 eventos de DOM reales.
 
+### Un calculador tuyo calcula un paso
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`Evaluate` y `Dependents` son ahora un solo miembro, `Recalculate(step)`. El documento lo llama una vez por paso, y el
+calculador entrega cada valor con `step.Hold(cell, value)`: el de las celdas que el paso escribió aún sin valor
+(`step.Written`, `step.Owed(cell)`) y el de cada celda cuyo valor sigue a una de esas, cada una después de las que lee.
+`step.Now` es el momento del paso. Lo que sustituyó, lado a lado, está en
+[Upgrading](Upgrading#a-calculator-of-your-own-computes-a-step-in-recalculate).
+
+### Una fecha o una hora en las formas que lee Excel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+Una celda, un criterio y una función que recibe un texto leen una fecha o una hora como Excel, en el orden de la cultura, con
+los nombres de sus meses y sus palabras para la mañana y la tarde:
+
+| escrito en `en-US` | guarda |
+|---|---|
+| `1/31/2024`, `2024-01-31`, `31 Jan 2024`, `January 31, 2024` | 31 de enero de 2024 |
+| `1/31/29`, `1/31/30` | 31 de enero de 2029, 31 de enero de 1930 |
+| `Jan 2024`, `1/2024` | 1 de enero de 2024 |
+| `1:30 PM`, `13:30` | la una y media de la tarde |
+| `25:00`, `0:90` | veinticinco horas, una hora y media |
+| `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | el texto escrito: sin coma, sin espacio, con el día de la semana |
+
+Lo que escribe la cultura de la página se lee de vuelta en ella, con sus caracteres, sus marcas y su reloj:
+`2024年1月31日` en japonés, `31.1.2024 13.30` en finés. Un código que no es una fecha, `A10-12`, es texto.
+
+Un mes y un número son un año donde la cultura escribe el día antes del mes y el mes antes del año, `ene/24` en `es-ES`, y un
+día en cualquier otra, `Jan 24` en `en-US`. Una fecha escrita sin año es del año en curso en el reloj de la máquina.
+
 ### Copiar una fórmula
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
@@ -851,3 +881,29 @@ que no dibuja ninguna, por su `Label`: `new Checkbox(value, onChanged) { Label =
 
 Alcance: en Photon un encabezado que no ordena solo se mueve con un puntero, ya que no tiene control propio
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+### Lo que no cabe en su columna se corta
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool cut = true" src="src/eQuantic.UI.Components/DataTable.cs" -->
+
+Una columna mantiene el ancho que se le dio, tengan lo que tengan sus celdas, y una flexible (`GridTrack.Flex`) ocupa lo
+que dejan las demás, hasta nada. Lo que una celda dibuja más allá del borde de su columna se corta ahí, un encabezado
+incluido, en la web y en Photon: ningún texto pasa por encima de la columna siguiente. Un importe más ancho que una
+columna alineada al final se corta por el final, así que sus primeras cifras se siguen viendo.
+
+Lo que una celda abre no se corta con ella: un menú, una lista o una ayuda emergente se ve entero sobre las filas, y
+también el anillo de foco de un control. Una casilla de la columna de selección mantiene toda su zona táctil. Un control
+tuyo en una celda se pulsa dentro de su celda.
+
+Un nombre se lee mejor terminado en puntos suspensivos que cortado en mitad de una letra. Dale a la celda un texto de una
+línea, que se acorta hasta su columna:
+
+```csharp
+new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
+```
+
+Alcance: una columna a la que las demás no dejan ancho no muestra nada. Da menos a las columnas fijas, o muestra menos, en
+una ventana estrecha. La [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) hace que una tabla así se desplace
+de lado. En la web, un menú abierto dentro de una caja tuya con una transformación, un desenfoque o un desenfoque de fondo,
+en una celda, todavía se corta en el borde de la celda, y una caja con `Elevation` que viene después de la tabla se dibuja
+sobre un menú que llega hasta ella ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).

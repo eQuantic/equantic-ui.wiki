@@ -16,11 +16,9 @@ Scrollleiste) die wahre Inhaltshöhe sehen, während zehntausend Reihen kosten, 
 kostet. Write-once: Dasselbe C# läuft auf Photon und im Web.
 
 ```csharp
-new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
-{
-    Width = SizeValue.Fill,
-    Height = SizeValue.Fill,   // die Liste ist ein FENSTER, geben Sie ihr eines
-}
+ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i),
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)   // die Liste ist ein FENSTER, geben Sie ihr eines
 ```
 
 Das Fenster konvergiert statt zu blockieren: Der erste Frame baut gegen eine Viewport-Vermutung, der
@@ -371,7 +369,7 @@ TreeView(
   Tastatur überspringt ihn.
 
 Das Vokabular darunter steht für ein eigenes Komposit bereit: ein `Navigable` mit
-`Role = NavigableRole.Tree`, dessen Zeilen `Pressable`s mit `Role = PressableRole.TreeItem` und einem
+`role: NavigableRole.Tree`, dessen Zeilen `Pressable`s mit `Role = PressableRole.TreeItem` und einem
 `TreePlace` enthalten (`Level`, `PositionInSet` und `SizeOfSet`, alle ab eins, die Namen von .NET selbst),
 und `Navigable.OnTextSearch` für die Tippsuche. Eine Taste, die in ein Feld innerhalb eines `Navigable` getippt
 wird, gehört dem Feld, und ein `FocusNode`, den die Komponente hält und einem `Focus` um das Komposit übergibt, gibt
@@ -658,6 +656,38 @@ Die Suiten für Controller, Editieren und Komponente treiben das Gitter durch de
 transpilierte Zwilling spielt dieselben Züge unter vitest, dazu Web-Flächen-Spezifikationen mit
 echten DOM-Events.
 
+### Ein eigener Rechner berechnet einen Schritt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`Evaluate` und `Dependents` sind jetzt ein einziges Mitglied, `Recalculate(step)`. Das Dokument ruft es einmal je Schritt auf,
+und der Rechner übergibt jeden Wert mit `step.Hold(cell, value)`: den der Zellen, die der Schritt noch ohne Wert geschrieben
+hat (`step.Written`, `step.Owed(cell)`), und den jeder Zelle, deren Wert einer davon folgt, jede nach den Zellen, die sie
+liest. `step.Now` ist der Moment des Schritts. Was es ersetzt, steht Seite an Seite auf
+[Upgrading](Upgrading#a-calculator-of-your-own-computes-a-step-in-recalculate).
+
+### Ein Datum oder eine Uhrzeit in den Formen, die Excel liest
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+Eine Zelle, ein Kriterium und eine Funktion, die einen Text nimmt, lesen ein Datum oder eine Uhrzeit wie Excel, in der
+Reihenfolge der Kultur, mit den Namen ihrer Monate und ihren Wörtern für Vormittag und Nachmittag:
+
+| getippt in `en-US` | hält |
+|---|---|
+| `1/31/2024`, `2024-01-31`, `31 Jan 2024`, `January 31, 2024` | den 31. Januar 2024 |
+| `1/31/29`, `1/31/30` | den 31. Januar 2029, den 31. Januar 1930 |
+| `Jan 2024`, `1/2024` | den 1. Januar 2024 |
+| `1:30 PM`, `13:30` | halb zwei am Nachmittag |
+| `25:00`, `0:90` | fünfundzwanzig Stunden, eineinhalb Stunden |
+| `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | den getippten Text: ohne Komma, ohne Leerzeichen, mit dem Wochentag |
+
+Was die Kultur der Seite selbst schreibt, wird in ihr auch gelesen, mit ihren Zeichen, ihren Trennzeichen und ihrer Uhr:
+`2024年1月31日` auf Japanisch, `31.1.2024 13.30` auf Finnisch. Ein Code, der kein Datum ist, `A10-12`, ist Text.
+
+Ein Monat und eine Zahl sind ein Jahr, wo die Kultur den Tag vor dem Monat und den Monat vor dem Jahr schreibt, `Jan 24` in
+`de-DE`, und in jeder anderen ein Tag, `Jan 24` in `en-US`. Ein Datum, das ohne Jahr getippt wird, liegt im laufenden Jahr der Uhr der Maschine.
+
 ### Eine Formel kopieren
 
 *Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
@@ -869,3 +899,31 @@ onChanged) { Label = "Ich akzeptiere die Bedingungen" }`. *Seit 0.3.0-preview.2*
 
 Umfang: Auf Photon wird eine Überschrift, die nicht sortiert, nur mit einem Zeiger verschoben, da sie kein eigenes
 Steuerelement hat ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+### Was nicht in seine Spalte passt, wird abgeschnitten
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool cut = true" src="src/eQuantic.UI.Components/DataTable.cs" -->
+
+Eine Spalte behält die Breite, die sie bekommen hat, was auch immer ihre Zellen enthalten, und eine flexible
+(`GridTrack.Flex`) nimmt, was die anderen lassen, bis hin zu nichts. Was eine Zelle über den Rand ihrer Spalte hinaus
+zeichnet, wird dort abgeschnitten, eine Überschrift eingeschlossen, im Web und auf Photon: Kein Text läuft über die
+nächste Spalte. Ein Betrag, der breiter ist als eine am Ende ausgerichtete Spalte, wird am Ende abgeschnitten, seine
+ersten Ziffern bleiben also zu sehen.
+
+Was eine Zelle öffnet, wird nicht mit ihr abgeschnitten: Ein Menü, eine Liste oder ein Tooltip steht ganz über den Zeilen,
+und der Fokusring eines Steuerelements ebenso. Ein Kontrollkästchen der Auswahlspalte behält seine ganze Berührungsfläche.
+Ein eigenes Steuerelement in einer Zelle wird innerhalb seiner Zelle gedrückt.
+
+Ein Name liest sich besser, wenn er mit Auslassungspunkten endet, als wenn er mitten in einem Buchstaben abgeschnitten
+ist. Geben Sie der Zelle einen einzeiligen Text, der sich auf seine Spalte kürzt:
+
+```csharp
+new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
+```
+
+Umfang: Eine Spalte, der die anderen keine Breite lassen, zeigt nichts. Geben Sie den festen Spalten weniger, oder zeigen
+Sie in einem schmalen Fenster weniger davon. [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) lässt eine solche
+Tabelle seitwärts scrollen. Im Web wird ein Menü, das in einer eigenen Box mit einer Transformation, einer Unschärfe oder
+einer Hintergrundunschärfe in einer Zelle geöffnet wird, weiterhin am Rand der Zelle abgeschnitten,
+und eine Box mit einer `Elevation`, die nach der Tabelle kommt, wird über ein Menü gezeichnet, das bis zu ihr reicht
+([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).

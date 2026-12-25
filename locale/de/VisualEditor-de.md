@@ -225,6 +225,20 @@ Zeile: ein Blatt, dem man nur Zeilen hinzufügen kann, leckt. Alles hier ist die
 Eigenschaftsmaschinerie eine Ebene tiefer, dieselben Enum-Listen, dieselbe Kompilier-Wache, dieselbe
 Ablehnung, wenn der Wert ohne Initialisierer geschrieben ist, in dem er zu setzen wäre.
 
+### Ein Inhalt, der als String geschrieben ist
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ITypeSymbol? EditedAs" src="src/eQuantic.UI.Design" -->
+
+Die Inhalte einer Komponente sind Knoten, damit eine App dort alles einsetzen kann, und die meisten werden
+als String geschrieben: `Button("Add")`, der Titel eines Dialogs. Ein so geschriebener Inhalt ist eine
+Eigenschaft wie jede andere, mit dem Namen des Parameters und als Text bearbeitet, wo immer er steht: in
+einem Argument, in einem Initialisierer oder in einem Wert, den der Aufruf trägt. Dasselbe gilt für eine
+Interpolation, eine Konstante oder eine Wahl zwischen zwei Strings.
+
+Was einen Knoten baut, wie `Button(Text("Add"))`, wird weiterhin auf der Leinwand angesteuert und nie
+getippt. Ein Inhalt, der nicht geschrieben ist, ebenso: nichts sagt dort, ob du ein Wort oder einen
+Teilbaum einsetzen würdest.
+
 ### Jede Liste, nicht nur die Kinder
 
 Das `columns` eines `Grid` ist ein Sammlungsausdruck, dessen Elemente echte Spannen haben, genau wie
@@ -283,6 +297,35 @@ nicht existiert.
   Kopie ist das, was ausgewählt bleibt, weil sie das ist, was du eben gemacht hast.
 
 Jede Geste ist ein einziges `WorkspaceEdit`, also ist jede ein einziges Rückgängig.
+
+### Ein Kommentar geht mit seinem Element
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class WrittenList" src="src/eQuantic.UI.Design" -->
+
+Ein Element wird mit den Kommentaren verschoben und entfernt, die es beschreiben: den Zeilen direkt über
+ihm, einem neben ihm und dem, der seine Zeile beendet. Ein Kommentar über einem Kind bleibt nicht mehr bei
+der Position.
+
+```csharp
+Column(gap: Space.S4, children: [
+    // Was der Monat ergeben hat.
+    Text(total, TypeRole.Title, context.Theme.TextPrimary), // in der Währung des Lesers
+    // Unter dem Betrag, einmal.
+    Text("Tax included", TypeRole.Label, context.Theme.TextSecondary),
+])
+```
+
+Die Summe zu entfernen nimmt ihre beiden Kommentare mit und lässt dem nächsten Element seinen. Sie zu
+verschieben, per Taste, durch Ziehen oder in einen anderen Container, nimmt beide mit, eingerückt wie dort,
+wo sie landet.
+
+Ein Kommentar, der etwas anderes beschreiben könnte, bleibt, wo er ist: einer, den eine Leerzeile absetzt,
+einer über oder am Ende einer Zeile, die sich mehrere Elemente teilen, und einer in der Zeile der
+öffnenden Klammer. Die Kopie ist die des Elements allein, also wird nichts zweimal gesagt. Dasselbe gilt
+für eine benannte Liste wie `columns` und für ein Mitglied, das aus einem Initialisierer genommen wird.
+
+Eine Liste, die auf einer Zeile steht, bleibt auf einer Zeile, es sei denn, das Element, das sie aufnimmt,
+hat einen Kommentar, der eine eigene Zeile braucht.
 
 ### Aus der Liste
 

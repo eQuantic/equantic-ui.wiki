@@ -260,7 +260,7 @@ vocabulario todavía no tiene un "enfoca este subárbol" neutral respecto al des
 
 El título de la lista y el del detalle son builders como los paneles, `Func<VisualNode?>?`, porque cada uno se dibuja
 en las dos formas. Son argumentos después de `onBack`. Una cadena se lee a través de la lambda, y cualquier nodo de la propia aplicación, un glifo junto a las
-palabras o un contador, es el título de la barra y el encabezado de la pantalla:
+palabras o un contador, es el título de la barra y su encabezado:
 
 ```csharp
 ListDetail(
@@ -275,6 +275,28 @@ ListDetail(
 
 El builder del detalle también se ejecuta sin nada elegido, para el panel ancho que muestra el placeholder, así que
 responde también por ese caso, y un builder que no devuelve nada no dibuja barra.
+
+#### Un título nombra la pantalla
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int headingLevel = 1" src="src/eQuantic.UI.Components" -->
+
+Una pantalla tiene un solo encabezado de nivel 1, y una ventana ancha muestra los dos títulos. El de la lista es ese
+encabezado y el del detalle queda un nivel por debajo, así que quien lee saltando de encabezado en encabezado encuentra
+"Inbox" y, debajo, lo que está abierto. En un teléfono el único panel en pantalla tiene el encabezado de nivel 1, y
+también lo tiene el detalle cuando la lista no tiene título.
+
+Bajo una barra tuya que ya nombra la pantalla, di el nivel en que empieza la lista con detalle. Dos barras que pones una
+al lado de la otra reciben el mismo argumento:
+
+```csharp
+// bajo AppBar("Mail"): el título de la lista es un 2 y el del elemento abierto un 3
+ListDetail(list, detail, listTitle: () => "Inbox", title: () => open?.Title, headingLevel: 2)
+// sobre un segundo panel, junto a la barra que nombra la pantalla
+AppBar("Message", headingLevel: 2)
+```
+
+`headingLevel` va de 1 a 6 y lanza una excepción con cualquier otro número. No cambia nada de lo que se dibuja.
+`SliverAppBar` también lo recibe.
 
 ### Overlays
 

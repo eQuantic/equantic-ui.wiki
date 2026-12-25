@@ -814,6 +814,28 @@ Screenreader die Zeilen um die Einfügemarke, ein Fenster, das sich verschiebt, 
 die Zeile wechselt; dort gilt eine Änderung nur dann als Bearbeitung, wenn sie dort endet, wo die
 Einfügemarke jetzt steht, wie beim Tippen, Löschen und Einfügen.
 
+### Ein Screenreader folgt der Einfügemarke durch langen Code
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FieldReading" src="src/eQuantic.UI.Native.Components" -->
+
+Ein Code-Editor beliebiger Länge wird auf Android und auf Windows gelesen wie die Editoren dieser
+Systeme ([#2262](https://github.com/eQuantic/equantic-ui/issues/2262)):
+TalkBack und Narrator lesen die Zeile, das Wort oder das Zeichen, worüber sich die Einfügemarke
+bewegt hat, wo immer sie steht, und eine Bearbeitung fern der Einfügemarke, wie beim Ersetzen aller
+Treffer, wird auch gemeldet.
+
+- Beide bekommen den ganzen Text und nicht die Zeilen um die Einfügemarke, sodass ein Abschnitt, den ein
+  Screenreader festhält, seinen Text behält, während sich die Einfügemarke bewegt. Unter Windows ist das,
+  was das Feld als sichtbar nennt, die Zeilen um die Einfügemarke.
+- Android bekommt bis zu 32.000 Zeichen eines Felds. Von einem längeren Text bekommt es den Teil um die
+  Einfügemarke, und der Screenreader hört dieselben Bewegungen und Bearbeitungen.
+- Eine Einfügemarke, die über einen eingeklappten Abschnitt geht, wird über die gezeichneten Zeilen
+  gehört und nicht über das, was verborgen ist.
+- Ein Screenreader, der auf dem Mac, unter iOS und im Web im Editor landet, hört die Zeilen um die
+  Einfügemarke, zehn auf jeder Seite, und nicht die ganze Datei.
+- Ein eigenes Modell hinter einer `CodeSurface` nennt seinen ganzen Text in `ReadWhole()`, neben den
+  Zeilen seines `Reading`, und sagt dort, welche Abschnitte davon keine Zeile zeichnet.
+
 ### Jede drückbare Rolle, in den Worten jeder Plattform
 
 *Seit **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

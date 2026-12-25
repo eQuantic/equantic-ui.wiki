@@ -773,6 +773,27 @@ leitor as linhas em volta do cursor, uma janela que desliza quando o cursor muda
 uma mudança só é contada como edição quando termina onde o cursor agora está, como digitar, apagar e
 colar fazem.
 
+### Um leitor acompanha o cursor por um código longo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FieldReading" src="src/eQuantic.UI.Native.Components" -->
+
+Um editor de código de qualquer tamanho é lido no Android e no Windows como os editores desses
+sistemas ([#2262](https://github.com/eQuantic/equantic-ui/issues/2262)):
+o TalkBack e o Narrator leem a linha, a palavra ou o caractere que o cursor atravessou, onde quer que
+ele esteja, e uma edição feita longe do cursor, como a de substituir tudo, também é contada.
+
+- Os dois recebem o texto inteiro, e não as linhas em volta do cursor, então um trecho que um leitor
+  guarda mantém o seu texto enquanto o cursor anda. No Windows, o que o campo diz mostrar são as linhas
+  em volta do cursor.
+- O Android recebe até 32.000 caracteres de um campo. De um texto maior ele recebe a parte em volta do
+  cursor, e o leitor ouve os mesmos movimentos e edições.
+- Um cursor que passa por cima de um trecho dobrado é ouvido sobre as linhas desenhadas, e não sobre o
+  que está escondido.
+- Um leitor que chega ao editor no Mac, no iOS e na web ouve as linhas em volta do cursor, dez de cada
+  lado, e não o arquivo inteiro.
+- Um modelo seu por trás de uma `CodeSurface` responde o texto inteiro em `ReadWhole()`, ao lado das
+  linhas do seu `Reading`, e diz ali que trechos dele nenhuma linha desenha.
+
 ### Cada papel de pressionável, nas palavras de cada plataforma
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

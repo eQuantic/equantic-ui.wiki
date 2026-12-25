@@ -803,6 +803,27 @@ une fenêtre qui glisse quand le curseur change de ligne : là, un changement n'
 modification que s'il se termine là où se trouve maintenant le curseur, comme taper, effacer et
 coller.
 
+### Un lecteur suit le curseur dans un code long
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FieldReading" src="src/eQuantic.UI.Native.Components" -->
+
+Un éditeur de code de n'importe quelle longueur est lu sur Android et sur Windows comme les éditeurs de
+ces systèmes ([#2262](https://github.com/eQuantic/equantic-ui/issues/2262)) :
+TalkBack et Narrator lisent la ligne, le mot ou le caractère que le curseur a traversé, où qu'il
+soit, et une modification faite loin du curseur, comme un remplacement partout, est dite aussi.
+
+- Les deux reçoivent le texte entier, et non les lignes autour du curseur, donc un passage qu'un lecteur
+  garde conserve son texte pendant que le curseur bouge. Sur Windows, ce que le champ dit montrer est
+  les lignes autour du curseur.
+- Android reçoit jusqu'à 32 000 caractères d'un champ. D'un texte plus long il reçoit la partie autour
+  du curseur, et le lecteur entend les mêmes déplacements et modifications.
+- Un curseur qui passe par-dessus un passage replié est entendu sur les lignes dessinées, et non sur ce
+  qui est caché.
+- Un lecteur qui arrive dans l'éditeur sur le Mac, sur iOS et sur le web entend les lignes autour du
+  curseur, dix de chaque côté, et non le fichier entier.
+- Un modèle à vous derrière une `CodeSurface` donne son texte entier dans `ReadWhole()`, à côté des
+  lignes de son `Reading`, et y dit quels passages aucune ligne ne dessine.
+
 ### Chaque rôle pressable, dans les mots de chaque plateforme
 
 *Depuis **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

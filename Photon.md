@@ -754,6 +754,25 @@ what the caret moved over. A change is never told as half an emoji. A code surfa
 lines around its caret, a window that slides as the caret moves between lines, so there a change is
 told as an edit only when it ends where the caret now stands, as typing, deleting and pasting do.
 
+### A reader follows the caret through long code
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FieldReading" src="src/eQuantic.UI.Native.Components" -->
+
+A code editor of any length is read on Android and on Windows as those systems' own editors are
+([#2262](https://github.com/eQuantic/equantic-ui/issues/2262)):
+TalkBack and Narrator read the line, the word or the character the caret moved over wherever it
+stands, and an edit made away from the caret, as a replacement everywhere makes one, is told too.
+
+- Both are handed the whole text, and not the lines around the caret, so a span a reader holds keeps
+  its text while the caret moves. On Windows what the field says it shows is the lines around the caret.
+- Android is handed up to 32,000 characters of a field. A longer text goes as the part of it around
+  the caret, and a reader hears the same moves and edits.
+- A caret that steps over a fold is heard over the lines that are drawn, and not over what the fold hides.
+- A reader that lands in the editor on the Mac, on iOS and on the web hears the lines around the caret,
+  ten on each side, and not the whole file.
+- A model of your own behind a `CodeSurface` answers its whole text in `ReadWhole()`, beside the lines
+  of its `Reading`, and says there which spans of it no row draws.
+
 ### Each pressable role, in each platform's words
 
 *Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

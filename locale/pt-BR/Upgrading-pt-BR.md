@@ -108,6 +108,7 @@ Num host montado à mão, o padrão da plataforma é `TypeScale.None`, então o 
 **O que responde diferente.** O texto na web agora cresce com o tamanho de fonte do browser, e com o do sistema no Chrome a partir do 146 e no Safari do iOS. `TypeStyle.OfSize` parava em 1,3 quando a chamada não dizia nada, e agora recebe o `scaling` sem valor padrão: escreva `TypeScaling.Linear(1, 1.3f)` para manter isso. Os papéis do `MaterialTheme` não têm teto. Os papéis do `PhotonTheme` crescem pelo par do handoff, então um Display agora cresce 0,3 do fator até 1,15. Nenhum tamanho é arredondado a meio dp. No iOS o body assume o estilo Body da Apple, então um texto sem tamanho próprio tem 17px lá. Um layout que não cabe num tamanho de texto grande transborda até o #2479.
 
 **Não mude o tamanho de fonte da raiz.** A web escreve o texto em `rem`, então um app cujo CSS próprio define `html { font-size: 62.5% }`, ou qualquer tamanho diferente do do browser, tem todo o texto do SDK seguindo esse valor (em todo browser menos o Safari do iOS, que tira a unidade do body). Remova essa regra, e dimensione o CSS escrito à mão do app em `rem` sobre o tamanho do browser.
+
 ### Uma camada começa em `Focus(autofocus: true)`, e o `InitialFocus` sai
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->

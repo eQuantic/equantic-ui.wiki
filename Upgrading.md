@@ -22,6 +22,11 @@ whether the upgrade was worth taking.
   `ListView(count, 44, RowFor, overscan: 5)` and `TreeView(roots, width: SizeValue.Fixed(240))`, where a screen wrote an
   initializer. (#2145)
 - **A value behind an interface reaches its component:** an interface marked `[NotAService]` is an argument like any other, in the factory and in the browser, where the container used to be asked for it ([An interface that is a value](Capabilities#an-interface-that-is-a-value)). (#2070)
+- **A table's text stays in its column:** what a `DataTable`'s cell or heading draws past its column is cut at the
+  column's edge, on the web and on Photon, where it used to run over the next column in a narrow window. A menu, a list or
+  a tooltip opened in a cell still shows whole
+  ([What does not fit its column is cut](ListsAndData#what-does-not-fit-its-column-is-cut)). An app writes nothing for it.
+  (#2681)
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
@@ -116,6 +121,13 @@ those. A component reads the theme it is drawn in from `context.Theme`. A page s
 A page written as DOM is now handed the services its browser code reads, where it got `undefined`. A method that only
 the server runs counts as browser code until it says otherwise: a page whose helper reads a repository only the server
 can build fails with EQ2116. Mark the helper `[ServerOnly]`, or read the service in `PrefetchAsync` or a `[ServerAction]`.
+
+### A cell that drew past its column on purpose is cut
+
+A mark or a picture an app placed past its cell's edge, over the next column, is no longer drawn there. Put it in the
+column it covers, or give its own column the width. A control's touch target ends with its cell too. A box of your own with
+`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. One with a
+transform, a blur or a backdrop blur, on it or on a box between it and the menu, still does (#2806). (#2681)
 
 ### Four capabilities wait for their APIs
 

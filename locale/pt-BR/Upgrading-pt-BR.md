@@ -22,6 +22,11 @@ se valeu a pena atualizar.
   `ListView(count, 44, RowFor, overscan: 5)` e `TreeView(roots, width: SizeValue.Fixed(240))`, onde uma tela escrevia um
   inicializador. (#2145)
 - **Um valor atrás de uma interface chega ao componente:** uma interface marcada com `[NotAService]` é um argumento como qualquer outro, na factory e no navegador, onde antes se perguntava ao container ([Uma interface que é um valor](Capabilities-pt-BR#uma-interface-que-é-um-valor)). (#2070)
+- **O texto de uma tabela fica na sua coluna:** o que uma célula ou um título de uma `DataTable` desenha para além da sua
+  coluna é cortado na borda dela, na web e no Photon, onde antes passava por cima da coluna seguinte numa janela estreita.
+  Um menu, uma lista ou uma dica aberta numa célula continua a aparecer inteira
+  ([O que não cabe na coluna é cortado](ListsAndData-pt-BR#o-que-não-cabe-na-coluna-é-cortado)). Um app não escreve nada
+  para isso. (#2681)
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
   declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
@@ -118,6 +123,14 @@ Uma página escrita como DOM agora recebe os serviços que o código dela lê no
 método que só o servidor executa conta como código do navegador até dizer o contrário: uma página cujo método auxiliar
 lê um repositório que só o servidor consegue construir falha com EQ2116. Marque o método com `[ServerOnly]`, ou leia o
 serviço em `PrefetchAsync` ou numa `[ServerAction]`.
+
+### Uma célula que desenhava para além da coluna de propósito é cortada
+
+Uma marca ou uma imagem que um app punha para além da borda da célula, por cima da coluna seguinte, já não é desenhada ali.
+Ponha-a na coluna que ela cobre, ou dê a largura à própria coluna. A área de toque de um controle também acaba com a sua
+célula. Uma caixa sua com `Clip = true` já não corta, na web, um menu ou uma dica abertos dentro dela, como nunca cortou no
+Photon. Com um transform, um desfoque ou um desfoque de fundo, nela ou numa caixa entre ela e o menu, ainda corta (#2806).
+(#2681)
 
 ### Quatro capacidades esperam as suas APIs
 

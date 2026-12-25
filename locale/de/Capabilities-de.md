@@ -109,6 +109,14 @@ feuert nie.
 ausdrücken kann: Physik, eine Simulation, Geometrie, die in jedem Frame aus Daten neu berechnet
 wird, die nie stillstehen.
 
+#### Die Zeit eines Ticks
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct FrameTick(double TimeMs" src="src/eQuantic.UI.Primitives" -->
+
+`tick.TimeMs` ist die Frame-Uhr des Hosts, ein `double` in Millisekunden, nach Tagen so genau wie in der ersten Minute.
+Jeder Host startet sie zu einem eigenen Zeitpunkt, eine Komponente liest also die Differenz zweier Ticks: Behalten Sie
+die Zeit als `double` und verengen Sie die Differenz.
+
 ### Wenn die Anwendung aus dem Blick gerät
 
 *Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->

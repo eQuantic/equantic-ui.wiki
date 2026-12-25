@@ -31,17 +31,17 @@ public interface IAsset
 
 ### Implémentations d'assets
 
-| Type | Sortie | Format de la clé |
+| Appel | Sortie | Format de la clé |
 |------|--------|-----------|
-| `ScriptAsset` | `<script src="..." defer></script>` | `script:{Src}` |
-| `InlineScriptAsset` | `<script>...</script>` | `inline-script:{hash}` |
-| `StylesheetAsset` | `<link rel="stylesheet" href="...">` | `stylesheet:{Href}` |
-| `InlineStyleAsset` | `<style>...</style>` | `inline-style:{hash}` |
+| `AddScript` | `<script src="..." defer></script>` | `script:{Src}` |
+| `AddInlineScript` | `<script>...</script>` | `inline-script:{hash}` |
+| `AddStylesheet` | `<link rel="stylesheet" href="...">` | `stylesheet:{Href}` |
+| `AddInlineStyle` | `<style>...</style>` | `inline-style:{hash}` |
 
-Tous les types acceptent un paramètre `Id` facultatif pour manipuler le DOM côté client :
+Tous acceptent un `id` facultatif pour manipuler le DOM côté client :
 
 ```csharp
-new StylesheetAsset("https://cdn.example.com/theme.css", Id: "theme-css")
+assets.AddStylesheet("https://cdn.example.com/theme.css", id: "theme-css");
 // Rend : <link rel="stylesheet" href="https://cdn.example.com/theme.css" id="theme-css">
 ```
 
@@ -64,7 +64,7 @@ public class AssetBuilder
 Collecte et déduplique les assets. L'ordre de rendu est optimisé : **le CSS d'abord, puis le JS** (le bon ordre de blocage du rendu).
 
 ```
-StylesheetAsset → InlineStyleAsset → ScriptAsset → InlineScriptAsset
+AddStylesheet → AddInlineStyle → AddScript → AddInlineScript
 ```
 
 La déduplication utilise `TryAdd` avec la `Key` de l'asset, donc le premier enregistrement gagne.

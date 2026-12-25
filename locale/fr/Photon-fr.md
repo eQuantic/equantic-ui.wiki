@@ -591,6 +591,28 @@ Trois clés viennent du fichier du projet et restent dehors quand elles sont dé
 (`AssemblyName`). Une ligne qui déclare par son nom l'une d'elles, ou une clé que seul un Mac lit, est un avertissement
 dans le build d'un iPhone ([`EQ3009`](Diagnostics-fr)), que la même garde résout.
 
+### Une app iPhone qui a son propre Info.plist
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+Aucune app n'a besoin d'en avoir un. Là où il y en a un, pour un paquet de connexion qui demande son propre schéma par
+exemple, il compte à côté de ce que l'app déclare en C# :
+
+```csharp
+builder.Bundle.UrlScheme("acme");          // acme:// opens the app, beside the scheme its file lists
+builder.Workspace.OpensMail();             // asked about once, whichever side says it
+```
+
+- Les schémas auxquels l'app répond, ceux sur lesquels elle interroge le système et ce que l'appareil doit avoir
+  réunissent ceux des deux côtés, chacun une fois.
+- Les orientations que liste le fichier remplacent le portrait du SDK, car une telle liste dit de quel côté l'app ne tourne
+  pas.
+- Une clé à valeur unique a une seule réponse : un fait déclaré par son nom en C# l'emporte sur celui du fichier, et la
+  phrase du fichier pour une permission l'emporte sur celle qui est en C#.
+
+Ce que liste le manifeste partiel d'un paquet compte aussi. Là où le fichier de l'app remplit la même liste, .NET pour iOS
+ne garde par défaut que celle du paquet, et ce que l'app déclare en C# s'y ajoute.
+
 ### La notarisation et une image disque
 
 *Depuis **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->
@@ -787,6 +809,27 @@ jamais dit comme la moitié d'un emoji. Une code surface donne au lecteur les li
 une fenêtre qui glisse quand le curseur change de ligne : là, un changement n'est dit comme une
 modification que s'il se termine là où se trouve maintenant le curseur, comme taper, effacer et
 coller.
+
+### Un lecteur suit le curseur dans un code long
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FieldReading" src="src/eQuantic.UI.Native.Components" -->
+
+Un éditeur de code de n'importe quelle longueur est lu sur Android et sur Windows comme les éditeurs de
+ces systèmes ([#2262](https://github.com/eQuantic/equantic-ui/issues/2262)) :
+TalkBack et Narrator lisent la ligne, le mot ou le caractère que le curseur a traversé, où qu'il
+soit, et une modification faite loin du curseur, comme un remplacement partout, est dite aussi.
+
+- Les deux reçoivent le texte entier, et non les lignes autour du curseur, donc un passage qu'un lecteur
+  garde conserve son texte pendant que le curseur bouge. Sur Windows, ce que le champ dit montrer est
+  les lignes autour du curseur.
+- Android reçoit jusqu'à 32 000 caractères d'un champ. D'un texte plus long il reçoit la partie autour
+  du curseur, et le lecteur entend les mêmes déplacements et modifications.
+- Un curseur qui passe par-dessus un passage replié est entendu sur les lignes dessinées, et non sur ce
+  qui est caché.
+- Un lecteur qui arrive dans l'éditeur sur le Mac, sur iOS et sur le web entend les lignes autour du
+  curseur, dix de chaque côté, et non le fichier entier.
+- Un modèle à vous derrière une `CodeSurface` donne son texte entier dans `ReadWhole()`, à côté des
+  lignes de son `Reading`, et y dit quels passages aucune ligne ne dessine.
 
 ### Chaque rôle pressable, dans les mots de chaque plateforme
 

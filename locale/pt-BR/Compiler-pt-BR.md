@@ -436,6 +436,31 @@ Um valor a caminho de TEXTO assenta da mesma forma: embalado numa concatenação
 de uma, ou buraco simples de interpolação, imprime como o C# imprime — null como nada, um bool
 como "True", um enum pelo nome do membro — `s += flag` incluído, que nenhuma regra sintática veria.
 
+#### Um texto somado a um que é nulo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
+
+O `+=` sobre um texto nulo parte do texto vazio, como no .NET, seja qual for o alvo: uma variável, um campo, uma
+propriedade, um elemento, uma entrada de dicionário, um parâmetro `ref`, um membro atrás de `?.` ou um `object`. O alvo é
+lido e escrito uma vez:
+
+```csharp
+string? line = null;
+line += "a";                  // "a"
+var parts = new string[2];
+parts[0] += 1;                // "1"
+```
+```js
+line = (line ?? '') + 'a';
+parts[0] = (parts[0] ?? '') + 1;
+```
+
+Um alvo que se sabe guardar um texto mantém o `line += 'a'` do JavaScript. De um elemento de array nunca se sabe: um
+`string[]` novo guarda nulos, seja qual for a anotação do tipo, e um `+` ou um buraco de interpolação também o lê como
+nada. De um campo ou de uma propriedade declarados `string?` que podem voltar a ser escritos também não se sabe, escreva o
+que escrever o código logo acima: outro método pode tê-los posto a null entretanto, o que a própria análise do C# não vê.
+(#2665)
+
 ### Os operadores próprios de um tipo atravessam
 
 O JavaScript não sobrecarrega `+`, então um record ou struct que você declara com operadores leva

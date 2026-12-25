@@ -32,6 +32,7 @@ se valeu a pena atualizar.
   Um menu, uma lista ou uma dica aberta numa célula continua a aparecer inteira
   ([O que não cabe na coluna é cortado](ListsAndData-pt-BR#o-que-não-cabe-na-coluna-é-cortado)). Um app não escreve nada
   para isso. (#2681)
+- **Um leitor acompanha o cursor por um código longo:** o TalkBack e o Narrator recebem o texto inteiro de um editor de código e leem a linha, a palavra ou o caractere que o cursor atravessou, onde quer que ele esteja ([Um leitor acompanha o cursor por um código longo](Photon-pt-BR#um-leitor-acompanha-o-cursor-por-um-código-longo)), e no Android um slider, um combobox e um campo que ninguém está editando voltam a dizer o seu valor ao lado do nome.
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
   declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
@@ -47,6 +48,8 @@ se valeu a pena atualizar.
 - **Um quadro do Photon custa o que ele pinta:** cada desenho sombreia só os pixels que o seu comando alcança, onde antes sombreava a superfície inteira, no Metal e no Vulkan. O app não escreve nada para isso. (#2608)
 - **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
+- **Um desenho em escala mantém todas as linhas:** um `Icon`, um `Vector`, um `Drawing` e o texto de um campo são rasterizados nos pixels do dispositivo em que são desenhados, onde uma escala em volta deles, ou uma caixa de tamanho fracionário, repetia ou perdia uma linha e toda borda dava um degrau na mesma altura. Num Mac e num iPhone as palavras de um campo também sobem até um ponto, para a linha em que ficam as de um `Text`. Um app não escreve nada para isso. (#2430)
+- **O desfoque da própria caixa é desenhado em todos os alvos:** `BoxStyle.Blur` só era desenhado no navegador, e uma janela nativa mostrava a mesma caixa nítida. O Photon agora o desenha, com o raio que o navegador desenha ([O desfoque da própria caixa](Styling-pt-BR#o-desfoque-da-própria-caixa)). Um app não escreve nada para isso. (#2914)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
   construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
 - **Uma imagem desenhada sem janela tem o layout da janela:** `--Eq:Photon:ScreenshotPath` deixa o espaço que uma janela
@@ -222,6 +225,18 @@ espelha, então uma chamada posicional compila sem mudança. As propriedades que
 `ListItem.OnPressed` ou `Navigable.Rows`, também são somente leitura. Um inicializador que definia uma delas não compila
 mais, com CS0200 para cinco deles e CS0272 para `TreeView`, cujos setters continuam privados: passe-a pelo nome. (#2145)
 
+### Numa janela larga, o item aberto de uma lista com detalhe é um cabeçalho de nível 2
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int headingLevel = 1" src="src/eQuantic.UI.Components" -->
+
+Um `ListDetail` numa janela larga tinha dois cabeçalhos de nível 1, um para cada painel. O título da lista passa a ser o
+único, e o título do item aberto é um `h2` na web e um cabeçalho de nível 2 no Photon. Nada é desenhado de outro jeito e
+nada deixa de compilar. Um teste seu que procura no nível 1 o título do item aberto, ao lado de uma lista com título,
+passa a procurá-lo no nível 2. Num telefone, e quando a lista não tem título, ele continua no nível 1.
+
+Uma lista com detalhe sob uma barra sua que nomeia a tela diz isso: `ListDetail(…, headingLevel: 2)`
+([Um título nomeia a tela](Components-pt-BR#um-título-nomeia-a-tela)). (#2675)
+
 ### O formatador de um campo é um argumento
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -247,6 +262,23 @@ Ponha-a na coluna que ela cobre, ou dê a largura à própria coluna. A área de
 célula. Uma caixa sua com `Clip = true` já não corta, na web, um menu ou uma dica abertos dentro dela, como nunca cortou no
 Photon. Com um transform, um desfoque ou um desfoque de fundo, nela ou numa caixa entre ela e o menu, ainda corta (#2806).
 (#2681)
+
+### Um modelo por trás de uma `CodeSurface` responde o seu texto inteiro
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WholeReading ReadWhole()" src="src/eQuantic.UI.Primitives" -->
+
+Uma classe do próprio app que implementa `ICodeSurfaceModel` encontra o CS0535 até responder `ReadWhole()`: o seu texto
+inteiro, onde a seleção está nele e que trechos dele nenhuma linha desenha. Uma cujo `Reading` já é o texto inteiro
+responde com ele:
+
+```csharp
+public WholeReading ReadWhole() => WholeReading.Of(Reading);
+```
+
+- O `SemanticNode` o leva como `Whole` quando o valor de um nó é só uma parte dele. Código que desmonta um nó por posição
+  encontra um a mais.
+- `FieldEdits.Edited` sai. `FieldReading.Between` diz o que o texto e o cursor de um campo fizeram entre dois frames,
+  sobre o texto inteiro.
 
 ### Quatro capacidades esperam as suas APIs
 
@@ -380,6 +412,22 @@ sempre um único gradiente. (#1947)
 ```csharp
 var id = gradients.Add(paint);   // antes: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
+
+### O raster de uma curva é só do realizador
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct CurvePixels" src="src/eQuantic.UI.Native.Components" -->
+
+`IconRasterCache.Get` sai. Ele recebia um tamanho em dp e uma escala, que não dizem em que pixels uma curva fica. O
+realizador pede sozinho o raster de um nó, então um app mostra uma curva com `Icon`, `Vector` ou `Drawing`, e um
+`IIconRasterizer` do próprio app é chamado como antes. (#2430)
+
+### Uma pirâmide é percorrida por um kernel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+Para código que desenha com o próprio motor: `Blur.Apply` recebe um `BlurKernel` onde recebia um raio.
+`Blur.Apply(image, BlurKernel.Backdrop(radius))` desenha o que desenhava, e `BlurKernel.Gaussian(x, y)` é o desvio que
+`BoxStyle.Blur` nomeia.
 
 ### O `Offset` de uma área de rolagem é o seu começo, e o `Request` a move
 

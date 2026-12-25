@@ -298,6 +298,26 @@ member taken out of an initializer.
 A list written on one line stays on one line, unless the element it takes has a comment that needs a line
 of its own.
 
+### A container from the palette takes children
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool TakesACollectionExpression" src="src/eQuantic.UI.Design" -->
+
+An entry of the palette whose factory takes a list of components writes that list, empty, so what you have
+just added takes a child: insert into it, or drag one in from elsewhere on the screen.
+
+```csharp
+Column(gap: Space.S4, children: [
+    Row(children: []),          // as the palette adds it
+])
+```
+
+It holds for every such component, read from the factory's signature: `AppBar` comes with `actions: []`, and
+a component of the app's own with whatever its lists are called. A list the constructor requires is written
+too, so a component that asks for one is in the palette now.
+
+A container somebody wrote without a list keeps its answer, that it was called without one: adding the list
+there would change how the file is written.
+
 ### From the list
 
 The whole screen is also a tree, in the Explorer beside the Outline. Each row says where it is written

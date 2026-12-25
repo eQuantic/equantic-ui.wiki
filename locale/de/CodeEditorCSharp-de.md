@@ -92,8 +92,11 @@ dessen Typen ihre Dokumentation haben. Mit ihm kommen die Symbole, die ein Build
 - **Member, Typen, lokale Variablen und Schlüsselwörter** der Stelle, an der die Einfügemarke steht, aus dem ganzen Projekt
   und seinen Referenzen.
 - **Nach einem Zeichen, das etwas beginnt**: einem Punkt, dem Leerzeichen nach `new` oder `override`, `<` in einem
-  Dokumentationskommentar, `#` einer Direktive. Ein `(` oder ein `[` öffnet nur dort eine Liste, wo ein Wert erwartet wird,
-  den die Liste nennen kann, wie der eines Enums, also beginnt Enter nach jedem anderen Aufruf eine Zeile.
+  Dokumentationskommentar, `#` einer Direktive. Ein Argument, nach einem `(`, einem `[` oder einem Komma und seinem
+  Leerzeichen, öffnet nur dort eine Liste, wo ein Wert erwartet wird, den die Liste nennen kann, wie der eines Enums, also
+  beginnt Enter nach jedem anderen eine Zeile.
+- **In einer Zeichenkette, die ein Muster ist**: die Teile eines regulären Ausdrucks und des Formats eines Datums, so
+  geschrieben, wie die Zeichenkette sie braucht, samt ihrer Escapes.
 - **Der ausgewählte Eintrag sagt, was er ist**: seine Signatur neben ihm, seine Dokumentation unter der Liste.
 - **Ein Eintrag, der mehr als ein Name ist, schreibt alles.** `override ToS` bietet `ToString()` an, und ihn anzunehmen
   schreibt die ganze Methode an die Stelle des Schlüsselworts, eingerückt wie die Datei, mit der Einfügemarke in ihrem Rumpf,
@@ -124,6 +127,7 @@ Es gibt nichts zu deklarieren. Die App vervollständigt veröffentlicht genauso 
 Trimming, in einer einzigen Datei oder auf einem Rechner ohne installiertes .NET. Vorab kompiliert (`PublishAot`) wird sie
 nicht unterstützt.
 
-`dotnet publish` schreibt das .NET, aus dem Ihr Code vervollständigt wird, 37 MB, in den Ordner `csharp-references` neben
-der App. Er geht dorthin, wohin die App geht. Roslyn bleibt ganz, daher ist eine App mit Trimming mit dem Paket rund 40 MB
-größer als ohne, und ihr Build nennt die Assemblys von Roslyn in der Warnung IL2104. Sie ist erwartet.
+`dotnet publish` schreibt das .NET, aus dem Ihr Code vervollständigt wird, 37 MB, in den Ordner `csharp-references`
+neben der App. Er geht dorthin, wohin die App geht. Eine App, die ihr .NET mitbringt (`SelfContained`), hat den Ordner
+auch neben ihrem Build. Roslyn bleibt ganz, daher ist eine App mit Trimming mit dem Paket rund 40 MB größer als ohne,
+und ihr Build nennt die Assemblys von Roslyn in der Warnung IL2104. Sie ist erwartet.

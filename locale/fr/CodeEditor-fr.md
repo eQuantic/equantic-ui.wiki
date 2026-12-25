@@ -772,6 +772,15 @@ lettre du mot soit tapée, un caractère de validation est tapé seul, et `items
 accepte l'entrée que son fournisseur marque `Preselect`, et celle où une touche ou le pointeur est allé, comme il
 le fait une fois un mot tapé.
 
+### Entrée après une espace
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_openedBySpace" src="src/eQuantic.UI.Code" -->
+
+Un fournisseur peut ouvrir sa liste après une espace, avec les membres d'un initialiseur d'objet par exemple. Une espace
+est aussi l'endroit où l'on coupe une ligne, donc dans une telle liste Entrée termine la ligne tant qu'aucune lettre du mot
+n'est tapée. Tab accepte l'entrée aussitôt, et Entrée accepte celle marquée `Preselect` et celle où une touche ou le
+pointeur est allé.
+
 ### Une entrée dont le texte vient avec son resolve
 
 *Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->

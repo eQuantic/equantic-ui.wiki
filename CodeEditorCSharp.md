@@ -88,8 +88,10 @@ them, whatever `DefineConstants` says. An XML file beside an assembly of your ow
 
 - **Members, types, locals and keywords** of the place the caret is in, of the whole project and its references.
 - **After a character that starts something**: a dot, the space after `new` or `override`, `<` in a documentation
-  comment, `#` of a directive. A `(` or a `[` opens a list only where a value is expected that the list can name, as
-  an enum's, so Enter after any other call starts a line.
+  comment, `#` of a directive. An argument, after a `(`, a `[` or a comma and its space, opens a list only where a value
+  is expected that the list can name, as an enum's, so Enter after any other starts a line.
+- **Inside a string that is a pattern**: the parts of a regular expression and of a date's format, written as the
+  string needs them, its escapes included.
 - **The entry selected says what it is**: its signature beside it, its documentation under the list.
 - **An entry that is more than a name writes all of it.** `override ToS` offers `ToString()`, and accepting it
   writes the whole method over the keyword, indented as the file is, with the caret in its body, as one step to undo.
@@ -117,5 +119,6 @@ There is nothing to declare. The app completes the same published as from its bu
 single file, or on a machine with no .NET installed. Compiled ahead of time (`PublishAot`) it is not supported.
 
 `dotnet publish` writes the .NET your code is completed from, 37 MB, in the folder `csharp-references` beside the app.
-It goes where the app goes. Roslyn is kept whole, so a trimmed app is about 40 MB larger with the package than without it, and
-its build names Roslyn's assemblies in warning IL2104. It is expected.
+It goes where the app goes. An app that carries its .NET (`SelfContained`) has the folder beside its build too. Roslyn
+is kept whole, so a trimmed app is about 40 MB larger with the package than without it, and its build names Roslyn's
+assemblies in warning IL2104. It is expected.

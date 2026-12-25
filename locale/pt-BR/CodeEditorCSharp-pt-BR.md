@@ -90,8 +90,11 @@ tipos têm a sua documentação. Com ele vêm os símbolos que um build define p
 - **Membros, tipos, variáveis locais e palavras-chave** do lugar em que o cursor está, de todo o projeto e das suas
   referências.
 - **Depois de um caractere que começa algo**: um ponto, o espaço depois de `new` ou `override`, `<` num comentário de
-  documentação, `#` de uma diretiva. Um `(` ou um `[` abre uma lista só onde se espera um valor que a lista pode nomear,
-  como o de um enum, então Enter depois de qualquer outra chamada começa uma linha.
+  documentação, `#` de uma diretiva. Um argumento, depois de um `(`, de um `[` ou de uma vírgula e do seu espaço, abre uma
+  lista só onde se espera um valor que a lista pode nomear, como o de um enum, então Enter depois de qualquer outro começa
+  uma linha.
+- **Dentro de uma string que é um padrão**: as partes de uma expressão regular e do formato de uma data, escritas como a
+  string precisa delas, com os seus escapes.
 - **A entrada selecionada diz o que é**: a sua assinatura ao lado dela, a sua documentação embaixo da lista.
 - **Uma entrada que é mais do que um nome escreve tudo.** `override ToS` oferece `ToString()`, e aceitá-la escreve o
   método inteiro no lugar da palavra-chave, com a indentação do arquivo e o cursor no corpo dele, como um só
@@ -121,5 +124,6 @@ Não há nada a declarar. O app completa igual publicado e a partir do seu build
 arquivo, ou numa máquina sem .NET instalado. Compilado antes da execução (`PublishAot`) não é suportado.
 
 `dotnet publish` escreve o .NET do qual o seu código é completado, 37 MB, na pasta `csharp-references` ao lado do app.
-Ela vai aonde o app for. O Roslyn é mantido inteiro, por isso um app com trimming fica cerca de 40 MB maior com o pacote do que
-sem ele, e o seu build nomeia os assemblies do Roslyn no aviso IL2104. É esperado.
+Ela vai aonde o app for. Um app que leva o seu .NET (`SelfContained`) tem a pasta ao lado do seu build também. O Roslyn
+é mantido inteiro, por isso um app com trimming fica cerca de 40 MB maior com o pacote do que sem ele, e o seu build
+nomeia os assemblies do Roslyn no aviso IL2104. É esperado.

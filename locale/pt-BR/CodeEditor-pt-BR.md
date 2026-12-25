@@ -748,6 +748,15 @@ palavra ser digitada, um caractere de commit é digitado sozinho, e `items[start
 Ele aceita a entrada que o provedor marca com `Preselect` e aquela a que uma tecla ou o ponteiro foi, como faz
 depois que uma palavra é digitada.
 
+### Enter depois de um espaço
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_openedBySpace" src="src/eQuantic.UI.Code" -->
+
+Um provedor pode abrir a sua lista depois de um espaço, com os membros de um inicializador de objeto, por exemplo. Um
+espaço também é onde se quebra uma linha, então numa lista dessas Enter termina a linha até que uma letra da palavra seja
+digitada. Tab aceita a entrada na hora, e Enter aceita a que está marcada com `Preselect` e aquela a que uma tecla ou o
+ponteiro foi.
+
 ### Uma entrada cujo texto vem com o resolve
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->

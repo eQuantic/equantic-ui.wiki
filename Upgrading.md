@@ -62,6 +62,9 @@ whether the upgrade was worth taking.
 - **A code editor completes C# from its project:** the package `eQuantic.UI.Code.CSharp` puts Roslyn behind a `CodeEditor`,
   with the types of the project's other files, signatures and documentation, in an app published trimmed or in a single
   file too ([C# in the Code Editor](CodeEditorCSharp)). (#2933)
+- **The same file explains the code and leads to where it is written:** handed to the editor's other parameters, a
+  `CSharpFile` answers its hover, signature help, definitions, references, symbols and folds, across the project's files
+  ([What it says about the code](CodeEditorCSharp#what-it-says-about-the-code)). (#2934)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

@@ -1153,6 +1153,23 @@ parámetro es su etiqueta, encontrada en la de la firma, donde LSP también admi
 etiqueta, que un adaptador convierte en el texto que cubren; y las sobrecargas se recorren con las
 teclas, sin flechas dibujadas en el panel para pulsar.
 
+### Un parámetro que dice dónde está
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public int? Start { get; init; }" src="src/eQuantic.UI.Code" -->
+
+Una etiqueta buscada en la de la firma puede encontrarse demasiado pronto: en la firma de abajo, `int A` está en la tupla
+que devuelve el método antes de estar entre sus parámetros. Un proveedor que sabe el lugar lo dice en `Start`, la columna
+del parámetro en la etiqueta de la firma, como hacen los offsets de LSP:
+
+```csharp
+var signature = new CodeSignature("(int A, int B) Size(int A, int B)")
+{
+    Parameters = [new CodeSignatureParameter("int A") { Start = 20 }, new CodeSignatureParameter("int B") { Start = 27 }],
+};
+```
+
+Un `Start` donde la etiqueta no está no marca nada, y un parámetro sin él se busca como antes.
+
 ## Ir a una línea, a un símbolo, y volver
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->

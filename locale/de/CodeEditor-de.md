@@ -1184,6 +1184,23 @@ Parameter ist seine Bezeichnung, gefunden in der der Signatur, wo LSP auch die V
 Bezeichnung erlaubt, die ein Adapter in den Text umsetzt, den sie abdecken; und die Überladungen
 werden mit den Tasten durchgegangen, ohne Pfeile im Feld, die man drücken könnte.
 
+### Ein Parameter, der sagt, wo er steht
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public int? Start { get; init; }" src="src/eQuantic.UI.Code" -->
+
+Eine Bezeichnung, die in der der Signatur gesucht wird, kann zu früh gefunden werden: in der Signatur unten steht `int A`
+im Tupel, das die Methode zurückgibt, bevor es unter ihren Parametern steht. Ein Anbieter, der die Stelle kennt, nennt
+sie in `Start`, der Spalte des Parameters in der Bezeichnung der Signatur, wie es die Versätze von LSP tun:
+
+```csharp
+var signature = new CodeSignature("(int A, int B) Size(int A, int B)")
+{
+    Parameters = [new CodeSignatureParameter("int A") { Start = 20 }, new CodeSignatureParameter("int B") { Start = 27 }],
+};
+```
+
+Ein `Start`, an dem die Bezeichnung nicht steht, markiert nichts, und ein Parameter ohne `Start` wird gesucht wie bisher.
+
 ## Zu einer Zeile, zu einem Symbol, und zurück
 
 *Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->

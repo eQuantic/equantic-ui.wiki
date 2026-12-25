@@ -1168,6 +1168,23 @@ paramètre est son libellé, trouvé dans celui de la signature, là où LSP adm
 libellé, qu'un adaptateur transforme en texte qu'ils couvrent ; et les surcharges se parcourent au
 clavier, le panneau ne dessinant aucune flèche à presser.
 
+### Un paramètre qui dit où il se trouve
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public int? Start { get; init; }" src="src/eQuantic.UI.Code" -->
+
+Un libellé cherché dans celui de la signature peut être trouvé trop tôt : dans la signature ci-dessous, `int A` se trouve
+dans le tuple que renvoie la méthode avant de se trouver parmi ses paramètres. Un fournisseur qui connaît la place la dit
+dans `Start`, la colonne du paramètre dans le libellé de la signature, comme le font les décalages de LSP :
+
+```csharp
+var signature = new CodeSignature("(int A, int B) Size(int A, int B)")
+{
+    Parameters = [new CodeSignatureParameter("int A") { Start = 20 }, new CodeSignatureParameter("int B") { Start = 27 }],
+};
+```
+
+Un `Start` là où le libellé ne se trouve pas ne marque rien, et un paramètre sans `Start` est cherché comme avant.
+
 ## Aller à une ligne, à un symbole, et revenir
 
 *Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->

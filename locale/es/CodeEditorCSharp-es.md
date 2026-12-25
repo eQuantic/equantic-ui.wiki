@@ -106,6 +106,43 @@ cuyos tipos tienen su documentación. Con él vienen los símbolos que una compi
 Un tipo cuyo espacio de nombres el archivo no importa no se ofrece. Su `using` iría al principio del archivo, y una entrada
 escribe en su propia línea. Un método que redefinir se ofrece sean cuales sean sus tipos, y se escribe sin el `using`.
 
+## Qué dice del código
+
+El mismo archivo responde a las demás preguntas del editor. Páselo a cada parámetro que quiera ver respondido:
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    var file = _project.File("Script.cs");
+    return new CodeEditor(_code, "csharp")
+    {
+        Height = SizeValue.Fill,
+        OnChanged = code => _code = code,
+        Completions = [file],
+        HoverProviders = [file],
+        SignatureProviders = [file],
+        DefinitionProviders = [file],
+        ReferenceProviders = [file],
+        SymbolProviders = [file],
+        FoldProviders = [file],
+        OnOpenRequested = place => Open(place.Document, place.Range),
+    };
+}
+```
+
+- **La tarjeta sobre un nombre** dice su firma, la de la sobrecarga que usa la llamada, y su documentación.
+- **El panel sobre una llamada** enumera lo que se puede llamar ahí y marca el argumento que se está escribiendo. Un
+  argumento dado por su nombre marca ese parámetro, esté donde esté.
+- **Ir a la definición, al tipo y a las implementaciones** cruza los archivos del proyecto. Un lugar en otro archivo
+  llega a `OnOpenRequested` con el nombre por el que el proyecto lo conoce. El tipo de un `List<Circle>` es `Circle`, y
+  un tipo parcial tiene tantos lugares como partes. Un miembro de un ensamblado no tiene texto al que ir.
+- **Las referencias** son las de todo el proyecto, con la declaración entre ellas.
+- **Ir al símbolo** enumera los tipos, sus miembros y las funciones locales, cada uno con su tipo y sus parámetros.
+- **Un cuerpo se pliega en la línea que lo nombra**, con la línea de su llave de cierre incluida. También se pliegan las
+  líneas `using`, los comentarios, las regiones y los casos de un `switch`.
+
+Los símbolos y los pliegues salen solo del texto, así que un archivo que no compila tiene ambos.
+
 ## Dónde corre
 
 En una app de escritorio sobre [Photon](Photon-es), en el proceso de la app. Ninguna petición sale de él, y no se inicia

@@ -1111,6 +1111,23 @@ its label, found in the signature's, where LSP also allows the label's offsets, 
 into the text they cover; and the overloads are walked with the keys, the panel drawing no arrows to
 press.
 
+### A parameter that says where it stands
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public int? Start { get; init; }" src="src/eQuantic.UI.Code" -->
+
+A label searched for in its signature's can be found too early: in the signature below, `int A` stands in the tuple the
+method returns before it stands among its parameters. A provider that knows the place says it in `Start`, the column
+of the parameter in the signature's label, as LSP's offsets do:
+
+```csharp
+var signature = new CodeSignature("(int A, int B) Size(int A, int B)")
+{
+    Parameters = [new CodeSignatureParameter("int A") { Start = 20 }, new CodeSignatureParameter("int B") { Start = 27 }],
+};
+```
+
+A `Start` where the label does not stand marks nothing, and a parameter without one is searched for as before.
+
 ## Going to a line, a symbol, and back
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->

@@ -205,6 +205,18 @@ everything not set yet. Taking a member back out is a row's `×`: a sheet you ca
 leaks. Everything here is the same property machinery one level down — the same enum lists, the same
 compile guard, the same refusal when the value is written without an initializer to set it in.
 
+### A content written as a string
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ITypeSymbol? EditedAs" src="src/eQuantic.UI.Design" -->
+
+A component's contents are nodes, so that an app can put anything there, and most of them are written as
+a string: `Button("Add")`, a dialog's title. A content written that way is a property like any other,
+named as the parameter is and typed as text, wherever it is written: an argument, an initializer, or a
+value the call carries. The same goes for an interpolation, a constant, or a choice between two strings.
+
+What builds a node, as `Button(Text("Add"))` does, is still navigated on the canvas and never typed. So
+is a content that is not written: nothing there says whether you would put a word or a subtree in it.
+
 ### Every list, not only children
 
 A `Grid`'s `columns` is a collection expression whose elements have real spans, exactly like a
@@ -258,6 +270,33 @@ explain about an arrangement that does not exist.
   stays selected, because it is the thing you just made.
 
 Each gesture is a single `WorkspaceEdit`, so each is one undo.
+
+### A comment goes with its element
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class WrittenList" src="src/eQuantic.UI.Design" -->
+
+An element moves and is removed with the comments that describe it: the lines directly above it, one
+beside it, and the one that ends its line. A comment above a child no longer stays with the position.
+
+```csharp
+Column(gap: Space.S4, children: [
+    // What the month came to.
+    Text(total, TypeRole.Title, context.Theme.TextPrimary), // in the reader's currency
+    // Under the figure, once.
+    Text("Tax included", TypeRole.Label, context.Theme.TextSecondary),
+])
+```
+
+Removing the total takes its two comments and leaves the next element its own. Moving it, by a key, by a
+drag or into another container, carries both, indented to where it lands.
+
+A comment that could describe something else stays where it is: one a blank line sets apart, one above or
+at the end of a line that several elements share, and one on the opening bracket's line. A copy is of the
+element alone, so nothing is said twice. The same holds for a named list, as `columns` is, and for a
+member taken out of an initializer.
+
+A list written on one line stays on one line, unless the element it takes has a comment that needs a line
+of its own.
 
 ### From the list
 

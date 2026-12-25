@@ -861,6 +861,10 @@ public sealed class StockList : StatefulComponent
 - **Sin key, un componente stateless se reconoce por sus argumentos.** Las filas de arriba seguirían
   mostrando sus propias cuentas, pero una fila que el servidor nunca vio mostraría la cuenta que guardaba
   su sitio. Un componente stateful se queda en su sitio con lo que cargó, como un `State` de Flutter.
+- **Da una key a lo que el layout dibuja para la página de la dirección.** Una navegación cambia primero
+  la dirección y trae después los datos de la página siguiente. Con `key: item`, la barra del elemento
+  siguiente muestra sus valores por defecto hasta que llegan sus propios datos. Sin key, una barra
+  stateless muestra hasta entonces los datos del elemento anterior junto al siguiente.
 - **Un argumento es siempre del padre.** Cuando la página entrega un valor nuevo a un componente, este
   lo muestra y conserva el resto de lo que cargó.
 - **Un componente con una key que el servidor nunca vio muestra sus valores por defecto**, porque el navegador no

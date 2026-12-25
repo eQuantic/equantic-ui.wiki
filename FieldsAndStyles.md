@@ -210,7 +210,8 @@ its type and one line, and everything it draws its ink and the icon size, so a n
 Actions are any nodes and the bar caps nothing: Material's guidance of three, then an overflow menu, stays in the
 doc comment as guidance and the constructor takes a fourth.
 
-The title stays the screen's level-1 heading, whatever it holds: the bar wraps it in
+The title stays the screen's level-1 heading, whatever it holds, unless the bar
+[says another level](Components#one-title-names-the-screen): the bar wraps it in
 `MergeSemantics(title, headingLevel: 1)`, so a reader hears one heading named by what the title says, and no text of
 it is a heading of its own. A `NavItem` is `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`:
 its icons are nodes, so a pack's glyph, an avatar or an image sits in a destination. `BottomNavigation` and

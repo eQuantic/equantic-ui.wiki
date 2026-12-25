@@ -31,6 +31,7 @@ whether the upgrade was worth taking.
   a tooltip opened in a cell still shows whole
   ([What does not fit its column is cut](ListsAndData#what-does-not-fit-its-column-is-cut)). An app writes nothing for it.
   (#2681)
+- **A reader follows the caret through long code:** TalkBack and Narrator are handed a code editor's whole text and read the line, the word or the character the caret moved over wherever it stands ([A reader follows the caret through long code](Photon#a-reader-follows-the-caret-through-long-code)), and on Android a slider, a combobox and a field nobody is editing say their value again beside their name.
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
@@ -219,6 +220,18 @@ properties that were already constructor parameters, `ListItem.OnPressed` or `Na
 initializer that set one no longer compiles, with CS0200 for five of them and CS0272 for `TreeView`, whose setters stay
 private: pass it by name instead. (#2145)
 
+### On a wide window, a list-detail's open item is a level-2 heading
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int headingLevel = 1" src="src/eQuantic.UI.Components" -->
+
+A `ListDetail` on a wide window had two level-1 headings, one for each pane. The list's title is the only one now, and the
+title of the open item is an `h2` on the web and a level-2 heading on Photon. Nothing is drawn differently and nothing
+stops compiling. A test of yours that looks for the open item's title at level 1 beside a titled list looks for it at
+level 2. On a phone, and where the list has no title, it is still level 1.
+
+A list-detail under a bar of your own that names the screen says so: `ListDetail(…, headingLevel: 2)`
+([One title names the screen](Components#one-title-names-the-screen)). (#2675)
+
 ### A field's formatter is an argument
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -242,6 +255,23 @@ A mark or a picture an app placed past its cell's edge, over the next column, is
 column it covers, or give its own column the width. A control's touch target ends with its cell too. A box of your own with
 `Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. One with a
 transform, a blur or a backdrop blur, on it or on a box between it and the menu, still does (#2806). (#2681)
+
+### A model behind a `CodeSurface` answers its whole text
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WholeReading ReadWhole()" src="src/eQuantic.UI.Primitives" -->
+
+A class of the app's own that implements `ICodeSurfaceModel` meets CS0535 until it answers `ReadWhole()`: its whole text,
+where the selection stands in it, and which spans of it no row draws. One whose `Reading` is already the whole text
+answers that:
+
+```csharp
+public WholeReading ReadWhole() => WholeReading.Of(Reading);
+```
+
+- `SemanticNode` carries it as `Whole` when a node's value is only a part of it. Code that takes a node apart by position
+  meets one more.
+- `FieldEdits.Edited` goes. `FieldReading.Between` says what a field's text and caret did between two frames, over the
+  whole text.
 
 ### Four capabilities wait for their APIs
 

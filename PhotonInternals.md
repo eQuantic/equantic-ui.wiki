@@ -59,7 +59,7 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 | Layout (flex + wrap, grid, stacks, adaptive, truncation) | ✅ C# engine |
 | Shadows (elevation) | ✅ Analytic `ShadowCoverage`, both backends |
 | **Text** | ✅ REAL. `Texture` primitive (A8 coverage × tint) + platform `ITextRasterizer`; macOS = **CoreText** (system frameworks only, no HarfBuzz/FreeType where the platform has a text engine). One engine measures AND rasters, so line breaks agree by construction. Two faces: the system's proportional one and its **monospaced** one (`TypeStyle.Mono`). **No glyph is ever clipped**: the bitmap is sized from the line's INK box (`CTLineGetImageBounds`, not the font's declared metrics, since a deep `g` tail passes beyond them) and reports how far above the line box it had to reach, so the realizer raises the draw by exactly that and the line box still lands where layout put it |
-| **Icons** | ✅ REAL. Pure-C# SVG path parser (full command set, arcs via F.6.5) + CoreGraphics rasterizer, same Texture primitive |
+| **Icons** | ✅ REAL. Pure-C# SVG path parser (full command set, arcs via F.6.5) + CoreGraphics rasterizer, same Texture primitive. The raster is the device pixels the curve covers: whole pixels where only the device's scale is around it, as a fill, and where the transform puts it under a scale, so a texel is always one pixel |
 | Group opacity / transforms | ✅ Engine layers |
 | Scroll compositor | ✅ Each view's offset kept on its position, real `Pinned` pinning (vertical) |
 | Motion | ✅ Loop motion, Presence enter/exit with command-snapshot replay, and **every style channel glides** — see below |

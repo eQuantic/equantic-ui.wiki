@@ -91,6 +91,22 @@ it, and a visit that opens `/` and then `/sheet` still downloads less in all (48
 Every step since 0.2.0-preview.80, the raw and Brotli sizes, and how to repeat the measurement are in the repository's
 [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240).
 
+#### Compressed once, when it was built
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PublishedCopies" src="src/eQuantic.UI.Server" -->
+
+The runtime and a published app's modules leave in a copy that was compressed when they were built, in Brotli or in
+gzip at the best level, and nothing compresses them again for a request. An app writes nothing for it. The 23 modules
+the benchmark app's `/` loads, published and served in Production on Kestrel (bytes):
+
+| The browser takes | Compressed as it is answered | Compressed once |
+|---|---:|---:|
+| Brotli | 212,569 | 180,830 |
+| gzip | 292,793 | 210,259 |
+
+A module is answered with a copy only once the server has read that the copy is that module's. One replaced in a
+published folder is compressed as it is answered, so a browser never runs the code of the file that was there before.
+
 ### What a page's document carries
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->

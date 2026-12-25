@@ -294,6 +294,34 @@ il n'y a rien à expliquer sur un agencement qui n'existe pas.
 
 Chaque geste est un seul `WorkspaceEdit`, donc chacun est une seule annulation.
 
+### Un commentaire suit son élément
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class WrittenList" src="src/eQuantic.UI.Design" -->
+
+Un élément se déplace et se retire avec les commentaires qui le décrivent : les lignes juste au-dessus de
+lui, un commentaire à côté de lui et celui qui termine sa ligne. Un commentaire au-dessus d'un enfant ne
+reste plus avec la position.
+
+```csharp
+Column(gap: Space.S4, children: [
+    // Ce que le mois a donné.
+    Text(total, TypeRole.Title, context.Theme.TextPrimary), // dans la devise du lecteur
+    // Sous le montant, une fois.
+    Text("Tax included", TypeRole.Label, context.Theme.TextSecondary),
+])
+```
+
+Retirer le total emporte ses deux commentaires et laisse le sien à l'élément suivant. Le déplacer, par
+une touche, en le glissant ou vers un autre conteneur, emmène les deux, indentés là où il atterrit.
+
+Un commentaire qui pourrait décrire autre chose reste où il est : un qu'une ligne vide sépare, un au-dessus
+ou à la fin d'une ligne que plusieurs éléments partagent, et un sur la ligne du crochet ouvrant. La copie
+est celle de l'élément seul, donc rien n'est dit deux fois. Il en va de même pour une liste nommée, comme
+`columns`, et pour un membre retiré d'un initialiseur.
+
+Une liste écrite sur une seule ligne reste sur une seule ligne, sauf si l'élément qu'elle reçoit a un
+commentaire qui demande une ligne à lui.
+
 ### Depuis la liste
 
 L'écran entier est aussi un arbre, dans l'Explorateur à côté du Plan. Chaque rangée dit où elle est

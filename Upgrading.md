@@ -43,6 +43,13 @@ whether the upgrade was worth taking.
 - **A picture drawn with no window has the window's layout:** `--Eq:Photon:ScreenshotPath` leaves the room a desktop window
   leaves for its controls, so a toolbar under `WindowChrome.Unified` stands in the picture where it stands in the
   window. (#2733)
+- **A Photon app open for days moves as it did when it opened:** the time of a frame keeps its precision, so a glide, a
+  loop and a scroll that settles are as even after a week as in the first minute
+  ([the time of a tick](Capabilities#the-time-of-a-tick)). (#2674)
+- **A chord with Option answers on a Mac:** `Shortcut(child, new KeyChord("c", KeyModifiers.Command | KeyModifiers.Alt), Copy)`
+  answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
+  character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
+  punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -297,6 +304,32 @@ insets (#2733). On a Mac the content of `SafeArea(…, SafeEdges.WindowControls)
 starts 28 lower. On Windows the first ends 138 earlier and the second starts 32 lower. A build that compares those pictures
 takes them again. A window with the system's own title bar is drawn as it was, except in an app that applies a culture as it
 starts: the picture is drawn in that culture now, under either title bar.
+
+### `FrameTick.TimeMs` is a `double`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? FrameTick.TimeMs is a double" -->
+
+The time of a frame was a `float` of milliseconds, whose steps reach 2 ms after 4 hours and 40 minutes, so motion grew uneven in an app that stayed open. It is a `double` now, and code that keeps it in a `float` meets CS0266. Keep the time as a `double` and narrow the difference:
+
+```csharp
+private double _startedAtMs;                          // was: private float _startedAtMs;
+var elapsed = (float)(tick.TimeMs - _startedAtMs);    // was: tick.TimeMs - _startedAtMs
+```
+
+`DeltaMs` stays a `float`. `LayoutContext.TimeMs` is a `double` as well, and the methods of Photon that take the time of a frame take a `double`, which a `float` still reaches. (#2674)
+
+### `HandleKey` of a code surface takes the key Option changed
+
+A type of the app's own that implements `ICodeSurfaceModel` takes one more argument in `HandleKey`, the key a press stands
+on where Option changed the character it types, or null (#2629). One that has no chord of Option with a letter ignores it:
+
+```csharp
+public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard,
+    string? unmodified = null)
+// was: HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard)
+```
+
+Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
 
 ---
 

@@ -821,3 +821,29 @@ Label = "Accept the terms" }`. *Since 0.3.0-preview.2*.
 
 Scope: on Photon a heading that does not sort is moved by a pointer only, since it has no control of its own
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+### What does not fit its column is cut
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool cut = true" src="src/eQuantic.UI.Components/DataTable.cs" -->
+
+A column keeps the width it was given, whatever its cells hold, and a flexible one (`GridTrack.Flex`) takes what the
+others leave, down to nothing. What a cell draws past its column's edge is cut there, a heading included, on the web and
+on Photon: no text runs over the next column. An amount wider than a column aligned to its end is cut at its end, so its
+first digits still show.
+
+What a cell opens is not cut with it: a menu, a list or a tooltip shows whole over the rows, and so does the focus ring
+of a control. A checkbox of the selection column keeps its whole touch target. A control of your own in a cell is
+pressed inside its cell.
+
+A name reads better ending in an ellipsis than cut in the middle of a letter. Give the cell a text of one line, which
+shortens to its column:
+
+```csharp
+new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
+```
+
+Scope: a column the others leave no width shows nothing. Give the fixed columns less, or show fewer of them, in a narrow
+window. [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) makes such a table scroll sideways.
+On the web a menu opened inside a box of your own with a transform, a blur or a backdrop blur, in a cell, is still cut at
+the cell's edge, and a box with an `Elevation` that comes after the table is drawn over a menu that reaches it
+([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).

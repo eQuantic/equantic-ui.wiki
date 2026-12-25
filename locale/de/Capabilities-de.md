@@ -109,6 +109,14 @@ feuert nie.
 ausdrücken kann: Physik, eine Simulation, Geometrie, die in jedem Frame aus Daten neu berechnet
 wird, die nie stillstehen.
 
+#### Die Zeit eines Ticks
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct FrameTick(double TimeMs" src="src/eQuantic.UI.Primitives" -->
+
+`tick.TimeMs` ist die Frame-Uhr des Hosts, ein `double` in Millisekunden, nach Tagen so genau wie in der ersten Minute.
+Jeder Host startet sie zu einem eigenen Zeitpunkt, eine Komponente liest also die Differenz zweier Ticks: Behalten Sie
+die Zeit als `double` und verengen Sie die Differenz.
+
 ### Wenn die Anwendung aus dem Blick gerät
 
 *Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
@@ -845,6 +853,34 @@ gefragt, nicht aus einem Namen geraten: Ein Konstruktorparameter, dessen Typ ein
 ist eine Abhängigkeit, alles andere sind Daten, die der Aufrufer übergibt. Eine Komponente nimmt,
 was sie zeichnet (ein Label, eine Variante, einen Callback), und nichts davon ist je eine
 Schnittstelle. (`IReadOnlyList<T>` und `IEnumerable<T>` sind Daten, ausdrücklich.)
+
+### Eine Schnittstelle, die ein Wert ist
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+Eine Komponente nimmt auch Werte entgegen, die gegen eine Schnittstelle geschrieben sind: die Regel, durch die die
+Eingaben eines Feldes gehen, die Art, wie eine Zeile ihr Zeichen zeichnet. Nur die Schnittstelle selbst kann das
+sagen, und sie sagt es mit `[NotAService]`:
+
+```csharp
+[NotAService]
+public interface IRowMark
+{
+    VisualNode Draw(string name);
+}
+
+public sealed class PersonRow(string name, IRowMark mark) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children: [mark.Draw(name), Text(name)]);
+}
+```
+
+`PersonRow(name, new Initials())` übergibt ihn, in C#, in der Factory und im Browser. Die Schnittstellen des SDK, die
+eine Komponente so entgegennimmt, darunter `ITextInputFormatter`, tragen die Markierung bereits. Eine, die eine
+markierte erweitert, sagt es für sich selbst noch einmal.
+
+Eine Seite baut der Container, also übergibt er ihr das `IRowMark`, das die App registriert, wie er ihr einen Dienst
+übergibt. Eine Komponente, die die Seite zeichnet, übergibt ihr stattdessen selbst eines.
 
 ## Eine Komponente mitten in einem Baum
 

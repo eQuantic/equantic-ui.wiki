@@ -120,6 +120,9 @@ Im Browser schreibt Enter eine Zeile. In einem Feld mit einer Zeile schreibt Ent
 hört es als `onSubmit`. Auf Photon wird der Kasten in seiner Höhe gezeichnet, und ein Text mit mehreren Zeilen erscheint noch in
 einer einzigen, ohne dass Enter eine weitere schreibt ([#2925](https://github.com/eQuantic/equantic-ui/issues/2925)).
 
+`lines` darf sich ändern, während jemand tippt: Ein Feld, das von einer Zeile auf drei wächst, behält die Tastatur, die
+Einfügemarke und die Auswahl.
+
 `obscure` erlaubt eine Zeile: Mehrere, die die Eingabe verbergen, werfen dort eine Ausnahme, wo das Feld erzeugt wird.
 
 ### Geld: `MoneyInput` und `Currency`

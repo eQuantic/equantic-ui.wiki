@@ -117,6 +117,9 @@ No navegador, Enter escreve uma linha. Num campo de uma linha, Enter não escrev
 ouve como `onSubmit`. No Photon a caixa é desenhada com a sua altura, e um texto de várias linhas ainda aparece numa só, sem que
 Enter escreva outra ([#2925](https://github.com/eQuantic/equantic-ui/issues/2925)).
 
+`lines` pode mudar enquanto alguém digita: o campo que passa de uma linha para três mantém o teclado, o cursor e a
+seleção.
+
 `obscure` aceita uma linha: várias que escondem o que se digita lançam uma exceção onde o campo é criado.
 
 ### Dinheiro: `MoneyInput` e `Currency`

@@ -115,6 +115,9 @@ In a browser Enter writes a line in it. In a field of one line Enter writes noth
 as `onSubmit`. On Photon the box is drawn at its height, and a text of several lines is still shown on one, with Enter
 writing none ([#2925](https://github.com/eQuantic/equantic-ui/issues/2925)).
 
+`lines` may change while somebody types: the field that grows from one line to three keeps the keyboard, the caret and the
+selection.
+
 `obscure` takes one line: several that hide what is typed throw where the field is made.
 
 ### Money: `MoneyInput` and `Currency`

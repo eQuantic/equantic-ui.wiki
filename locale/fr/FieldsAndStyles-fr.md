@@ -119,6 +119,9 @@ Dans le navigateur, Entrée écrit une ligne. Dans un champ d'une ligne, Entrée
 l'entend comme `onSubmit`. Sur Photon, la boîte est dessinée à sa hauteur, et un texte de plusieurs lignes s'affiche encore sur
 une seule, sans qu'Entrée en écrive une autre ([#2925](https://github.com/eQuantic/equantic-ui/issues/2925)).
 
+`lines` peut changer pendant que quelqu'un écrit : le champ qui passe d'une ligne à trois garde le clavier, le curseur et la
+sélection.
+
 `obscure` accepte une ligne : plusieurs lignes qui cachent la saisie lèvent une exception là où le champ est créé.
 
 ### L'argent : `MoneyInput` et `Currency`

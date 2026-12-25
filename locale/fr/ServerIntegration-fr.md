@@ -918,6 +918,34 @@ construit avec `"acme"` exactement comme le serveur l'a fait : ce qu'il dessine 
 navigateur résout lui-même (voir plus bas). Une propriété avec un corps à elle ne stocke rien, donc le
 navigateur la recalcule depuis les valeurs qui ont traversé.
 
+#### Ce qu'une valeur calcule reste derrière
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
+
+Un record ou un struct de l'app traverse avec les membres qu'il a reçus, et sans ceux qu'il calcule. Le navigateur
+reconstruit la valeur sur le même type, dont la propriété les calcule à nouveau :
+
+```csharp
+public record OrderLine(string Name, int Quantity, decimal Price)
+{
+    public decimal Total => Quantity * Price;
+}
+```
+
+Une page qui tient une `List<OrderLine>` écrit le nom, la quantité et le prix de chaque ligne dans son HTML, et aucun
+total : `line.Total` répond dans le navigateur ce qu'il répond sur le serveur. Ce que répond une Server Action et ce que
+publie un topic sont écrits de la même façon.
+
+- **Ce que la valeur a reçu traverse toujours :** un paramètre positionnel, une propriété avec un `set` ou un `init`, une
+  que le type fixe à sa construction (`public int Made { get; } = 7;`) et une dont les accesseurs partagent un `field`.
+- **Là où le navigateur lit la valeur comme du JSON brut, chaque membre traverse :** une valeur tenue comme `object`, une
+  dans une classe et une d'un type qu'un paquet apporte.
+- **Un programme à vous qui appelle une Server Action, ou lit le flux d'un topic, ne reçoit pas les membres calculés.**
+  Donnez-lui un endpoint à lui avec `app.MapGet`, qui écrit chaque propriété publique comme le fait ASP.NET Core.
+
+Un record qui dérive d'un autre arrive entier : un `long`, un `decimal`, une date ou un record que sa base déclare est
+relu comme ce type, comme les membres du record dérivé lui-même.
+
 #### Chaque champ est public
 
 *Depuis **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->

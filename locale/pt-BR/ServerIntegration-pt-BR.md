@@ -898,6 +898,34 @@ hidratação é `ACME`, o valor que o prefetch deixou. Um delegate não atravess
 o browser resolve sozinho (veja abaixo). Uma propriedade com corpo próprio não guarda nada, então o
 browser a calcula de novo a partir dos valores que atravessaram.
 
+#### O que um valor calcula fica para trás
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
+
+Um record ou um struct do próprio app atravessa com os membros que recebeu, e sem os que calcula. O browser reconstrói o
+valor no mesmo tipo, cuja propriedade os calcula de novo:
+
+```csharp
+public record OrderLine(string Name, int Quantity, decimal Price)
+{
+    public decimal Total => Quantity * Price;
+}
+```
+
+Uma página que guarda uma `List<OrderLine>` escreve o nome, a quantidade e o preço de cada linha no HTML, e nenhum
+total: `line.Total` responde no browser o que responde no servidor. O que uma Server Action responde e o que um tópico
+publica são escritos do mesmo jeito.
+
+- **O que o valor recebeu sempre atravessa:** um parâmetro posicional, uma propriedade com `set` ou `init`, uma que o
+  tipo define ao ser construído (`public int Made { get; } = 7;`) e uma cujos acessores compartilham um `field`.
+- **Onde o browser lê o valor como JSON puro, todo membro atravessa:** um valor guardado como `object`, um dentro de uma
+  classe e um de um tipo que um pacote traz.
+- **Um programa seu que chama uma Server Action, ou lê o stream de um tópico, não recebe os membros calculados.** Dê a ele um
+  endpoint próprio com `app.MapGet`, que escreve toda propriedade pública como o ASP.NET Core faz.
+
+Um record que deriva de outro chega inteiro: um `long`, um `decimal`, uma data ou um record que a base declara é lido de
+volta como esse tipo, como os membros do próprio record derivado.
+
 #### Todo campo é público
 
 *Desde **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->

@@ -370,6 +370,23 @@ oder `Empty`. Ein Struct, dessen handgeschriebener Zwilling seine Null nicht bau
 eigene Vorgabe des Zwillings in einem `default`-Literal: `undefined`, das der Konstruktor des
 Zwillings in seine Vorgabe verwandelt, wo `null` sie umgehen würde. *Seit 0.2.0-preview.58*.
 
+#### Die Null und der Text eines Werts des Vokabulars
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="BuildsTheZero" src="src/eQuantic.UI.Compiler" -->
+
+Jedes Struct des Vokabulars hat im Browser seine Null, `default` und das Element eines Arrays eingeschlossen, und jeder
+Record schreibt den Text, den .NET schreibt, auch in einem eigenen Record:
+
+```csharp
+default(TypeStyle).Size              // 0
+new Transform2D().ScaleX             // 0: C#'s zero, not the identity
+default(BoxStyle).BorderSides        // None, where new BoxStyle() has All
+$"{new Point(1, 2.5f)}"              // Point { X = 1, Y = 2.5 }
+```
+
+Eine Liste in einem Record schreibt den Namen eines Array-Typs, `eQuantic.UI.Primitives.ColorToken[]`, gleich in welchem Typ
+.NET sie hält.
+
 ### Ein zweites OrderBy beginnt die Ordnung neu
 
 `xs.OrderBy(a).OrderBy(b)` sortiert nach `b`. Die frühere Ordnung bleibt nicht der primäre Schlüssel:

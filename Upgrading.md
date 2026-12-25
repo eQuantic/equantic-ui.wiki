@@ -58,6 +58,10 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **A vocabulary value answers in a page as it does in .NET:** `default(TypeStyle)`, an array of `Transform2D` and an unset
+  field hold the struct's zero, where the first read of a member threw, and `$"{new Point(1, 2.5f)}"` writes
+  `Point { X = 1, Y = 2.5 }`, where it wrote `[object Object]`
+  ([A vocabulary value's zero and its text](Compiler#a-vocabulary-values-zero-and-its-text)). (#2837, #2838)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -458,6 +462,23 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
+
+### `new Transform2D()` is C#'s zero in the browser too
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="BuildsTheZero" src="src/eQuantic.UI.Compiler" -->
+
+`new Transform2D()` runs no constructor of the struct in C#, so its scale is 0. The browser answered 1, and a box with it was
+drawn by the page after the server had drawn nothing. Both draw nothing now. Where you mean no transform, leave `Transform`
+unset, or state the scale:
+
+```csharp
+// was: Transform = new Transform2D()
+Transform = null
+Transform = new Transform2D(TranslateX: 0)   // the parameters' defaults, a scale of 1
+```
+
+`ZeroConstructsAttribute` goes, with nothing in its place. Only the SDK's own structs carried it, and a struct of your own
+always had its zero in the browser. (#2837)
 
 ---
 

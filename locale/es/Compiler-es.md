@@ -358,6 +358,23 @@ struct cuyo gemelo escrito a mano no puede construir su cero conserva el valor p
 gemelo en un literal `default`: `undefined`, que el constructor del gemelo vuelve su valor por
 defecto, donde `null` lo saltaría. *Desde 0.2.0-preview.58*.
 
+#### El cero y el texto de un valor del vocabulario
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="BuildsTheZero" src="src/eQuantic.UI.Compiler" -->
+
+Todo struct del vocabulario tiene su cero en el navegador, el `default` y el elemento de un array incluidos, y todo record
+suyo escribe el texto que escribe .NET, también dentro de un record propio:
+
+```csharp
+default(TypeStyle).Size              // 0
+new Transform2D().ScaleX             // 0: C#'s zero, not the identity
+default(BoxStyle).BorderSides        // None, where new BoxStyle() has All
+$"{new Point(1, 2.5f)}"              // Point { X = 1, Y = 2.5 }
+```
+
+Una lista dentro de un record escribe el nombre del tipo de un array, `eQuantic.UI.Primitives.ColorToken[]`, sea cual sea el
+tipo en que .NET la guarda.
+
 ### Un segundo OrderBy reinicia la ordenación
 
 `xs.OrderBy(a).OrderBy(b)` ordena por `b`. La ordenación anterior no se queda como clave primaria:

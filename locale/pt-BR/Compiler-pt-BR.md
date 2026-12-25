@@ -350,6 +350,23 @@ porque `fill` compartilharia um objeto por todos os slots, e os twins de tempo e
 mantém o default do próprio twin num literal `default`: `undefined`, que o construtor do twin
 transforma no seu default, onde `null` o contornaria. *Desde 0.2.0-preview.58*.
 
+#### O zero e o texto de um valor do vocabulário
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="BuildsTheZero" src="src/eQuantic.UI.Compiler" -->
+
+Todo struct do vocabulário tem o seu zero no navegador, o `default` e o elemento de um array incluídos, e todo record dele
+escreve o texto que o .NET escreve, também dentro de um record seu:
+
+```csharp
+default(TypeStyle).Size              // 0
+new Transform2D().ScaleX             // 0: C#'s zero, not the identity
+default(BoxStyle).BorderSides        // None, where new BoxStyle() has All
+$"{new Point(1, 2.5f)}"              // Point { X = 1, Y = 2.5 }
+```
+
+Uma lista dentro de um record escreve o nome do tipo de um array, `eQuantic.UI.Primitives.ColorToken[]`, seja qual for o
+tipo em que o .NET a guarda.
+
 ### Um segundo OrderBy reinicia a ordenação
 
 `xs.OrderBy(a).OrderBy(b)` ordena por `b`. A ordenação anterior não permanece como chave primária —

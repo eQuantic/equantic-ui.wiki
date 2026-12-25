@@ -60,6 +60,10 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **Um valor do vocabulário responde numa página como responde no .NET:** o `default(TypeStyle)`, um array de `Transform2D` e
+  um campo sem valor guardam o zero do struct, onde a primeira leitura de um membro lançava uma exceção, e
+  `$"{new Point(1, 2.5f)}"` escreve `Point { X = 1, Y = 2.5 }`, onde escrevia `[object Object]`
+  ([O zero e o texto de um valor do vocabulário](Compiler-pt-BR#o-zero-e-o-texto-de-um-valor-do-vocabulário)). (#2837, #2838)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -466,6 +470,23 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
+
+### `new Transform2D()` é o zero do C# também no navegador
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="BuildsTheZero" src="src/eQuantic.UI.Compiler" -->
+
+`new Transform2D()` não executa nenhum construtor do struct no C#, então a sua escala é 0. O navegador respondia 1, e uma caixa
+com ele era desenhada pela página depois de o servidor não ter desenhado nada. Agora nenhum dos dois desenha. Onde você quer
+dizer nenhuma transformação, deixe o `Transform` sem valor, ou declare a escala:
+
+```csharp
+// antes: Transform = new Transform2D()
+Transform = null
+Transform = new Transform2D(TranslateX: 0)   // os valores padrão dos parâmetros, uma escala de 1
+```
+
+O `ZeroConstructsAttribute` sai, sem nada no seu lugar. Só os structs do próprio SDK o traziam, e um struct seu sempre teve o
+seu zero no navegador. (#2837)
 
 ---
 

@@ -360,6 +360,23 @@ struct dont le jumeau écrit à la main ne peut pas bâtir son zéro garde le d�
 un littéral `default` : `undefined`, que le constructeur du jumeau transforme en son défaut, là où
 `null` le contournerait. *Depuis 0.2.0-preview.58*.
 
+#### Le zéro et le texte d'une valeur du vocabulaire
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="BuildsTheZero" src="src/eQuantic.UI.Compiler" -->
+
+Chaque struct du vocabulaire a son zéro dans le navigateur, `default` et l'élément d'un tableau compris, et chaque record
+écrit le texte que .NET écrit, y compris dans un record à vous :
+
+```csharp
+default(TypeStyle).Size              // 0
+new Transform2D().ScaleX             // 0: C#'s zero, not the identity
+default(BoxStyle).BorderSides        // None, where new BoxStyle() has All
+$"{new Point(1, 2.5f)}"              // Point { X = 1, Y = 2.5 }
+```
+
+Une liste dans un record écrit le nom du type d'un tableau, `eQuantic.UI.Primitives.ColorToken[]`, quel que soit le type
+dans lequel .NET la garde.
+
 ### Un second OrderBy recommence l'ordonnancement
 
 `xs.OrderBy(a).OrderBy(b)` trie par `b`. L'ordonnancement précédent ne reste pas la clé primaire : il

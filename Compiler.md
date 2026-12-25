@@ -345,6 +345,22 @@ twin cannot build its zero keeps the twin's own default in a `default` literal: 
 the twin's constructor turns into its default, where `null` would bypass it.
 *Since 0.2.0-preview.58*.
 
+#### A vocabulary value's zero and its text
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="BuildsTheZero" src="src/eQuantic.UI.Compiler" -->
+
+Every struct of the vocabulary has its zero in the browser, `default` and the element of an array included, and every
+record of it writes the text .NET writes, inside a record of your own too:
+
+```csharp
+default(TypeStyle).Size              // 0
+new Transform2D().ScaleX             // 0: C#'s zero, not the identity
+default(BoxStyle).BorderSides        // None, where new BoxStyle() has All
+$"{new Point(1, 2.5f)}"              // Point { X = 1, Y = 2.5 }
+```
+
+A list inside a record writes the name of an array's type, `eQuantic.UI.Primitives.ColorToken[]`, whatever .NET holds it as.
+
 ### A second OrderBy restarts the ordering
 
 `xs.OrderBy(a).OrderBy(b)` sorts by `b`. The earlier ordering does not stay the primary key — it

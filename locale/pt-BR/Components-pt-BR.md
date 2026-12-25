@@ -240,7 +240,7 @@ foco do teclado fica onde estava em vez de ir para o painel que chegou (o vocabu
 O título da lista e o do detalhe são builders como os painéis, `Func<VisualNode?>?`, porque cada um é desenhado nas
 duas formas. São argumentos depois do `onBack`. Uma string
 é lida pela lambda, e qualquer nó do próprio app, um glifo ao lado das palavras ou uma contagem, é o título da barra e
-o título de nível 1 da tela:
+o seu cabeçalho:
 
 ```csharp
 ListDetail(
@@ -255,6 +255,28 @@ ListDetail(
 
 O builder do detalhe também roda sem nada escolhido, para o painel largo que mostra o placeholder, então ele responde
 por esse caso também, e um builder que não devolve nada não desenha barra.
+
+#### Um título nomeia a tela
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int headingLevel = 1" src="src/eQuantic.UI.Components" -->
+
+Uma tela tem um só cabeçalho de nível 1, e uma janela larga mostra os dois títulos. O da lista é esse cabeçalho e o do
+detalhe fica um nível abaixo, então quem lê pulando de cabeçalho em cabeçalho encontra "Inbox" e, abaixo dele, o que
+está aberto. Num telefone o único painel na tela tem o cabeçalho de nível 1, e também o tem o detalhe quando a lista não
+tem título.
+
+Sob uma barra sua que já nomeia a tela, diga o nível em que a lista com detalhe começa. Duas barras que você põe lado a
+lado recebem o mesmo argumento:
+
+```csharp
+// sob AppBar("Mail"): o título da lista é um 2 e o do item aberto um 3
+ListDetail(list, detail, listTitle: () => "Inbox", title: () => open?.Title, headingLevel: 2)
+// sobre um segundo painel, ao lado da barra que nomeia a tela
+AppBar("Message", headingLevel: 2)
+```
+
+`headingLevel` vai de 1 a 6 e lança uma exceção em qualquer outro número. Ele não muda nada do que é desenhado.
+`SliverAppBar` também o recebe.
 
 ### Overlays
 

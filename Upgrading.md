@@ -483,6 +483,15 @@ does. `Array.Resize(ref numbers, 5)` changed the length of the array itself, for
 **Migration:** code that read `numbers.Length` as 0 after a clear reads the length it had. Empty a `List<T>` with its
 `Clear()`, or assign `numbers = []`. (#2666, #2693)
 
+### A write past an array's end throws
+
+`scores[scores.Length] = 3` grew the array in the browser, where .NET throws `IndexOutOfRangeException`. It throws there
+too now, and leaves the array as it was, whatever writes: `=`, `+=`, `++`, `??=`, an `out`, a `ref` or a member of the
+element. A list's write behind `?.`, `list?[5] = 3`, throws `ArgumentOutOfRangeException` as `list[5] = 3` did.
+
+**Migration:** a page that grew an array this way holds a `List<T>` and calls `Add`, or gives the variable a longer array
+with `Array.Resize`. (#2886)
+
 ---
 
 ## To 0.3.0-preview.2

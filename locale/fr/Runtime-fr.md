@@ -127,6 +127,12 @@ gates autour d'une couche quand le Tab ou le focus arrive, d'après les conditio
 gates, et la couche la plus haute dont tous les bras sont à l'écran garde le clavier. Un tiroir laissé ouvert dans le
 bras compact laisse le clavier à la page quand la fenêtre s'élargit, et le reprend quand son bras réapparaît.
 
+### Le gestionnaire de focus déplace le focus d'une couche
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takeEarlyOpener" src="src/eQuantic.UI.Runtime" -->
+
+Le contrôleur ci-dessus et son `commitFocusTraps` ont disparu. Après chaque écriture, le gestionnaire de focus du navigateur lit toutes les couches `data-eq-trap` du document, en sachant si leur bras est à l'écran, et le `FocusManager` transpilé, celui que Photon exécute, dit quel contrôle prend le focus et lequel le récupère. Le focus entre dans une couche à la frame qui suit l'écriture, pour que la touche qui a ouvert une boîte de dialogue n'appuie pas sur son premier contrôle, et revient dans l'écriture même. Une page qui construit un `Overlay` a le module du gestionnaire dans son graphe préchargé. Une couche dans un balisage que le lowering n'a pas écrit demande ce module à son ouverture, et retient le focus sur elle-même jusqu'à son arrivée.
+
 ## 💧 Hydratation (SSR)
 
 Le runtime prend en charge le processus d'"hydratation", où il prend le contrôle du HTML que le serveur a déjà rendu (SSR). Au lieu de détruire et de recréer, le runtime n'attache que les listeners d'événements nécessaires aux éléments existants, ce qui garantit un chargement initial instantané.

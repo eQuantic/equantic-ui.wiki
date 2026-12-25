@@ -214,6 +214,19 @@ só dá para acrescentar linhas vaza. Tudo aqui é a mesma máquina de proprieda
 mesmas listas de enum, o mesmo portão de compilação, a mesma recusa quando o valor está escrito sem um
 inicializador em que pôr o membro.
 
+### Um conteúdo escrito como string
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ITypeSymbol? EditedAs" src="src/eQuantic.UI.Design" -->
+
+Os conteúdos de um componente são nós, para que um app possa pôr qualquer coisa ali, e a maioria é
+escrita como string: `Button("Add")`, o título de um diálogo. Um conteúdo escrito assim é uma propriedade
+como as outras, com o nome do parâmetro e editada como texto, onde quer que esteja escrito: um argumento,
+um inicializador ou um valor que a chamada carrega. O mesmo vale para uma interpolação, uma constante ou
+uma escolha entre duas strings.
+
+O que constrói um nó, como `Button(Text("Add"))`, continua sendo navegado na tela e nunca digitado. Um
+conteúdo que não está escrito também: nada ali diz se você poria uma palavra ou uma subárvore.
+
 ### Toda lista, não só children
 
 Os `columns` de um `Grid` são uma collection expression com spans de verdade, igualzinho a um
@@ -267,6 +280,33 @@ nada a explicar sobre um arranjo que não existe.
   porque é a coisa que você acabou de fazer.
 
 Cada gesto é um único `WorkspaceEdit`, então cada um é um undo.
+
+### Um comentário vai com o seu elemento
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class WrittenList" src="src/eQuantic.UI.Design" -->
+
+Um elemento é movido e removido com os comentários que o descrevem: as linhas logo acima dele, um ao
+lado dele e o que termina a linha dele. Um comentário acima de um filho já não fica com a posição.
+
+```csharp
+Column(gap: Space.S4, children: [
+    // O que o mês somou.
+    Text(total, TypeRole.Title, context.Theme.TextPrimary), // na moeda do leitor
+    // Embaixo do valor, uma vez.
+    Text("Tax included", TypeRole.Label, context.Theme.TextSecondary),
+])
+```
+
+Remover o total leva os dois comentários dele e deixa o do próximo elemento. Mover, por tecla, por
+arrasto ou para outro contêiner, leva os dois junto, com a indentação de onde ele cai.
+
+Um comentário que pode descrever outra coisa fica onde está: um que uma linha em branco separa, um acima
+ou no fim de uma linha que vários elementos dividem, e um na linha do colchete que abre. A cópia é só do
+elemento, então nada é dito duas vezes. O mesmo vale para uma lista com nome, como `columns`, e para um
+membro tirado de um inicializador.
+
+Uma lista escrita numa linha só continua numa linha só, a não ser que o elemento que entra tenha um
+comentário que precisa de uma linha própria.
 
 ### Pela lista
 

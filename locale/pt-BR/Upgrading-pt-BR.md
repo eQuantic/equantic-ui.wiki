@@ -60,6 +60,9 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **Na web uma caixa, um botão ou um cartão da largura do que contém para no seu espaço quando a palavra é longa**, e a
+  palavra quebra dentro dele, como no Photon: um selo com uma palavra composta em alemão não sai mais da página. O app não
+  escreve nada para isso. Uma palavra curta numa linha ou numa coluna `GridTrack.Auto` de uma grade segue inteira. (#2930)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

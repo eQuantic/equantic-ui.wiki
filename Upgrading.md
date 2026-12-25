@@ -58,6 +58,9 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **On the web a box, a button or a card as wide as what it holds stops at its room for a long word**, and the word breaks
+  inside it, as on Photon: a badge with a German compound no longer runs past the page. An app writes nothing for it. A short
+  word in a row or in a grid's `GridTrack.Auto` column is still whole. (#2930)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

@@ -310,6 +310,32 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
 
+### An object of your own in a service's place is refused
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PassedServices" src="src/eQuantic.UI.Compiler" -->
+
+A build that passed a component an object the code made, where the component takes a service, now fails with
+[`EQ2116`](Diagnostics) at the argument. The browser took the service from its container and left the argument out, so the
+page drew with it on the server and without it in the browser:
+
+```csharp
+public interface IStars { string Of(string text); }
+public sealed class Rated(IStars? stars, string label) : StatelessComponent { /* … */ }
+
+new Rated(new Five(), "a")          // EQ2116
+```
+
+Where `IStars` is a value the caller chooses, mark the interface, and `Rated` is handed it on both sides:
+
+```csharp
+[NotAService]
+public interface IStars { string Of(string text); }
+```
+
+Where it is a service, register it in `Program.cs` and pass the container's, `new Rated(stars, "a")` in a component that takes
+`IStars? stars`. A fallback, `stars ?? new Five()`, passes once `IStars` is registered. The whole rule is in
+[An argument in a service's place](Capabilities#an-argument-in-a-services-place). (#2868)
+
 ---
 
 ## To 0.3.0-preview.2

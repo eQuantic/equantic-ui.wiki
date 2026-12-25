@@ -317,6 +317,32 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
 
+### Um objeto seu no lugar de um serviço é recusado
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PassedServices" src="src/eQuantic.UI.Compiler" -->
+
+Um build que passava a um componente um objeto criado pelo código, onde o componente recebe um serviço, agora falha com
+[`EQ2116`](Diagnostics-pt-BR) no argumento. O navegador tirava o serviço do seu container e deixava o argumento de fora, então
+a página desenhava com ele no servidor e sem ele no navegador:
+
+```csharp
+public interface IStars { string Of(string text); }
+public sealed class Rated(IStars? stars, string label) : StatelessComponent { /* … */ }
+
+new Rated(new Five(), "a")          // EQ2116
+```
+
+Quando `IStars` for um valor que quem chama escolhe, marque a interface, e `Rated` a recebe dos dois lados:
+
+```csharp
+[NotAService]
+public interface IStars { string Of(string text); }
+```
+
+Quando for um serviço, registre-a em `Program.cs` e passe a do container, `new Rated(stars, "a")` em um componente que recebe
+`IStars? stars`. Uma alternativa, `stars ?? new Five()`, passa quando `IStars` está registrada. A regra inteira está em
+[Um argumento no lugar de um serviço](Capabilities-pt-BR#um-argumento-no-lugar-de-um-serviço). (#2868)
+
 ---
 
 ## Para 0.3.0-preview.2

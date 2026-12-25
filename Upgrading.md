@@ -126,6 +126,7 @@ level 2. On a phone, and where the list has no title, it is still level 1.
 
 A list-detail under a bar of your own that names the screen says so: `ListDetail(…, headingLevel: 2)`
 ([One title names the screen](Components#one-title-names-the-screen)). (#2675)
+
 ### A field's formatter is an argument
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->

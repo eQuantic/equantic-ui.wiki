@@ -127,6 +127,7 @@ passa a procurá-lo no nível 2. Num telefone, e quando a lista não tem título
 
 Uma lista com detalhe sob uma barra sua que nomeia a tela diz isso: `ListDetail(…, headingLevel: 2)`
 ([Um título nomeia a tela](Components-pt-BR#um-título-nomeia-a-tela)). (#2675)
+
 ### O formatador de um campo é um argumento
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->

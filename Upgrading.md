@@ -38,6 +38,9 @@ whether the upgrade was worth taking.
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
   starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
+- **A picture drawn with no window has the window's layout:** `--Eq:Photon:ScreenshotPath` leaves the room a desktop window
+  leaves for its controls, so a toolbar under `WindowChrome.Unified` stands in the picture where it stands in the
+  window. (#2733)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -265,6 +268,14 @@ the app names with `UseLayout`, which stays while the pages change.
 
 For a shell of your own, `ScrollRegion.Fallback` and the `fallback` of `ScrollClock.ScrollBy` are gone: the
 view's position holds its offset from the first frame. `ScrollClock.Settle` takes the view's `LayoutNode`. (#2641)
+
+### A headless picture of a unified window moves
+
+An app with `WindowChrome.Unified` that takes its pictures with `--Eq:Photon:ScreenshotPath` gets them with its window's
+insets (#2733). On a Mac the content of `SafeArea(…, SafeEdges.WindowControls)` starts 74 further in, and a plain `SafeArea`
+starts 28 lower. On Windows the first ends 138 earlier and the second starts 32 lower. A build that compares those pictures
+takes them again. A window with the system's own title bar is drawn as it was, except in an app that applies a culture as it
+starts: the picture is drawn in that culture now, under either title bar.
 
 ---
 

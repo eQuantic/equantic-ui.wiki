@@ -39,6 +39,9 @@ se valeu a pena atualizar.
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
   construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
+- **Uma imagem desenhada sem janela tem o layout da janela:** `--Eq:Photon:ScreenshotPath` deixa o espaço que uma janela
+  de desktop deixa para os seus controles, então uma barra sob `WindowChrome.Unified` fica na imagem onde fica na
+  janela. (#2733)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -272,6 +275,14 @@ fica enquanto as páginas mudam.
 
 Para um shell seu, `ScrollRegion.Fallback` e o `fallback` de `ScrollClock.ScrollBy` deixaram de existir: a
 posição da área guarda o seu offset desde o primeiro frame. `ScrollClock.Settle` recebe o `LayoutNode` da área. (#2641)
+
+### A imagem sem janela de um app com `Unified` se desloca
+
+Um app com `WindowChrome.Unified` que tira as suas imagens com `--Eq:Photon:ScreenshotPath` passa a recebê-las com as margens da
+janela (#2733). No Mac, o conteúdo de `SafeArea(…, SafeEdges.WindowControls)` começa 74 mais para dentro, e um `SafeArea` simples
+começa 28 mais abaixo. No Windows, o primeiro termina 138 antes e o segundo começa 32 mais abaixo. Um build que compara essas
+imagens as tira de novo. Uma janela com a barra de título do próprio sistema é desenhada como era, exceto num app que
+aplica uma cultura ao iniciar: a imagem agora sai nessa cultura, com qualquer uma das duas barras.
 
 ---
 

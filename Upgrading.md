@@ -58,6 +58,9 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **A code editor completes C# from its project:** the package `eQuantic.UI.Code.CSharp` puts Roslyn behind a `CodeEditor`,
+  with the types of the project's other files, signatures and documentation, in an app published trimmed or in a single
+  file too ([C# in the Code Editor](CodeEditorCSharp)). (#2933)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -458,6 +461,15 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
+
+### A commit character waits for a word, or for an entry somebody asked for
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+A provider of the app's own whose entries carry `CommitCharacters` sees one of them typed alone while no letter of the
+word is typed, where it used to accept the list's first entry. Nothing fails to compile (#2933).
+
+Mark the entry to be taken there `Preselect = true`. An entry an arrow moved to is accepted as before.
 
 ---
 

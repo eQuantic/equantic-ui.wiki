@@ -60,6 +60,9 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **Um editor de código completa C# a partir do seu projeto:** o pacote `eQuantic.UI.Code.CSharp` põe o Roslyn por trás de
+  um `CodeEditor`, com os tipos dos outros arquivos do projeto, assinaturas e documentação, também num app publicado com
+  trimming ou em um único arquivo ([C# no editor](CodeEditorCSharp-pt-BR)). (#2933)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -466,6 +469,15 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
+
+### Um caractere de commit espera por uma palavra, ou por uma entrada que alguém pediu
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+Um provedor do próprio app cujas entradas têm `CommitCharacters` vê um deles ser digitado sozinho enquanto nenhuma letra da
+palavra foi digitada, onde antes ele aceitava a primeira entrada da lista. Nada deixa de compilar (#2933).
+
+Marque com `Preselect = true` a entrada que deve ser aceita ali. Uma entrada a que uma seta foi é aceita como antes.
 
 ---
 

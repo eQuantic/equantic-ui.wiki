@@ -459,6 +459,21 @@ Tres reglas mantienen la firma honesta:
   identidad que cambia entre compilaciones es cómo una concesión de Acceso Total al Disco se evapora en
   silencio, porque TCC indexa sus concesiones por la identidad de firma.
 
+### Una carpeta de contenido conserva su nombre
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FolderSignedAsABundle" src="src/eQuantic.UI.Native.Build" -->
+
+Una carpeta de contenido puede tener un punto en el nombre, `assets-v1.2`, sola o dentro de otra carpeta, y la app la lee
+donde lee cualquier otra:
+
+```csharp
+var rates = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "assets-v1.2", "rates.json"));
+```
+
+macOS firma una carpeta con un punto en el nombre como si fuera una app dentro de la tuya. Por eso el SDK pone esa carpeta en
+`Resources`, en el bundle, y deja un enlace en su lugar. Un framework que trae un paquete se queda junto al ejecutable, y una
+biblioteca dentro de una carpeta puesta aparte se firma con tu identidad. Tu proyecto no escribe nada para ello.
+
 ### La app que entregas viene de `dotnet publish`
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->

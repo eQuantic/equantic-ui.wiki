@@ -444,6 +444,21 @@ Três regras mantêm a assinatura honesta:
   identidade que muda entre builds é como um grant de Acesso Completo ao Disco evapora em silêncio,
   porque o TCC amarra os grants à identidade de assinatura.
 
+### Uma pasta de conteúdo mantém o nome
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FolderSignedAsABundle" src="src/eQuantic.UI.Native.Build" -->
+
+Uma pasta de conteúdo pode ter um ponto no nome, `assets-v1.2`, sozinha ou dentro de outra pasta, e o app a lê onde lê
+qualquer outra:
+
+```csharp
+var rates = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "assets-v1.2", "rates.json"));
+```
+
+O macOS assina uma pasta com ponto no nome como se fosse um app dentro do seu. Por isso o SDK põe essa pasta em
+`Resources`, no bundle, e deixa um link no lugar dela. Um framework que um pacote traz fica ao lado do executável, e uma
+biblioteca dentro de uma pasta posta à parte é assinada com a sua identidade. O seu projeto não escreve nada para isso.
+
 ### A app que você entrega vem do `dotnet publish`
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->

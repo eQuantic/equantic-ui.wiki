@@ -466,6 +466,21 @@ Trois règles gardent la signature honnête :
   complet au disque s'évapore en silence, parce que TCC indexe ses autorisations sur l'identité de
   signature.
 
+### Un dossier de contenu garde son nom
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FolderSignedAsABundle" src="src/eQuantic.UI.Native.Build" -->
+
+Un dossier de contenu peut avoir un point dans son nom, `assets-v1.2`, seul ou dans un autre dossier, et l'app le lit là où
+elle lit tous les autres :
+
+```csharp
+var rates = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "assets-v1.2", "rates.json"));
+```
+
+macOS signe un dossier dont le nom contient un point comme s'il était une app dans la vôtre. Le SDK place donc ce dossier dans
+`Resources`, dans le bundle, et laisse un lien à sa place. Un framework livré par un paquet reste à côté de l'exécutable, et
+une bibliothèque dans un dossier mis à part est signée avec votre identité. Votre projet n'écrit rien pour cela.
+
 ### L'app que vous livrez vient de `dotnet publish`
 
 *Depuis **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->

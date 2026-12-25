@@ -470,6 +470,22 @@ Drei Regeln halten die Signatur ehrlich:
   die zwischen Builds umschlägt, ist der Weg, auf dem eine Erlaubnis für vollen Festplattenzugriff
   still verdampft, denn TCC schlüsselt ihre Erlaubnisse auf die Signieridentität.
 
+### Ein Inhaltsordner behält seinen Namen
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FolderSignedAsABundle" src="src/eQuantic.UI.Native.Build" -->
+
+Ein Inhaltsordner darf einen Punkt im Namen haben, `assets-v1.2`, für sich oder in einem anderen Ordner, und die App liest ihn
+dort, wo sie jeden anderen liest:
+
+```csharp
+var rates = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "assets-v1.2", "rates.json"));
+```
+
+macOS signiert einen Ordner mit einem Punkt im Namen, als wäre er eine App in deiner. Deshalb legt das SDK so einen Ordner
+unter `Resources` im Bundle ab und lässt an seiner Stelle einen Link zurück. Ein Framework aus einem Paket bleibt neben der
+ausführbaren Datei, und eine Bibliothek in einem beiseitegelegten Ordner wird mit deiner Identität signiert. Dein Projekt
+schreibt dafür nichts.
+
 ### Die App, die du ausliefern kannst, kommt aus `dotnet publish`
 
 *Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->

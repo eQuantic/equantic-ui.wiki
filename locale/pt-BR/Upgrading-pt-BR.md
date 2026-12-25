@@ -59,6 +59,9 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **Um app de Mac compila seja qual for o nome das pastas de conteúdo:** uma pasta com ponto no nome, `assets-v1.2`, parava
+  o `dotnet build` e o `dotnet publish` na assinatura. Um app que renomeou uma por isso pode devolver o nome dela
+  ([Photon](Photon-pt-BR#uma-pasta-de-conteúdo-mantém-o-nome)). (#2965)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

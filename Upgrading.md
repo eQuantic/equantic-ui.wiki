@@ -57,6 +57,9 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **A Mac app builds whatever its content folders are called:** a folder with a dot in its name, `assets-v1.2`, used to
+  stop `dotnet build` and `dotnet publish` at the signature. An app that renamed one for this may give it its name back
+  ([Photon](Photon#a-content-folder-keeps-its-name)). (#2965)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

@@ -436,6 +436,21 @@ Three rules keep the signature honest:
   identity that flips between builds is how a Full Disk Access grant silently evaporates, because TCC
   keys its grants to the signing identity.
 
+### A content folder keeps its name
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FolderSignedAsABundle" src="src/eQuantic.UI.Native.Build" -->
+
+A content folder may have a dot in its name, `assets-v1.2`, on its own or inside another folder, and the app reads it where
+it reads any other:
+
+```csharp
+var rates = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "assets-v1.2", "rates.json"));
+```
+
+macOS signs a folder with a dot in its name as if it were an app inside yours. So the SDK puts such a folder under the
+bundle's `Resources` and leaves a link in its place. A framework that a package ships stays beside the executable, and a
+library inside a folder set apart is signed with your identity. Your project writes nothing for it.
+
 ### The app you ship comes from `dotnet publish`
 
 *Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->

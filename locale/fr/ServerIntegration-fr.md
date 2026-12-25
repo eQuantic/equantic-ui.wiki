@@ -827,6 +827,54 @@ Trois choses décident si cela marche :
 Les hôtes natifs rendent localement et ne préchargent rien : un shell Photon charge les mêmes données
 avant de construire l'arbre, comme un appel explicite.
 
+#### Une liste que la page modifie
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takeServerData" src="src/eQuantic.UI.Runtime" -->
+
+Ce que le serveur a chargé reste avec le composant pour lequel il l'a chargé. Quand la page ajoute,
+retire ou réordonne des composants qui chargent leurs propres données, donnez une `Key` à chacun :
+
+```csharp
+public sealed class StockRow(string item) : StatelessComponent, IServerPrefetch
+{
+    private int _inStock;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _inStock = await services.GetRequiredService<IStock>().CountAsync(item, cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Text($"{item}: {_inStock} in stock");
+}
+
+public sealed class StockList : StatefulComponent
+{
+    private List<string> _items = ["Bolts", "Nuts", "Washers"];
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children: [
+            Button("Remove the first", onPressed: () => SetState(() => _items = [.. _items.Skip(1)])),
+            .. _items.Select(item => StockRow(item, key: item)),
+        ]);
+}
+```
+
+- **Une key déplace les données avec leur composant.** Inversez la liste et chaque ligne garde son
+  propre compte. Retirez la première ligne et son compte part avec elle.
+- **Sans key, un composant stateless est reconnu à ses arguments.** Les lignes ci-dessus montreraient
+  encore leurs propres comptes, mais une ligne que le serveur n'a jamais vue montrerait le compte que
+  gardait sa place. Un composant stateful reste à sa place avec ce qu'il a chargé, comme un `State` de
+  Flutter.
+- **Donnez une key à ce que le layout dessine pour la page de l'adresse.** Une navigation change d'abord
+  l'adresse et apporte ensuite les données de la page suivante. Avec `key: item`, la barre de l'élément
+  suivant montre ses valeurs par défaut jusqu'à l'arrivée de ses propres données. Sans key, une barre
+  stateless montre jusque-là les données de l'élément précédent à côté du suivant.
+- **Un argument appartient toujours au parent.** Quand la page passe une nouvelle valeur à un composant,
+  il la montre et garde le reste de ce qu'il a chargé.
+- **Un composant dont le serveur n'a jamais vu la key montre ses valeurs par défaut**, car le navigateur ne
+  peut pas exécuter son prefetch. Chargez ses données avec une Server Action et passez-les en argument.
+- **Un composant qui part et revient** avec la même key et les mêmes arguments montre ce que le serveur a
+  chargé pour lui.
+
 #### Ce qui traverse, et sous quel nom
 
 *Depuis **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->

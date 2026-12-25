@@ -520,6 +520,54 @@ Uma coisa que o SDK corrige sem perguntar: a versão da Apple são um a três in
 pré-lançamento do .NET não é, então um bundle que a leve é recusado pela notarização. O
 `0.2.0-preview.46` passa a `0.2.0`, e o build diz isso uma vez.
 
+### O que um iPhone lê disso
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+Os mesmos fatos chegam ao Info.plist de um iPhone, inclusive os declarados pelo nome:
+`builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` responde à pergunta que a Apple faz sobre a
+criptografia de um app. O que o app declara vence ali também, sobre o nome e a versão que o .NET for iOS escreve por
+conta própria.
+
+Três ficam de fora, porque só um Mac os lê: `Category`, `MinimumSystemVersion` e `Agent`. O compilador avisa na própria
+linha, com o aviso do .NET para uma API sem uso numa plataforma (`CA1416`). Um `Program.cs` que serve um Mac e um
+telefone declara-os para o Mac:
+
+```csharp
+builder.Bundle.UrlScheme("acme");
+if (OperatingSystem.IsMacOS()) builder.Bundle.Agent().Key("CFBundleDisplayName", "Acme for Mac");
+else builder.Bundle.Key("CFBundleDisplayName", "Acme");
+```
+
+O build lê esse `if`, então o manifesto de cada sistema recebe as linhas que rodam nele: o nome do Mac acima nunca chega
+ao telefone, nem o do telefone ao Mac. Ele lê `!`, `&&`, `||` e `else`, e não um `return` acima da chamada.
+
+Três chaves vêm do arquivo do projeto e ficam de fora quando declaradas pelo nome: `CFBundleIdentifier`
+(`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) e `CFBundleExecutable` (`AssemblyName`). Uma linha
+que declara pelo nome uma delas, ou uma chave que só um Mac lê, é um aviso no build de um iPhone
+([`EQ3009`](Diagnostics-pt-BR)), que a mesma guarda resolve.
+
+### Um app de iPhone que tem um Info.plist próprio
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+Nenhum app precisa de um. Onde ele existe, para um pacote de login que pede o seu próprio esquema, por exemplo, ele conta
+ao lado do que o app declara em C#:
+
+```csharp
+builder.Bundle.UrlScheme("acme");          // acme:// opens the app, beside the scheme its file lists
+builder.Workspace.OpensMail();             // asked about once, whichever side says it
+```
+
+- Os esquemas a que o app responde, os esquemas sobre os quais ele pergunta e o que o aparelho precisa ter reúnem os dos
+  dois lados, cada um uma vez.
+- As orientações que o arquivo lista substituem o retrato do SDK, porque uma lista dessas diz para que lado o app não vira.
+- Uma chave de um só valor tem uma só resposta: um fato declarado pelo nome em C# vence o do arquivo, e a frase do arquivo
+  para uma permissão vence a que está em C#.
+
+O que o manifesto parcial de um pacote lista também conta. Onde o arquivo do app preenche a mesma lista, o .NET para iOS
+fica só com a do pacote por padrão, e o que o app declara em C# se junta a ela.
+
 ### Notarização e uma imagem de disco
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->

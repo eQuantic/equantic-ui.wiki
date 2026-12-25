@@ -849,3 +849,29 @@ que no dibuja ninguna, por su `label`: `Checkbox(value, onChanged, label: "Acept
 
 Alcance: en Photon un encabezado que no ordena solo se mueve con un puntero, ya que no tiene control propio
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+### Lo que no cabe en su columna se corta
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool cut = true" src="src/eQuantic.UI.Components/DataTable.cs" -->
+
+Una columna mantiene el ancho que se le dio, tengan lo que tengan sus celdas, y una flexible (`GridTrack.Flex`) ocupa lo
+que dejan las demás, hasta nada. Lo que una celda dibuja más allá del borde de su columna se corta ahí, un encabezado
+incluido, en la web y en Photon: ningún texto pasa por encima de la columna siguiente. Un importe más ancho que una
+columna alineada al final se corta por el final, así que sus primeras cifras se siguen viendo.
+
+Lo que una celda abre no se corta con ella: un menú, una lista o una ayuda emergente se ve entero sobre las filas, y
+también el anillo de foco de un control. Una casilla de la columna de selección mantiene toda su zona táctil. Un control
+tuyo en una celda se pulsa dentro de su celda.
+
+Un nombre se lee mejor terminado en puntos suspensivos que cortado en mitad de una letra. Dale a la celda un texto de una
+línea, que se acorta hasta su columna:
+
+```csharp
+new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
+```
+
+Alcance: una columna a la que las demás no dejan ancho no muestra nada. Da menos a las columnas fijas, o muestra menos, en
+una ventana estrecha. La [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) hace que una tabla así se desplace
+de lado. En la web, un menú abierto dentro de una caja tuya con una transformación, un desenfoque o un desenfoque de fondo,
+en una celda, todavía se corta en el borde de la celda, y una caja con `Elevation` que viene después de la tabla se dibuja
+sobre un menú que llega hasta ella ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).

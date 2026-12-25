@@ -34,7 +34,7 @@ l'interface, layout et styles compris, et la même classe se rend sur le web et 
   type) et qui sont appliqués via un initialiseur d'objet. C'est ainsi qu'un écran déclaratif énonce
   ce que les constructeurs ne portent délibérément pas :
   `Slider(value, onChanged, min:, max:, step:, label:)` et `LiveRegion(child, urgency:, label:)`.
-- Un réglage passe de la queue au **constructeur**, que la fabrique reflète alors (#2122) : `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` prend ainsi chaque réglage d'un champ de texte, et `Pressable(child, onPressed, label:, selected:, disabled:, expanded:, role:, canRequestFocus:, initialFocus:, mixed:, treePlace:)` et `Link(destination, child, label:, current:, opensBeside:, keepsPosition:)` prennent chacun des leurs. Un initialiseur qui en fixe un ne compile plus.
+- Un réglage passe de la queue au **constructeur**, que la fabrique reflète alors (#2122) : `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` prend ainsi chaque réglage d'un champ de texte, et `Pressable(child, onPressed, label:, selected:, disabled:, expanded:, role:, canRequestFocus:, mixed:, treePlace:)` et `Link(destination, child, label:, current:, opensBeside:, keepsPosition:)` prennent chacun des leurs. Un initialiseur qui en fixe un ne compile plus.
 - Les nœuds conteneurs prennent un paramètre **`children`** final, écrit comme une expression de
   collection.
 - **Il n'y a pas de surcharges.** La surface se transpile en un jumeau JavaScript, et les méthodes JS

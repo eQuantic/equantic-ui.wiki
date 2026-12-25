@@ -871,6 +871,17 @@ marquée le dit à nouveau pour elle-même.
 Une page est construite par le conteneur : il lui remet donc le `IRowMark` que l'application enregistre, comme il lui
 remet un service. Un composant qui dessine la page lui en passe un lui-même.
 
+### Un argument à la place d'un service
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PassedServices" src="src/eQuantic.UI.Compiler" -->
+
+Le navigateur prend dans son conteneur le service d'un composant, quoi que passe celui qui le dessine. La compilation
+regarde donc ce qui est passé là. Ce qui vient du conteneur passe, que ce soit une dépendance du composant ou une réponse
+de `GetService` : `new BalanceCard(ledger)` dans un composant qui a reçu `ledger`. Ce que le code a créé ne passe pas :
+`new Row(new Five(), "a")`, où `Row` reçoit `IStars? stars`, dessinerait avec `Five` sur le serveur seulement, c'est donc
+[`EQ2116`](Diagnostics-fr) sur l'argument. Marquez `IStars` de `[NotAService]` quand c'est une valeur, ou enregistrez-la et
+passez celle du conteneur.
+
 ## Un composant au milieu d'un arbre
 
 *Depuis **0.2.0-preview.18***  <!-- eq:since 0.2.0-preview.18 symbol="class CapabilityScope" -->

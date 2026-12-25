@@ -882,6 +882,17 @@ markierte erweitert, sagt es für sich selbst noch einmal.
 Eine Seite baut der Container, also übergibt er ihr das `IRowMark`, das die App registriert, wie er ihr einen Dienst
 übergibt. Eine Komponente, die die Seite zeichnet, übergibt ihr stattdessen selbst eines.
 
+### Ein Argument an der Stelle eines Dienstes
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PassedServices" src="src/eQuantic.UI.Compiler" -->
+
+Der Browser nimmt den Dienst einer Komponente aus seinem Container, was auch immer übergibt, wer sie zeichnet. Deshalb
+sieht sich der Build an, was dort übergeben wird. Was vom Container kommt, geht durch, ob als eigene Abhängigkeit der
+Komponente oder als Antwort von `GetService`: `new BalanceCard(ledger)` in einer Komponente, die `ledger` selbst erhalten
+hat. Was der Code erzeugt hat, geht nicht durch: `new Row(new Five(), "a")`, wobei `Row` ein `IStars? stars` nimmt, würde
+nur auf dem Server mit `Five` zeichnen, also ist es [`EQ2116`](Diagnostics-de) am Argument. Markieren Sie `IStars` mit
+`[NotAService]`, wenn es ein Wert ist, oder registrieren Sie es und übergeben Sie das des Containers.
+
 ## Eine Komponente mitten in einem Baum
 
 *Seit **0.2.0-preview.18***  <!-- eq:since 0.2.0-preview.18 symbol="class CapabilityScope" -->

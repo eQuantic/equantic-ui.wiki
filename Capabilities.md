@@ -818,6 +818,17 @@ interface says it again for itself.
 The container builds a page, so it hands one the `IRowMark` the app registers, as it hands it a service. A component
 that draws the page passes it one instead.
 
+### An argument in a service's place
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PassedServices" src="src/eQuantic.UI.Compiler" -->
+
+The browser takes a component's service from its container, whatever the site that draws the component passes. So the
+build looks at what is passed there. The container's own passes, as a component's own dependency or an answer of
+`GetService`: `new BalanceCard(ledger)` in a component that took `ledger` itself. One the code made does not:
+`new Row(new Five(), "a")`, where `Row` takes `IStars? stars`, would draw with `Five` on the server alone, so it is
+[`EQ2116`](Diagnostics) at the argument. Mark `IStars` with `[NotAService]` when it is a value, or register it and pass
+the container's.
+
 ## A component in the middle of a tree
 
 *Since **0.2.0-preview.18***  <!-- eq:since 0.2.0-preview.18 symbol="class CapabilityScope" -->

@@ -830,6 +830,16 @@ diz isso de novo por si.
 Uma página é construída pelo container, então ele lhe entrega o `IRowMark` que o app registra, como lhe entrega um
 serviço. Um componente que desenha a página passa um a ela.
 
+### Um argumento no lugar de um serviço
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PassedServices" src="src/eQuantic.UI.Compiler" -->
+
+O navegador tira do seu container o serviço de um componente, passe o que passar quem o desenha. Por isso o build olha
+o que se passa ali. O do próprio container passa, seja uma dependência do componente, seja uma resposta de `GetService`:
+`new BalanceCard(ledger)` em um componente que recebeu `ledger`. O que o código criou não passa: `new Row(new Five(), "a")`,
+em que `Row` recebe `IStars? stars`, desenharia com `Five` só no servidor, então é [`EQ2116`](Diagnostics-pt-BR) no
+argumento. Marque `IStars` com `[NotAService]` quando for um valor, ou registre-a e passe a do container.
+
 ## Um componente no meio de uma árvore
 
 *Desde **0.2.0-preview.18***  <!-- eq:since 0.2.0-preview.18 symbol="class CapabilityScope" -->

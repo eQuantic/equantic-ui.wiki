@@ -19,6 +19,11 @@ se valeu a pena atualizar.
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
 - **O texto segue o tamanho da pessoa como cada linguagem de design declara:** um papel diz como cresce (`TypeScaling`: a curva da própria plataforma, um crescimento com teto ou uma tabela de tamanhos), e a web segue o tamanho de texto do browser sem script ([Como um papel cresce](DesignSystem-pt-BR#como-um-papel-cresce-com-o-tamanho-de-texto-da-pessoa)). Um app sem estilos próprios não escreve nada. (#343)
 - **Um diálogo seu começa e termina onde deve, com uma palavra:** `Focus(autofocus: true)` em volta de qualquer controle diz onde uma camada começa, e a web e o Photon devolvem o foco pelas mesmas regras, inclusive ao botão que ficou no lugar do que o diálogo apagou ou desabilitou ([Uma camada começa onde o `Focus` diz](Interaction-pt-BR#uma-camada-começa-onde-o-focus-diz)). (#1899)
+- **Uma planilha calcula 113 funções, com os nomes na língua da página:** o `FormulaCatalog.Standard` soma às 42 primeiras
+  as estatísticas com condições (`SUMIFS`, `COUNTIF`), texto, datas (`EDATE`, `NETWORKDAYS`) e buscas (`VLOOKUP`,
+  `XLOOKUP`, `INDEX`), e quem está no Brasil digita e lê `=SOMA(1,5;2)` onde a célula guarda `=SUM(1.5,2)`, na web e no
+  Photon ([Fórmulas](Formulas-pt-BR#os-outros-níveis)). Uma planilha com `new FormulaCalculator()` não escreve nada para
+  isso. (#989)
 - **Uma lista, uma árvore ou uma célula de tabela é uma chamada de fábrica:** `ListItem(name, address, leading: Avatar(name))`,
   `ListView(count, 44, RowFor, overscan: 5)` e `TreeView(roots, width: SizeValue.Fixed(240))`, onde uma tela escrevia um
   inicializador. (#2145)
@@ -31,6 +36,11 @@ se valeu a pena atualizar.
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
   declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
+- **Um app de iPhone que tem um Info.plist próprio fica com os dois lados de uma lista:** os esquemas a que ele responde, os
+  que ele consulta e o que o aparelho precisa ter são os do arquivo e os que o app declara em C#, que antes tomavam o lugar
+  dos do arquivo ([Photon](Photon-pt-BR#um-app-de-iphone-que-tem-um-infoplist-próprio)). (#2658)
+- **`UseNetworkStatus()` funciona no Android:** o app tem a permissão, e inicia
+  ([Capacidades](Capabilities-pt-BR#o-estado-da-rede-não-pergunta-a-ninguém)). (#2689)
 - **Um teste lê se um botão está ligado:** `Announcement.Selected` responde por um botão que alterna, um chip de filtro
   ou um `Pressable` cujo `selected` é declarado, onde era sempre null, e `PhotonTester.Semantics` lista o que o Photon
   anuncia, onde o VoiceOver, o TalkBack e o Narrator agora também ouvem esse estado
@@ -126,6 +136,98 @@ Focus(autofocus: true, child: Button("Rename", onPressed: rename))
   foco ali, como a web já fazia. Um diálogo que abre quando outro fecha, o passo seguinte de um assistente, devolve o
   foco a quem abriu o primeiro. Um `Dialog` desenhado no fluxo (`InFlow`) não toma foco nenhum.
 
+### Um calculador seu computa um passo em `Recalculate`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`ISheetCalculator.Dependents` e `ISheetCalculator.Evaluate` saíram, e `Recalculate(SheetRecalculation step)` toma o lugar
+dos dois: o calculador percorre o que o passo escreveu e entrega cada valor conforme o computa, então uma célula cujas
+referências são computadas pode esperar pelas células que lê. Um app que passa `new FormulaCalculator()` não muda nada.
+
+```csharp
+public void Recalculate(SheetRecalculation step)
+{
+    var follows = Following(step.Written);             // antes: Dependents(changed), que também define Circular
+    foreach (var cell in Circular) step.Hold(cell, SheetValue.FromNumber(0));
+    foreach (var cell in step.Written)
+        if (step.Owed(cell) && !follows.Contains(cell) && !Circular.Contains(cell))
+            step.Hold(cell, Compute(cell, step.Document));
+    foreach (var cell in follows)
+        step.Hold(cell, Compute(cell, step.Document)); // antes: Evaluate(cell, document) => …
+}
+```
+
+Dois deveres eram do documento e agora são do calculador: uma célula de um ciclo guarda 0, e uma célula que o passo
+escreveu e que não segue nenhuma outra, um `=1+1` recém-digitado, também é calculada. `step.Owed(cell)` diz que uma célula
+escrita ainda não tem valor, e `step.Now` é o momento do passo. (#2212)
+
+### O relógio da planilha é o do documento
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SheetDocument.Now.set" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Now` saiu, e um relógio só responde ao atalho que digita a data e às fórmulas `TODAY` e `NOW`:
+
+```csharp
+sheet.Document.Now = () => moment; // antes: sheet.Now = () => moment
+```
+
+(#2212)
+
+### Uma função sua responde um `FormulaOperand`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public sealed class FormulaOperand" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`FormulaFunction.Evaluate` responde um `FormulaOperand`, um valor ou uma referência. Um lambda que responde um `SheetValue`
+fica como está, já que um valor se converte. Um método entregue pelo nome muda o seu tipo de retorno (CS0407):
+
+```csharp
+static FormulaOperand Commission(FormulaArguments args) => SheetValue.FromNumber(args.Number(0) * 0.05);
+// antes: static SheetValue Commission(FormulaArguments args) => …
+```
+
+Um intervalo continua sendo lido inteiro por `Numbers(i)` e `Values(i)`. Um parâmetro que deve aceitar também uma expressão
+sobre intervalos, `=SPREAD(A1:A9*2)`, diz isso: `new FormulaParameter("numbers", Reading: FormulaReading.Values)`. Uma variável
+que guarda o delegate de uma função é um `Func<FormulaArguments, FormulaOperand>`, e `FormulaFunction` e `FormulaParameter`
+têm mais membros, então uma desconstrução de um deles nomeia todos. (#2212)
+
+### Uma função sua que o catálogo agora tem
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class VLookupFunction" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`FormulaCatalog.Standard.With(function)` lança uma `ArgumentException` quando o catálogo já tem o nome, e ele tem mais 71,
+`VLOOKUP`, `SUMIFS` e `TODAY` entre eles. Tire a sua, ou mantenha-a no lugar da do catálogo:
+
+```csharp
+var catalog = FormulaCatalog.Standard.Without("VLOOKUP").With(mine); // antes: FormulaCatalog.Standard.With(mine)
+```
+
+(#2211, #2212)
+
+### Uma data anterior a 1º de março de 1900 guarda o serial do Excel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="March1900" src="src/eQuantic.UI.Sheet" -->
+
+A data de uma célula é o serial do Excel em todo o calendário dele, em que 1º de janeiro de 1900 é 1, então uma data de
+janeiro ou fevereiro de 1900 guarda um a menos do que guardava, e toda data posterior guarda o que guardava. Uma data
+anterior a 1900, para a qual o Excel não tem serial, continua sendo o texto digitado. (#2212)
+
+### Uma data ou uma hora é digitada nas formas que o Excel lê
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+Uma célula lia o que o `DateTime.TryParse` do .NET lê, e agora lê o que o Excel lê. Um ano de dois dígitos fica entre 1930 e
+2029, então `1/31/30` está em 1930 onde estava em 2030, e `25:00` é uma hora onde era texto. `1:30PM`, `January 31 2024` e
+`Wednesday, January 31, 2024`, que o .NET aceita e o Excel não, são texto: escreva `1:30 PM` e `January 31, 2024`. O código que
+carrega uma planilha e já tem a data a escreve com `SetValue(cell, input, SheetValue.FromDate(date))`, que não lê nada
+([as formas](ListsAndData-pt-BR#uma-data-ou-uma-hora-nas-formas-que-o-excel-lê)). (#2212)
+
+### Uma fórmula que cita a própria célula sem a ler é calculada
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FormulaCycleGroup" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+`=IF(TRUE,1,B1)` em B1 guarda 1, como no Excel, onde guardava 0 e era avisada como referência circular
+([Fórmulas](Formulas-pt-BR#só-o-que-uma-fórmula-lê-forma-um-ciclo)). Um app não escreve nada por isso. (#2212)
+
 ### Os ajustes de uma lista, de uma árvore e de uma célula de tabela são argumentos
 
 ```csharp
@@ -198,6 +300,24 @@ falha na linha até então.
 O build passa a ler essa guarda para todo fato de `builder.Bundle`, inclusive os esquemas de URL. Uma linha sob
 `if (OperatingSystem.IsIOS())` também estava no Info.plist do Mac, e deixa de estar: tire-a do `if` quando os dois
 precisam dela. (#878)
+
+### Uma capacidade que o build não consegue ler falha o build
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+
+Uma capacidade escolhida em tempo de execução, `Use(byMap ? DeviceCapability.Location : DeviceCapability.Camera, …)`, ou
+uma cujo motivo está em branco, agora falha o build com [`EQ3003`](Diagnostics-pt-BR). A primeira não escrevia permissão
+nenhuma e não avisava, e a segunda parava o app ao iniciar. Declare cada capacidade que o app pode usar, com um motivo
+constante. Uma guardada numa constante do próprio app agora é lida pelo seu valor, e a sua permissão é pedida. (#2708)
+
+### O que o Info.plist próprio de um app de iPhone lista é o que ele leva
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+Um app cujo `Info.plist` lista orientações gira como a lista dele diz. O retrato do SDK tomava o lugar da lista: tire dela
+as orientações para as quais o app não é desenhado. O que o arquivo lista em `UIRequiredDeviceCapabilities` agora também
+conta, ao lado do Metal, que antes tomava o seu lugar: tire o que o app não precisa, ou um aparelho sem aquilo não recebe
+a oferta do app. (#2658)
 
 ### Um botão que alterna responde `Selected` num teste
 

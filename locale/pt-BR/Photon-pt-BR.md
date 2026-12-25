@@ -547,6 +547,27 @@ Três chaves vêm do arquivo do projeto e ficam de fora quando declaradas pelo n
 que declara pelo nome uma delas, ou uma chave que só um Mac lê, é um aviso no build de um iPhone
 ([`EQ3009`](Diagnostics-pt-BR)), que a mesma guarda resolve.
 
+### Um app de iPhone que tem um Info.plist próprio
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+Nenhum app precisa de um. Onde ele existe, para um pacote de login que pede o seu próprio esquema, por exemplo, ele conta
+ao lado do que o app declara em C#:
+
+```csharp
+builder.Bundle.UrlScheme("acme");          // acme:// opens the app, beside the scheme its file lists
+builder.Workspace.OpensMail();             // asked about once, whichever side says it
+```
+
+- Os esquemas a que o app responde, os esquemas sobre os quais ele pergunta e o que o aparelho precisa ter reúnem os dos
+  dois lados, cada um uma vez.
+- As orientações que o arquivo lista substituem o retrato do SDK, porque uma lista dessas diz para que lado o app não vira.
+- Uma chave de um só valor tem uma só resposta: um fato declarado pelo nome em C# vence o do arquivo, e a frase do arquivo
+  para uma permissão vence a que está em C#.
+
+O que o manifesto parcial de um pacote lista também conta. Onde o arquivo do app preenche a mesma lista, o .NET para iOS
+fica só com a do pacote por padrão, e o que o app declara em C# se junta a ela.
+
 ### Notarização e uma imagem de disco
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->

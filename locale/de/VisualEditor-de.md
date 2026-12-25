@@ -327,6 +327,27 @@ für eine benannte Liste wie `columns` und für ein Mitglied, das aus einem Init
 Eine Liste, die auf einer Zeile steht, bleibt auf einer Zeile, es sei denn, das Element, das sie aufnimmt,
 hat einen Kommentar, der eine eigene Zeile braucht.
 
+### Ein Container aus der Palette nimmt Kinder auf
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool TakesACollectionExpression" src="src/eQuantic.UI.Design" -->
+
+Ein Eintrag der Palette, dessen Fabrik eine Liste von Komponenten nimmt, schreibt diese Liste leer hin, und
+was Sie gerade hinzugefügt haben, nimmt ein Kind auf: Fügen Sie dort eines ein oder ziehen Sie eines vom
+Bildschirm hinein.
+
+```csharp
+Column(gap: Space.S4, children: [
+    Row(children: []),          // wie die Palette sie hinzufügt
+])
+```
+
+Das gilt für jede solche Komponente und wird aus der Signatur der Fabrik gelesen: `AppBar` kommt mit
+`actions: []`, eine Komponente der App mit den Namen ihrer eigenen Listen. Auch eine Liste, die der
+Konstruktor verlangt, wird geschrieben, sodass eine Komponente, die eine braucht, jetzt in der Palette steht.
+
+Ein Container, den jemand ohne Liste geschrieben hat, behält seine Antwort, dass er ohne eine aufgerufen
+wurde: Die Liste dort zu ergänzen würde ändern, wie die Datei geschrieben ist.
+
 ### Aus der Liste
 
 Der ganze Bildschirm ist auch ein Baum, im Explorer neben der Gliederung. Jede Zeile sagt, wo sie

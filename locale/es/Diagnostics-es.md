@@ -299,7 +299,7 @@ Un componente que recibe un servicio propio de la app por su constructor lo reci
 |---|---|
 | `EQ3001` | Una app Photon no tiene programa. |
 | `EQ3002` | Una app Photon tiene más de un programa. |
-| `EQ3003` | La razón de una capacidad debe ser una constante. |
+| `EQ3003` | Una capacidad y su razón deben ser constantes. El permiso se escribe en el manifiesto de la app durante la compilación, con la frase que la persona lee al decidir, así que una capacidad elegida en tiempo de ejecución, y una razón construida allí o dejada en blanco, nunca llegan al dispositivo. El mensaje dice cuál es el caso. `UseNetworkStatus()` no recibe razón, porque nadie la ve. |
 | `EQ3004` | La clave de una autorización debe ser una constante: se firma en la app en tiempo de compilación, así que una clave construida en tiempo de ejecución nunca llega a la firma. |
 | `EQ3005` | Un dato del bundle debe ser constante: el Info.plist se escribe en tiempo de compilación, así que un argumento construido en tiempo de ejecución nunca llega al manifiesto de la app. Cuenta cualquiera de los argumentos, y lo que sea que el método tome: una cadena, un bool, un `AppCategory`. |
 | `EQ3006` | Una app Photon escribe su propio punto de entrada. El SDK genera uno desde `CreateApp`, así que una app que conservó su `Main` (o sus sentencias de nivel superior) tiene dos, lo cual el compilador reporta como `CS0017` contra un archivo generado que la app nunca ha visto. Borra el de la app: lo que hiciera primero pertenece a `CreateApp`, que es la única mitad que Android ejecuta. |

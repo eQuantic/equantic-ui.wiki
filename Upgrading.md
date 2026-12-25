@@ -57,6 +57,9 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **A sheet of Excel's size loses no cell and copies at once:** `SheetController.Insert` answers `false` where it would push
+  a cell off the last row or column, as Excel refuses it, and a copy of the whole sheet costs what the sheet holds, not what
+  it spans ([the sheet's commands](ListsAndData#inserting-deleting-and-copying-at-excels-size)). (#2268, #2269)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

@@ -107,6 +107,22 @@ inteira antes dela, e uma visita que abre `/` e depois `/sheet` ainda baixa meno
 sozinha baixava antes. Cada passo desde a 0.2.0-preview.80, os tamanhos cru e Brotli, e como repetir a medição estão no
 [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240) do repositório.
 
+#### Comprimido uma vez, quando foi construído
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PublishedCopies" src="src/eQuantic.UI.Server" -->
+
+O runtime e os módulos de um app publicado saem em uma cópia comprimida quando foram construídos, em Brotli ou em gzip
+no melhor nível, e nada os comprime de novo por requisição. O app não escreve nada para isso. Os 23 módulos que o `/`
+do app do benchmark carrega, publicado e servido em Production no Kestrel (bytes):
+
+| O navegador aceita | Comprimido ao responder | Comprimido uma vez |
+|---|---:|---:|
+| Brotli | 212,569 | 180,830 |
+| gzip | 292,793 | 210,259 |
+
+Um módulo só é respondido com uma cópia depois de o servidor ler que a cópia é daquele módulo. Um módulo trocado em uma
+pasta publicada é comprimido ao responder, então o navegador nunca roda o código do arquivo que estava ali antes.
+
 ### O que o documento de uma página leva
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->

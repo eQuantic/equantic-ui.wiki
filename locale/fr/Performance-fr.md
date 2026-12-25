@@ -94,6 +94,23 @@ pas toute la bibliothèque à l'avance, et une visite qui ouvre `/` puis `/sheet
 (488,331 octets) que `/` seule avant. Chaque étape depuis 0.2.0-preview.80, les tailles brutes et Brotli, et la manière
 de refaire la mesure sont dans le [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240) du dépôt.
 
+#### Compressé une fois, à la construction
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PublishedCopies" src="src/eQuantic.UI.Server" -->
+
+Le runtime et les modules d'une app publiée partent dans une copie compressée à leur construction, en Brotli ou en gzip
+au meilleur niveau, et rien ne les compresse à nouveau pour une requête. L'app n'écrit rien pour cela. Les 23 modules
+que charge le `/` de l'app du benchmark, publiée et servie en Production sur Kestrel (octets) :
+
+| Le navigateur accepte | Compressé à la réponse | Compressé une fois |
+|---|---:|---:|
+| Brotli | 212,569 | 180,830 |
+| gzip | 292,793 | 210,259 |
+
+Un module n'est répondu avec une copie qu'une fois que le serveur a lu que la copie est bien celle de ce module. Un
+module remplacé dans un dossier publié est compressé à la réponse, donc le navigateur n'exécute jamais le code du
+fichier qui était là avant.
+
 ### Ce que porte le document d'une page
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->

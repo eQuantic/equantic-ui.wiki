@@ -48,6 +48,7 @@ se valeu a pena atualizar.
 - **Um quadro do Photon custa o que ele pinta:** cada desenho sombreia só os pixels que o seu comando alcança, onde antes sombreava a superfície inteira, no Metal e no Vulkan. O app não escreve nada para isso. (#2608)
 - **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
+- **Um desenho em escala mantém todas as linhas:** um `Icon`, um `Vector`, um `Drawing` e o texto de um campo são rasterizados nos pixels do dispositivo em que são desenhados, onde uma escala em volta deles, ou uma caixa de tamanho fracionário, repetia ou perdia uma linha e toda borda dava um degrau na mesma altura. Num Mac e num iPhone as palavras de um campo também sobem até um ponto, para a linha em que ficam as de um `Text`. Um app não escreve nada para isso. (#2430)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
   construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
 - **Uma imagem desenhada sem janela tem o layout da janela:** `--Eq:Photon:ScreenshotPath` deixa o espaço que uma janela
@@ -409,6 +410,14 @@ sempre um único gradiente. (#1947)
 ```csharp
 var id = gradients.Add(paint);   // antes: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
+
+### O raster de uma curva é só do realizador
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct CurvePixels" src="src/eQuantic.UI.Native.Components" -->
+
+`IconRasterCache.Get` sai. Ele recebia um tamanho em dp e uma escala, que não dizem em que pixels uma curva fica. O
+realizador pede sozinho o raster de um nó, então um app mostra uma curva com `Icon`, `Vector` ou `Drawing`, e um
+`IIconRasterizer` do próprio app é chamado como antes. (#2430)
 
 ### O `Offset` de uma área de rolagem é o seu começo, e o `Request` a move
 

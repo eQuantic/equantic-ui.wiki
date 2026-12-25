@@ -48,6 +48,11 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **A menu, a list or a hint is whole wherever it opens:** it takes the side of its control where the window has room, and
+  scrolls what it holds where neither side has enough, on the web and on Photon. On the web it is drawn over the whole
+  page, so a row that scrolls, a box that clips and a raised card no longer cut or cover it
+  ([An open panel stands where it has room](LayoutLinksAndOverlays#an-open-panel-stands-where-it-has-room)). An app writes
+  nothing for it, and a list that has to be short says so with `MaxHeight`. (#2696, #2738, #2806)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -136,8 +141,7 @@ can build fails with EQ2116. Mark the helper `[ServerOnly]`, or read the service
 
 A mark or a picture an app placed past its cell's edge, over the next column, is no longer drawn there. Put it in the
 column it covers, or give its own column the width. A control's touch target ends with its cell too. A box of your own with
-`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. One with a
-transform, a blur or a backdrop blur, on it or on a box between it and the menu, still does (#2806). (#2681)
+`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. (#2681)
 
 ### Four capabilities wait for their APIs
 

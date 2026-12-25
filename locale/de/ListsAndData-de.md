@@ -891,7 +891,4 @@ new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 
 Umfang: Eine Spalte, der die anderen keine Breite lassen, zeigt nichts. Geben Sie den festen Spalten weniger, oder zeigen
 Sie in einem schmalen Fenster weniger davon. [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) lässt eine solche
-Tabelle seitwärts scrollen. Im Web wird ein Menü, das in einer eigenen Box mit einer Transformation, einer Unschärfe oder
-einer Hintergrundunschärfe in einer Zelle geöffnet wird, weiterhin am Rand der Zelle abgeschnitten,
-und eine Box mit einer `Elevation`, die nach der Tabelle kommt, wird über ein Menü gezeichnet, das bis zu ihr reicht
-([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
+Tabelle seitwärts scrollen.

@@ -32,6 +32,7 @@ se valeu a pena atualizar.
   Um menu, uma lista ou uma dica aberta numa célula continua a aparecer inteira
   ([O que não cabe na coluna é cortado](ListsAndData-pt-BR#o-que-não-cabe-na-coluna-é-cortado)). Um app não escreve nada
   para isso. (#2681)
+- **Um leitor acompanha o cursor por um código longo:** o TalkBack e o Narrator recebem o texto inteiro de um editor de código e leem a linha, a palavra ou o caractere que o cursor atravessou, onde quer que ele esteja ([Um leitor acompanha o cursor por um código longo](Photon-pt-BR#um-leitor-acompanha-o-cursor-por-um-código-longo)), e no Android um slider, um combobox e um campo que ninguém está editando voltam a dizer o seu valor ao lado do nome.
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
   declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
@@ -243,6 +244,23 @@ Ponha-a na coluna que ela cobre, ou dê a largura à própria coluna. A área de
 célula. Uma caixa sua com `Clip = true` já não corta, na web, um menu ou uma dica abertos dentro dela, como nunca cortou no
 Photon. Com um transform, um desfoque ou um desfoque de fundo, nela ou numa caixa entre ela e o menu, ainda corta (#2806).
 (#2681)
+
+### Um modelo por trás de uma `CodeSurface` responde o seu texto inteiro
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WholeReading ReadWhole()" src="src/eQuantic.UI.Primitives" -->
+
+Uma classe do próprio app que implementa `ICodeSurfaceModel` encontra o CS0535 até responder `ReadWhole()`: o seu texto
+inteiro, onde a seleção está nele e que trechos dele nenhuma linha desenha. Uma cujo `Reading` já é o texto inteiro
+responde com ele:
+
+```csharp
+public WholeReading ReadWhole() => WholeReading.Of(Reading);
+```
+
+- O `SemanticNode` o leva como `Whole` quando o valor de um nó é só uma parte dele. Código que desmonta um nó por posição
+  encontra um a mais.
+- `FieldEdits.Edited` sai. `FieldReading.Between` diz o que o texto e o cursor de um campo fizeram entre dois frames,
+  sobre o texto inteiro.
 
 ### Quatro capacidades esperam as suas APIs
 

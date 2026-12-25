@@ -95,7 +95,7 @@ Actualmente el compilador soporta un amplio rango de construcciones de C#:
 - **Patrones modernos**: soporte completo de patrones recursivos, de propiedad, posicionales, relacionales y lógicos (C# 9.0 a 12.0)
 - **Gestión de recursos**: soporte de sentencias `using` y declaraciones `using var`
 - **Excepciones**: soporte completo de `try-catch-finally` y de sentencias `throw` (Exception → Error)
-- **Índices y rangos**: soporte del operador de índice desde el final (`array[^1]` → `array[array.length - 1]`), con el receptor evaluado una vez, lo escriba quien lo escriba (`Get()[^1] += 5` llama a `Get` una vez), y el desplazamiento como un solo valor, como C# los evalúa. Un destino `out` o `ref` desde el final tras un receptor o un argumento que ejecuta código hace fallar la compilación (EQ1004): asigna el elemento después de la llamada (*Desde 0.2.0-preview.66*)
+- **Índices y rangos**: soporte del operador de índice desde el final (`array[^1]` → `array[array.length - 1]`), con el receptor evaluado una vez, lo escriba quien lo escriba (`Get()[^1] += 5` llama a `Get` una vez), y el desplazamiento como un solo valor, como C# los evalúa (*Desde 0.2.0-preview.66*). Un destino `out` o `ref` desde el final se toma en su turno, después de lo que está escrito antes de él (*Desde 0.3.0-preview.3*)
 - **Métodos de cadena**: métodos de instancia (`Split`, `Replace`, `StartsWith`, `EndsWith`, `Contains`, `Substring`, `IndexOf`, `LastIndexOf`, `PadLeft`, `PadRight`, `Trim`, `TrimStart`, `TrimEnd`, `ToUpper`, `ToLower`, `ToUpperInvariant`, `ToLowerInvariant`, `Insert`, `Remove`, `ToCharArray`) y métodos estáticos (`IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Join`, `Concat`, `Compare`, `Equals`, `Format`). Un método al que se le da un `StringComparison` responde por él, por el runtime, y una búsqueda por una comparación de cultura rompe la compilación (EQ1004): el navegador no tiene búsqueda consciente de la cultura (*Desde 0.2.0-preview.60*)
 - **Métodos numéricos**: `Parse` y `TryParse` en todo tipo numérico (`int`, `uint`, `long`, `ulong`, `short`, `ushort`, `byte`, `sbyte`, `float`, `double`, `decimal`), leídos por el runtime con la gramática de .NET
 - **Métodos de List**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`. `AddRange` e `InsertRange` aceptan un rango de cualquier tamaño, un elemento cada vez, más allá del límite que el motor pone a los argumentos de una llamada (unos 124.000 en V8), y rechazan una colección nula y un índice fuera de la lista como lo hace .NET (*Desde 0.2.0-preview.66*). `Insert`, `RemoveAt`, `RemoveRange` y `GetRange` toman cada argumento en el lugar de su parámetro, uno con nombre incluido, y rechazan una posición fuera de la lista con la excepción de .NET y sus palabras (*Desde 0.2.0-preview.66*)
@@ -111,8 +111,8 @@ Actualmente el compilador soporta un amplio rango de construcciones de C#:
   - `Array.LastIndexOf(array, value)` → `$eq.collections.arrayLastIndexOf(array, value)` - Encuentra el último índice de un valor, comparado igual (*Desde 0.2.0-preview.61*)
   - `Array.Exists(array, predicate)` → `array.some(predicate)` - Comprueba si algún elemento coincide
   - `Array.TrueForAll(array, predicate)` → `array.every(predicate)` - Comprueba si todos los elementos coinciden
-  - `Array.Clear(array)` → `array.splice(0)` - Quita todos los elementos
-  - `Array.Resize(ref array, size)` → `array.length = size` - Redimensiona el arreglo
+  - `Array.Clear(array)` → `$eq.collections.arrayClear(array, () => 0)` - Cada elemento, o cada uno de un rango (`Array.Clear(array, index, length)`), vuelve al valor por defecto de su tipo, y el arreglo conserva su longitud (*Desde 0.3.0-preview.3*)
+  - `Array.Resize(ref array, size)` → `array = $eq.collections.arrayResize(size, array, () => 0)` - Otro arreglo del nuevo tamaño para la variable, y el que guardaba queda como estaba (*Desde 0.3.0-preview.3*)
 - **Métodos de Enum**: un enum no tiene objeto propio en el navegador, así que los estáticos de `Enum`
   llaman a las funciones de enum del runtime, `$eq.enums`, con la forma del enum escrita en la llamada:
   sus nombres, los nombres camelCase que el navegador conserva, sus valores y si es un enum `[Flags]`
@@ -267,6 +267,25 @@ let next = ($o => (caret = $o.caret, $o.$))(document.replace(range, text));
 
 `out` deja la lista de parámetros de JS (no se pasa HACIA DENTRO); `ref` se queda, porque se lee antes
 de escribirse. `out _` no asigna nada.
+
+#### El lugar que nombra un argumento se toma una vez
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class TakenArguments" src="src/eQuantic.UI.Compiler" -->
+
+C# toma el lugar que nombra un argumento `ref` u `out` donde el argumento está escrito, y lee y escribe ese único lugar,
+haga lo que haga el método con los nombres con que se escribió. Así que la llamada guarda el receptor y la posición antes
+de ejecutarse, con lo que está escrito antes de ellos y notaría la diferencia, y nada se evalúa dos veces:
+
+```csharp
+Step(ref Line[N]);          // Step moves N: the element N named before the call is written
+Add(Next(), ref Line[N]);   // Next moves N: the element N names after it is
+```
+```js
+($n0 = [this.line, this.n], ($o => ($n0[0][$n0[1]] = $o.cell, $o.$))(this.step($n0[0][$n0[1]])));
+```
+
+Un lugar que nada puede mover, `Swap(ref cells[i], ref cells[j])` sobre variables locales que ninguna lambda,
+consulta ni otro argumento escribe, se nombra de nuevo después de la llamada, como arriba. (#2672)
 
 #### Los `out` de un método del SDK y el `Deconstruct` de un record
 

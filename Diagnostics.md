@@ -230,7 +230,7 @@ The localization contract, checked on the build machine rather than when a visit
 | `EQ2100` | About **this call**: the template must be a valid composite format whose specifiers are inside the supported subset, and the call must pass every hole it declares. | Fix the argument count, or drop the out-of-subset specifier (alignment such as `{0,10}` is outside v1). |
 | `EQ2101` | About the **translations**: every culture's resx is held against the neutral one, which is the arity contract. | Fix the culture's template — a dropped or extra `{n}` fails the build, not the page. |
 
-## EQ2102–EQ2107, EQ2112, EQ2114 — the client/server boundary
+## EQ2102–EQ2107, EQ2112, EQ2114, EQ2117 — the client/server boundary
 
 Client code reached for an API that only exists on a server, or for a value only the server has. The
 bridge is `[ServerAction]`.
@@ -253,6 +253,7 @@ the browser builds and tests by name, so a page may throw and catch an `IOExcept
 | `EQ2107` | Runtime IL generation (`System.Reflection.Emit`). |
 | `EQ2112` | File-system access (`System.IO`). |
 | `EQ2114` | A page uses a value the server's container gave it (a constructor parameter of a class type, or a member the page keeps one in) in a way the build cannot follow: a method called on it, the value passed where the build has no source, converted to text, compared, enumerated, stored in a collection, read through a member a .NET type declares on a value that does not cross whole (the `Count` of a list or a set of objects, a pair's `Value`), read through a type whose member of that name the value's own type hides (`new`), or read while the page is constructed. Such a value crosses to the browser as only what the browser reads of it, so a use the build cannot see would draw something else there. Reported by the source generator, so it shows in the editor. Decide on the server, in `PrefetchAsync` or a `[ServerOnly]` member, and keep the result in a field; or call a `[ServerAction]` when the browser's state is an input. |
+| `EQ2117` | A page fills in, on the server, an object each side makes for itself: a node, the navigator, a form's or an editor's controller, or another object of the SDK kept in a field. It does not cross with what the page loaded, and the browser starts with its own, so what `PrefetchAsync` or a `[ServerOnly]` member writes into it would be drawn by the server and be gone in the browser. Reported by the source generator, so it shows in the editor. Keep what was loaded in a field of its own, which crosses, and use it in `Build`. A list or an object it keeps counts as part of it, as in `_editor.KeyBindings.Add(…)`. A read is accepted, and a method of the SDK's counts as one when it takes nothing and its answer is used, since `Insert(text)` answers whether it did (*Since 0.3.0-preview.3*, [Server Integration](ServerIntegration#an-object-each-side-makes-stays-with-it)). |
 
 `EQ2114` arrived in 0.2.0-preview.60. A service the container hands a page does not cross whole (see
 [Server Integration](ServerIntegration)).

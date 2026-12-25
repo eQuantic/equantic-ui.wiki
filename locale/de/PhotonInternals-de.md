@@ -60,7 +60,7 @@ Der native Realisierer zeichnet echtes Komponenten-Chrom (über Tokens aufgelös
 | Layout (Flex + Wrap, Grid, Stapel, adaptiv, Abschneiden) | ✅ Engine in C# |
 | Schatten (Elevation) | ✅ Analytische `ShadowCoverage`, beide Backends |
 | **Text** | ✅ ECHT. `Texture`-Primitive (A8-Deckung × Tönung) + `ITextRasterizer` der Plattform; macOS = **CoreText** (nur Systemframeworks, kein HarfBuzz und kein FreeType, wo die Plattform eine Text-Engine hat). Eine Engine misst UND rasterisiert, also stimmen die Zeilenumbrüche durch Konstruktion überein. Zwei Schnitte: der proportionale des Systems und sein **nichtproportionaler** (`TypeStyle.Mono`). **Keine Glyphe wird je abgeschnitten**: die Bitmap wird aus dem TINTEN-Kasten der Zeile bemessen (`CTLineGetImageBounds`, nicht aus den deklarierten Metriken der Schrift, da die Unterlänge eines tiefen `g` darüber hinausgeht) und meldet, wie weit über den Zeilenkasten sie reichen musste, also hebt der Realisierer die Zeichnung um genau das und der Zeilenkasten landet dennoch dort, wo das Layout ihn hingelegt hat |
-| **Icons** | ✅ ECHT. SVG-Pfadparser in reinem C# (vollständiger Befehlssatz, Bögen nach F.6.5) + CoreGraphics-Rasterisierer, dieselbe Texture-Primitive |
+| **Icons** | ✅ ECHT. SVG-Pfadparser in reinem C# (vollständiger Befehlssatz, Bögen nach F.6.5) + CoreGraphics-Rasterisierer, dieselbe Texture-Primitive. Das Raster besteht aus den Gerätepixeln, die die Kurve bedeckt: ganze Pixel, wenn nur die Skalierung des Geräts sie umgibt, wie bei einer Füllung, und dort, wo die Transformation sie unter einer Skalierung hinstellt, sodass ein Texel immer ein Pixel ist |
 | Gruppendeckkraft / Transformationen | ✅ Schichten der Engine |
 | Scroll-Compositor | ✅ Der Versatz jeder View an ihrer Position gehalten, echtes `Pinned`-Anheften (vertikal) |
 | Bewegung | ✅ Schleifenbewegung, Eintritt und Austritt von Presence mit Wiedergabe eines Befehls-Schnappschusses, und **jeder Stilkanal gleitet**, siehe unten |
@@ -143,6 +143,21 @@ modelliert, und `AndroidLocale` versorgt beide Statics aus `Locale.getDefault()`
 damit jeder spätere Thread übereinstimmt) und malt bei `Apply` neu, die Gestalt des Theme-Controllers;
 mit TryAdd registriert, also gewinnt eine App, die eine Kultur erzwingt. Zu beobachten, dass die
 Locale des Betriebssystems sich zur Laufzeit *ändert*, ist eine Grenze je Shell.
+
+### Die Unschärfe der Box selbst
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` zeichnet ein `BeginLayer` auf, das die Unschärfe trägt, in der Transformation, unter der es aufgezeichnet
+wird. Ein Renderer verlangt von der Displayliste einen `BlurredLayer`: die Befehle der Ebene, verschoben in ein eigenes
+Ziel, so groß wie das, was die Ebene von der Oberfläche bemalt, und eine Streuung darum herum: Die Pyramide wiederholt, was
+am Rand ihres Ziels liegt, also darf dort nichts liegen. Er zeichnet sie, durchläuft die Dual-Kawase-Pyramide, die
+`BackdropBlur` nutzt, und setzt das Ergebnis einmal ein, mit dem Alpha der Ebene und durch ihren Beschnitt.
+
+Der Durchlauf ist ein `BlurKernel`: wie oft die Pyramide halbiert und wie weit von seiner Mitte jeder Durchgang auf jeder
+Achse liest. Die Tiefe allein ergibt acht Unschärfen, jede etwa doppelt so groß wie die vorige, also ergibt die Reichweite
+die Abweichungen dazwischen, berechnet aus der Varianz der Abtastungen und des Samplers. Die gezeichnete Kante liegt
+weniger als 2,5 % neben der der Gauß-Kurve. Ein Backdrop behält seine vier Tiefen, mit einer Reichweite von 1.
 
 ## Layout: die CSS-Regeln, die die Engine dir schuldet
 

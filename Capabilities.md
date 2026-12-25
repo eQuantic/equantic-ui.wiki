@@ -862,7 +862,7 @@ public sealed class SessionStorage(IHttpContextAccessor requests) : IAppStorage 
 
 A class with no mark crosses to the browser, so one that reads a file or takes the request fails the build, and the message names
 the mark. So does a registration whose class the build cannot tell, [`EQ2116`](Diagnostics#eq2116--an-apps-own-service-in-the-browser):
-two classes for one capability, or a class handed by a factory or an instance. Register the class itself.
+two classes for one capability, a package's beside one of yours included, or a class handed by a factory or an instance. Register the class itself.
 
 What the build reads is `AddSingleton`, `AddScoped`, `AddTransient` and their `TryAdd` forms, in your sources. A `TryAdd` counts
 where the build can tell it runs before `AddUI()`, and a factory that says nothing but the interface leaves the browser's own

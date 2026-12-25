@@ -874,7 +874,7 @@ public sealed class SessionStorage(IHttpContextAccessor requests) : IAppStorage 
 
 Uma classe sem a marca vai para o navegador, então uma que lê um arquivo ou recebe a requisição falha o build, e a mensagem diz a
 marca. O mesmo vale para um registro cuja classe o build não consegue saber,
-[`EQ2116`](Diagnostics-pt-BR#eq2116--um-serviço-do-próprio-app-no-browser): duas classes para uma capacidade, ou uma classe entregue
+[`EQ2116`](Diagnostics-pt-BR#eq2116--um-serviço-do-próprio-app-no-browser): duas classes para uma capacidade, a de um pacote ao lado de uma sua inclusive, ou uma classe entregue
 por uma factory ou uma instância. Registre a própria classe.
 
 O que o build lê é `AddSingleton`, `AddScoped`, `AddTransient` e as suas formas `TryAdd`, nos seus fontes. Um `TryAdd` conta onde o

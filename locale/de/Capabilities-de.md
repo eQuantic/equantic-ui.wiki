@@ -926,7 +926,7 @@ public sealed class SessionStorage(IHttpContextAccessor requests) : IAppStorage 
 
 Eine Klasse ohne die Markierung geht in den Browser, also lässt eine, die eine Datei liest oder die Anfrage nimmt, den Build scheitern,
 und die Meldung nennt die Markierung. Dasselbe gilt für eine Registrierung, deren Klasse der Build nicht erkennen kann,
-[`EQ2116`](Diagnostics-de#eq2116-ein-eigener-service-der-app-im-browser): zwei Klassen für eine Fähigkeit, oder eine Klasse, die eine
+[`EQ2116`](Diagnostics-de#eq2116-ein-eigener-service-der-app-im-browser): zwei Klassen für eine Fähigkeit, auch die eines Pakets neben einer eigenen, oder eine Klasse, die eine
 Factory oder eine Instanz übergibt. Registrieren Sie die Klasse selbst.
 
 Was der Build liest, sind `AddSingleton`, `AddScoped`, `AddTransient` und ihre `TryAdd`-Formen, in Ihren Quellen. Ein `TryAdd` zählt, wo

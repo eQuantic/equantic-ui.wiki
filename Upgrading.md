@@ -33,6 +33,9 @@ whether the upgrade was worth taking.
 - **A page keeps its navigator, or an editor's controller, in a field:** an object each side makes for itself stays with
   the side that made it, where it crossed with what the page loaded and stopped the page from starting
   ([An object each side makes stays with it](ServerIntegration#an-object-each-side-makes-stays-with-it)). (#2771)
+- **A class of your own in a page that loads data:** it comes back through its constructor, with its methods and the lists
+  it keeps, and a store its base keeps under an override has its value, where the first method that read one threw
+  ([A class of your own comes back as it was](ServerIntegration#a-class-of-your-own-comes-back-as-it-was)). (#2922)
 - **A test reads whether a button is on:** `Announcement.Selected` answers for a button that toggles, a filter chip or
   a `Pressable` whose `selected` is stated, where it was always null, and `PhotonTester.Semantics` lists what Photon
   announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)). (#2624)
@@ -184,6 +187,27 @@ if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // 
 The server runs `Build` before the prefetch as well, with `_name` still null. A record of the app's own that is always
 given one, `record Entry(string Title, VisualNode Icon)`, stays behind too. Keep the data in a record that is given no
 node, and draw the node in `Build`. (#2771)
+
+### A prefetch loads no object that keeps from the browser what it reads (EQ2021)
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class HeldObjects" src="src/eQuantic.UI.Compiler" -->
+
+Compile error `EQ2021`, at the line of `PrefetchAsync` that gives a page an object of your own whose class keeps something no
+public property shows, where code the browser runs reads it. Such a page drew the right thing from the server and lost it,
+or threw, once the browser had it. A public property that shows it is enough:
+
+```csharp
+public sealed class Basket
+{
+    private int _seen;
+    public int Seen => _seen;                        // new: what Said() reads crosses now
+    public void See() => _seen++;
+    public string Said() => $"seen {_seen} times";
+}
+```
+
+Where the class should keep it, load what it is made from into a field, and make the object in `Build`. A field of an
+interface of yours that the prefetch fills, and the browser reads, is refused too: declare the class. (#2922)
 
 ### A button that toggles answers `Selected` in a test
 

@@ -1011,6 +1011,47 @@ server-only code calls. It does not follow what a method of the page hands back,
 your own and read out of it again, a local that is given another object too, a method you hand the page itself, nor a
 method the browser's code calls too, which fills the browser's own there.
 
+#### A class of your own comes back as it was
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ClassTwin" src="src/eQuantic.UI.Compiler" -->
+
+A class of your own in a field is data, and the browser makes it again as System.Text.Json does: by its constructor, with
+each value it shows given to its setter. It keeps its methods, and a list behind a read-only property goes back into the
+list, so what the page adds joins what the server loaded:
+
+```csharp
+public sealed class Basket
+{
+    private readonly List<string> _lines = new();
+    public IReadOnlyList<string> Lines => _lines;
+    public void Add(string line) => _lines.Add(line);
+}
+
+[Page("/basket")]
+public sealed class BasketPage : StatefulComponent, IServerPrefetch
+{
+    private Basket? _basket;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _basket = await services.GetRequiredService<IBaskets>().OfTodayAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Column(children: [
+        Text($"{_basket?.Lines.Count ?? 0} lines"),
+        Button("Add milk", onPressed: () => SetState(() => _basket?.Add("milk"))),
+    ]);
+}
+```
+
+What a class keeps to itself is not sent: a counter no public property answers with, a listener, a parameter only its
+methods read. Where the browser's code reads one, and `PrefetchAsync` gave the page the object, the build fails with
+[`EQ2021`](Diagnostics) at that line, and names the field and the method that reads it. Show it with a public property, or
+keep what was loaded in a field and make the object from it in `Build`. An entity with a private version number for its
+repository, on a page that draws what the entity shows, builds.
+
+Nothing sent says which class stands behind an interface. A member declared as an interface of yours starts in the browser
+as the page's own code leaves it, and one that the prefetch fills and the browser reads is `EQ2021` too. Declare the class.
+
 #### A service a component takes through an interface
 
 A component that takes an app's own service through its constructor, as an interface, gets it on every

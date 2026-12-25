@@ -1072,6 +1072,50 @@ was eine Methode der Seite zurückgibt, nicht dem, was Sie in eine eigene Liste 
 herauslesen, keiner lokalen Variablen, die auch ein anderes Objekt erhält, keiner Methode, der Sie die Seite selbst geben,
 und keiner Methode, die auch der Code des Browsers aufruft: Sie füllt dort das eigene Objekt des Browsers.
 
+#### Eine eigene Klasse kommt zurück, wie sie war
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ClassTwin" src="src/eQuantic.UI.Compiler" -->
+
+Eine eigene Klasse in einem Feld sind Daten, und der Browser erzeugt sie erneut, wie System.Text.Json es tut: über ihren
+Konstruktor, wobei jeder Wert, den sie zeigt, an seinen Setter geht. Sie behält ihre Methoden, und eine Liste hinter einer
+schreibgeschützten Eigenschaft kommt zurück in die Liste, sodass zu dem, was der Server geladen hat, hinzukommt, was die
+Seite hinzufügt:
+
+```csharp
+public sealed class Basket
+{
+    private readonly List<string> _lines = new();
+    public IReadOnlyList<string> Lines => _lines;
+    public void Add(string line) => _lines.Add(line);
+}
+
+[Page("/basket")]
+public sealed class BasketPage : StatefulComponent, IServerPrefetch
+{
+    private Basket? _basket;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _basket = await services.GetRequiredService<IBaskets>().OfTodayAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Column(children: [
+        Text($"{_basket?.Lines.Count ?? 0} Artikel"),
+        Button("Milch hinzufügen", onPressed: () => SetState(() => _basket?.Add("Milch"))),
+    ]);
+}
+```
+
+Was eine Klasse für sich behält, wird nicht gesendet: ein Zähler, den keine öffentliche Eigenschaft beantwortet, ein
+Listener, ein Parameter, den nur ihre Methoden lesen. Wo der Code des Browsers so etwas liest und `PrefetchAsync` der Seite
+das Objekt gegeben hat, schlägt der Build mit [`EQ2021`](Diagnostics-de) an dieser Zeile fehl und nennt das Feld und die
+Methode, die es liest. Zeigen Sie es mit einer öffentlichen Eigenschaft, oder behalten Sie das Geladene in einem Feld, und
+erzeugen Sie das Objekt daraus in `Build`. Eine Entität mit einer privaten Versionsnummer für ihr Repository baut auf einer
+Seite, die zeichnet, was die Entität zeigt.
+
+Nichts Gesendetes sagt, welche Klasse hinter einem Interface steht. Ein Member, der als eigenes Interface deklariert ist,
+beginnt im Browser so, wie der Code der Seite ihn lässt, und einer, den das Prefetch füllt und der Browser liest, ist
+ebenfalls `EQ2021`. Deklarieren Sie die Klasse.
+
 #### Ein Service, den eine Komponente über ein Interface erhält
 
 Eine Komponente, die einen eigenen Service der App über ihren Konstruktor als Interface erhält, bekommt

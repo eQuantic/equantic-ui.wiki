@@ -1050,6 +1050,48 @@ de la página devuelve, lo que pones en una lista o en un objeto tuyo y lees de 
 otro objeto, un método que recibe la propia página, ni un método que el código del navegador también llama, que rellena allí
 el del propio navegador.
 
+#### Una clase tuya vuelve como era
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ClassTwin" src="src/eQuantic.UI.Compiler" -->
+
+Una clase tuya en un campo es un dato, y el navegador la hace de nuevo como lo hace System.Text.Json: por su constructor,
+con cada valor que muestra entregado a su setter. Conserva sus métodos, y una lista detrás de una propiedad de solo lectura
+vuelve a la lista, así que lo que la página añade se suma a lo que el servidor cargó:
+
+```csharp
+public sealed class Basket
+{
+    private readonly List<string> _lines = new();
+    public IReadOnlyList<string> Lines => _lines;
+    public void Add(string line) => _lines.Add(line);
+}
+
+[Page("/basket")]
+public sealed class BasketPage : StatefulComponent, IServerPrefetch
+{
+    private Basket? _basket;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _basket = await services.GetRequiredService<IBaskets>().OfTodayAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Column(children: [
+        Text($"{_basket?.Lines.Count ?? 0} artículos"),
+        Button("Añadir leche", onPressed: () => SetState(() => _basket?.Add("leche"))),
+    ]);
+}
+```
+
+Lo que una clase guarda para sí no se envía: un contador que ninguna propiedad pública responde, un oyente, un parámetro que
+solo leen sus métodos. Donde el código del navegador lee uno, y fue `PrefetchAsync` quien dio el objeto a la página, el
+build falla con [`EQ2021`](Diagnostics-es) en esa línea, y nombra el campo y el método que lo lee. Muéstralo con una
+propiedad pública, o guarda en un campo lo que se cargó y haz el objeto a partir de él en `Build`. Una entidad con un
+número de versión privado para su repositorio, en una página que dibuja lo que la entidad muestra, compila.
+
+Nada de lo que se envía dice qué clase hay detrás de una interfaz. Un miembro declarado como una interfaz tuya empieza en el
+navegador como lo deja el código de la propia página, y uno que el prefetch rellena y el navegador lee también es `EQ2021`.
+Declara la clase.
+
 #### Un servicio que un componente recibe por una interfaz
 
 Un componente que recibe un servicio propio de la app por su constructor, como interfaz, lo recibe en

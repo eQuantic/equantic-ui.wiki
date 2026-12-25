@@ -478,7 +478,7 @@ Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles
 A provider of the app's own whose entries carry `CommitCharacters` sees one of them typed alone while no letter of the
 word is typed, where it used to accept the list's first entry. Nothing fails to compile (#2933).
 
-Mark the entry to be taken there `Preselect = true`. An entry an arrow moved to is accepted as before.
+Mark the entry to be taken there `Preselect = true`. An entry a key or the pointer moved to is accepted too.
 
 ---
 

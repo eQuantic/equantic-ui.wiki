@@ -486,7 +486,7 @@ Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compil
 Um provedor do próprio app cujas entradas têm `CommitCharacters` vê um deles ser digitado sozinho enquanto nenhuma letra da
 palavra foi digitada, onde antes ele aceitava a primeira entrada da lista. Nada deixa de compilar (#2933).
 
-Marque com `Preselect = true` a entrada que deve ser aceita ali. Uma entrada a que uma seta foi é aceita como antes.
+Marque com `Preselect = true` a entrada que deve ser aceita ali. Uma entrada a que uma tecla ou o ponteiro foi é aceita também.
 
 ---
 

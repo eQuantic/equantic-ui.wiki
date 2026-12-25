@@ -59,7 +59,7 @@ O realizador nativo desenha chrome de componente de verdade (preenchimentos reso
 | Layout (flex + wrap, grid, stacks, adaptativo, truncamento) | ✅ Motor em C# |
 | Sombras (elevação) | ✅ `ShadowCoverage` analítico, nos dois backends |
 | **Texto** | ✅ REAL. Primitiva `Texture` (cobertura A8 × tinta) + `ITextRasterizer` da plataforma; no macOS = **CoreText** (só frameworks do sistema, sem HarfBuzz/FreeType onde a plataforma tem um motor de texto). Um motor mede E rasteriza, então as quebras de linha concordam por construção. Duas faces: a proporcional do sistema e a **monoespaçada** dele (`TypeStyle.Mono`). **Nenhum glifo é jamais cortado**: o bitmap é dimensionado pela caixa de TINTA da linha (`CTLineGetImageBounds`, não as métricas declaradas da fonte, já que a cauda profunda de um `g` passa além delas) e reporta o quanto acima da caixa de linha ele precisou alcançar, então o realizador levanta o desenho exatamente por isso e a caixa de linha continua caindo onde o layout a colocou |
-| **Ícones** | ✅ REAL. Parser de caminho SVG em C# puro (conjunto completo de comandos, arcos via F.6.5) + rasterizador CoreGraphics, a mesma primitiva Texture |
+| **Ícones** | ✅ REAL. Parser de caminho SVG em C# puro (conjunto completo de comandos, arcos via F.6.5) + rasterizador CoreGraphics, a mesma primitiva Texture. O raster são os pixels do dispositivo que a curva cobre: pixels inteiros quando só a escala do dispositivo está em volta dela, como um preenchimento, e onde a transformação a coloca sob uma escala, então um texel é sempre um pixel |
 | Opacidade/transforms de grupo | ✅ Camadas do motor |
 | Compositor de rolagem | ✅ O deslocamento de cada view guardado na posição dela, fixação `Pinned` de verdade (vertical) |
 | Movimento | ✅ Movimento em laço, entrada/saída de Presence com replay de snapshot, e **todo canal de estilo desliza** — ver abaixo |
@@ -139,6 +139,21 @@ partir de `Locale.getDefault()`. O `PhotonCultureController` é dono da escrita 
 padrão E thread atual, para que toda thread posterior concorde) e repinta no `Apply`, a forma do
 controller de tema; registrado com TryAdd, então um app que força uma cultura vence. Observar o locale
 do SO *mudando* em tempo de execução é uma cerca por shell.
+
+### O desfoque da própria caixa
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` grava um `BeginLayer` que leva o desfoque, na transformação em que é gravado. Um renderizador pede à
+lista de display um `BlurredLayer`: os comandos da camada movidos para um alvo só deles, do tamanho do que a camada
+pinta da superfície e um espalhamento em volta: a pirâmide repete o que está na borda do seu alvo, então nada pode estar
+ali. Ele os desenha, percorre a pirâmide dual-Kawase que o `BackdropBlur` usa e compõe o resultado uma vez, no alfa da
+camada e através do seu recorte.
+
+O percurso é um `BlurKernel`: quantas vezes a pirâmide reduz à metade, e a que distância do centro cada passada lê em
+cada eixo. A profundidade sozinha dá oito desfoques, cada um cerca do dobro do anterior, então o alcance dá os desvios
+entre eles, calculado da variância das amostras e do amostrador. A borda que ele desenha fica a menos de 2,5 % da borda
+da gaussiana. Um backdrop mantém as quatro profundidades que tinha, com alcance 1.
 
 ## Layout: as regras de CSS que o motor deve a você
 

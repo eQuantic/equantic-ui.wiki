@@ -237,7 +237,7 @@ visiteur.
 | `EQ2100` | À propos de **cet appel** : le modèle doit être un format composite valide dont les spécificateurs sont dans le sous-ensemble pris en charge, et l'appel doit passer chaque trou qu'il déclare. | Corrigez le nombre d'arguments, ou retirez le spécificateur hors sous-ensemble (un alignement comme `{0,10}` est hors v1). |
 | `EQ2101` | À propos des **traductions** : le resx de chaque culture est tenu contre le neutre, qui est le contrat d'arité. | Corrigez le modèle de la culture : un `{n}` perdu ou en trop casse la compilation, pas la page. |
 
-## EQ2102–EQ2107, EQ2112, EQ2114 : la frontière client/serveur
+## EQ2102–EQ2107, EQ2112, EQ2114, EQ2117 : la frontière client/serveur
 
 Du code client a cherché une API qui n'existe que sur un serveur, ou une valeur que seul le serveur
 a. Le pont est `[ServerAction]`.
@@ -261,6 +261,7 @@ et teste par son nom, donc une page peut lever et attraper une `IOException`.
 | `EQ2107` | Génération d'IL à l'exécution (`System.Reflection.Emit`). |
 | `EQ2112` | Accès au système de fichiers (`System.IO`). |
 | `EQ2114` | Une page utilise une valeur que le conteneur du serveur lui a donnée (un paramètre de constructeur d'un type classe, ou un membre où la page en garde une) d'une façon que la compilation ne peut pas suivre : une méthode appelée sur elle, la valeur passée là où la compilation n'a pas de source, convertie en texte, comparée, énumérée, stockée dans une collection, lue par un membre qu'un type .NET déclare sur une valeur qui ne traverse pas entière (le `Count` d'une liste ou d'un ensemble d'objets, le `Value` d'une paire), lue par un type dont le membre de ce nom est masqué par le type propre de la valeur (`new`), ou lue pendant la construction de la page. Une telle valeur traverse vers le navigateur seulement comme ce que le navigateur en lit, donc un usage que la compilation ne peut pas voir dessinerait autre chose là-bas. Signalé par le générateur de source, donc cela se voit dans l'éditeur. Décidez sur le serveur, dans `PrefetchAsync` ou un membre `[ServerOnly]`, et gardez le résultat dans un champ ; ou appelez un `[ServerAction]` quand l'état du navigateur est une entrée. |
+| `EQ2117` | Une page remplit, sur le serveur, un objet que chaque côté crée pour lui-même : un nœud, le navigateur de routes, le contrôleur d'un formulaire ou d'un éditeur, ou un autre objet du SDK gardé dans un champ. Il ne traverse pas avec ce que la page a chargé, et le navigateur commence avec le sien, donc ce qu'un `PrefetchAsync` ou un membre `[ServerOnly]` y écrit serait dessiné par le serveur et disparaîtrait dans le navigateur. Signalé par le générateur de code, donc visible dans l'éditeur. Gardez ce qui a été chargé dans un champ à part, qui traverse, et utilisez-le dans `Build`. Une liste ou un objet qu'il garde compte comme une partie de lui, comme dans `_editor.KeyBindings.Add(…)`. Une lecture est acceptée, et une méthode du SDK compte comme une lecture quand elle ne prend rien et que sa réponse est utilisée, puisque `Insert(text)` répond si elle a inséré (*Depuis 0.3.0-preview.3*, [Intégration serveur](ServerIntegration-fr#un-objet-que-chaque-côté-crée-y-reste)). |
 
 `EQ2114` est arrivé en 0.2.0-preview.60. Un service que le conteneur remet à une page ne traverse pas
 entier (voir [Intégration serveur](ServerIntegration)).

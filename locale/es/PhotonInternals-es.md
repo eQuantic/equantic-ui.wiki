@@ -60,7 +60,7 @@ El realizador nativo dibuja cromo de componente de verdad (rellenos resueltos po
 | Maquetación (flex + wrap, grid, pilas, adaptativo, truncado) | ✅ Motor en C# |
 | Sombras (elevación) | ✅ `ShadowCoverage` analítica, los dos backends |
 | **Texto** | ✅ REAL. Primitiva `Texture` (cobertura A8 × tinte) + `ITextRasterizer` de plataforma; macOS = **CoreText** (solo frameworks del sistema, sin HarfBuzz ni FreeType donde la plataforma tiene motor de texto). Un solo motor mide Y rasteriza, así que los cortes de línea coinciden por construcción. Dos tipografías: la proporcional del sistema y su **monoespaciada** (`TypeStyle.Mono`). **Ningún glifo se recorta nunca**: el bitmap se dimensiona desde la caja de TINTA de la línea (`CTLineGetImageBounds`, no las métricas declaradas de la fuente, ya que la cola de una `g` profunda pasa más allá de ellas) y reporta cuánto por encima de la caja de línea tuvo que llegar, así que el realizador eleva el dibujo exactamente eso y la caja de línea igual aterriza donde la maquetación la puso |
-| **Iconos** | ✅ REAL. Parser de trazados SVG en C# puro (juego completo de comandos, arcos por F.6.5) + rasterizador de CoreGraphics, la misma primitiva Texture |
+| **Iconos** | ✅ REAL. Parser de trazados SVG en C# puro (juego completo de comandos, arcos por F.6.5) + rasterizador de CoreGraphics, la misma primitiva Texture. El raster son los píxeles del dispositivo que la curva cubre: píxeles enteros cuando solo la escala del dispositivo la rodea, como un relleno, y donde la transformación la coloca bajo una escala, así que un texel es siempre un píxel |
 | Opacidad de grupo / transformaciones | ✅ Capas del motor |
 | Compositor de scroll | ✅ El desplazamiento de cada vista guardado en su posición, fijado `Pinned` real (vertical) |
 | Movimiento | ✅ Movimiento en bucle, entrada y salida de Presence con repetición de instantánea de comandos, y **todo canal de estilo se desliza**, ver abajo |
@@ -143,6 +143,21 @@ dueño de la escritura de los estáticos (hilo por defecto Y hilo actual, así q
 concuerda) y repinta en `Apply`, la forma del controlador de tema; registrado con TryAdd, así que una
 app que fuerza una cultura gana. Observar que la configuración regional del SO *cambia* en tiempo de
 ejecución es una cerca por shell.
+
+### El desenfoque de la propia caja
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` graba un `BeginLayer` que lleva el desenfoque, en la transformación en la que se graba. Un renderizador
+pide a la lista de display un `BlurredLayer`: los comandos de la capa movidos a un destino propio, del tamaño de lo
+que la capa pinta de la superficie y una dispersión alrededor: la pirámide repite lo que hay en el borde de su destino, así
+que ahí no puede haber nada. Los dibuja, recorre la pirámide dual-Kawase que usa `BackdropBlur` y compone el resultado una
+vez, con el alfa de la capa y a través de su recorte.
+
+El recorrido es un `BlurKernel`: cuántas veces la pirámide reduce a la mitad, y a qué distancia del centro lee cada pasada
+en cada eje. La profundidad sola da ocho desenfoques, cada uno cerca del doble del anterior, así que el alcance da las
+desviaciones intermedias, calculado de la varianza de las muestras y del muestreador. El borde que dibuja queda a menos
+del 2,5 % del de la gaussiana. Un backdrop conserva las cuatro profundidades que tenía, con alcance 1.
 
 ## Maquetación: las reglas de CSS que el motor te debe
 

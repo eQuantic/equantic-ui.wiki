@@ -34,7 +34,7 @@ layout y estilos incluidos, y la misma clase se renderiza en la web y de forma n
   mismo tipo) y que se aplican con un inicializador de objeto. Así es como una pantalla declarativa
   declara lo que los constructores deliberadamente no llevan: `Pressable(child, onPressed, label:,
   selected:, disabled:, expanded:)` y `Link(destination, child, label:, current:)`. La
-  maquinaria de composición y de modales (`Role`, `Mixed`, `InitialFocus`) se queda solo en el
+  maquinaria de composición (`Role`, `Mixed`) se queda solo en el
   inicializador a propósito: pertenece a los componentes dueños de esos patrones.
 - Un ajuste pasa de la cola al **constructor**, que la fábrica refleja entonces (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` recibe así cada ajuste de un campo de texto, y un inicializador que fije uno ya no compila.
 - Los nodos contenedores toman un parámetro **`children`** final, escrito como una expresión de

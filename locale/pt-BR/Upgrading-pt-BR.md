@@ -17,10 +17,16 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **Um diálogo seu começa e termina onde deve, com uma palavra:** `Focus(autofocus: true)` em volta de qualquer controle diz onde uma camada começa, e a web e o Photon devolvem o foco pelas mesmas regras, inclusive ao botão que ficou no lugar do que o diálogo apagou ou desabilitou ([Uma camada começa onde o `Focus` diz](Interaction-pt-BR#uma-camada-começa-onde-o-focus-diz)). (#1899)
 - **Uma lista, uma árvore ou uma célula de tabela é uma chamada de fábrica:** `ListItem(name, address, leading: Avatar(name))`,
   `ListView(count, 44, RowFor, overscan: 5)` e `TreeView(roots, width: SizeValue.Fixed(240))`, onde uma tela escrevia um
   inicializador. (#2145)
 - **Um valor atrás de uma interface chega ao componente:** uma interface marcada com `[NotAService]` é um argumento como qualquer outro, na factory e no navegador, onde antes se perguntava ao container ([Uma interface que é um valor](Capabilities-pt-BR#uma-interface-que-é-um-valor)). (#2070)
+- **O texto de uma tabela fica na sua coluna:** o que uma célula ou um título de uma `DataTable` desenha para além da sua
+  coluna é cortado na borda dela, na web e no Photon, onde antes passava por cima da coluna seguinte numa janela estreita.
+  Um menu, uma lista ou uma dica aberta numa célula continua a aparecer inteira
+  ([O que não cabe na coluna é cortado](ListsAndData-pt-BR#o-que-não-cabe-na-coluna-é-cortado)). Um app não escreve nada
+  para isso. (#2681)
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
   declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
@@ -42,6 +48,16 @@ se valeu a pena atualizar.
   dele tem a largura que ocupa numa linha só, onde parava no fim da view e uma linha de log era cortada sem nada para rolar.
   Um parágrafo que quebrava na largura da view dentro de um agora segue numa linha só: dê a ele a largura em que deve quebrar,
   com um `Box` em volta. (#2938)
+- **Uma imagem desenhada sem janela tem o layout da janela:** `--Eq:Photon:ScreenshotPath` deixa o espaço que uma janela
+  de desktop deixa para os seus controles, então uma barra sob `WindowChrome.Unified` fica na imagem onde fica na
+  janela. (#2733)
+- **Um app Photon aberto há dias se move como quando abriu:** o tempo de um frame mantém a precisão, então um
+  deslizar, um laço e uma rolagem que assenta são tão regulares depois de uma semana quanto no primeiro minuto
+  ([o tempo de um tick](Capabilities-pt-BR#o-tempo-de-um-tick)). (#2674)
+- **Um atalho com Option responde no Mac:** `Shortcut(child, new KeyChord("c", KeyModifiers.Command | KeyModifiers.Alt), Copy)`
+  responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
+  caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
+  uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -69,6 +85,23 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### Uma camada começa em `Focus(autofocus: true)`, e o `InitialFocus` sai
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+`Button.InitialFocus` e `Pressable.InitialFocus` saem, e o código que definia um deles encontra CS0117. Envolva o
+controle em `Focus(autofocus: true)`, que vale para qualquer controle, um link ou um componente seu inclusive:
+
+```csharp
+// antes: new Button("Rename", onPressed: rename) { InitialFocus = true }
+Focus(autofocus: true, child: Button("Rename", onPressed: rename))
+```
+
+- Um `Dialog` continua começando na ação segura, e não pede nada de você.
+- **O que muda para o app sem erro nenhum:** no Photon, uma camada que fecha com o foco em um controle fora dela deixa o
+  foco ali, como a web já fazia. Um diálogo que abre quando outro fecha, o passo seguinte de um assistente, devolve o
+  foco a quem abriu o primeiro. Um `Dialog` desenhado no fluxo (`InFlow`) não toma foco nenhum.
 
 ### Os ajustes de uma lista, de uma árvore e de uma célula de tabela são argumentos
 
@@ -109,6 +142,14 @@ Uma página escrita como DOM agora recebe os serviços que o código dela lê no
 método que só o servidor executa conta como código do navegador até dizer o contrário: uma página cujo método auxiliar
 lê um repositório que só o servidor consegue construir falha com EQ2116. Marque o método com `[ServerOnly]`, ou leia o
 serviço em `PrefetchAsync` ou numa `[ServerAction]`.
+
+### Uma célula que desenhava para além da coluna de propósito é cortada
+
+Uma marca ou uma imagem que um app punha para além da borda da célula, por cima da coluna seguinte, já não é desenhada ali.
+Ponha-a na coluna que ela cobre, ou dê a largura à própria coluna. A área de toque de um controle também acaba com a sua
+célula. Uma caixa sua com `Clip = true` já não corta, na web, um menu ou uma dica abertos dentro dela, como nunca cortou no
+Photon. Com um transform, um desfoque ou um desfoque de fundo, nela ou numa caixa entre ela e o menu, ainda corta (#2806).
+(#2681)
 
 ### Quatro capacidades esperam as suas APIs
 
@@ -250,6 +291,40 @@ fica enquanto as páginas mudam.
 
 Para um shell seu, `ScrollRegion.Fallback` e o `fallback` de `ScrollClock.ScrollBy` deixaram de existir: a
 posição da área guarda o seu offset desde o primeiro frame. `ScrollClock.Settle` recebe o `LayoutNode` da área. (#2641)
+
+### A imagem sem janela de um app com `Unified` se desloca
+
+Um app com `WindowChrome.Unified` que tira as suas imagens com `--Eq:Photon:ScreenshotPath` passa a recebê-las com as margens da
+janela (#2733). No Mac, o conteúdo de `SafeArea(…, SafeEdges.WindowControls)` começa 74 mais para dentro, e um `SafeArea` simples
+começa 28 mais abaixo. No Windows, o primeiro termina 138 antes e o segundo começa 32 mais abaixo. Um build que compara essas
+imagens as tira de novo. Uma janela com a barra de título do próprio sistema é desenhada como era, exceto num app que
+aplica uma cultura ao iniciar: a imagem agora sai nessa cultura, com qualquer uma das duas barras.
+
+### `FrameTick.TimeMs` é um `double`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? FrameTick.TimeMs is a double" -->
+
+O tempo de um frame era um `float` de milissegundos, cujos passos chegam a 2 ms depois de 4 horas e 40 minutos, então o movimento ficava irregular num app que continuava aberto. Agora ele é um `double`, e código que o guarda num `float` encontra o CS0266. Guarde o tempo como `double` e estreite a diferença:
+
+```csharp
+private double _startedAtMs;                          // era: private float _startedAtMs;
+var elapsed = (float)(tick.TimeMs - _startedAtMs);    // era: tick.TimeMs - _startedAtMs
+```
+
+O `DeltaMs` continua um `float`. O `LayoutContext.TimeMs` também é um `double`, e os métodos do Photon que recebem o tempo de um frame recebem um `double`, ao qual um `float` ainda chega. (#2674)
+
+### O `HandleKey` de uma superfície de código recebe a tecla que o Option mudou
+
+Um tipo do próprio app que implementa `ICodeSurfaceModel` recebe mais um argumento em `HandleKey`, a tecla pressionada
+quando o Option mudou o caractere que ela escreve, ou null (#2629). Um que não tem atalho de Option com uma letra o ignora:
+
+```csharp
+public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard,
+    string? unmodified = null)
+// antes: HandleKey(string key, KeyModifiers modifiers, KeyboardConvention convention, ITextClipboard? clipboard)
+```
+
+Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
 
 ---
 

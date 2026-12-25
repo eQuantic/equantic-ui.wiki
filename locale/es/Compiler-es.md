@@ -281,11 +281,12 @@ Step(ref Line[N]);          // Step moves N: the element N named before the call
 Add(Next(), ref Line[N]);   // Next moves N: the element N names after it is
 ```
 ```js
-($n0 = [this.line, this.n], ($o => ($n0[0][$n0[1]] = $o.cell, $o.$))(this.step($n0[0][$n0[1]])));
+($n0 = [this.line, $eq.collections.arrayIndex(this.line, this.n)], ($o => ($n0[0][$n0[1]] = $o.cell, $o.$))(this.step($n0[0][$n0[1]])));
 ```
 
-Un lugar que nada puede mover, `Swap(ref cells[i], ref cells[j])` sobre variables locales que ninguna lambda,
-consulta ni otro argumento escribe, se nombra de nuevo después de la llamada, como arriba. (#2672)
+Un elemento siempre se guarda, en una posición que el array tiene: una más allá del final lanza
+`IndexOutOfRangeException` antes de la llamada. Un lugar que nada puede mover, `Swap(ref i, ref j)` sobre variables locales
+que ninguna lambda, consulta ni otro argumento escribe, se nombra de nuevo después de la llamada, como arriba. (#2672)
 
 #### Los `out` de un método del SDK y el `Deconstruct` de un record
 

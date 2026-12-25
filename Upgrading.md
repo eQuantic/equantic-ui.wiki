@@ -342,7 +342,10 @@ public sealed class Basket
 Where the class should keep it, load what it is made from into a field, and make the object in `Build`. A field of an
 interface of yours that the prefetch fills, and the browser reads, is refused too: declare the class. So is a Server
 Action that answers with such an object: answer with a record of what the page needs, and make the object from it in the
-browser. (#2922)
+browser.
+
+A null or a default that `[JsonIgnore(Condition = …)]` left out of a page's data, or of a Server Action's answer, is sent now,
+so the browser's object holds it. Leave a member out for good with `[JsonIgnore]` alone. (#2922)
 
 ### A capability the build cannot read fails the build
 

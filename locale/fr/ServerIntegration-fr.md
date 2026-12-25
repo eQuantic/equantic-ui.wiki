@@ -1099,6 +1099,12 @@ pour son dépôt, sur une page qui dessine ce que l'entité montre, compile. Une
 vous suit la même règle. Là où `PrefetchAsync` remet la page elle-même à du code que le build ne peut pas lire, le
 `loader.Fill(this)` d'un paquet, `EQ2021` est un avertissement sur le membre qu'il a pu changer.
 
+Un objet que le prefetch crée là où il le donne, `_counter = new Counter { Title = "a" }`, est tel que son constructeur le
+laisse des deux côtés, donc un compteur que seul un clic augmente compile. Un setter qui marque l'objet en plus de garder
+sa valeur, avec `_dirty = true`, est `EQ2021` là où le navigateur lit la marque, car c'est par ce setter que le navigateur
+donne sa valeur à l'objet. Un membre que `[JsonIgnore(Condition = …)]` omet parce qu'il est nul ou à sa valeur par défaut
+traverse quand même, sinon l'objet du navigateur garderait ce que son constructeur lui a donné.
+
 Rien de ce qui est envoyé ne dit de quelle classe est un objet. Un membre déclaré comme une interface à vous commence
 dans le navigateur tel que le code de la page le laisse, et un membre que le prefetch remplit et que le navigateur lit
 est `EQ2021` aussi, comme l'est un membre déclaré comme une classe dont d'autres dérivent, là où ce que fait le

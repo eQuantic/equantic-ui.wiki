@@ -1116,6 +1116,12 @@ Entität zeigt. Eine Server Action, die mit einem eigenen Objekt antwortet, folg
 Seite selbst an Code übergibt, den der Build nicht lesen kann, das `loader.Fill(this)` eines Pakets, ist `EQ2021` eine
 Warnung an dem Member, den er geändert haben kann.
 
+Ein Objekt, das das Prefetch dort erzeugt, wo es zugewiesen wird, `_counter = new Counter { Title = "a" }`, ist auf beiden
+Seiten so, wie sein Konstruktor es lässt; ein Zähler, den nur ein Klick erhöht, baut also. Ein Setter, der das Objekt
+markiert und nicht nur seinen Wert behält, mit `_dirty = true`, ist `EQ2021`, wo der Browser die Markierung liest, denn über
+diesen Setter gibt der Browser dem Objekt seinen Wert. Ein Member, den `[JsonIgnore(Condition = …)]` weglässt, weil er null
+oder der Standardwert ist, wird trotzdem übertragen, sonst behielte das Objekt des Browsers, was sein Konstruktor ihm gab.
+
 Nichts Gesendetes sagt, von welcher Klasse ein Objekt ist. Ein Member, der als eigenes Interface deklariert ist, beginnt
 im Browser so, wie der Code der Seite ihn lässt, und einer, den das Prefetch füllt und der Browser liest, ist ebenfalls
 `EQ2021`, ebenso einer, der als Klasse deklariert ist, von der andere ableiten, wo davon abhängt, was der Browser tut.

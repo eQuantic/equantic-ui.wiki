@@ -348,7 +348,10 @@ public sealed class Basket
 Onde a classe deve guardá-lo para si, carregue num campo aquilo de que ela é feita, e faça o objeto no `Build`. Um campo
 do tipo de uma interface sua que o prefetch preenche, e o navegador lê, também é recusado: declare a classe. Uma Server
 Action que responde com um objeto assim também é: responda com um record do que a página precisa, e faça o objeto a
-partir dele no navegador. (#2922)
+partir dele no navegador.
+
+Um nulo ou um valor padrão que o `[JsonIgnore(Condition = …)]` omitia dos dados de uma página, ou da resposta de uma Server
+Action, agora é enviado, e o objeto do navegador o recebe. Para omitir um membro sempre, use só `[JsonIgnore]`. (#2922)
 
 ### Uma capacidade que o build não consegue ler falha o build
 

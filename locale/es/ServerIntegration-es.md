@@ -1092,6 +1092,12 @@ dibuja lo que la entidad muestra, compila. Una Server Action que responde con un
 `PrefetchAsync` entrega la propia página a un código que el build no puede leer, el `loader.Fill(this)` de un paquete,
 `EQ2021` es un aviso en el miembro que puede haber cambiado.
 
+Un objeto que el prefetch crea en el mismo lugar donde lo asigna, `_counter = new Counter { Title = "a" }`, está como lo
+deja su constructor en los dos lados, así que un contador que solo aumenta con un clic compila. Un setter que marca el
+objeto además de guardar el valor, con `_dirty = true`, es `EQ2021` donde el navegador lee la marca, porque el navegador
+le da el valor al objeto por ese setter. Un miembro que `[JsonIgnore(Condition = …)]` omite por ser nulo o el valor
+predeterminado cruza igualmente, o el objeto del navegador se quedaría con lo que le dio su constructor.
+
 Nada de lo que se envía dice de qué clase es un objeto. Un miembro declarado como una interfaz tuya empieza en el
 navegador como lo deja el código de la propia página, y uno que el prefetch rellena y el navegador lee también es
 `EQ2021`, igual que uno declarado como una clase de la que derivan otras, donde lo que hace el navegador depende de cuál

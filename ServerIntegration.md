@@ -1052,6 +1052,12 @@ method that reads it. Show it with a public property, or keep what was loaded in
 A Server Action that answers with an object of yours follows the same rule. Where `PrefetchAsync` hands the page itself
 to code the build cannot read, a package's `loader.Fill(this)`, `EQ2021` is a warning on the member it may have changed.
 
+An object the prefetch makes where it gives it, `_counter = new Counter { Title = "a" }`, is as its constructor leaves it on
+both sides, so a counter only a press adds to builds. A setter that marks the object beside keeping its value, with
+`_dirty = true`, is `EQ2021` where the browser reads the mark, since the browser gives the object its value through that
+setter. A member that `[JsonIgnore(Condition = …)]` leaves out for being null or a default crosses all the same, or the
+browser's object would keep what its constructor gave it.
+
 Nothing sent says which class an object is. A member declared as an interface of yours starts in the browser as the
 page's own code leaves it, and one that the prefetch fills and the browser reads is `EQ2021` too, as is one declared as
 a class that others derive from where what the browser does depends on which it is. Declare the class.

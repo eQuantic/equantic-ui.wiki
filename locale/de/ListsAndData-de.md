@@ -42,9 +42,8 @@ Anwendung):
   wie dieses `height: 100%` es tut.
 - Eine `ScrollView` mit `FillViewport` streckt ihren Inhalt auf beiden Achsen bis zu ihrem Viewport, und
   der Inhalt scrollt nur dort, wo er länger ist; eine Größe, die der Inhalt nennt, eine feste oder die des
-  Fensters, bleibt. Entschieden wird das im Layout, das den Viewport bemisst, nie zurückgemeldet: Das Web macht den
-  Scroller zu einer Flex-Zeile auf seiner Achse und sein Kind zu einem wachsenden Element, über seiner
-  Inhaltsbox, sodass eine Scrollleiste, die Platz einnimmt, nie als freier Raum zählt, und Photon misst
+  Fensters, bleibt. Entschieden wird das im Layout, das den Viewport bemisst, nie zurückgemeldet: Das Web lässt den
+  Inhalt über die Inhaltsbox des Scrollers wachsen, sodass eine Scrollleiste, die Platz einnimmt, nie als freier Raum zählt, und Photon misst
   das Kind erneut in der Größe des Viewports. Flutter schreibt dasselbe mit einem `LayoutBuilder` und
   einem `ConstrainedBox(minHeight:)`. Ein begrenzter `CodeEditor` nutzt es auf seinen beiden
   Scroll-Ansichten. *Seit 0.2.0-preview.66*.
@@ -875,8 +874,9 @@ Steuerelement hat ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599))
 Eine Spalte behält die Breite, die sie bekommen hat, was auch immer ihre Zellen enthalten, und eine flexible
 (`GridTrack.Flex`) nimmt, was die anderen lassen, bis hin zu nichts. Was eine Zelle über den Rand ihrer Spalte hinaus
 zeichnet, wird dort abgeschnitten, eine Überschrift eingeschlossen, im Web und auf Photon: Kein Text läuft über die
-nächste Spalte. Ein Betrag, der breiter ist als eine am Ende ausgerichtete Spalte, wird am Ende abgeschnitten, seine
-ersten Ziffern bleiben also zu sehen.
+nächste Spalte. Ein Text bricht in seiner Zelle um, mitten in einem Wort, wenn dieses Wort allein breiter ist, und ein Text
+mit einer Zeile (`maxLines: 1`) endet mit Auslassungspunkten. Alles andere, das breiter ist als seine Spalte, eine Box mit
+eigener Breite, wird am Ende abgeschnitten, ihr Anfang bleibt also zu sehen.
 
 Was eine Zelle öffnet, wird nicht mit ihr abgeschnitten: Ein Menü, eine Liste oder ein Tooltip steht ganz über den Zeilen,
 und der Fokusring eines Steuerelements ebenso. Ein Kontrollkästchen der Auswahlspalte behält seine ganze Berührungsfläche.

@@ -42,8 +42,8 @@ de la aplicación):
 - Un `ScrollView` con `FillViewport` estira su contenido hasta su viewport en los dos ejes, y el contenido
   solo se desplaza donde es más largo; un tamaño que el contenido declare, fijo o el de la ventana, se
   mantiene. Se decide en el layout que
-  dimensiona el viewport, nunca se reporta de vuelta: la web hace del desplazador una línea flex en su
-  eje y de su hijo un elemento que crece, sobre su caja de contenido, así que una barra de scroll que
+  dimensiona el viewport, nunca se reporta de vuelta: la web hace crecer el contenido sobre
+  la caja de contenido del desplazador, así que una barra de scroll que
   ocupa espacio nunca cuenta como espacio libre, y Photon mide el hijo de nuevo al tamaño del viewport.
   Flutter escribe lo mismo con un `LayoutBuilder` y un `ConstrainedBox(minHeight:)`. Un `CodeEditor`
   acotado lo usa en sus dos vistas de scroll. *Desde 0.2.0-preview.66*.
@@ -856,8 +856,10 @@ Alcance: en Photon un encabezado que no ordena solo se mueve con un puntero, ya 
 
 Una columna mantiene el ancho que se le dio, tengan lo que tengan sus celdas, y una flexible (`GridTrack.Flex`) ocupa lo
 que dejan las demás, hasta nada. Lo que una celda dibuja más allá del borde de su columna se corta ahí, un encabezado
-incluido, en la web y en Photon: ningún texto pasa por encima de la columna siguiente. Un importe más ancho que una
-columna alineada al final se corta por el final, así que sus primeras cifras se siguen viendo.
+incluido, en la web y en Photon: ningún texto pasa por encima de la columna siguiente. Un texto se parte dentro
+de su celda, en medio de una palabra cuando esa palabra sola es más ancha, y un texto de una línea (`maxLines: 1`) termina
+en puntos suspensivos. Lo demás que sea más ancho que su columna, una caja con un ancho propio, se corta por el final, así
+que su principio se sigue viendo.
 
 Lo que una celda abre no se corta con ella: un menú, una lista o una ayuda emergente se ve entero sobre las filas, y
 también el anillo de foco de un control. Una casilla de la columna de selección mantiene toda su zona táctil. Un control

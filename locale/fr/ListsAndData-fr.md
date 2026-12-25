@@ -41,9 +41,8 @@ d'application) :
   épouse un axe que son parent étire prend la taille étirée, comme ce `height: 100%` la prend.
 - Un `ScrollView` avec `FillViewport` étire son contenu jusqu'à son viewport sur les deux axes, et le
   contenu ne défile que là où il est plus long ; une taille que le contenu déclare, fixe ou celle de la
-  fenêtre, tient. C'est décidé dans le layout qui dimensionne le viewport, jamais rapporté en retour : le web fait du
-  défileur une ligne flex sur son axe et de son enfant un élément qui grandit, sur sa boîte de contenu,
-  si bien qu'une barre de défilement qui prend de la place ne compte jamais comme espace libre, et
+  fenêtre, tient. C'est décidé dans le layout qui dimensionne le viewport, jamais rapporté en retour : le web fait
+  grandir le contenu sur la boîte de contenu du défileur, si bien qu'une barre de défilement qui prend de la place ne compte jamais comme espace libre, et
   Photon mesure l'enfant à nouveau à la taille du viewport. Flutter écrit la même chose avec un
   `LayoutBuilder` et un `ConstrainedBox(minHeight:)`. Un `CodeEditor` borné s'en sert sur ses deux vues
   de défilement. *Depuis 0.2.0-preview.66*.
@@ -868,7 +867,9 @@ Portée : sur Photon un en-tête qui ne trie pas ne se déplace qu'avec un point
 Une colonne garde la largeur qu'on lui a donnée, quoi que contiennent ses cellules, et une colonne flexible
 (`GridTrack.Flex`) prend ce que les autres laissent, jusqu'à rien. Ce qu'une cellule dessine au-delà du bord de sa colonne
 est coupé là, un en-tête compris, sur le web et sur Photon : aucun texte ne passe par-dessus la colonne suivante. Un
-montant plus large qu'une colonne alignée à la fin est coupé à la fin, donc ses premiers chiffres restent visibles.
+texte se coupe dans sa cellule, au milieu d'un mot quand ce mot seul est plus large, et un texte d'une ligne
+(`maxLines: 1`) finit par des points de suspension. Le reste, plus large que sa colonne, une boîte d'une largeur à elle, est
+coupé à la fin, donc son début reste visible.
 
 Ce qu'une cellule ouvre n'est pas coupé avec elle : un menu, une liste ou une infobulle se voit en entier au-dessus des
 lignes, et l'anneau de focus d'un contrôle aussi. Une case de la colonne de sélection garde toute sa zone tactile. Un

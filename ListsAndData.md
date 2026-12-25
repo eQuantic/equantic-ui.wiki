@@ -40,8 +40,8 @@ Layout rules that make windows work everywhere (SDK invariants, not app chores):
 - A `ScrollView` with `FillViewport` stretches its content to its viewport on both axes, and the
   content scrolls only where it is longer; a size the content states, a fixed one or the window's,
   stands. It is decided in the layout
-  that sizes the viewport, never reported back: the web makes the scroller a flex line on its axis and
-  its child a growing item, over its content box, so a scrollbar that takes space is never counted as
+  that sizes the viewport, never reported back: the web grows the content over
+  the scroller's content box, so a scrollbar that takes space is never counted as
   room, and Photon measures the child again at the viewport's size. Flutter writes the same with a
   `LayoutBuilder` and a `ConstrainedBox(minHeight:)`. A bounded `CodeEditor` uses it on both of its
   scroll views. *Since 0.2.0-preview.66*.
@@ -828,8 +828,9 @@ Scope: on Photon a heading that does not sort is moved by a pointer only, since 
 
 A column keeps the width it was given, whatever its cells hold, and a flexible one (`GridTrack.Flex`) takes what the
 others leave, down to nothing. What a cell draws past its column's edge is cut there, a heading included, on the web and
-on Photon: no text runs over the next column. An amount wider than a column aligned to its end is cut at its end, so its
-first digits still show.
+on Photon: no text runs over the next column. A text breaks
+inside its cell, in the middle of a word when that word alone is wider, and a text of one line (`maxLines: 1`) ends in an
+ellipsis. Anything else wider than its column, a box of a width of its own, is cut at its end, so its start still shows.
 
 What a cell opens is not cut with it: a menu, a list or a tooltip shows whole over the rows, and so does the focus ring
 of a control. A checkbox of the selection column keeps its whole touch target. A control of your own in a cell is

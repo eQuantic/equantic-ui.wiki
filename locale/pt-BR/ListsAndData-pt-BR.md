@@ -40,8 +40,8 @@ Regras de layout que fazem janelas funcionarem em todo lugar (invariantes do SDK
   fica com o tamanho esticado, como esse `height: 100%` fica.
 - Um `ScrollView` com `FillViewport` estica o conteúdo até o viewport nos dois eixos, e o conteúdo só rola
   onde for mais longo; um tamanho que o conteúdo declare, fixo ou o da janela, fica. Isso é decidido no
-  layout que dimensiona o viewport, nunca reportado de volta: o web faz do rolador uma linha flex no eixo
-  dele e do filho um item que cresce, sobre a caixa de conteúdo, então uma barra de rolagem que ocupa
+  layout que dimensiona o viewport, nunca reportado de volta: o web faz o conteúdo crescer sobre a caixa de
+  conteúdo do rolador, então uma barra de rolagem que ocupa
   espaço nunca conta como espaço livre, e o Photon mede o filho de novo no tamanho do viewport. O Flutter
   escreve o mesmo com um `LayoutBuilder` e um `ConstrainedBox(minHeight:)`. Um `CodeEditor` limitado usa
   isso nas duas views de rolagem dele. *Desde 0.2.0-preview.66*.
@@ -838,8 +838,10 @@ Escopo: no Photon um título que não ordena só é movido por um ponteiro, já 
 
 Uma coluna mantém a largura que recebeu, seja o que for que as suas células tenham, e uma flexível (`GridTrack.Flex`)
 fica com o que as outras deixam, até nada. O que uma célula desenha para além da borda da sua coluna é cortado ali, um
-título incluído, na web e no Photon: nenhum texto passa por cima da coluna seguinte. Um valor mais largo do que uma
-coluna alinhada ao fim é cortado no fim, então os seus primeiros algarismos continuam a aparecer.
+título incluído, na web e no Photon: nenhum texto passa por cima da coluna seguinte. Um texto quebra dentro
+da sua célula, no meio de uma palavra quando essa palavra sozinha é mais larga, e um texto de uma linha (`maxLines: 1`)
+termina em reticências. O resto que for mais largo do que a sua coluna, uma caixa com largura própria, é cortado no fim,
+então o seu começo continua a aparecer.
 
 O que uma célula abre não é cortado com ela: um menu, uma lista ou uma dica aparece inteiro por cima das linhas, e o anel
 de foco de um controle também. Uma caixa de seleção da coluna de seleção mantém toda a sua área de toque. Um controle seu

@@ -657,18 +657,32 @@ answer. An app showing a stale "online" is worse than one that says nothing.
   a button that re-asks is a button that does nothing; send them to settings instead.
 - The platform may also report a restriction the user cannot lift at all.
 
-On native, the strings the OS shows at the prompt come from the assembly:
+On native, the strings the OS shows at the prompt come from the builder, in `Program.cs`:
 
 ```csharp
-[assembly: PhotonCapability("camera", "Scan a barcode to add an item.")]
+builder.Capabilities.UseCamera("Scan a barcode to add an item.");
 ```
 
 The build reads those into the platform's manifest (`Info.plist`, the Android manifest), so the
-reason a user reads is stated once, in the app, next to the code that needs it.
+reason a user reads is stated once, in the app. It has to be a constant.
 
 > **Crosses by NAME, never by ordinal.** The manifest matches the capability's string. By ordinal,
 > a value inserted into the middle of an enum would turn Location into Motion in a shipped manifest:
 > the build green, and the app asking for the wrong permission.
+
+### The network's state asks nobody
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+
+`INetworkStatus` needs a permission on Android, which grants it when the app is installed and shows it to nobody. So its
+method takes no reason:
+
+```csharp
+builder.Capabilities.UseNetworkStatus();   // no reason: nobody is ever shown one
+```
+
+Without the line, Android refuses the first read of the network's state. An iPhone, a Mac and Windows ask for nothing, and
+the line changes nothing there.
 
 ### A capability waits for its API
 

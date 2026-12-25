@@ -32,7 +32,7 @@ layout e estilo incluídos, e a mesma classe renderiza no web e no nativo pelo [
   mesmo tipo), aplicados via object initializer. É assim que uma tela declarativa afirma o que os
   construtores deliberadamente não carregam: `Pressable(child, onPressed, label:, selected:,
   disabled:, expanded:)` e `Link(destination, child, label:, current:)`. A maquinaria de
-  compostos e modais (`Role`, `Mixed`, `InitialFocus`) fica só no initializer de propósito:
+  compostos (`Role`, `Mixed`) fica só no initializer de propósito:
   pertence aos componentes que são donos desses padrões.
 - Um ajuste passa da cauda para o **construtor**, que a fábrica então espelha (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` recebe assim cada ajuste de um campo de texto, e um initializer que define um deles não compila mais.
 - Nós contêineres recebem um parâmetro **`children`** ao final, escrito como expressão de coleção.

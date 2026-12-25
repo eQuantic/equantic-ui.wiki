@@ -33,10 +33,7 @@ eQuantic.UI.Server.nupkg ✅
 └─ tools/runtime/runtime.js (les mêmes octets, pour que le SDK les copie)
 
 eQuantic.UI.Components.nupkg ✅
-└─ tools/source/*.cs (auto-géré)
-
-eQuantic.UI.Spreadsheets.nupkg ✅
-└─ tools/source/*.cs (auto-géré)
+└─ tools/strings/*.resx (les textes que disent les composants)
 
 eQuantic.UI.Sdk.nupkg ✅
 ├─ Sdk/Sdk.props   (inclut d'office Primitives, Code, Sheet, Components, Charts, Spreadsheets, Web, Server,
@@ -91,23 +88,24 @@ assets dans **Server**, l'état d'optimisation d'images dans **Images**, et `[Pa
 **Contient :**
 
 - La DLL compilée pour l'usage à l'exécution
-- Des **fichiers source** (`tools/source/*.cs`) pour la résolution de types du compilateur, avec le `.resx` propre au SDK à côté de son Designer
+- **Les textes de la bibliothèque elle-même** (`tools/strings/SdkResources*.resx`), ce que ses composants affichent et annoncent, dans chaque culture que le SDK livre
 
 **Empaquetage :**
 
 ```xml
 <!-- eQuantic.UI.Components.csproj -->
 <ItemGroup>
-  <Content Include="**\*.cs" Exclude="obj\**;bin\**" PackagePath="tools\source\" />
-  <Content Include="SdkResources*.resx" PackagePath="tools\source\" />
+  <Content Include="SdkResources*.resx" PackagePath="tools\strings\" />
 </ItemGroup>
 ```
 
-**Pourquoi des fichiers source ?**
+**Pourquoi des textes, et aucune source ?**
 
-Le compilateur (`eqc.dll`) construit un modèle sémantique de la page qu'il transpile, et ce modèle a
-besoin des définitions des composants : quand une page compose `Button(…)`, le compilateur lit la
-classe `Button` depuis les sources de Components. Le JavaScript de la bibliothèque n'est PAS compilé
+La compilation d'une application écrit les catalogues de culture que le navigateur lit, et les textes de la bibliothèque
+y entrent en entier : ce qui les lit est dans l'ensemble du runtime, fait par une autre compilation, donc aucune page de
+l'application ne dit desquels elle a besoin. Le reste de la bibliothèque arrive à la compilation sans sa source. Le
+compilateur (`eqc.dll`) lit les définitions des composants dans l'assemblage que l'application référence, comme csc, et
+le JavaScript de la bibliothèque n'est PAS compilé
 par application : les modules transpilés sont des modules de l'ensemble du runtime, à côté du noyau `runtime.js`, et
 eqc aiguille les imports de `using eQuantic.UI.Components` vers l'entrée de l'ensemble qui porte chacun.
 
@@ -115,8 +113,7 @@ eqc aiguille les imports de `using eQuantic.UI.Components` vers l'entrée de l'e
 
 ```xml
 <!-- Sdk/Sdk.targets, cible EqCompile -->
-<_StandardComponentsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/source</_StandardComponentsDir>
-<_EqcSourceDirs>$(MSBuildProjectDirectory);$(_StandardComponentsDir)</_EqcSourceDirs>
+<_EqcLibraryStringsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/strings</_EqcLibraryStringsDir>
 
 <!-- Remis au compilateur dans un fichier de réponse, un argument par ligne, avec les assemblys
      exacts contre lesquels csc compile (refs). eqc est démarré avec RunProgram, le compilateur et
@@ -198,7 +195,7 @@ contre eux et le paquet ne gagne aucune dépendance.
 **Ne contient PAS :**
 
 - ❌ d'artefacts de runtime (il référence le paquet Server)
-- ❌ les sources de Components (il référence le paquet Components)
+- ❌ les textes des composants (il référence le paquet Components)
 
 **Responsabilités :**
 
@@ -225,7 +222,7 @@ paie rien. [`eQuantic.UI.Sheet.Formulas`](Formulas-fr) est le premier ; tout aut
 
 **Contient :**
 
-- Les fichiers `.cs` du paquet sous `tools/source`, comme `Components`, `Charts` et `Spreadsheets` livrent déjà les leurs
+- Les fichiers `.cs` du paquet sous `tools/source`
 - Un `EqSourceLibrary.marker` à la racine de `tools/source`. C'est la déclaration du paquet lui-même que son C# passe au
   navigateur, et le pack y écrit ce que le compilateur du paquet a compilé : les `DefineConstants` du projet et ses
   éléments Compile, un chemin par ligne, et les fichiers que le build a générés. Un fichier lié depuis l'extérieur du
@@ -498,7 +495,7 @@ sont les deux outils, et d'où viennent les artefacts quand aucune propriété `
 <_EqIconToolDir Condition="'$(_EqIconToolDir)' == ''">$(_SdkToolsDir)</_EqIconToolDir>
 
 <!-- Artefacts : le $(Pkg*) du paquet d'abord, l'arbre à côté du SDK sinon -->
-<_StandardComponentsDir Condition="'$(_StandardComponentsDir)' == '' And Exists('$(_DevComponentsDir)')">$(_DevComponentsDir)</_StandardComponentsDir>
+<_EqcLibraryStringsDir Condition="'$(_EqcLibraryStringsDir)' == '' And Exists('$(_DevComponentsDir)')">$(_DevComponentsDir)</_EqcLibraryStringsDir>
 <_RuntimeSourcePath Condition="'$(_RuntimeSourcePath)' == '' And Exists('$(MSBuildThisFileDirectory)../../eQuantic.UI.Server/wwwroot/runtime.js')">$(MSBuildThisFileDirectory)../../eQuantic.UI.Server/wwwroot/runtime.js</_RuntimeSourcePath>
 <BunZipPath Condition="'$(BunZipPath)' == '' and Exists('$(MSBuildThisFileDirectory)../../$(BunRuntimePackageId)/tools/bun/$(_BunZipName)')">$(MSBuildThisFileDirectory)../../$(BunRuntimePackageId)/tools/bun/$(_BunZipName)</BunZipPath>
 ```
@@ -526,7 +523,7 @@ utilisez la recette de feed local dans
 
 1. **Laissez chaque paquet gérer ses propres artefacts**
    - Server empaquette le runtime.js qu'il sert
-   - Components empaquette des fichiers source
+   - Components empaquette les textes que disent ses composants
 
 2. **Référencez via les propriétés NuGet**
    - Utilisez `$(PkgeQuantic_UI_*)` plutôt que des chemins écrits en dur
@@ -571,10 +568,10 @@ dotnet restore --force
 ls ~/.nuget/packages/equantic.ui.server/<version>/tools/runtime/
 ```
 
-### Sources de Components introuvables
+### Textes de la bibliothèque de composants introuvables
 
 ```
-Error: eQuantic.UI: Standard components not found. Ensure the eQuantic.UI.Components package (version …) is installed.
+Error: eQuantic.UI: the component library's strings were not found. They ship inside the eQuantic.UI.Components package (version …) at tools/strings/; try 'dotnet restore --force'.
 ```
 
 **Cause :** `$(PkgeQuantic_UI_Components)` est vide et il n'y a pas d'arbre de sources à côté du SDK
@@ -583,8 +580,8 @@ Error: eQuantic.UI: Standard components not found. Ensure the eQuantic.UI.Compon
 
 ```bash
 dotnet restore --force
-# Vérifiez que le paquet Components a des fichiers source
-ls ~/.nuget/packages/equantic.ui.components/<version>/tools/source/
+# Vérifiez que le paquet Components a les textes
+ls ~/.nuget/packages/equantic.ui.components/<version>/tools/strings/
 ```
 
 ### EQ4002 / EQ4001 : un outil de build manque

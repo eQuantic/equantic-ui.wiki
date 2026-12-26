@@ -935,6 +935,39 @@ public sealed class StockList : StatefulComponent
 - **Um componente que sai e volta** com a mesma key e os mesmos argumentos mostra o que o servidor
   carregou para ele.
 
+#### De quem é a lista
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ownCopy" src="src/eQuantic.UI.Runtime" -->
+
+Uma lista, um dicionário ou um record que um componente guarda tem um só dono no browser, como no .NET:
+
+```csharp
+public sealed class Crate(List<string> packed, Action onPacked) : StatefulComponent, IServerPrefetch
+{
+    private string _destination = "";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _destination = await services.GetRequiredService<IStock>().DestinationAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Button($"Pack nuts for {_destination}", onPressed: () =>
+        {
+            packed.Add("Nuts");
+            onPacked();
+        });
+}
+```
+
+- **O que a página entrega a um componente é o próprio objeto da página.** O `packed` acima é a lista que a
+  página criou, então o que o componente acrescenta aparece também na lista da página, e `onPacked` deixa a
+  página se construir de novo.
+- **O que o servidor carregou é do próprio componente.** Cada instância que recebe esses dados ganha uma
+  cópia nova, então um item riscado em uma continua na próxima que mostrar os mesmos dados.
+- **Um prefetch que escreve em um argumento dá ao componente um objeto só dele.** O componente mostra o que o
+  prefetch fez, e o da página fica como a página o criou, porque o browser nunca roda um prefetch. Carregue em
+  um campo do componente, e o argumento continua compartilhado.
+
 #### O que atravessa, e sob que nome
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->

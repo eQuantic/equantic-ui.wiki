@@ -920,6 +920,38 @@ public sealed class StockList : StatefulComponent
 - **A component that leaves and comes back** with the same key and arguments shows what the server
   loaded for it.
 
+#### Whose list it is
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ownCopy" src="src/eQuantic.UI.Runtime" -->
+
+A list, a dictionary or a record a component holds has one owner in the browser, as it has in .NET:
+
+```csharp
+public sealed class Crate(List<string> packed, Action onPacked) : StatefulComponent, IServerPrefetch
+{
+    private string _destination = "";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _destination = await services.GetRequiredService<IStock>().DestinationAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Button($"Pack nuts for {_destination}", onPressed: () =>
+        {
+            packed.Add("Nuts");
+            onPacked();
+        });
+}
+```
+
+- **What the page hands a component is the page's own object.** `packed` above is the list the page made,
+  so what the component adds to it is in the page's list too, and `onPacked` lets the page build again.
+- **What the server loaded is the component's own.** Each instance that takes it gets a new one, so a line
+  crossed off in one is still there in the next one that shows the same data.
+- **A prefetch that writes into an argument gives the component an object of its own.** The component shows
+  what the prefetch made of it, and the page's stays as the page made it, because the browser never runs a
+  prefetch. Load into a field of the component, and the argument stays shared.
+
 #### What crosses, and under which name
 
 *Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->

@@ -900,7 +900,7 @@ new DataTable(_columns, rows)
 Una tabla que selecciona nombra las casillas de su columna de selección para un lector de pantalla, en la
 cultura de la app: "Seleccionar todas las filas" en la del encabezado, y "Seleccionar la fila 2" en la de una
 fila, por su lugar entre las filas. No dibujan palabras al lado, así que se nombran como cualquier `Checkbox`
-que no dibuja ninguna, por su `Label`: `new Checkbox(value, onChanged) { Label = "Acepto los términos" }`.
+que no dibuja ninguna, por su `label`: `Checkbox(value, onChanged, label: "Acepto los términos")`.
 *Desde 0.3.0-preview.2*.
 
 Alcance: en Photon un encabezado que no ordena solo se mueve con un puntero, ya que no tiene control propio

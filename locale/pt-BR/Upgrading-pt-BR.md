@@ -74,6 +74,9 @@ se valeu a pena atualizar.
 - **Um quadro do Photon custa o que ele pinta:** cada desenho sombreia só os pixels que o seu comando alcança, onde antes sombreava a superfície inteira, no Metal e no Vulkan. O app não escreve nada para isso. (#2608)
 - **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
+- **Um botão, um checkbox, um chip, um pressable ou um link é uma chamada:** `Button("Save", onPressed: Save, disabled: !valid)`,
+  `Checkbox(any, ToggleAll, "Select all", indeterminate: some)` e `Link("/docs", title, keepsPosition: true)`, onde uma
+  tela escrevia um inicializador. (#2143)
 - **Um desenho em escala mantém todas as linhas:** um `Icon`, um `Vector`, um `Drawing` e o texto de um campo são rasterizados nos pixels do dispositivo em que são desenhados, onde uma escala em volta deles, ou uma caixa de tamanho fracionário, repetia ou perdia uma linha e toda borda dava um degrau na mesma altura. Num Mac e num iPhone as palavras de um campo também sobem até um ponto, para a linha em que ficam as de um `Text`. Um app não escreve nada para isso. (#2430)
 - **O desfoque da própria caixa é desenhado em todos os alvos:** `BoxStyle.Blur` só era desenhado no navegador, e uma janela nativa mostrava a mesma caixa nítida. O Photon agora o desenha, com o raio que o navegador desenha ([O desfoque da própria caixa](Styling-pt-BR#o-desfoque-da-própria-caixa)). Um app não escreve nada para isso. (#2914)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
@@ -96,6 +99,11 @@ se valeu a pena atualizar.
   lugar da resposta do SDK para as suas páginas e para os componentes da própria biblioteca, o aviso de cookies e o envio de
   arquivos entre eles, onde o navegador ficava com a classe dele sem dizer nada
   ([Uma classe sua para uma capacidade](Capabilities-pt-BR#uma-classe-sua-para-uma-capacidade)). (#2967)
+- **Uma lista que a página entrega a um componente que carrega é uma só também no browser:** o que um componente com
+  prefetch no servidor acrescenta à lista que a página lhe entregou está na lista da página, como já estava em um
+  componente que não carrega nada, e dois componentes que mostram a mesma lista carregada guardam cada um a sua
+  ([De quem é a lista](ServerIntegration-pt-BR#de-quem-é-a-lista)). O código que acrescentava o item de novo
+  à lista da página, em um callback, agora o acrescenta duas vezes: tire essa linha. (#2942, #2943)
 - **Um valor traz o que recebeu, e calcula o resto:** o estado de uma página, a resposta de uma Server Action e a carga de
   um tópico deixam de fora os membros que um record ou um struct do próprio app calcula, então uma lista de mil linhas com
   um `Total` não escreve mais mil totais na página
@@ -110,6 +118,9 @@ se valeu a pena atualizar.
 - **Um editor de código completa C# a partir do seu projeto:** o pacote `eQuantic.UI.Code.CSharp` põe o Roslyn por trás de
   um `CodeEditor`, com os tipos dos outros arquivos do projeto, assinaturas e documentação, também num app publicado com
   trimming ou em um único arquivo ([C# no editor](CodeEditorCSharp-pt-BR)). (#2933)
+- **O mesmo arquivo explica o código e leva a onde ele está escrito:** entregue aos outros parâmetros do editor, um
+  `CSharpFile` responde o cartão, a ajuda de assinatura, as definições, as referências, os símbolos e as dobras, por todos
+  os arquivos do projeto ([O que ele diz do código](CodeEditorCSharp-pt-BR#o-que-ele-diz-do-código)). (#2934)
 - **Uma opção que você não conhece está onde você a procuraria:** no `AddUI` um interruptor é uma propriedade, um recurso é
   `Use…`, uma lista é `Add…` ou `Allow…`, e as configurações de uma coisa são `Configure…`, com um jeito só de dizer cada
   uma ([Como cada opção se escreve](ServerIntegration-pt-BR#como-cada-opção-se-escreve)). (#2367)
@@ -668,6 +679,30 @@ sempre um único gradiente. (#1947)
 var id = gradients.Add(paint);   // antes: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
 
+### Os ajustes de um botão, de uma alternância, de um pressable e de um link são argumentos
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool keepsPosition = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Button("Save", onPressed: Save, disabled: !valid, loading: saving)      // era: new Button("Save", onPressed: Save) { Disabled = !valid, Loading = saving }
+IconButton(Icon(Icons.Heart), "Like", onPressed: Like, selected: liked)  // era: new IconButton(…) { Selected = liked }
+Checkbox(any, ToggleAll, "Select all", indeterminate: some)              // era: new Checkbox(any, ToggleAll, "Select all") { Indeterminate = some }
+Chip("Paid", ChipKind.Tag, variant: Variant.Success)                     // era: new Chip("Paid", ChipKind.Tag) { Variant = Variant.Success }
+SegmentedControl(ranges, range, Pick, stretch: false, size: SizeVariant.Small)
+// era: new SegmentedControl(ranges, range, Pick) { Stretch = false, Size = SizeVariant.Small }
+Pressable(row, Open, label: "Open", canRequestFocus: false)              // era: new Pressable(row, Open) { Label = "Open", CanRequestFocus = false }
+Link("/docs/Storage", title, keepsPosition: true)                        // era: new Link("/docs/Storage", title) { KeepsPosition = true }
+```
+
+`Disabled`, `Expand` e `Loading` de `Button`, `Disabled` e `Selected` de `IconButton`, `Disabled`,
+`Label`, `Error` e `Indeterminate` de `Checkbox`, `Chip.Variant`, `Stretch`, `Size` e `Disabled` de `SegmentedControl`,
+os oito ajustes de `Pressable` (`Label`, `Selected`, `Disabled`, `Expanded`, `Role`, `CanRequestFocus`,
+`Mixed` e `TreePlace`) e os quatro de `Link` (`Label`, `Current`, `OpensBeside` e `KeepsPosition`) são somente leitura.
+Cada construtor os recebe como parâmetros opcionais depois dos que já tinha, e a sua fábrica os espelha, então uma
+chamada posicional compila sem mudança. `Pressable.OnPressed` e `Link.Destination`, que já eram parâmetros do
+construtor, também são somente leitura. Um inicializador que definia um deles não compila mais (CS0200): passe-o pelo
+nome. (#2143)
+
 ### O raster de uma curva é só do realizador
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct CurvePixels" src="src/eQuantic.UI.Native.Components" -->
@@ -823,6 +858,28 @@ da palavra foi digitada. Tab aceita a primeira entrada como antes.
 
 Marque com `Preselect = true` a entrada que deve ser aceita ali. Uma entrada a que uma tecla ou o ponteiro foi é aceita também.
 
+### Os caracteres de um provedor de assinaturas levam o nome dele
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SignatureTriggerCharacters" src="src/eQuantic.UI.Code" -->
+
+`ICodeSignatureProvider.TriggerCharacters` e `RetriggerCharacters` são agora `SignatureTriggerCharacters` e
+`SignatureRetriggerCharacters`. Um provedor de completar também tem um `TriggerCharacters`, então uma classe que respondia aos
+dois dava uma lista só para ambos: com `['.']` as assinaturas deixavam de abrir em `(`, e numa página a forma de as separar
+não compilava.
+
+```csharp
+// Before
+public IReadOnlyList<char> TriggerCharacters => ['(', '['];
+public IReadOnlyList<char> RetriggerCharacters => [',', ')'];
+
+// After
+public IReadOnlyList<char> SignatureTriggerCharacters => ['(', '['];
+public IReadOnlyList<char> SignatureRetriggerCharacters => [',', ')'];
+```
+
+Uma classe que implementa os dois e declara só `TriggerCharacters` continua a compilar. As assinaturas dela agora abrem em
+`(`, o do próprio contrato, então declare os caracteres delas se precisarem de outros. (#3016)
+
 ### As opções de um app seguem uma regra
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class UISwitches" src="src/eQuantic.UI.Server" -->
@@ -887,6 +944,14 @@ metadados (`MetaTag`, `NameMetaTag`, `PropertyMetaTag`, `LinkTag`) e as dos asse
 precisava deles: ele recebe a interface da capacidade, uma página declara os seus metadados no `SeoBuilder`, um componente
 declara os seus scripts e estilos no `AssetBuilder`, e `IServerActionRegistry` continua sendo o registro que um app substitui. O `Set` não é mais oferecido em todo
 `Dictionary<string, string>` de um arquivo que importa `eQuantic.UI.Server`: escreva `headers["x"] = "y"`. (#2374)
+
+### Um arquivo cujo nome um catálogo não consegue guardar não tem membro
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class WrittenPath" src="src/eQuantic.UI.Native.Build" -->
+
+Um arquivo em `Assets`, ou uma fonte que o app leva, cujo nome tem um caractere de controle, um separador de linha ou
+de parágrafo (U+2028, U+2029) ou, no macOS e no Linux, uma barra invertida não tem membro em `Vectors` nem em `Fonts`.
+O build nomeia o arquivo numa linha. Renomeie o arquivo, e o membro volta com o nome novo (#3036).
 
 ---
 

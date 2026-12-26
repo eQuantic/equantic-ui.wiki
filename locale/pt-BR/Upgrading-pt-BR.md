@@ -888,6 +888,14 @@ precisava deles: ele recebe a interface da capacidade, uma página declara os se
 declara os seus scripts e estilos no `AssetBuilder`, e `IServerActionRegistry` continua sendo o registro que um app substitui. O `Set` não é mais oferecido em todo
 `Dictionary<string, string>` de um arquivo que importa `eQuantic.UI.Server`: escreva `headers["x"] = "y"`. (#2374)
 
+### Um arquivo cujo nome um catálogo não consegue guardar não tem membro
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class WrittenPath" src="src/eQuantic.UI.Native.Build" -->
+
+Um arquivo em `Assets`, ou uma fonte que o app leva, cujo nome tem um caractere de controle, um separador de linha ou
+de parágrafo (U+2028, U+2029) ou, no macOS e no Linux, uma barra invertida não tem membro em `Vectors` nem em `Fonts`.
+O build nomeia o arquivo numa linha. Renomeie o arquivo, e o membro volta com o nome novo (#3036).
+
 ---
 
 ### `ServerActionDescriptor.ParameterTypes` foi embora

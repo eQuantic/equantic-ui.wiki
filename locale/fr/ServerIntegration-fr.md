@@ -1033,6 +1033,25 @@ construit avec `"acme"` exactement comme le serveur l'a fait : ce qu'il dessine 
 navigateur résout lui-même (voir plus bas). Une propriété avec un corps à elle ne stocke rien, donc le
 navigateur la recalcule depuis les valeurs qui ont traversé.
 
+#### Un membre a le nom de son jumeau
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+Chaque membre d'une valeur qui atteint le navigateur, dans l'état d'une page, dans ce que répond une Server Action ou sur un
+sujet, traverse sous le nom par lequel le code du navigateur le lit : le nom en C# avec sa première lettre en minuscule, quoi
+qu'il y ait ensuite.
+
+```csharp
+using System.Text.Json.Serialization;
+
+public sealed record Product(long ID, string SKU, [property: JsonPropertyName("unit_price")] decimal Price);
+```
+
+Un `Product` traverse en `{"iD":"1","sKU":"tea","price":"2.5"}`, et son `ID`, son `SKU` et son `Price` répondent dans le
+navigateur ce qu'ils répondent sur le serveur. `[JsonPropertyName]` nomme un membre dans le JSON d'une API à vous, qui dit
+toujours `unit_price`. Un dictionnaire marqué `[JsonExtensionData]` traverse entier, comme un membre à part entière, et revient
+en dictionnaire.
+
 #### Ce qu'une valeur calcule reste derrière
 
 *Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
@@ -1061,6 +1080,14 @@ publie un topic sont écrits de la même façon.
 
 Un record qui dérive d'un autre arrive entier : un `long`, un `decimal`, une date ou un record que sa base déclare est
 relu comme ce type, comme les membres du record dérivé lui-même.
+
+#### Une base dans une bibliothèque de classes
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+Un composant porte ce qu'une de ses bases a chargé où que cette base soit déclarée, dans l'app ou dans une bibliothèque de
+classes que l'app référence, et le build écrit la seconde à côté du bundle, car la bibliothèque est un autre assembly
+([Ce que charge une de ses bases](BuildFlow-fr#ce-que-charge-une-de-ses-bases)).
 
 #### Chaque champ est public
 
@@ -1149,7 +1176,7 @@ valeur est.
 
 #### Un objet que chaque côté crée y reste
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/eQuantic.UI.Generators" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/Shared" -->
 
 Une partie de ce qu'une page garde dans un champ n'est pas une donnée. Le navigateur de routes déplace la page où il se
 trouve, le contrôleur d'un éditeur ou d'un formulaire garde ce qui est saisi de ce côté, et un nœud est ce que la page

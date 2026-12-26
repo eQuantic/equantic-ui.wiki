@@ -680,7 +680,7 @@ ponto do pedido abre qualquer painel ali.
 Num composto que mantém o foco na sua única parada e nomeia o item ativo (uma árvore, uma grade), a tecla de menu e
 Shift+F10 chegam ao alvo em volta desse item: um `ContextTarget` por linha dá a cada linha de uma árvore o seu menu.
 
-Escopo: a ação "mostrar menu" de um leitor de tela ainda não é oferecida, e um painel não se vira na borda da janela.
+Escopo: a ação "mostrar menu" de um leitor de tela ainda não é oferecida.
 
 ## Listener: o ponteiro bruto sobre qualquer subárvore
 

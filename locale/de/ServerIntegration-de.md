@@ -1046,6 +1046,25 @@ Wert, den der Prefetch hinterlassen hat. Ein Delegat geht nicht hinüber, und ei
 Browser selbst auflöst, auch nicht (siehe unten). Eine Eigenschaft mit eigenem Körper speichert nichts,
 also berechnet der Browser sie erneut aus den Werten, die hinübergingen.
 
+#### Ein Member heißt wie sein Zwilling
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+Jeder Member eines Wertes, der den Browser erreicht, im Zustand einer Seite, in der Antwort einer Server Action oder auf einem
+Topic, geht unter dem Namen hinüber, unter dem der Code des Browsers ihn liest: der C#-Name mit kleinem ersten Buchstaben, was
+auch immer danach kommt.
+
+```csharp
+using System.Text.Json.Serialization;
+
+public sealed record Product(long ID, string SKU, [property: JsonPropertyName("unit_price")] decimal Price);
+```
+
+Ein `Product` geht als `{"iD":"1","sKU":"tea","price":"2.5"}` hinüber, und sein `ID`, sein `SKU` und sein `Price` antworten im
+Browser, was sie auf dem Server antworten. `[JsonPropertyName]` benennt einen Member im JSON einer eigenen API, die weiterhin
+`unit_price` sagt. Ein mit `[JsonExtensionData]` markiertes Dictionary geht ganz hinüber, als eigener Member, und kommt als
+Dictionary zurück.
+
 #### Was ein Wert berechnet, bleibt zurück
 
 *Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
@@ -1075,6 +1094,14 @@ veröffentlicht, wird genauso geschrieben.
 
 Ein Record, der von einem anderen ableitet, kommt vollständig an: ein `long`, ein `decimal`, ein Datum oder ein Record,
 den seine Basis deklariert, wird als dieser Typ zurückgelesen, wie die Mitglieder des abgeleiteten Records selbst.
+
+#### Eine Basis in einer Klassenbibliothek
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+Eine Komponente trägt, was eine Basis von ihr geladen hat, wo immer diese Basis deklariert ist, in der App oder in einer
+Klassenbibliothek, die die App referenziert, und der Build schreibt Letzteres neben das Bundle, weil die Bibliothek ein
+anderes Assembly ist ([Was eine Basis von ihr lädt](BuildFlow-de#was-eine-basis-von-ihr-lädt)).
 
 #### Jedes Feld ist öffentlich
 
@@ -1164,7 +1191,7 @@ Build nicht sehen kann, was ein Wert ist.
 
 #### Ein Objekt, das jede Seite selbst erzeugt, bleibt bei ihr
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/eQuantic.UI.Generators" -->
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/Shared" -->
 
 Manches, was eine Seite in einem Feld hält, sind keine Daten. Der Navigator bewegt die Seite, in der er steht, der
 Controller eines Editors oder eines Formulars hält, was hier eingegeben wird, und ein Knoten ist das, was die Seite baut.

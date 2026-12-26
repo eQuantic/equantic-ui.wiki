@@ -713,8 +713,7 @@ In einem Komposit, das den Fokus auf seinem einen Halt hält und sein aktives El
 erreichen die Menütaste und Umschalt+F10 das Ziel um dieses Element: ein `ContextTarget` je Zeile gibt jeder Zeile
 eines Baums ihr eigenes Menü.
 
-Umfang: die eigene „Menü anzeigen“-Aktion eines Screenreaders wird noch nicht angeboten, und ein Panel klappt am
-Fensterrand nicht um.
+Umfang: die eigene „Menü anzeigen“-Aktion eines Screenreaders wird noch nicht angeboten.
 
 ## Listener: der rohe Zeiger über jedem Teilbaum
 

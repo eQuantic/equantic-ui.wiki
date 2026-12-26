@@ -20,6 +20,7 @@ se valeu a pena atualizar.
 - **O texto segue o tamanho da pessoa como cada linguagem de design declara:** um papel diz como cresce (`TypeScaling`: a curva da própria plataforma, um crescimento com teto ou uma tabela de tamanhos), e a web segue o tamanho de texto do browser sem script ([Como um papel cresce](DesignSystem-pt-BR#como-um-papel-cresce-com-o-tamanho-de-texto-da-pessoa)). Um app sem estilos próprios não escreve nada. (#343)
 - **Um array retangular funciona numa página:** `int[,]` e toda dimensão acima guardam cada elemento, leem e gravam
   pelos índices e respondem `Length`, `Rank` e `GetLength` como o .NET. (#2651)
+- **Um app Photon compõe os próprios componentes sem `new`**, como um app web, e os dos projetos que ele referencia, então um arquivo que os dois apps partilham lê-se igual em cada um. Uma classe `[FormModel]` também ganha ali o formulário dela ([Num app Photon também](DeclarativeSurface-pt-BR#num-app-photon-também)). (#2744)
 - **Um diálogo seu começa e termina onde deve, com uma palavra:** `Focus(autofocus: true)` em volta de qualquer controle diz onde uma camada começa, e a web e o Photon devolvem o foco pelas mesmas regras, inclusive ao botão que ficou no lugar do que o diálogo apagou ou desabilitou ([Uma camada começa onde o `Focus` diz](Interaction-pt-BR#uma-camada-começa-onde-o-focus-diz)). (#1899)
 - **Uma planilha calcula 113 funções, com os nomes na língua da página:** o `FormulaCatalog.Standard` soma às 42 primeiras
   as estatísticas com condições (`SUMIFS`, `COUNTIF`), texto, datas (`EDATE`, `NETWORKDAYS`) e buscas (`VLOOKUP`,
@@ -149,6 +150,28 @@ agora dá a `numbers` outro array, com o valor padrão do tipo nos elementos nov
 
 **Migração:** código que lia `numbers.Length` como 0 depois de limpar lê o comprimento que ele tinha. Esvazie uma
 `List<T>` com o `Clear()` dela, ou atribua `numbers = []`. (#2666, #2693)
+
+### Um app Photon tem fábricas dos próprios componentes
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+Nada precisa mudar: `new SettingRow(…)` continua a compilar, e pode virar `SettingRow(…)`. O que um app pode encontrar:
+
+- **Um componente com o nome de um do SDK**, um `Card` do próprio app, tem uma fábrica ao lado da do SDK. Uma chamada que serve
+  às duas é CS0121, e uma que serve melhor à do app agora fica com ela. Diga qual com `UI.Card(…)` ou `AppUI.Card(…)`, como num
+  app web.
+- **`<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`** deixa as fábricas de fora de um app Photon também. Num app web
+  ele tirava junto as verificações `EQ3106` a `EQ3108`, e agora as mantém, então um app que o tem pode encontrar um erro que
+  sempre esteve ali.
+- **Um app web cujos componentes não partilham namespace** não tinha fábrica nenhuma, e agora tem uma de cada, sob o nome do
+  assembly dele, então pode encontrar o que o primeiro ponto diz.
+- **Um componente com um membro `required` que quem chama define** não tem fábrica em nenhum dos dois tipos de app, e é
+  composto com `new` e o inicializador dele. Uma era escrita para ele e não compilava, CS9035
+  ([Um membro `required` se define com `new`](DeclarativeSurface-pt-BR#um-membro-required-se-define-com-new)).
+- **Um construtor que termina numa coleção `params`** tem uma fábrica que pode ser chamada sem ela, como o construtor pode. O
+  parâmetro dela agora é opcional, e uma chamada que passa a coleção lê-se como antes.
+- **Um componente marcado `[Obsolete]` ou `[Experimental]`** tem uma fábrica com a mesma marca, nos dois tipos de app. A marca
+  não era levada, então um app que trata avisos como erros parava no arquivo gerado.
 
 ### Uma camada começa em `Focus(autofocus: true)`, e o `InitialFocus` sai
 

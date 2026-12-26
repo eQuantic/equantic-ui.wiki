@@ -13,6 +13,30 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.4
+
+**What got simpler.**
+- **A diff and a cell keep what is typed in them:** the code editor's go-to chords (⌃G and ⇧⌘O, Ctrl+G and Ctrl+Shift+O)
+  opened a field nobody drew in a `CodeDiff`, in a cell being edited and in a sheet's name box, and the text typed next
+  went to it. They go on to your app or the browser there now
+  ([Where no field is drawn](CodeEditor#where-no-field-is-drawn)). (#2640)
+
+### The go-to field is announced by who draws it
+
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
+
+Only an app that draws a go-to field of its own over a `CodeEditorController` writes something: with
+`editor.GoTo.HasField` left false, `GoToLine` and `GoToSymbol` answer nothing, several definitions go to the first the caret is not on, and
+`GoTo.NotFound` stays null. `CodeEditor` sets it itself.
+
+```csharp
+editor.GoTo.HasField = true;
+```
+
+`editor.GoTo.Open(…)` still opens the field for whoever calls it. (#2640)
+
+---
+
 ## To 0.3.0-preview.3
 
 **What got simpler.**
@@ -21,10 +45,6 @@ whether the upgrade was worth taking.
   expression in .NET's syntax, ⌥⌘F (Ctrl+H) opens it with a replace field, and replacing every match is one undo step,
   on the web and on Photon ([Code Editor](CodeEditor#find-by-pattern-and-replace)). An app that draws a `CodeEditor`
   writes nothing for it. (#1120)
-- **A diff and a cell keep what is typed in them:** the code editor's go-to chords (⌃G and ⇧⌘O, Ctrl+G and Ctrl+Shift+O)
-  opened a field nobody drew in a `CodeDiff`, in a cell being edited and in a sheet's name box, and the text typed next
-  went to it. They go on to your app or the browser there now
-  ([Where no field is drawn](CodeEditor#where-no-field-is-drawn)). (#2640)
 - **Text follows the person's size as each design language states it:** a role says how it grows (`TypeScaling`: the platform's own curve, a growth with a ceiling, or a table of sizes), and the web follows the browser's text size with no script ([How a role grows](DesignSystem#how-a-role-grows-with-the-persons-text-size)). An app that states no style of its own writes nothing. (#343)
 - **A press stands where you put it on the web:** a `Pressable` inside a `Positioned` is at the offset you gave, at every
   edge, and a `Box` around one is as tall as what the press holds, as on Photon. (#2763)
@@ -207,20 +227,6 @@ editor.FindNext(new CodeSearch("total"), backward: true);
 
 ⌘F, ⌥⌘F and the find's other chords are commands of the keymap now, so an app that kept one of them for itself inside
 the editor binds it to `CodeCommand.None` in `KeyBindings`. (#1120)
-
-### The go-to field is announced by who draws it
-
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
-
-Only an app that draws a go-to field of its own over a `CodeEditorController` writes something: with
-`editor.GoTo.HasField` left false, `GoToLine` and `GoToSymbol` answer nothing, several definitions go to the first the caret is not on, and
-`GoTo.NotFound` stays null. `CodeEditor` sets it itself.
-
-```csharp
-editor.GoTo.HasField = true;
-```
-
-`editor.GoTo.Open(…)` still opens the field for whoever calls it. (#2640)
 
 ### A type style states how it grows, and the type scale is a value
 

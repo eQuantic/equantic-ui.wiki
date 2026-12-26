@@ -1289,7 +1289,7 @@ a strike for text.
 
 ### Where no field is drawn
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
 
 A `CodeDiff`'s sides, a cell being edited and a sheet's name box draw no go-to field, so its chords open none there
 and go on to your app or to the browser, and what is typed next is written where the caret is. A definition or a

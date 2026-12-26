@@ -1353,7 +1353,7 @@ le vocabulaire ait un barré pour le texte.
 
 ### Là où aucun champ n'est dessiné
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
 
 Les côtés d'un `CodeDiff`, une cellule en cours d'édition et la zone Nom d'une feuille ne dessinent pas le champ
 d'accès : ses raccourcis n'en ouvrent donc aucun là, ils passent à votre app ou au navigateur, et ce qui est tapé

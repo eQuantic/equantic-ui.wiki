@@ -1370,7 +1370,7 @@ gedämpften Tinte gezeichnet wird, bis das Vokabular ein Durchstreichen für Tex
 
 ### Wo kein Feld gezeichnet wird
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
 
 Die Seiten eines `CodeDiff`, eine Zelle in Bearbeitung und das Namenfeld eines Blatts zeichnen kein Gehe-zu-Feld, also
 öffnen seine Kürzel dort keines und gehen an Ihre App oder an den Browser weiter, und was danach getippt wird, steht

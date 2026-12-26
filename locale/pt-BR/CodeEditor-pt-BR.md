@@ -1315,7 +1315,7 @@ ter um tachado para texto.
 
 ### Onde nenhum campo é desenhado
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
 
 Os lados de um `CodeDiff`, uma célula em edição e a caixa de nome de uma planilha não desenham o campo de ir para,
 então os atalhos dele não o abrem ali e seguem para o seu app ou para o navegador, e o que se digita em seguida é

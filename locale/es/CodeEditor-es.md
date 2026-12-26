@@ -1337,7 +1337,7 @@ el vocabulario tenga un tachado para texto.
 
 ### Donde no se dibuja ningún campo
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="bool HasField" src="src/eQuantic.UI.Code" -->
 
 Los lados de un `CodeDiff`, una celda en edición y el cuadro de nombres de una hoja no dibujan el campo de ir a, así
 que sus atajos no lo abren ahí y siguen hacia tu app o hacia el navegador, y lo que se escribe después va donde está el

@@ -754,6 +754,50 @@ un movimiento del caret no. Deja el caret después del texto, y es un paso de de
 cierra cuando el caret deja la palabra (otra línea, antes de su inicio, una selección, un carácter que
 termina una palabra), cuando el editor pierde el teclado y cuando su documento se reemplaza.
 
+### Qué acepta un carácter de confirmación
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+Un carácter se teclea para el texto, y la lista puede no tener nada de él: un nombre aún por declarar, un tipo que nadie
+importó. Así que un carácter de confirmación acepta una entrada que alguien pidió, la que su proveedor marca `Preselect` o
+aquella a la que fue una tecla o el puntero, o la entrada que la palabra tecleada abrevia. Una palabra de dos caracteres o
+más abrevia una entrada que ella empieza, siguiendo carácter a carácter o al inicio de otra parte: `Cons` abrevia `Console`
+y `bc` abrevia `BarChart`, y `Detail` no abrevia `DefaultHandler`. Una palabra con mayúscula se lee tal como se escribió,
+así que `Named` no abrevia `named`.
+
+En cualquier otro lugar el carácter se teclea solo: `items[start..]` sigue siendo el rango que se escribió, y `_ = Save()`
+el descarte. Tab y Enter aceptan lo que esté seleccionado.
+
+### Enter después de un espacio
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_openedBySpace" src="src/eQuantic.UI.Code" -->
+
+Un proveedor puede abrir su lista después de un espacio, con los miembros de un inicializador de objeto, por ejemplo. Un
+espacio es también donde se parte una línea, así que en una lista así Enter termina la línea hasta que se teclea una letra
+de la palabra. Tab acepta la entrada en el acto, y Enter acepta la marcada `Preselect` y aquella a la que fue una tecla o
+el puntero.
+
+### Una entrada cuyo texto llega con su resolve
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->
+
+Lo que una entrada escribe puede costar demasiado para calcularlo en cada entrada de una lista: un método entero por cada
+nombre que una clase puede redefinir. Un elemento así dice `WrittenOnceResolved`, y `ResolveAsync`, llamado cuando se
+selecciona la entrada, responde con su `InsertText` o su `Snippet`.
+
+```csharp
+new CodeCompletionItem("ToString()", CodeCompletionKind.Method)
+{
+    FilterText = "ToString",
+    WrittenOnceResolved = true,
+}
+```
+
+Enter antes de esa respuesta la espera, y escribe la entrada cuando llega. Seguir tecleando, seleccionar otra entrada o
+cerrar la lista abandona la espera, y un carácter nunca acepta la entrada antes de que esté resuelta. La edición llega
+después de que la tecla volvió, así que `Completion.AcceptedLate` se lanza para una vista propia. `CodeEditor` lo oye, y
+su `OnChanged` se llama como tras cualquier edición.
+
 ### Clasificación
 
 `CodeFuzzyMatch` es el filtro, y es público para cualquier otra cosa que estreche mientras una persona
@@ -765,6 +809,14 @@ coincidencias, se selecciona una entrada que un proveedor marca `Preselect`. Dos
 ofrecen una entrada (una etiqueta, un texto insertado) la listan una vez, como la copia del primer
 proveedor que coincide con la palabra. Una entrada que inserta un snippet es otra entrada que la que
 inserta texto, así que el `for` del lenguaje y un snippet llamado `for` aparecen los dos.
+
+### Una palabra tecleada entera
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="CodeFuzzyMatch Whole(" src="src/eQuantic.UI.Code" -->
+
+Una palabra tecleada entera queda por encima de toda entrada más larga en la que se encuentran sus caracteres, sean cuales
+sean las partes que empiezan, así que `if` se selecciona antes que `IFormattable`. De dos entradas que solo difieren en las
+mayúsculas, la que está como se tecleó va primero.
 
 ### Escribir un proveedor
 

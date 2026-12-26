@@ -38,7 +38,7 @@ tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realiza�
   fluida fica no teto, e uma run que deve crescer com a janela cresce com o seu parágrafo.
 
   ```csharp
-  var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
+  var display = context.Theme.Type(TypeRole.Display).WithSize(40).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
 - **Espaçamento** (`Space.S1`–`S16`, os passos da escala `Spacing` do tema, base 4dp, pertencente ao gap, margem não existe), **raio**
@@ -92,9 +92,9 @@ configurar.
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
 
-Uma pessoa diz quatro coisas ao seu sistema que um app deve respeitar, e o vocabulário as guarda como um único registro, `SystemSettings`: `Mode` (claro ou escuro), `Contrast` (um `ContrastLevel`), `ReducedMotion` e `TypeScale` (o fator pelo qual cresce o texto de corpo da plataforma, 1 no padrão, nunca 0 ou menos). Todo membro é `required`, então um shell ou uma ferramenta que monta um host e deixa um de fora não compila, e não existe registro padrão. Os nomes são os do vocabulário, nunca os de uma plataforma: `ReducedMotion` é Reduzir Movimento nos sistemas da Apple, "Remover animações" no Android, os efeitos de animação no Windows e `prefers-reduced-motion` num navegador.
+Uma pessoa diz quatro coisas ao seu sistema que um app deve respeitar, e o vocabulário as guarda como um único registro, `SystemSettings`: `Mode` (claro ou escuro), `Contrast` (um `ContrastLevel`), `ReducedMotion` e `TypeScale` (o tamanho de texto da pessoa: o fator pelo qual cresce o texto de corpo da plataforma, 1 no padrão, nunca 0 ou menos, e o tamanho que a própria plataforma dá a um texto). Todo membro é `required`, então um shell ou uma ferramenta que monta um host e deixa um de fora não compila, e não existe registro padrão. Os nomes são os do vocabulário, nunca os de uma plataforma: `ReducedMotion` é Reduzir Movimento nos sistemas da Apple, "Remover animações" no Android, os efeitos de animação no Windows e `prefers-reduced-motion` num navegador.
 
-Um app não escreve nada para elas. Um token de cor resolve com o modo e o contraste quando o frame é pintado, todo papel de texto cresce pelo fator de texto até o seu próprio teto (`TypeStyle.MaxScale`), e as transições e os loops do próprio SDK descansam com menos movimento. O que cada shell do Photon lê da sua plataforma está em [Photon](Photon-pt-BR#o-que-um-app-photon-segue-do-sistema).
+Um app não escreve nada para elas. Um token de cor resolve com o modo e o contraste quando o frame é pintado, todo papel de texto cresce como o seu estilo declara ([Como um papel cresce](#como-um-papel-cresce-com-o-tamanho-de-texto-da-pessoa)), e as transições e os loops do próprio SDK descansam com menos movimento. O que cada shell do Photon lê da sua plataforma está em [Photon](Photon-pt-BR#o-que-um-app-photon-segue-do-sistema).
 
 ### Um componente pede menos movimento
 
@@ -112,6 +112,62 @@ public override VisualNode Build(ComponentContext context)
 É `false` no servidor, que não pode saber a configuração da pessoa, a resposta do navegador na web depois que a página hidratou, e a do sistema no Photon. Uma página hidrata com o movimento como o servidor o escreveu e depois se ajusta à resposta do navegador num único render, como faz com a densidade. Quando a resposta muda, todo componente que a leu é construído de novo (um stateful ouve `OnDependenciesChanged` primeiro) e um componente que não leu nada não é. Uma mudança do contraste não constrói componente algum, e uma mudança do modo constrói só o que [mostra o modo](#um-componente-mostra-o-modo): uma cor é um token, resolvido quando o frame é pintado.
 
 A web pergunta ao navegador uma vez só: o runtime guarda uma única consulta e segue o seu evento de mudança, então quem liga a configuração com uma página aberta a vê descansar na hora.
+
+### Como um papel cresce com o tamanho de texto da pessoa
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
+
+Um `TypeStyle` declara como cresce, em `Scaling`, então um papel, o estilo de um slot de componente e um estilo escrito onde é usado crescem cada um como o seu autor disse. Ele toma o lugar do teto único, `TypeStyle.MaxScale`. Há três formas, e um quarto nome para o caso que não cresce:
+
+| `TypeScaling` | Qual é o tamanho no tamanho de texto da pessoa |
+|---|---|
+| `Platform` | O que a própria plataforma dá a um texto desse tamanho, com a caixa de linha e o tracking na proporção do estilo. É o que um estilo tem quando não declara nada. |
+| `Linear(growth, ceiling)` | `size × min(ceiling, 1 + growth × (s − 1))`, onde `s` é o fator do tamanho de texto da pessoa, nunca lido abaixo de 0,5. A caixa de linha cresce junto e o tracking não muda. Sem teto, não há teto. |
+| `Stops(…)` | Um tamanho e uma caixa de linha em cada fator de uma tabela, uma reta entre dois, e os valores das pontas fora delas. O tracking mantém a proporção. |
+| `Fixed` | `Linear(0, 1)`: o tamanho do próprio estilo em qualquer tamanho de texto. |
+
+```csharp
+// Grows a third as fast as the text size, and stops at 1.15 times its size.
+var hero = new TypeStyle(34, 40, FontWeight.ExtraBold, -0.4f, TypeScaling.Linear(0.3f, 1.15f));
+Text("R$ 1.240", styleOverride: hero);
+
+// Set at 11dp at every text size.
+var legal = new TypeStyle(11, 14, FontWeight.Regular, 0, TypeScaling.Fixed);
+```
+
+O `PhotonTheme` declara um crescimento e um teto para cada papel: Display 0,3 e 1,15, Heading 0,5 e 1,4, Title e TitleSmall 0,8 e 1,6, BodyL, BodyM, Label, Caption e LabelSmall 1 e 2, Overline 0,6 e 1,4. O `MaterialTheme` declara `Platform` em todos os papéis, pois o Material declara a sua tipografia em pixels escalados e cada plataforma os faz crescer a seu modo.
+
+**Uma tabela de paradas** é como a Apple declara um estilo: um tamanho e um leading em cada um de doze tamanhos de texto, e o leading não é a proporção do tamanho. Este é o Body da Apple como um papel:
+
+```csharp
+public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
+{
+    private static readonly TypeStyle Body = new TypeStyle(17, 22, FontWeight.Regular, 0, TypeScaling.Platform).WithStops(
+        new(14f / 17, 14, 19), new(15f / 17, 15, 20), new(16f / 17, 16, 21), new(1, 17, 22),
+        new(19f / 17, 19, 24), new(21f / 17, 21, 26), new(23f / 17, 23, 29), new(28f / 17, 28, 34),
+        new(33f / 17, 33, 40), new(40f / 17, 40, 48), new(47f / 17, 47, 56), new(53f / 17, 53, 62));
+
+    public TypeStyle Type(TypeRole role) => role == TypeRole.BodyL ? Body : inner.Type(role);
+    // …the rest delegates to inner
+}
+```
+
+`WithStops` tira o tamanho e a caixa de linha do estilo da parada no fator 1, e uma tabela sem essa parada é recusada. Também é recusada uma cujos fatores não sobem estritamente, ou cujos tamanhos ou caixas de linha diminuem. `WithSize` é como se redimensiona um estilo desses: ele escala a tabela junto com o tamanho, enquanto `with { Size = … }` deixa a tabela como estava. `WithFluidSize` recusa um estilo que cresce por paradas. Um crescimento é no máximo 2, e `TypeStyle.OfSize` recebe o `scaling` sem valor padrão, então cada chamada diz como o seu estilo cresce. Um papel que precisa ser o Body da Apple declara a tabela: num iPhone no maior tamanho de acessibilidade, `Platform` põe um texto de 17 em 48, onde o Body da Apple é 53.
+
+`ScaledSize`, `ScaledLineHeight` e `ScaledTracking` recebem o `TypeScale` do frame e são a única resolução pela qual todo alvo dimensiona o texto. Calculam em precisão simples e não arredondam a nenhum degrau. Um tamanho que segue a janela cresce nas duas pontas, cada uma como o scaling do estilo faz crescer um tamanho desses dp, e o meio segue a janela (`AtWindow(windowWidth, typeScale)`). Os serviços de texto do Photon ainda não desenham o tracking (#2584).
+
+### A página segue o tamanho de texto do browser
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeCss" src="src/eQuantic.UI.Web" -->
+
+A web escreve todo tamanho que um estilo define como função de um único comprimento, `var(--eq-rem)`, que a folha de estilos do tema declara como `1rem`: um produto para `Platform`, um `clamp()` para `Linear` e uma soma de rampas para `Stops`. A caixa de linha cresce junto, o browser calcula sem script, e o app não escreve nada.
+
+- **O tamanho de fonte do próprio browser** move todo texto, em qualquer browser. Um CSS do próprio app que muda o tamanho da raiz, como `html { font-size: 62.5% }`, leva junto todo texto do SDK, então deixe o tamanho da raiz como está.
+- **O tamanho de texto do sistema** chega à página onde o browser o oferece. O documento servido leva `<meta name="text-scale" content="scale">`, que o Chrome lê a partir do 146. Um Chrome mais antigo no Android o ignora.
+- **O Safari no iOS** tira a unidade do estilo Body do sistema: sob uma regra que vale só no iOS, o body usa `font: -apple-system-body` e a raiz fica em 16px. Por isso, num iPhone, um texto que não declara tamanho próprio tem 17px no tamanho de texto padrão, e `em` o acompanha, enquanto `rem` não se move.
+- **Firefox e Safari no desktop** não oferecem como ler o tamanho de texto do sistema, então a página segue só o tamanho de fonte do browser.
+
+Um componente que calcula geometria a partir de um estilo (a linha de um bloco de código) lê o tamanho de texto no browser depois que a página hidratou: o servidor montou a página em 1. Um email escreve cada tamanho em `px`, pois uma mensagem não tem tamanho de texto para ler. Um layout que não cabe num tamanho de texto grande transborda até que as linhas possam empilhar (#2479).
 
 ### Um componente mostra o modo
 
@@ -523,7 +579,7 @@ builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new B
 {
     Container = new()
     {
-        All = new() { Type = TypeStyle.OfSize(13, FontWeight.Bold, 0.1f) },
+        All = new() { Type = TypeStyle.OfSize(13, FontWeight.Bold, 0.1f, TypeScaling.Linear(1, 1.3f)) },
         Outline = new() { BorderWidth = 2 },
         Ghost = new() { Background = ColorRole.SurfaceSubtle },
     },

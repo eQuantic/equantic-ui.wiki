@@ -17,6 +17,14 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **O texto segue o tamanho da pessoa como cada linguagem de design declara:** um papel diz como cresce (`TypeScaling`: a curva da própria plataforma, um crescimento com teto ou uma tabela de tamanhos), e a web segue o tamanho de texto do browser sem script ([Como um papel cresce](DesignSystem-pt-BR#como-um-papel-cresce-com-o-tamanho-de-texto-da-pessoa)). Um app sem estilos próprios não escreve nada. (#343)
+- **Um toque fica onde você o põe na web:** um `Pressable` dentro de um `Positioned` está no deslocamento que você deu, em
+  cada borda, e um `Box` em volta de um tem a altura do que o toque contém, como no Photon. (#2763)
+- **Um cartão é agarrado por qualquer parte dele:** na web, um `Sortable`, um `DragItem`, um `Draggable` ou um reconhecedor do
+  próprio app segue um mouse que começa numa imagem ou num link. Antes o navegador tomava esse toque para um arrasto
+  dele. (#2757)
+- **Uma página nunca nomeia o que o browser não tem:** o build recusa um tipo de um pacote do SDK de que o browser não
+  tem nada, na linha que o nomeia, onde a página era desenhada pelo servidor e parava no browser. (#2552)
 - **Um array retangular funciona numa página:** `int[,]` e toda dimensão acima guardam cada elemento, leem e gravam
   pelos índices e respondem `Length`, `Rank` e `GetLength` como o .NET. (#2651)
 - **Um app Photon compõe os próprios componentes sem `new`**, como um app web, e os dos projetos que ele referencia, então um arquivo que os dois apps partilham lê-se igual em cada um. Uma classe `[FormModel]` também ganha ali o formulário dela ([Num app Photon também](DeclarativeSurface-pt-BR#num-app-photon-também)). (#2744)
@@ -35,13 +43,25 @@ se valeu a pena atualizar.
   Um menu, uma lista ou uma dica aberta numa célula continua a aparecer inteira
   ([O que não cabe na coluna é cortado](ListsAndData-pt-BR#o-que-não-cabe-na-coluna-é-cortado)). Um app não escreve nada
   para isso. (#2681)
+- **Uma tabela lê-se inteira num telefone:** uma `DataTable` mais larga do que o seu espaço rola de lado, os títulos e as
+  linhas juntos, na web e no Photon, e uma coluna flexível mantém uma largura mínima em vez de encolher até nada
+  ([Uma tabela mais larga do que o seu espaço rola de lado](ListsAndData-pt-BR#uma-tabela-mais-larga-do-que-o-seu-espaço-rola-de-lado)).
+  Um app não escreve nada para isso. (#2722)
+- **Uma coluna flexível de grade com largura mínima:** `GridTrack.Flex(1, min: 320)`
+  ([Uma coluna flexível que mantém uma largura mínima](LayoutLinksAndOverlays-pt-BR#uma-coluna-flexível-que-mantém-uma-largura-mínima)).
+  (#2722)
 - **Um leitor acompanha o cursor por um código longo:** o TalkBack e o Narrator recebem o texto inteiro de um editor de código e leem a linha, a palavra ou o caractere que o cursor atravessou, onde quer que ele esteja ([Um leitor acompanha o cursor por um código longo](Photon-pt-BR#um-leitor-acompanha-o-cursor-por-um-código-longo)), e no Android um slider, um combobox e um campo que ninguém está editando voltam a dizer o seu valor ao lado do nome.
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
   declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
+- **Um app nativo declara o id uma vez:** `EqBundleId` chega ao Mac, ao iPhone e ao Android, e um app que não declara
+  nenhum constrói em cada um deles ([Um id só em toda plataforma](Photon-pt-BR#um-id-só-em-toda-plataforma)). (#2798)
 - **Uma página guarda o seu navegador de rotas, ou o controller de um editor, num campo:** um objeto que cada lado cria
   para si fica com o lado que o criou, onde atravessava com o que a página carregou e impedia a página de começar
   ([Um objeto que cada lado cria fica com ele](ServerIntegration-pt-BR#um-objeto-que-cada-lado-cria-fica-com-ele)). (#2771)
+- **Uma classe sua numa página que carrega dados:** o objeto do navegador mantém os métodos e o que o construtor lhe deu, com
+  as listas que guarda, e recebe o que o servidor carregou, onde o primeiro método que lia uma delas lançava
+  ([Uma classe sua volta como era](ServerIntegration-pt-BR#uma-classe-sua-volta-como-era)). (#2922)
 - **Um app de iPhone que tem um Info.plist próprio fica com os dois lados de uma lista:** os esquemas a que ele responde, os
   que ele consulta e o que o aparelho precisa ter são os do arquivo e os que o app declara em C#, que antes tomavam o lugar
   dos do arquivo ([Photon](Photon-pt-BR#um-app-de-iphone-que-tem-um-infoplist-próprio)). (#2658)
@@ -69,11 +89,28 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **Uma planilha do tamanho do Excel não perde célula e copia na hora:** `SheetController.Insert` responde `false` onde
+  empurraria uma célula para fora da última linha ou coluna, como o Excel recusa, e copiar a planilha inteira custa o que
+  ela guarda, não o que ela abrange
+  ([os comandos da planilha](ListsAndData-pt-BR#inserir-apagar-e-copiar-no-tamanho-do-excel)). (#2268, #2269)
+- **Um editor de código completa C# a partir do seu projeto:** o pacote `eQuantic.UI.Code.CSharp` põe o Roslyn por trás de
+  um `CodeEditor`, com os tipos dos outros arquivos do projeto, assinaturas e documentação, também num app publicado com
+  trimming ou em um único arquivo ([C# no editor](CodeEditorCSharp-pt-BR)). (#2933)
+- **Uma opção que você não conhece está onde você a procuraria:** no `AddUI` um interruptor é uma propriedade, um recurso é
+  `Use…`, uma lista é `Add…` ou `Allow…`, e as configurações de uma coisa são `Configure…`, com um jeito só de dizer cada
+  uma ([Como cada opção se escreve](ServerIntegration-pt-BR#como-cada-opção-se-escreve)). (#2367)
+- **Uma implantação se configura, não se compila:** os interruptores, o cookie do tema, o ambiente de um contêiner do Tag
+  Manager e o otimizador de imagens são lidos de `Eq:UI`, `Eq:ThemeCookie`, `Eq:Gtm` e `Eq:Images`, então staging e
+  produção rodam o mesmo build, e um valor que uma configuração não pode receber para o app na partida com o nome da
+  chave. (#2367)
 - **Um ícone é desenhado no tamanho que o seu design declara:** `Icon(Icons.Search, 18)` desenha 18dp em todos os alvos,
   onde qualquer tamanho que não fosse 16, 20, 24 ou 32 falhava o build ou lançava, e um `Spinner` também. O
   `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
   20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
   `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
+- **O que as pessoas enviam fica fechado para outras contas:** só a conta que roda o app lê a pasta em que o servidor
+  guarda os uploads, onde qualquer conta de uma máquina Linux conseguia ler, e duas contas podem rodar apps que recebem
+  uploads na mesma máquina ([Quem consegue ler a pasta](Uploads-pt-BR#quem-consegue-ler-a-pasta)). (#3009)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -102,6 +139,73 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
 
+### Um estilo de texto declara como cresce, e a escala de texto é um valor
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
+
+`TypeStyle.MaxScale` não existe mais, e `context.TypeScale` e `SystemSettings.TypeScale` são um `TypeScale`, não mais um número. Você encontra CS0117, CS1061 ou CS1739 para `MaxScale`, CS7036 para um `TypeStyle.OfSize` que não declara `scaling`, e CS1503, CS0029 ou CS0019 onde um número está no lugar de uma escala de texto.
+
+```csharp
+new TypeStyle(13, 18, FontWeight.SemiBold, 0, TypeScaling.Linear(1, 1.3f))   // was …, 0, 1.3f)
+TypeStyle.OfSize(13, FontWeight.SemiBold, tracking: 0, scaling: TypeScaling.Linear(1, 1.3f)) // was maxScale: 1.3f, or left out
+style.Scaling.Ceiling                                  // was style.MaxScale; a float?, null for none
+
+context.TypeScale.Factor * x                           // was context.TypeScale * x
+style.ScaledSize(context.TypeScale)                    // the size the text is drawn at
+style.ScaledSize(TypeScale.Proportional(1.3f))         // was style.ScaledSize(1.3f)
+style.AtWindow(width, TypeScale.None)                  // was style.AtWindow(width)
+
+new SystemSettings { …, TypeScale = TypeScale.Proportional(1.3f) }   // was TypeScale = 1.3f
+new ComponentContext(theme, TypeScale.Proportional(1.3f))            // was (theme, 1.3f)
+new MarkupHost(theme, TypeScale.Proportional(1.3f))                  // was (theme, 1.3f)
+WebRealizer.Lower(node, theme, TypeScale.Proportional(1.3f))         // was (node, theme, 1.3f)
+MarkupHost.ForPage(theme, TypeScale.Proportional(1.3f))              // was (theme, 1.3f)
+MarkupHost.Structural(theme, TypeScale.Proportional(1.3f))           // was (theme, 1.3f)
+new VisualNodeComponent(node, theme, TypeScale.Proportional(1.3f))   // was (node, theme, 1.3f)
+```
+
+Num host montado à mão, o padrão da plataforma é `TypeScale.None`, então o `TypeScale = 1` das configurações acima é `TypeScale = TypeScale.None`. O argumento `typeScale:` do `PhotonTester` continua um número; a sua propriedade `TypeScale` é um `TypeScale`. Um serviço de texto da trilha nativa recebe um `TypeScale` em `Measure` e `Rasterize`.
+
+**O que responde diferente.** O texto na web agora cresce com o tamanho de fonte do browser, e com o do sistema no Chrome a partir do 146 e no Safari do iOS. `TypeStyle.OfSize` parava em 1,3 quando a chamada não dizia nada, e agora recebe o `scaling` sem valor padrão: escreva `TypeScaling.Linear(1, 1.3f)` para manter isso. Os papéis do `MaterialTheme` não têm teto. Os papéis do `PhotonTheme` crescem pelo par do handoff, então um Display agora cresce 0,3 do fator até 1,15. Nenhum tamanho é arredondado a meio dp. No iOS o body assume o estilo Body da Apple, então um texto sem tamanho próprio tem 17px lá. Um layout que não cabe num tamanho de texto grande transborda até o #2479.
+
+**Não mude o tamanho de fonte da raiz.** A web escreve o texto em `rem`, então um app cujo CSS próprio define `html { font-size: 62.5% }`, ou qualquer tamanho diferente do do browser, tem todo o texto do SDK seguindo esse valor (em todo browser menos o Safari do iOS, que tira a unidade do body). Remova essa regra, e dimensione o CSS escrito à mão do app em `rem` sobre o tamanho do browser.
+
+### Uma caixa em volta de um toque perde até 4 px na web
+
+Lá, um `Pressable` ficava numa linha de texto, então um `Box` sem altura em volta de um tinha a altura dessa linha, até 4 px a
+mais que o toque (#2763). Agora tem a altura do toque, que é o que o Photon desenha. Um app que empurrava um toque de volta para
+o lugar, com um deslocamento menor ou uma margem abaixo de zero, tira esse ajuste.
+
+Na marcação que um app escreve à mão com `HtmlElement`, um toque ao lado de um texto ou de outro toque fica numa linha só sua.
+Um `Row` em volta deles os põe lado a lado:
+
+```csharp
+Row(gap: Space.S2, children: [ Pressable(first, OpenFirst), Pressable(second, OpenSecond) ])
+```
+
+### Uma página que nomeia um tipo que o browser não tem é recusada
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HasARuntimeTwin" src="src/eQuantic.UI.Compiler" -->
+
+`ApexChart`, `ChartJs` e `LottiePlayer` no código de uma página falham o build com `EQ2004`, e assim todo outro tipo de um
+pacote do SDK que só o servidor tem. Uma página dessas compilava antes, e parava no browser na primeira renderização.
+Desenhe um gráfico com os [gráficos nativos](Charts-pt-BR), e leia ou construa o resto desses pacotes num `[ServerAction]`
+ou num membro `[ServerOnly]`. Os dois wrappers de gráficos e o player voltam às páginas com
+[#2378](https://github.com/eQuantic/equantic-ui/issues/2378) e [#2379](https://github.com/eQuantic/equantic-ui/issues/2379).
+
+- Um tipo do vocabulário que só um host usa também é recusado, com `EQ2010`: `AbsentMotionSensor`, `DeepLinkRelay`,
+  `OpenUrlPolicy`, `SystemSettings`, `SvgDocument`, `VectorPath`, `VectorSegment`, e um teste de tipo de uma base de que o
+  browser não tem classe (`node is FlexNode`). Teste pelo próprio nó, `node is Row or Column`.
+- Uma classe do app sobre um desses tipos é recusada onde diz isso (`class Player : LottiePlayer`). Uma que só o servidor
+  desenha é marcada com `[ServerOnly]`.
+- Um teste de tipo que estreita para um deles também é recusado, `o is LottiePlayer` sobre um `object`, e assim é um para
+  `HtmlNode` ou `RenderContext`, que o browser guarda como objetos simples: qualquer valor passava nele.
+- `ConfigureMetadata`, `ConfigureAssets` e `PrefetchAsync` ficam no servidor por si. Um método do app que recebe um
+  `SeoBuilder` ou um `AssetBuilder` é recusado até ser marcado com `[ServerOnly]`. Um campo que guarda um deles, ou um asset
+  como `static readonly StylesheetAsset Sheet = new("/a.css")`, passa para dentro do método que o lê: um campo não leva marca.
+- `CapabilityScope.Require`, `With` e `Current` são do host, e o código de uma página que nomeia um deles é recusado com
+  `EQ2010`. Uma página pede `context.GetService<T>()`.
+
 ### `Array.Clear` de um valor do tipo `Array` falha o build
 
 `Array.Clear(held)` sobre um `Array held` não compila mais. A chamada tirava todos os elementos do array, onde o .NET
@@ -124,6 +228,16 @@ agora dá a `numbers` outro array, com o valor padrão do tipo nos elementos nov
 
 **Migração:** código que lia `numbers.Length` como 0 depois de limpar lê o comprimento que ele tinha. Esvazie uma
 `List<T>` com o `Clear()` dela, ou atribua `numbers = []`. (#2666, #2693)
+
+### Uma escrita além do fim de um array lança exceção
+
+`scores[scores.Length] = 3` fazia o array crescer no navegador, onde o .NET lança `IndexOutOfRangeException`. Agora lança
+lá também, e deixa o array como estava, seja qual for a escrita: `=`, `+=`, `++`, `??=`, um `out`, um `ref` ou um membro do
+elemento. A escrita de uma lista atrás de `?.`, `list?[5] = 3`, lança `ArgumentOutOfRangeException` como `list[5] = 3` já
+lançava.
+
+**Migração:** uma página que fazia o array crescer assim guarda uma `List<T>` e chama `Add`, ou dá à variável um array
+maior com `Array.Resize`. (#2886)
 
 ### Um app Photon tem fábricas dos próprios componentes
 
@@ -358,6 +472,25 @@ O build passa a ler essa guarda para todo fato de `builder.Bundle`, inclusive os
 `if (OperatingSystem.IsIOS())` também estava no Info.plist do Mac, e deixa de estar: tire-a do `if` quando os dois
 precisam dela. (#878)
 
+### Um app nativo tem um id só
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
+
+- **`EqBundleId` e `ApplicationId` com valores diferentes**, mesmo que só numa letra maiúscula, param o build com
+  [`EQ4014`](Diagnostics-pt-BR). Fique com o que o app tem na loja. Um app conhecido por um id no Mac e
+  por outro num telefone declara só o `EqBundleId`, uma vez para cada, o do telefone com uma `Condition`:
+  `Condition="$(TargetFramework.Contains('-ios'))"`, ou `'-android'`. O do Mac não tem nenhuma e vem primeiro.
+- **Um app que declarava só `ApplicationId`** agora tem esse id no Mac também, onde tinha o padrão. Se o app do Mac já foi
+  entregue a alguém com o padrão, declare os dois ids como acima, sendo o padrão o do Mac.
+- **Um app que não declara nenhum** pode ter outro padrão. O do Android era o nome do assembly (`Gate` era o package
+  `Gate.Gate`) e é `com.equantic.gate`. O do Mac fica só com letras minúsculas, dígitos e pontos, então `com.equantic.my_app`
+  agora é `com.equantic.myapp`, e o mesmo vale para um `-`, um espaço ou uma letra com acento, e uma parte que começa com um
+  dígito ou é uma palavra do Java ganha `app` na frente. Defina `EqBundleId` com o antigo se o app já foi entregue a alguém:
+  com outro id ele é outro app, sem as configurações, os itens do keychain e as permissões do primeiro.
+- **Um build que não é Debug, para um telefone ou um Mac, avisa quando o app não declara id**
+  ([`EQ4015`](Diagnostics-pt-BR)). Defina `EqBundleId`. Um build iniciado com
+  `-warnaserror` para até lá.
+
 ### Uma página não preenche no servidor um objeto do navegador
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/eQuantic.UI.Generators" -->
@@ -377,6 +510,34 @@ if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // 
 O servidor também executa o `Build` antes do prefetch, com `_name` ainda nulo. Um record do próprio app que sempre recebe
 um, `record Entry(string Title, VisualNode Icon)`, também fica para trás. Guarde os dados num record que não recebe nó, e
 desenhe o nó no `Build`. (#2771)
+
+### Um prefetch não carrega um objeto que esconde do navegador o que ele lê (EQ2021)
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class HeldObjects" src="src/eQuantic.UI.Compiler" -->
+
+Erro de compilação `EQ2021`, na linha do `PrefetchAsync` que dá à página um objeto seu cuja classe guarda algo que nenhuma
+propriedade pública mostra, onde o código que o navegador executa o lê. Uma página assim desenhava o certo a partir do
+servidor e o perdia, ou lançava, quando o navegador assumia. Uma propriedade pública que o mostre basta:
+
+```csharp
+public sealed class Basket
+{
+    private int _seen;
+    public int Seen => _seen;                        // novo: o que Said() lê agora atravessa
+    public void See() => _seen++;
+    public string Said() => $"visto {_seen} vezes";
+}
+```
+
+Onde a classe deve guardá-lo para si, carregue num campo aquilo de que ela é feita, e faça o objeto no `Build`. Um campo
+do tipo de uma interface sua que o prefetch preenche, e o navegador lê, também é recusado: declare a classe. Uma Server
+Action que responde com um objeto assim também é: responda com um record do que a página precisa, e faça o objeto a
+partir dele no navegador.
+
+Um nulo ou um valor padrão que o `[JsonIgnore(Condition = …)]` omitia dos dados de uma página, ou da resposta de uma Server
+Action, agora é enviado, e o objeto do navegador o recebe. Para omitir um membro sempre, use só `[JsonIgnore]`. O mesmo vale para o
+JSON que a sua própria API escreve com `EqJson.Configure` ou `EqJson.Create`, que também deixa de levar o que um valor do SDK
+calcula a partir dos próprios membros, `Rect.Right`, por exemplo. (#2922)
 
 ### Uma capacidade que o build não consegue ler falha o build
 
@@ -454,7 +615,7 @@ Container = new()
 Container = new() { Link = new() { Padding = EdgeInsets.Symmetric(12, 0) } }
 
 // LabelWeight = weight, LabelTracking = tracking (the label's size is the ladder's)
-Container = new() { All = new() { Type = TypeStyle.OfSize(13, weight, tracking) } }
+Container = new() { All = new() { Type = TypeStyle.OfSize(13, weight, tracking, TypeScaling.Linear(1, 1.3f)) } }
 ```
 
 Um app que não definia nenhum dos seis não escreve nada. Sob o `PhotonTheme`, ou sob um tema próprio que não responde
@@ -629,6 +790,125 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
+
+### Os uploads ficam numa pasta nova quando o app não declara nenhuma
+
+Um app sem `Eq:Uploads:Folder` começa com a pasta vazia depois da atualização, então um arquivo enviado pela metade, ou que
+nenhuma Server Action tinha recebido, é enviado de novo. Nada mais lê a pasta antiga nem remove o que expirou nela: apague
+`equantic-uploads` na pasta temporária do sistema (#3009).
+
+Uma pasta que você declara é criada fechada para outras contas. Se outra conta precisa lê-la, crie-a com as permissões
+antes de o app iniciar.
+
+### Uma coluna flexível de uma tabela tem pelo menos 64 dp
+
+`DataColumn.MinWidth` passa a ser também a menor largura de uma coluna flexível, e é de 64 dp a menos que você diga outra.
+Uma tabela cujas colunas fixas ocupavam o espaço todo espremia essa coluna até nada, e agora rola de lado. Dê à coluna a
+menor largura em que o seu texto se lê bem, ou deixe-a encolher como antes:
+
+```csharp
+new DataColumn("Cliente", GridTrack.Flex(), MinWidth: 200)   // a tabela rola onde 200 dp não cabem
+new DataColumn("Nota", GridTrack.Flex(), MinWidth: 0)        // encolhe até nada, como antes
+```
+
+Um `ScrollView` que você tenha posto em volta de uma tabela para a rolar de lado já não é preciso. Deixá-lo não muda nada
+do que uma pessoa vê. (#2722)
+
+### Uma inserção ou exclusão da planilha responde se fez alguma coisa
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` e `SheetController.Delete` respondem um `bool`, e uma chamada que o ignora compila como antes. Uma
+inserção que empurraria uma célula para fora da última linha ou coluna da planilha escrevia por cima de outra célula, e
+agora não muda nada, então um app que insere a pedido de uma pessoa lê a resposta:
+
+```csharp
+if (!sheet.Insert(SheetAxis.Rows, at: 0)) ShowNotice(); // era: sheet.Insert(SheetAxis.Rows, at: 0);
+```
+
+**O que um app vê mudar sem erro algum:** a cópia de uma célula vazia põe uma linha vazia na área de transferência, onde não
+punha nada, e um recorte numa planilha sem calculadora se gasta na primeira colagem, como já era numa com calculadora
+([os comandos da planilha](ListsAndData-pt-BR#inserir-apagar-e-copiar-no-tamanho-do-excel)). (#2268, #2269)
+
+### Um caractere de commit espera por uma palavra que abrevia a sua entrada
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+Um provedor do próprio app cujas entradas têm `CommitCharacters` vê um deles ser digitado sozinho onde antes ele aceitava o
+que a lista tivesse selecionado: sem nenhuma palavra digitada, depois de um caractere só, e depois de uma palavra que não
+começa a entrada nem as suas partes ([o que um caractere de commit aceita](CodeEditor-pt-BR#o-que-um-caractere-de-commit-aceita)).
+Uma palavra digitada inteira também fica acima de toda entrada mais longa, em todo uso de `CodeFuzzyMatch`. Nada deixa de
+compilar (#2933).
+
+Enter faz o mesmo numa lista que um espaço abriu (`' '` em `TriggerCharacters`): ele termina a linha enquanto nenhuma letra
+da palavra foi digitada. Tab aceita a primeira entrada como antes.
+
+Marque com `Preselect = true` a entrada que deve ser aceita ali. Uma entrada a que uma tecla ou o ponteiro foi é aceita também.
+
+### As opções de um app seguem uma regra
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class UISwitches" src="src/eQuantic.UI.Server" -->
+
+Três configurações tinham dois jeitos de ser ditas, e desligar algo tinha cinco. Cada uma tem um agora, e o compilador
+nomeia cada linha a mudar, com CS1061 ou CS0117 (#2367):
+
+| era | escreva |
+| --- | --- |
+| `options.WithSsr(false)`, `options.EnableSsr = false` | `options.ServerRendering = false` |
+| `[Page("/x", DisableSsr = true)]` | `[Page("/x", ServerRendering = false)]` |
+| `options.WithoutPoweredByHeader()`, `options.DisablePoweredByHeader = true` | `options.PoweredByHeader = false` |
+| `options.UseLinkedShellStylesheet()` | `options.LinkedShellStylesheet = true` |
+| `options.UseThemeCookie("acme-theme", 30)` | `options.ConfigureThemeCookie(cookie => { cookie.Name = "acme-theme"; cookie.Days = 30; })` |
+| `options.WithoutThemeCookie()` | `options.ConfigureThemeCookie(cookie => cookie.Enabled = false)` |
+| `options.WithAssetProvider<T>()` | `options.AddAssetProvider<T>()` |
+| `options.AllowedDeserializationAssemblies.Add(assembly)` | `options.AllowServerActionTypesFrom(assembly)` |
+| `options.HtmlShell.…` | `options.ConfigureHtmlShell(shell => shell.…)` |
+| `options.ContentSecurity.…` | `options.ConfigureContentSecurityPolicy(csp => csp.…)` |
+| `shell.SetTitle("Acme")`, `shell.SetHtmlClass("dark")` | `shell.Title = "Acme"`, `shell.HtmlClass = "dark"` |
+| `shell.AddDescription("…")` | `shell.ConfigureMetadata(seo => seo.Description("…"))` |
+| `shell.AddScript(new Uri("https://…"))`, `AddStylesheet`, `AddPreconnect` | os mesmos, com o endereço: `shell.AddScript("https://…")`, ou um arquivo do app a partir da raiz, `"/js/app.js"` |
+| `gtm.WithoutConsent()` | `gtm.RequireConsent = false` |
+| `gtm.WithConsentGrants(grants)` | `gtm.ConsentGrants = grants` |
+| `gtm.WithDataLayerName("eqData")` | `gtm.DataLayerName = "eqData"` |
+| `gtm.WithoutSpaPageViews()` | `gtm.TrackSpaPageViews = false` |
+| `gtm.WithEnvironment(auth, preview)` | `gtm.EnvironmentAuth = auth; gtm.EnvironmentPreview = preview;` |
+
+Uma propriedade não encadeia, então um shell escrito como uma corrente só abre um bloco:
+
+```csharp
+.ConfigureHtmlShell(shell =>
+{
+    shell.Title = "Acme";
+    shell.ConfigureMetadata(seo => seo.Description("O que o app é"));
+    shell.AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));
+})
+```
+
+A lambda entregue ao `ConfigureHtmlShell` roda quando os serviços do app já existem, e antes rodava dentro do `AddUI`. Uma
+linha depois do `AddUI` que lia o que a lambda tinha posto agora lê cedo demais.
+
+### O cache de imagens sai da pasta do projeto
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ImageOptimizationOptionsValidator" src="src/eQuantic.UI.Images" -->
+
+As cópias otimizadas ficavam em `obj/eQuantic/image-cache`, uma pasta que um app publicado não tem. Sem `CacheDirectory`
+elas vão para uma pasta do próprio app sob a pasta temporária do sistema, que o servidor nomeia no log, então o primeiro
+pedido de cada tamanho é otimizado mais uma vez depois da atualização. Um app cuja máquina esvazia essa pasta entre
+implantações nomeia uma própria, no código ou em `Eq:Images:CacheDirectory`. O `ImageOptimizationOptions.Validate()` e o
+`AllowedWidths` saíram: as opções são conferidas na partida do app. (#2367)
+
+### Os tipos do servidor são dele
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal class ServerRenderingService" src="src/eQuantic.UI.Server" -->
+
+`HtmlTemplateEngine`, `TemplateContext`, `HotReloadService`, `ServerRenderingService` com a sua interface e o seu resultado,
+as capacidades que uma renderização entrega a uma página (`SsrConsent`, `SsrThemeController`, `SsrCultureController`,
+`SsrUiDispatcher`), a classe `ServerActionRegistry`, `ThemeCookie`, `CultureRouteMap` e a sua constraint, as tags dos
+metadados (`MetaTag`, `NameMetaTag`, `PropertyMetaTag`, `LinkTag`) e as dos assets (`ScriptAsset`, `InlineScriptAsset`,
+`StylesheetAsset`, `InlineStyleAsset`) são internos, e código que nomeia um deles encontra CS0122. Nada que um app escreve
+precisava deles: ele recebe a interface da capacidade, uma página declara os seus metadados no `SeoBuilder`, um componente
+declara os seus scripts e estilos no `AssetBuilder`, e `IServerActionRegistry` continua sendo o registro que um app substitui. O `Set` não é mais oferecido em todo
+`Dictionary<string, string>` de um arquivo que importa `eQuantic.UI.Server`: escreva `headers["x"] = "y"`. (#2374)
 
 ---
 

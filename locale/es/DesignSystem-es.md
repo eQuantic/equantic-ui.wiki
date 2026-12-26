@@ -13,7 +13,7 @@ El sistema de diseño detrás de los [componentes de escritura única](WriteOnce
 - **Un tamaño puede seguir a la ventana** (*desde 0.2.0-preview.61*): `TypeStyle.WithFluidSize(min, percentOfWindow, max)` es el `clamp(34px, 4.2vw, 54px)` de CSS, un titular que crece con la ventana entre un suelo y un techo en lugar de saltar en cada clase de ventana. La web escribe el clamp y una altura de línea sin unidades, Photon resuelve el tamaño desde la ventana contra la que maqueta (`TypeStyle.AtWindow`), y un destino que no conoce ventana (un correo) fija el techo, que es lo que guarda `Size`. Un tamaño dado con `WithSize` vuelve a ser un tamaño en dp. Es para un párrafo o un rol: un `TextRun` solo toma un tamaño de su anulación, así que una serie fluida se fija en su techo, y una serie que deba crecer con la ventana crece con su párrafo.
 
   ```csharp
-  var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
+  var display = context.Theme.Type(TypeRole.Display).WithSize(40).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
 - **Espaciado** (`Space.S1`–`S16`, los pasos de la escala `Spacing` del tema, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (los cuatro de Photon, `IconSize`: 16/20/24/32), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
@@ -40,9 +40,9 @@ La cookie guarda un hecho de presentación sobre el dispositivo y se va cuando e
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
 
-Una persona le dice cuatro cosas a su sistema que una app debe respetar, y el vocabulario las guarda como un solo registro, `SystemSettings`: `Mode` (claro u oscuro), `Contrast` (un `ContrastLevel`), `ReducedMotion` y `TypeScale` (el factor por el que crece el texto de cuerpo de la plataforma, 1 por defecto, nunca 0 ni menos). Todo miembro es `required`, así que un shell o una herramienta que construye un host y deja uno fuera no compila, y no existe un registro por defecto. Los nombres son los del vocabulario, nunca los de una plataforma: `ReducedMotion` es Reducir movimiento en los sistemas de Apple, «Quitar animaciones» en Android, los efectos de animación en Windows y `prefers-reduced-motion` en un navegador.
+Una persona le dice cuatro cosas a su sistema que una app debe respetar, y el vocabulario las guarda como un solo registro, `SystemSettings`: `Mode` (claro u oscuro), `Contrast` (un `ContrastLevel`), `ReducedMotion` y `TypeScale` (el tamaño de texto de la persona: el factor por el que crece el texto de cuerpo de la plataforma, 1 por defecto, nunca 0 ni menos, y el tamaño que la propia plataforma da a un texto). Todo miembro es `required`, así que un shell o una herramienta que construye un host y deja uno fuera no compila, y no existe un registro por defecto. Los nombres son los del vocabulario, nunca los de una plataforma: `ReducedMotion` es Reducir movimiento en los sistemas de Apple, «Quitar animaciones» en Android, los efectos de animación en Windows y `prefers-reduced-motion` en un navegador.
 
-Una app no escribe nada para ellos. Un token de color se resuelve con el modo y el contraste cuando se pinta el frame, todo rol de texto crece por la escala de texto hasta su propio techo (`TypeStyle.MaxScale`), y las transiciones y los bucles del propio SDK descansan con menos movimiento. Lo que cada shell de Photon lee de su plataforma está en [Photon](Photon-es#lo-que-una-app-photon-sigue-del-sistema).
+Una app no escribe nada para ellos. Un token de color se resuelve con el modo y el contraste cuando se pinta el frame, todo rol de texto crece como declara su estilo ([Cómo crece un rol](#cómo-crece-un-rol-con-el-tamaño-de-texto-de-la-persona)), y las transiciones y los bucles del propio SDK descansan con menos movimiento. Lo que cada shell de Photon lee de su plataforma está en [Photon](Photon-es#lo-que-una-app-photon-sigue-del-sistema).
 
 ### Un componente pide menos movimiento
 
@@ -60,6 +60,62 @@ public override VisualNode Build(ComponentContext context)
 Es `false` en el servidor, que no puede saber el ajuste de la persona, la respuesta del navegador en la web una vez que la página se hidrató, y la del sistema en Photon. Una página se hidrata con el movimiento como lo escribió el servidor y luego se ajusta a la respuesta del navegador en un solo render, como hace con la densidad. Cuando la respuesta cambia, todo componente que la leyó se construye de nuevo (uno stateful oye `OnDependenciesChanged` primero) y uno que no leyó nada no. Un cambio del contraste no construye ningún componente, y un cambio del modo construye solo lo que [muestra el modo](#un-componente-muestra-el-modo): un color es un token, resuelto cuando se pinta el frame.
 
 La web le pregunta al navegador una sola vez: el runtime guarda una única consulta y sigue su evento de cambio, así que quien activa el ajuste con una página abierta la ve descansar al instante.
+
+### Cómo crece un rol con el tamaño de texto de la persona
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
+
+Un `TypeStyle` declara cómo crece, en `Scaling`, así que un rol, el estilo de un slot de componente y un estilo escrito donde se usa crecen cada uno como dijo su autor. Ocupa el lugar del techo único, `TypeStyle.MaxScale`. Hay tres formas, y un cuarto nombre para el caso que no crece:
+
+| `TypeScaling` | Cuál es el tamaño al tamaño de texto de la persona |
+|---|---|
+| `Platform` | El que la propia plataforma da a un texto de ese tamaño, con la caja de línea y el tracking en la proporción del estilo. Es lo que tiene un estilo cuando no declara nada. |
+| `Linear(growth, ceiling)` | `size × min(ceiling, 1 + growth × (s − 1))`, donde `s` es el factor del tamaño de texto de la persona, nunca leído por debajo de 0,5. La caja de línea crece con él y el tracking no cambia. Sin techo, no hay ninguno. |
+| `Stops(…)` | Un tamaño y una caja de línea en cada factor de una tabla, una recta entre dos, y los valores de los extremos fuera de ellos. El tracking mantiene su proporción. |
+| `Fixed` | `Linear(0, 1)`: el tamaño propio del estilo con cualquier tamaño de texto. |
+
+```csharp
+// Grows a third as fast as the text size, and stops at 1.15 times its size.
+var hero = new TypeStyle(34, 40, FontWeight.ExtraBold, -0.4f, TypeScaling.Linear(0.3f, 1.15f));
+Text("R$ 1.240", styleOverride: hero);
+
+// Set at 11dp at every text size.
+var legal = new TypeStyle(11, 14, FontWeight.Regular, 0, TypeScaling.Fixed);
+```
+
+`PhotonTheme` declara un crecimiento y un techo para cada rol: Display 0,3 y 1,15, Heading 0,5 y 1,4, Title y TitleSmall 0,8 y 1,6, BodyL, BodyM, Label, Caption y LabelSmall 1 y 2, Overline 0,6 y 1,4. `MaterialTheme` declara `Platform` en todos los roles, porque Material declara su tipografía en píxeles escalados y cada plataforma los hace crecer a su manera.
+
+**Una tabla de paradas** es como Apple declara un estilo: un tamaño y un interlineado en cada uno de doce tamaños de texto, y el interlineado no es la proporción del tamaño. Este es el Body de Apple como rol:
+
+```csharp
+public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
+{
+    private static readonly TypeStyle Body = new TypeStyle(17, 22, FontWeight.Regular, 0, TypeScaling.Platform).WithStops(
+        new(14f / 17, 14, 19), new(15f / 17, 15, 20), new(16f / 17, 16, 21), new(1, 17, 22),
+        new(19f / 17, 19, 24), new(21f / 17, 21, 26), new(23f / 17, 23, 29), new(28f / 17, 28, 34),
+        new(33f / 17, 33, 40), new(40f / 17, 40, 48), new(47f / 17, 47, 56), new(53f / 17, 53, 62));
+
+    public TypeStyle Type(TypeRole role) => role == TypeRole.BodyL ? Body : inner.Type(role);
+    // …the rest delegates to inner
+}
+```
+
+`WithStops` toma el tamaño y la caja de línea del estilo de la parada en el factor 1, y una tabla sin esa parada se rechaza. También se rechaza una cuyos factores no suben estrictamente, o cuyos tamaños o cajas de línea disminuyen. `WithSize` es la forma de cambiar el tamaño de un estilo así: escala la tabla con el tamaño, mientras que `with { Size = … }` deja la tabla como estaba. `WithFluidSize` rechaza un estilo que crece por paradas. Un crecimiento es como máximo 2, y `TypeStyle.OfSize` recibe su `scaling` sin valor por defecto, así que cada llamada dice cómo crece su estilo. Un rol que tiene que ser el Body de Apple declara la tabla: en un iPhone al mayor tamaño de accesibilidad, `Platform` pone un texto de 17 en 48, donde el Body de Apple es 53.
+
+`ScaledSize`, `ScaledLineHeight` y `ScaledTracking` reciben el `TypeScale` del frame y son la única resolución con la que todo destino dimensiona el texto. Calculan en precisión simple y no redondean a ningún paso. Un tamaño que sigue la ventana crece en sus dos extremos, cada uno como el scaling del estilo hace crecer un tamaño de esos dp, y su parte media sigue la ventana (`AtWindow(windowWidth, typeScale)`). Los servicios de texto de Photon todavía no dibujan el tracking (#2584).
+
+### La página sigue el tamaño de texto del navegador
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeCss" src="src/eQuantic.UI.Web" -->
+
+La web escribe todo tamaño que fija un estilo como función de una sola longitud, `var(--eq-rem)`, que la hoja de estilos del tema declara como `1rem`: un producto para `Platform`, un `clamp()` para `Linear` y una suma de rampas para `Stops`. La caja de línea crece con ella, el navegador lo calcula sin script, y la app no escribe nada.
+
+- **El tamaño de fuente del propio navegador** mueve todo texto, en cualquier navegador. Un CSS de la propia app que cambie el tamaño de la raíz, como `html { font-size: 62.5% }`, arrastra con él todo texto del SDK, así que deja el tamaño de la raíz como está.
+- **El tamaño de texto del sistema** llega a la página donde el navegador lo ofrece. El documento servido lleva `<meta name="text-scale" content="scale">`, que Chrome lee desde la 146. Un Chrome más antiguo en Android lo ignora.
+- **Safari en iOS** toma la unidad del estilo Body del sistema: bajo una regla que solo vale en iOS, el body usa `font: -apple-system-body` y la raíz se queda en 16px. Por eso, en un iPhone, un texto que no declara tamaño propio mide 17px al tamaño de texto por defecto, y `em` lo sigue, mientras `rem` no se mueve.
+- **Firefox y Safari de escritorio** no ofrecen cómo leer el tamaño de texto del sistema, así que la página sigue solo el tamaño de fuente del navegador.
+
+Un componente que calcula geometría a partir de un estilo (la fila de un bloque de código) lee el tamaño de texto en el navegador una vez que la página se hidrató: el servidor construyó la página a 1. Un email escribe cada tamaño en `px`, porque un mensaje no tiene tamaño de texto que leer. Un layout que no cabe con un tamaño de texto grande desborda hasta que las filas puedan apilarse (#2479).
 
 ### Un componente muestra el modo
 
@@ -439,7 +495,7 @@ builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new B
 {
     Container = new()
     {
-        All = new() { Type = TypeStyle.OfSize(13, FontWeight.Bold, 0.1f) },
+        All = new() { Type = TypeStyle.OfSize(13, FontWeight.Bold, 0.1f, TypeScaling.Linear(1, 1.3f)) },
         Outline = new() { BorderWidth = 2 },
         Ghost = new() { Background = ColorRole.SurfaceSubtle },
     },

@@ -359,12 +359,11 @@ public class PrismAssetProvider : IComponentAssetProvider<CodeBlock>
     public void ConfigureAssets(AssetBuilder assets) =>
         assets.AddScript("https://cdn.example.com/prism.js");
 }
-
-// ausdrückliche Registrierung, wenn nicht der Scan sie finden soll
-options.WithAssetProvider<PrismAssetProvider>();
 ```
 
-Der Ablauf: `ServerRenderingService` geht den gerenderten Baum ab und sammelt beide Arten,
+`options.AddAssetProvider<PrismAssetProvider>()` registriert einen, den der Scan nicht erreicht.
+
+Der Ablauf: Der Server geht den gerenderten Baum ab und sammelt beide Arten,
 `AssetCollection` dedupliziert nach Schlüssel (Stylesheets zuerst, dann Skripte), und die Tags landen
 im `<head>`. Eine Seite ohne jede Komponente, die Assets verlangt, bekommt keine. Siehe
 [Assets](Assets-de).

@@ -274,7 +274,7 @@ Artefakte.
 Dauerzustand, Budgets gehalten“), statt es anzunehmen. Auf einer Dashboard-förmigen Szene (24 Karten +
 ein Streifen Schleifenbewegung), je Bild im Dauerzustand (M-Serie als Basis): **146 Zeichenbefehle**,
 **realize p50 0,23 ms / p95 0,32 ms** gegen das Budget von 8,33 ms, und **Allokation im Dauerzustand
-unter 74 KB je Bild mit eingeschaltetem Bildrecycling**.
+unter 39 KB je Bild mit eingeschaltetem Bildrecycling**.
 
 Was die Zahl niedrig hält:
 
@@ -290,7 +290,7 @@ Was die Zahl niedrig hält:
   unveränderliche Bäume.
 
 Die Obergrenzen sind als Regressions-SPERRKLINKEN eine Spanne über den gemessenen Zahlen festgenagelt
-(152 KB im Standardprofil / 74 KB mit Pool, 200 Befehle, Alarm bei 33 ms, die Zeit absichtlich lose,
+(100 KB im Standardprofil / 39 KB mit Pool, 200 Befehle, Alarm bei 33 ms, die Zeit absichtlich lose,
 damit eine gemeinsame CI nie flackert). Die GPU-Hälfte des Bildes bleibt von Paritäts-Golden gedeckt,
 nicht von CI-Zeiten.
 
@@ -299,10 +299,16 @@ sagt ihre Obergrenze mit Pool nichts über ein offenes Menü, ein offenes Blatt 
 Tooltip; das Maß ist, was EINE Schicht hinzufügt, der Unterschied zwischen einer Szene mit 24 Schichten
 und einer mit 32, über die acht dazwischen. Der dichte Teil sind in beiden dieselben Bytes, und
 zwischen 24 und 32 behalten die Listen des Realisierers je Bild eine Kapazität, also bleibt der Preis
-einer Schicht und nicht der einer Liste. Die Obergrenze liegt bei 528 Byte je Schicht, was weniger
+einer Schicht und nicht der einer Liste. Die Obergrenze liegt bei 352 Byte je Schicht, was weniger
 Luft lässt als das kleinste Objekt, das .NET alloziert: ein Objekt mehr je Schicht scheitert. Das
 Gerüst läuft allein (`PerfHarnessCollection`, Parallelisierung aus), denn ein Maß von Bytes je Bild,
 neben dem Rest der Suite gemessen, misst einen Teil davon mit.
+
+Jedes Maß mit Pool liest ein Bild im Dauerzustand, sobald die letzte Stufe des JIT es ausführt: Die ersten
+Stufen allozieren auf dem Heap, was die letzte auf dem Stack behält, also zählt ein früher gelesenes Bild
+auch die Maschine mit. Und was der Host für ein Bild von der Eingabe des Menschen sagt (der Druck, der
+Fokus, der Zeiger, die Einfügemarke, die Komposition), wird einmal für alle seine Schichten gehalten, also
+wächst das, was eine Schicht hinzufügt, damit nicht.
 
 ## IME: die Komposition ist der Text der Plattform
 

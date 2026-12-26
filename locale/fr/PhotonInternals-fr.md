@@ -276,7 +276,7 @@ développeurs d'apps ne lancent jamais la chaîne de shaders ; ils consomment le
 établi, budgets tenus ») au lieu de le supposer. Sur une scène en forme de tableau de bord (24 cartes +
 une bande de mouvement en boucle), par image en régime établi (base série M) : **146 commandes de
 dessin**, **realize p50 0,23 ms / p95 0,32 ms** contre le budget de 8,33 ms, et **allocation en régime
-établi sous 74 Ko par image avec le recyclage d'images allumé**.
+établi sous 39 Ko par image avec le recyclage d'images allumé**.
 
 Ce qui garde le nombre bas :
 
@@ -292,7 +292,7 @@ Ce qui garde le nombre bas :
   des arbres immuables.
 
 Les plafonds sont épinglés comme des CLIQUETS de régression une marge au-dessus des nombres mesurés
-(152 Ko en profil par défaut / 74 Ko avec pool, 200 commandes, alarme de 33 ms, le temps
+(100 Ko en profil par défaut / 39 Ko avec pool, 200 commandes, alarme de 33 ms, le temps
 délibérément lâche pour qu'une CI partagée ne devienne jamais instable). La moitié GPU de l'image reste
 couverte par des golden de parité, pas par des temps de CI.
 
@@ -301,10 +301,16 @@ plafond avec pool ne dit rien d'un menu, d'une feuille et d'une infobulle ouvert
 qu'UNE couche ajoute, la différence entre une scène à 24 couches et une à 32, sur les huit qui les
 séparent. La partie dense fait les mêmes octets dans les deux, et entre 24 et 32 les listes par image
 du réalisateur gardent une capacité, donc ce qui reste est le coût d'une couche et non d'une liste. Le
-plafond est de 528 octets par couche, ce qui laisse moins de marge que le plus petit objet que .NET
+plafond est de 352 octets par couche, ce qui laisse moins de marge que le plus petit objet que .NET
 alloue : un objet de plus par couche échoue. Le harnais tourne seul (`PerfHarnessCollection`,
 parallélisation éteinte), parce qu'une règle d'octets par image mesurée à côté du reste de la suite en
 mesure une partie aussi.
+
+Chaque règle avec pool lit une image en régime établi, une fois exécutée par le dernier niveau du JIT : les
+premiers allouent sur le tas ce que le dernier garde sur la pile, donc une image lue plus tôt compte aussi
+la machine. Et ce que l'hôte dit de l'entrée de la personne pour une image (l'appui, le focus, le pointeur,
+le curseur, la composition) est gardé une fois pour toutes ses couches, donc ce qu'une couche ajoute ne
+grandit pas avec.
 
 ## IME : la composition est le texte de la plateforme
 

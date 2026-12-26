@@ -275,7 +275,7 @@ comiteados.
 estable, presupuestos cumplidos») en vez de asumirlo. En una escena con forma de dashboard (24
 tarjetas + una tira de movimiento en bucle), por fotograma en estado estable (línea base de serie M):
 **146 comandos de dibujo**, **realize p50 0,23 ms / p95 0,32 ms** contra el presupuesto de 8,33 ms, y
-**asignación en estado estable por debajo de 74 KB por fotograma con el reciclaje de fotogramas
+**asignación en estado estable por debajo de 39 KB por fotograma con el reciclaje de fotogramas
 encendido**.
 
 Lo que mantiene el número bajo:
@@ -291,8 +291,8 @@ Lo que mantiene el número bajo:
   porque nada retiene sus fotogramas; las pruebas y las herramientas que tienen `RealizeResult`s lo
   dejan apagado y conservan árboles inmutables.
 
-Los techos se fijan como TRINQUETES de regresión un margen por encima de los números medidos (152 KB
-en el perfil por defecto / 74 KB con pool, 200 comandos, alarma de 33 ms, el tiempo deliberadamente
+Los techos se fijan como TRINQUETES de regresión un margen por encima de los números medidos (100 KB
+en el perfil por defecto / 39 KB con pool, 200 comandos, alarma de 33 ms, el tiempo deliberadamente
 holgado para que un CI compartido nunca se vuelva inestable). La mitad de GPU del fotograma sigue
 cubierta por golden de paridad, no por tiempos de CI.
 
@@ -301,10 +301,16 @@ su techo con pool no dice nada sobre un menú, una hoja y un tooltip abiertos; l
 agrega UNA capa, la diferencia entre una escena con 24 capas y una con 32, sobre las ocho que hay entre
 ellas. La parte densa son los mismos bytes en las dos, y entre 24 y 32 las listas por fotograma del
 realizador conservan una capacidad, así que lo que queda es el costo de una capa y no de una lista. El
-techo es 528 bytes por capa, lo cual deja menos margen que el objeto más pequeño que .NET asigna: un
+techo es 352 bytes por capa, lo cual deja menos margen que el objeto más pequeño que .NET asigna: un
 objeto más por capa falla. El arnés corre solo (`PerfHarnessCollection`, paralelización apagada),
 porque una regla de bytes por fotograma medida al lado del resto de la suite mide también algo de
 ella.
+
+Cada regla con pool lee un fotograma en estado estable, ya ejecutado por el último nivel del JIT: los
+primeros asignan en el heap lo que el último deja en la pila, así que un fotograma leído antes cuenta
+también la máquina. Y lo que el host dice de la entrada de la persona para un fotograma (la pulsación, el
+foco, el puntero, el cursor, la composición) se guarda una vez para todas sus capas, así que lo que agrega
+una capa no crece con ello.
 
 ## IME: la composición es el texto de la plataforma
 

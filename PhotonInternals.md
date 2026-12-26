@@ -265,7 +265,7 @@ shader toolchain; they consume the committed artifacts.
 `PerfHarnessTests` measures what the definition of done promises ("120 Hz, zero steady-state
 allocations, budgets met") instead of assuming it. On a dashboard-shaped scene (24 cards + a
 loop-motion strip), per steady-state frame (M-series baseline): **146 draw commands**, **realize
-p50 0.23 ms / p95 0.32 ms** against the 8.33 ms budget, and **steady-state allocation under 74 KB
+p50 0.23 ms / p95 0.32 ms** against the 8.33 ms budget, and **steady-state allocation under 39 KB
 per frame with frame recycling on**.
 
 What keeps the number down:
@@ -280,18 +280,23 @@ What keeps the number down:
   (macOS/iOS/Android) turn it on because nothing retains their frames; tests and tooling that hold
   `RealizeResult`s leave it off and keep immutable trees.
 
-Ceilings are pinned as regression RATCHETS a margin above the measured numbers (152 KB
-default profile / 74 KB pooled, 200 commands, 33 ms alarm, time deliberately loose so shared CI
+Ceilings are pinned as regression RATCHETS a margin above the measured numbers (100 KB
+default profile / 39 KB pooled, 200 commands, 33 ms alarm, time deliberately loose so shared CI
 never flakes). The GPU half of the frame stays covered by parity goldens, not CI timing.
 
 A screen with layers open has a ruler of its own. The dense scene has no overlay, so its pooled
 ceiling says nothing about a menu, a sheet and a tooltip open; the ruler is what ONE layer adds, the
 difference between a scene with 24 layers and one with 32, over the eight between them. The dense
 part is the same bytes in both, and between 24 and 32 the realizer's per-frame lists keep one
-capacity, so what remains is a layer's cost and not a list's. The ceiling is 528 bytes a layer, which
+capacity, so what remains is a layer's cost and not a list's. The ceiling is 352 bytes a layer, which
 leaves less headroom than the smallest object .NET allocates: one more object per layer fails. The
 harness runs alone (`PerfHarnessCollection`, parallelization off), because a ruler of bytes per frame
 measured beside the rest of the suite measures some of it too.
+
+Each pooled ruler reads a steady frame, once the JIT's last tier runs it: the first tiers allocate on the
+heap what the last one keeps on the stack, so a frame read earlier counts the machine as well. And what
+the host says of the person's input for a frame (the press, the focus, the pointer, the caret, the
+composition) is held once for all of its layers, so what a layer adds does not grow with it.
 
 ## IME: composition is the platform's text
 

@@ -73,6 +73,9 @@ se valeu a pena atualizar.
   `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
   20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
   `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
+- **O que as pessoas enviam fica fechado para outras contas:** só a conta que roda o app lê a pasta em que o servidor
+  guarda os uploads, onde qualquer conta de uma máquina Linux conseguia ler, e duas contas podem rodar apps que recebem
+  uploads na mesma máquina ([Quem consegue ler a pasta](Uploads-pt-BR#quem-consegue-ler-a-pasta)). (#3009)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -560,6 +563,15 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
+
+### Os uploads ficam numa pasta nova quando o app não declara nenhuma
+
+Um app sem `Eq:Uploads:Folder` começa com a pasta vazia depois da atualização, então um arquivo enviado pela metade, ou que
+nenhuma Server Action tinha recebido, é enviado de novo. Nada mais lê a pasta antiga nem remove o que expirou nela: apague
+`equantic-uploads` na pasta temporária do sistema (#3009).
+
+Uma pasta que você declara é criada fechada para outras contas. Se outra conta precisa lê-la, crie-a com as permissões
+antes de o app iniciar.
 
 ---
 

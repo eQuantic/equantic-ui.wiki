@@ -133,6 +133,20 @@ HttpOnly-Cookie (`eq-uploads`). Niemand sonst setzt ihn fort, liest seinen Offse
 erhält ihn in einer Action. Eine Seite einer anderen Website wird abgelehnt, nach derselben Regel und
 demselben `Eq:ServerActions:AllowedOrigins` wie die Server Actions.
 
+### Wer den Ordner lesen kann
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UnixFileMode OwnerOnly" src="src/eQuantic.UI.Server" -->
+
+Nur das Konto, unter dem die App läuft. Ein Linux-Rechner hat einen einzigen temporären Ordner für alle Konten. Ohne
+`Folder` legt der Server die Uploads dort deshalb in einem Ordner ab, der dem Konto und der App gehört und für alle anderen
+Konten geschlossen ist. Gehört ein Ordner dieses Namens einem anderen Konto, hält die App beim Start an und verlangt einen
+`Folder`.
+
+Ein `Folder`, den der Server anlegt, ist ebenso geschlossen. Einer, den es schon gibt, behält die Rechte, die Sie ihm
+gegeben haben, sodass ein Virenscanner unter einem anderen Konto ihn weiter liest. Eine App, die als root läuft, sollte
+ihren `Folder` nennen: root schreibt in den Ordner jedes Kontos, und der Server kann nicht erkennen, dass es nicht seiner
+ist.
+
 ### Die Grenzen, und Typ und Name einer Datei
 
 *Seit **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->

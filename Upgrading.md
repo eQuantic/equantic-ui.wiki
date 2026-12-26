@@ -71,6 +71,9 @@ whether the upgrade was worth taking.
   of a chip and of a stepper at Material's 18dp, where it drew 20
   ([An icon at the size its design states](Icons#an-icon-at-the-size-its-design-states)). A `Vector` written only to escape
   the four sizes can be an `Icon`. (#2571)
+- **What people upload is closed to other accounts:** the folder the server keeps it in is readable by the account that
+  runs the app alone, where every account of a Linux machine could read it, and two accounts can run apps that take
+  uploads on one machine ([Who can read the folder](Uploads#who-can-read-the-folder)). (#3009)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -550,6 +553,15 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
+
+### Uploads are kept in a new folder when the app names none
+
+An app without `Eq:Uploads:Folder` starts with an empty folder after the upgrade, so a file that was half sent, or that no
+Server Action had received yet, is sent again. Nothing reads the old folder any more or removes what expired in it: delete
+`equantic-uploads` in the system's temporary folder (#3009).
+
+A folder you name is created closed to other accounts. If another account has to read it, create it with its permissions
+before the app starts.
 
 ---
 

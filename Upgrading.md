@@ -80,6 +80,9 @@ whether the upgrade was worth taking.
 - **A sheet of Excel's size loses no cell and copies at once:** `SheetController.Insert` answers `false` where it would push
   a cell off the last row or column, as Excel refuses it, and a copy of the whole sheet costs what the sheet holds, not what
   it spans ([the sheet's commands](ListsAndData#inserting-deleting-and-copying-at-excels-size)). (#2268, #2269)
+- **A code editor completes C# from its project:** the package `eQuantic.UI.Code.CSharp` puts Roslyn behind a `CodeEditor`,
+  with the types of the project's other files, signatures and documentation, in an app published trimmed or in a single
+  file too ([C# in the Code Editor](CodeEditorCSharp)). (#2933)
 - **An icon is drawn at the size its design states:** `Icon(Icons.Search, 18)` draws 18dp on every target, where any size
   but 16, 20, 24 and 32 failed the build or threw, and so does a `Spinner`. `MaterialTheme` draws the icons of a button,
   of a chip and of a stepper at Material's 18dp, where it drew 20
@@ -636,6 +639,20 @@ if (!sheet.Insert(SheetAxis.Rows, at: 0)) ShowNotice(); // was: sheet.Insert(She
 **What an app sees change with no error:** a copy of an empty cell puts an empty line on the clipboard, where it put
 nothing, and a cut in a sheet with no calculator is spent by its first paste, as it was in one with a calculator
 ([the sheet's commands](ListsAndData#inserting-deleting-and-copying-at-excels-size)). (#2268, #2269)
+
+### A commit character waits for a word that is short for its entry
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+A provider of the app's own whose entries carry `CommitCharacters` sees one of them typed alone where it used to accept
+whatever the list selected: with no word typed, after one character alone, and after a word that does not begin the entry
+or its parts ([what a commit character accepts](CodeEditor#what-a-commit-character-accepts)). A word typed whole also ranks
+above every longer entry, for `CodeFuzzyMatch` everywhere. Nothing fails to compile (#2933).
+
+Enter does the same in a list a space opened (`' '` in `TriggerCharacters`): it ends the line while no letter of the word is
+typed. Tab accepts the first entry as before.
+
+Mark the entry to be taken there `Preselect = true`. An entry a key or the pointer moved to is accepted too.
 
 ---
 

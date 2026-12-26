@@ -83,6 +83,9 @@ se valeu a pena atualizar.
   empurraria uma célula para fora da última linha ou coluna, como o Excel recusa, e copiar a planilha inteira custa o que
   ela guarda, não o que ela abrange
   ([os comandos da planilha](ListsAndData-pt-BR#inserir-apagar-e-copiar-no-tamanho-do-excel)). (#2268, #2269)
+- **Um editor de código completa C# a partir do seu projeto:** o pacote `eQuantic.UI.Code.CSharp` põe o Roslyn por trás de
+  um `CodeEditor`, com os tipos dos outros arquivos do projeto, assinaturas e documentação, também num app publicado com
+  trimming ou em um único arquivo ([C# no editor](CodeEditorCSharp-pt-BR)). (#2933)
 - **Um ícone é desenhado no tamanho que o seu design declara:** `Icon(Icons.Search, 18)` desenha 18dp em todos os alvos,
   onde qualquer tamanho que não fosse 16, 20, 24 ou 32 falhava o build ou lançava, e um `Spinner` também. O
   `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
@@ -647,6 +650,21 @@ if (!sheet.Insert(SheetAxis.Rows, at: 0)) ShowNotice(); // era: sheet.Insert(She
 **O que um app vê mudar sem erro algum:** a cópia de uma célula vazia põe uma linha vazia na área de transferência, onde não
 punha nada, e um recorte numa planilha sem calculadora se gasta na primeira colagem, como já era numa com calculadora
 ([os comandos da planilha](ListsAndData-pt-BR#inserir-apagar-e-copiar-no-tamanho-do-excel)). (#2268, #2269)
+
+### Um caractere de commit espera por uma palavra que abrevia a sua entrada
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+Um provedor do próprio app cujas entradas têm `CommitCharacters` vê um deles ser digitado sozinho onde antes ele aceitava o
+que a lista tivesse selecionado: sem nenhuma palavra digitada, depois de um caractere só, e depois de uma palavra que não
+começa a entrada nem as suas partes ([o que um caractere de commit aceita](CodeEditor-pt-BR#o-que-um-caractere-de-commit-aceita)).
+Uma palavra digitada inteira também fica acima de toda entrada mais longa, em todo uso de `CodeFuzzyMatch`. Nada deixa de
+compilar (#2933).
+
+Enter faz o mesmo numa lista que um espaço abriu (`' '` em `TriggerCharacters`): ele termina a linha enquanto nenhuma letra
+da palavra foi digitada. Tab aceita a primeira entrada como antes.
+
+Marque com `Preselect = true` a entrada que deve ser aceita ali. Uma entrada a que uma tecla ou o ponteiro foi é aceita também.
 
 ---
 

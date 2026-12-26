@@ -1040,6 +1040,14 @@ publica são escritos do mesmo jeito.
 Um record que deriva de outro chega inteiro: um `long`, um `decimal`, uma data ou um record que a base declara é lido de
 volta como esse tipo, como os membros do próprio record derivado.
 
+#### Uma base numa biblioteca de classes
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+Um componente leva o que uma base dele carregou onde quer que essa base esteja declarada, no app ou numa biblioteca de
+classes que o app referencia, e o build escreve a segunda ao lado do bundle, porque a biblioteca é outro assembly
+([O que uma base dela carrega](BuildFlow-pt-BR#o-que-uma-base-dela-carrega)).
+
 #### Todo campo é público
 
 *Desde **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->
@@ -1120,7 +1128,7 @@ fora da página, e o log diz qual membro o guardava e como que serviço está re
 
 #### Um objeto que cada lado cria fica com ele
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/eQuantic.UI.Generators" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/Shared" -->
 
 Parte do que uma página guarda num campo não é dado. O navegador de rotas move a página em que está, o controller de um
 editor ou de um formulário guarda o que se digita deste lado, e um nó é o que a página constrói. O do servidor não diz

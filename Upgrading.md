@@ -564,7 +564,8 @@ presses through now (#2865). Say what it is for:
 Listener(cover, behavior: HitTestBehavior.Opaque)    // was: cover, a Column of its own size with no fill
 ```
 
-A layer with a fill, or an `Overlay`, stops them as before. And what is drawn over a control only for its looks, a picture or a
+A layer with a fill stops them as before. A modal `Overlay` stops them wherever it stands: one in a `Column` or a `Row` that
+paints nothing used to let them through beside what it draws. And what is drawn over a control only for its looks, a picture or a
 canvas, takes the presses where it is drawn (#2871): put it inside the control, whose press it then is.
 
 ---

@@ -574,8 +574,10 @@ passarem (#2865). Diga para que ele serve:
 Listener(cover, behavior: HitTestBehavior.Opaque)    // era: cover, um Column do seu próprio tamanho e sem preenchimento
 ```
 
-Uma camada com preenchimento, ou um `Overlay`, para os toques como antes. E o que é desenhado sobre um controle só pela aparência,
-uma imagem ou um canvas, recebe os toques onde é desenhado (#2871): ponha-o dentro do controle, e o toque passa a ser do controle.
+Uma camada com preenchimento para os toques como antes. Um `Overlay` modal para os toques onde quer que esteja: dentro de um
+`Column` ou de um `Row` que não pinta nada, ele os deixava passar ao lado do que desenha. E o que é desenhado sobre um controle só
+pela aparência, uma imagem ou um canvas, recebe os toques onde é desenhado (#2871): ponha-o dentro do controle, e o toque passa a
+ser do controle.
 
 ---
 

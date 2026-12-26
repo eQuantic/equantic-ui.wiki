@@ -282,6 +282,20 @@ le focus clavier reste où il était.
 La fabrique `Shortcut` prend les deux, `focusScoped:` et `enabled:`, comme son constructeur, donc un écran les
 passe en arguments et ne les fixe jamais dans un initialiseur.
 
+#### Un accord qui est l'un sur un Mac et l'autre ailleurs
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+
+Une commande dont l'accord est l'un sur un Mac et l'autre partout ailleurs, ce sont deux raccourcis, chacun nommant
+sa tradition avec `convention:`. Sur un hôte de l'autre, l'accord ne lie rien et la touche continue vers ce qui la
+prendrait autrement, donc Alt+C, un accord sous Windows, ne prend jamais le ç qu'un Mac écrit avec lui :
+
+```csharp
+Shortcut(
+    Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
+    new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
+```
+
 ### Les champs disent aux technologies d'assistance leur nom, et leur erreur
 
 *Depuis **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->

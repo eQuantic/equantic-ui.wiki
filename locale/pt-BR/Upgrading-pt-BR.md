@@ -89,6 +89,10 @@ se valeu a pena atualizar.
   uma página nos quadros seguintes, pela regra que o navegador segue, onde um componente sem estado voltava aos seus
   valores padrão. Um teste que afirmava esses valores padrão depois de um toque agora lê os dados
   ([Testing](Testing-pt-BR#um-toque-muda-a-página)). (#2726)
+- **O que a base de uma biblioteca de classes carrega chega ao navegador:** um componente do app pode derivar de uma classe
+  de uma biblioteca que carrega no servidor, ou colocar um, onde o navegador desenhava os valores padrão da base por cima
+  do que o servidor tinha desenhado, e o build não dizia nada
+  ([O que uma base dela carrega](BuildFlow-pt-BR#o-que-uma-base-dela-carrega)). O app não escreve nada para isso. (#2958)
 - **Uma imagem desenhada sem janela tem o layout da janela:** `--Eq:Photon:ScreenshotPath` deixa o espaço que uma janela
   de desktop deixa para os seus controles, então uma barra sob `WindowChrome.Unified` fica na imagem onde fica na
   janela. (#2733)
@@ -547,7 +551,7 @@ precisam dela. (#878)
 
 ### Uma página não preenche no servidor um objeto do navegador
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/eQuantic.UI.Generators" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/Shared" -->
 
 Uma página com `PrefetchAsync` que guarda num campo um nó, o navegador de rotas, o controller de um formulário ou de um
 editor, ou outro objeto assim do SDK, deixa de enviá-lo com os seus dados: o navegador começa com o que o seu próprio
@@ -564,6 +568,24 @@ if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // 
 O servidor também executa o `Build` antes do prefetch, com `_name` ainda nulo. Um record do próprio app que sempre recebe
 um, `record Entry(string Title, VisualNode Icon)`, também fica para trás. Guarde os dados num record que não recebe nó, e
 desenhe o nó no `Build`. (#2771)
+
+### Uma base numa biblioteca de classes segue as regras do app
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+O que o componente de uma biblioteca leva agora é lido como o do app, então um build pode apontar, no arquivo da própria
+biblioteca, o que antes calava: um valor do servidor que ele não consegue seguir ([`EQ2114`](Diagnostics-pt-BR)), ou um
+objeto que cada lado cria para si e que o `PrefetchAsync` preenche ([`EQ2117`](Diagnostics-pt-BR)). O erro aponta uma linha
+da página do app onde ela perde um valor do servidor que um membro da biblioteca respondeu. A mudança é a mesma que uma
+página do app pede.
+
+Um componente ou um record que deriva de um tipo de um pacote sem código-fonte falha o build com
+[`EQ2004`](Diagnostics-pt-BR), e o código do navegador também, onde nomeia qualquer outra classe que deriva de um. O módulo
+citava uma base que nada escreveu, e a página parava ao carregar: referencie o projeto em que a base está escrita, ou use a
+classe só no servidor, onde ela compila como antes.
+
+Uma implantação que copia arquivos escolhidos de `wwwroot/_equantic` leva o `hydration.json` com os módulos. O
+`dotnet publish` já leva. (#2958)
 
 ### Um prefetch não carrega um objeto que esconde do navegador o que ele lê (EQ2021)
 

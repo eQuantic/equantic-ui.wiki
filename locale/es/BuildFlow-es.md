@@ -274,6 +274,47 @@ la app, y la compilación conoce la app por el nombre al que su proyecto evalúa
 archivo de proyecto pone un `<AssemblyName>` distinto de su propio nombre es el amigo que la
 biblioteca nombró.
 
+### Lo que carga una base suya
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+Un componente de la app puede derivar de una clase de la biblioteca que carga sus datos en el servidor, y una página puede
+colocar un componente de la biblioteca que lo hace. Lo que uno u otro cargó está en el navegador como estaba en el
+servidor, incluido un campo privado de la biblioteca, y ninguno de los dos proyectos escribe nada para ello:
+
+```csharp
+// Shop.Common: loads the rate, and keeps it to itself
+public interface IRates { Task<decimal> TodayAsync(CancellationToken cancellationToken); }
+
+public abstract class LiveRate : StatelessComponent, IServerPrefetch
+{
+    private decimal _rate;
+
+    protected string Rate => $"1 EUR = {_rate} USD";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken) =>
+        _rate = await services.GetRequiredService<IRates>().TodayAsync(cancellationToken);
+}
+
+// Shop: draws it
+public sealed class RateLine : LiveRate
+{
+    public override VisualNode Build(ComponentContext context) => Text(Rate);
+}
+```
+
+La compilación escribe lo que lleva un componente así en `_equantic/hydration.json`, junto a su módulo, y el servidor lo lee
+de ahí. `dotnet publish` se lo lleva con el resto de la carpeta, y un servidor que no lo encuentra dice en su registro qué
+componente y qué base se quedan sin sus datos.
+
+El componente de la biblioteca sigue las reglas que sigue el de la app, en el archivo de la propia biblioteca: un valor del
+servidor que la compilación no puede seguir es [`EQ2114`](Diagnostics-es), y un objeto que cada lado crea para sí, rellenado
+en el servidor, es [`EQ2117`](Diagnostics-es). Un tipo de un paquete que no trae su código fuente no puede ser base: nada lo
+escribe para el navegador, así que un componente o un record que deriva de él es [`EQ2004`](Diagnostics-es), y también
+cualquier otra clase que derive, donde el código del navegador la nombra. Una clase que solo usa el servidor compila.
+Referencia el proyecto en el que está escrita la base.
+
 ### Sus iconos
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsInlinedGlyph" src="src/eQuantic.UI.Compiler" -->

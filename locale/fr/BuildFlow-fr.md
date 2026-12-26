@@ -277,6 +277,47 @@ déclaration nomme l'ASSEMBLAGE de l'app, et la compilation connaît l'app par l
 s'évalue, donc une app dont le fichier de projet pose un `<AssemblyName>` différent de son propre nom
 est l'ami que la bibliothèque a nommé.
 
+### Ce que charge une de ses bases
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+Un composant de l'app peut dériver d'une classe de la bibliothèque qui charge ses données sur le serveur, et une page peut
+placer un composant de la bibliothèque qui le fait. Ce que l'un ou l'autre a chargé est dans le navigateur comme il était
+sur le serveur, un champ privé de la bibliothèque compris, et aucun des deux projets n'écrit rien pour cela :
+
+```csharp
+// Shop.Common: loads the rate, and keeps it to itself
+public interface IRates { Task<decimal> TodayAsync(CancellationToken cancellationToken); }
+
+public abstract class LiveRate : StatelessComponent, IServerPrefetch
+{
+    private decimal _rate;
+
+    protected string Rate => $"1 EUR = {_rate} USD";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken) =>
+        _rate = await services.GetRequiredService<IRates>().TodayAsync(cancellationToken);
+}
+
+// Shop: draws it
+public sealed class RateLine : LiveRate
+{
+    public override VisualNode Build(ComponentContext context) => Text(Rate);
+}
+```
+
+Le build écrit ce que porte un tel composant dans `_equantic/hydration.json`, à côté de son module, et le serveur le lit là.
+`dotnet publish` l'emporte avec le reste du dossier, et un serveur qui ne le trouve pas dit dans son journal quel composant
+et quelle base restent sans leurs données.
+
+Le composant de la bibliothèque suit les règles que suit celui de l'app, dans le fichier de la bibliothèque elle-même : une
+valeur du serveur que le build ne peut pas suivre est [`EQ2114`](Diagnostics-fr), et un objet que chaque côté fabrique pour
+lui-même, rempli sur le serveur, est [`EQ2117`](Diagnostics-fr). Un type d'un paquet qui ne livre pas ses sources ne peut
+pas être une base : rien ne l'écrit pour le navigateur, donc un composant ou un record qui en dérive est
+[`EQ2004`](Diagnostics-fr), et toute autre classe qui en dérive l'est aussi, là où le code du navigateur la nomme. Une
+classe que seul le serveur utilise se compile. Référencez le projet où la base est écrite.
+
 ### Ses icônes
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsInlinedGlyph" src="src/eQuantic.UI.Compiler" -->

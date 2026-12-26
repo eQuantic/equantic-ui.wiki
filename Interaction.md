@@ -267,6 +267,20 @@ panel moves nothing in the tree and the keyboard focus stays where it was.
 The `Shortcut` factory takes both, `focusScoped:` and `enabled:`, as its constructor does, so a screen passes
 them as arguments and never sets them in an initializer.
 
+#### A chord that is one on a Mac and another elsewhere
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+
+A command whose chord is one on a Mac and another everywhere else is two shortcuts, each naming its tradition
+with `convention:`. On a host of the other one the chord binds nothing and the key goes on to whatever else would
+take it, so Alt+C, a chord on Windows, never takes the ç a Mac types with it:
+
+```csharp
+Shortcut(
+    Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
+    new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
+```
+
 ### Fields tell assistive tech their name, and their error
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
@@ -656,7 +670,7 @@ request's point opens any panel there.
 In a composite that keeps the focus on its one stop and names its active item (a tree, a grid), the menu key and
 Shift+F10 reach the target around that item: a `ContextTarget` per row gives every row of a tree its own menu.
 
-Scope: a reader's own "show menu" action is not offered yet, and a panel does not flip at the viewport's edge.
+Scope: a reader's own "show menu" action is not offered yet.
 
 ## Listener: the raw pointer over any subtree
 

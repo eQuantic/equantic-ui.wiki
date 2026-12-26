@@ -269,6 +269,20 @@ mesmo jeito, então abrir um painel não move nada na árvore e o foco do teclad
 A fábrica `Shortcut` recebe os dois, `focusScoped:` e `enabled:`, como o seu construtor, então uma tela os
 passa como argumentos e nunca os define num inicializador.
 
+#### Uma combinação que é uma no Mac e outra em todo o resto
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+
+Um comando cuja combinação é uma no Mac e outra em todo o resto são dois atalhos, cada um dizendo a sua tradição
+com `convention:`. Num host da outra, a combinação não liga nada e a tecla segue para o que mais a pegaria, então
+Alt+C, uma combinação no Windows, nunca toma o ç que um Mac digita com ela:
+
+```csharp
+Shortcut(
+    Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
+    new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
+```
+
 ### Os campos dizem à tecnologia assistiva o nome deles, e o erro
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
@@ -666,7 +680,7 @@ ponto do pedido abre qualquer painel ali.
 Num composto que mantém o foco na sua única parada e nomeia o item ativo (uma árvore, uma grade), a tecla de menu e
 Shift+F10 chegam ao alvo em volta desse item: um `ContextTarget` por linha dá a cada linha de uma árvore o seu menu.
 
-Escopo: a ação "mostrar menu" de um leitor de tela ainda não é oferecida, e um painel não se vira na borda da janela.
+Escopo: a ação "mostrar menu" de um leitor de tela ainda não é oferecida.
 
 ## Listener: o ponteiro bruto sobre qualquer subárvore
 

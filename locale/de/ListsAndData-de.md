@@ -945,11 +945,6 @@ ist. Geben Sie der Zelle einen einzeiligen Text, der sich auf seine Spalte kürz
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
 
-Umfang: Im Web wird ein Menü, das in einer eigenen Box mit einer Transformation, einer Unschärfe oder einer
-Hintergrundunschärfe in einer Zelle geöffnet wird, weiterhin am Rand der Zelle abgeschnitten, und eine Box mit einer
-`Elevation`, die nach der Tabelle kommt, wird über ein Menü gezeichnet, das bis zu ihr reicht
-([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
-
 ### Eine Tabelle, die breiter ist als ihr Platz, scrollt seitwärts
 
 *Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeastWidth" src="src/eQuantic.UI.Components/DataTable.cs" -->

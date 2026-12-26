@@ -895,10 +895,6 @@ shortens to its column:
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
 
-Scope: on the web a menu opened inside a box of your own with a transform, a blur or a backdrop blur, in a cell, is
-still cut at the cell's edge, and a box with an `Elevation` that comes after the table is drawn over a menu that reaches
-it ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
-
 ### A table wider than its room scrolls sideways
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeastWidth" src="src/eQuantic.UI.Components/DataTable.cs" -->

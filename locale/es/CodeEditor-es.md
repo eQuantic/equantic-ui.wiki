@@ -226,7 +226,7 @@ cuando abres la búsqueda ha perdido la línea que estabas mirando. Toda coincid
 ACTUAL está delineada, porque una «siguiente coincidencia» que mueve algo invisible no te ha dicho
 nada.
 
-Un IDE con su propia UI de búsqueda se salta todo eso y pone `Search` / `SearchMatchCase`
+Un IDE con su propia UI de búsqueda se salta todo eso y pone `Search`
 directamente: sus coincidencias se marcan mientras la barra propia del editor está cerrada o su campo
 vacío.
 
@@ -242,6 +242,64 @@ vacío.
 - **Escape cierra la barra** donde sea que esté el teclado, en la barra o en el código, y devuelve el
   teclado al código.
 - El botón de cerrar se nombra en el idioma de la interfaz (`SdkStrings.CloseFind`).
+
+### Buscar por patrón, y reemplazar
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+
+Tres opciones están junto al campo, como en VS Code: distinguir mayúsculas, palabra completa y expresión
+regular. Una palabra completa es una coincidencia que no corta ninguna palabra en sus extremos, en texto
+simple y en un patrón. `⌥⌘F` (Ctrl+H) abre la barra con un campo de reemplazo debajo del primero, y la flecha
+que precede al campo también.
+
+| | Apple | Estándar |
+|---|---|---|
+| buscar, y buscar con el campo de reemplazo | `⌘F`, `⌥⌘F` | Ctrl+F, Ctrl+H |
+| la coincidencia siguiente, y la anterior | `⌘G` `⇧⌘G`, F3 `⇧`F3 | F3, Shift+F3 |
+| mayúsculas, palabra completa, expresión regular | `⌥⌘C`, `⌥⌘W`, `⌥⌘R` | Alt+C, Alt+W, Alt+R |
+| reemplazar una, reemplazar todas | `⇧⌘1`, `⌥⌘`Enter | Ctrl+Shift+1, Ctrl+Alt+Enter |
+| seleccionar todas, un caret en cada una | `⌥`Enter | Alt+Enter |
+| en el campo de búsqueda | Enter la siguiente, `⇧`Enter la anterior | igual |
+| en el campo de reemplazo | Enter reemplaza una, `⌘`Enter todas | Enter reemplaza una |
+
+- **La búsqueda parte de la selección**, cuando está en una sola línea, escapada cuando la expresión regular
+  está encendida. La búsqueda dura más que la barra: F3 sigue por las coincidencias con la barra cerrada.
+- **Un patrón es el `Regex` de .NET en todos los destinos.** Corre sobre cada línea por separado, así que `^` y
+  `$` son los extremos de una línea, salvo que pueda coincidir con un salto de línea, como pueden `\n` o `\W`:
+  entonces una coincidencia puede abarcar líneas. Un patrón que no se puede buscar dice por qué debajo del
+  campo y no marca nada. En una página, una referencia a un grupo (`\1`) es uno de esos casos hasta que
+  enciendes las mayúsculas, porque un navegador la compara con otra regla.
+- **Reemplazar escribe sobre la coincidencia que ves.** La primera pulsación la selecciona, la siguiente
+  escribe sobre ella y avanza. Reemplazar todas es un solo paso de deshacer. Con la expresión regular
+  encendida, el reemplazo lee las sustituciones de .NET (`$1`, `${nombre}`, `$&`, `$$`) y `\n`, `\t` y `\\`.
+  En texto simple se escribe tal cual.
+- **La barra dice dónde estás**, `3 de 12` o que no hay resultados, en el idioma de la interfaz, y un lector de
+  pantalla oye el cambio. Un editor de solo lectura busca y no ofrece reemplazo.
+
+`CodeEditorController.Find` es la sesión que la barra dibuja, así que una app la conduce sin ninguna tecla:
+
+```csharp
+var editor = new CodeEditorController(text, CodeLanguages.CSharp);
+
+editor.Find.Search = new CodeSearch(@"(\w+)\.Name", MatchCase: true, IsRegex: true);
+editor.Find.Replacement = "Name($1)";
+editor.Find.Next();         // selecciona la primera coincidencia tras el caret
+editor.Find.Replace();      // escribe sobre ella y selecciona la siguiente
+editor.Find.ReplaceAll();   // todas las que quedan, en un solo paso de deshacer
+```
+
+El editor en pantalla muestra cada uno de ellos, y `OnChanged` y `OnSelectionChanged` se enteran como con una
+tecla. Las teclas que abren la barra solo responden donde se dibuja: en los lados de un `CodeDiff` y en una celda
+en edición siguen hacia la búsqueda del propio navegador. Si dibujas una barra tuya sobre un controller, dilo con
+`editor.Find.HasBar = true`.
+
+Sus comandos corren desde un menú como cualquier otro (`Execute(CodeCommand.FindReplace)`), y una tecla tuya
+para uno de ellos responde en el código y en la barra. Un `CodeSearch` es también lo que reciben `FindAll`,
+`FindNext` y el `Search` del editor, para un IDE con su propia UI de búsqueda:
+
+```csharp
+new CodeEditor(source, "csharp") { Search = new CodeSearch("total", WholeWord: true) }
+```
 
 ### Llaves
 
@@ -582,7 +640,6 @@ editor.AddNextOccurrence();       // ⌘D: la palabra, luego su siguiente aparic
 editor.InsertSnippet(CodeSnippet.Parse("Log($1);$0"));  // Tab recorre sus paradas
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
-editor.FindNext("needle");
 editor.MatchingBracket(editor.Caret);
 editor.Apply(range, "renamed");   // un refactor: se deshace como cualquier cosa tecleada
 ```
@@ -1446,11 +1503,12 @@ hijos de una columna.
 | Ir a una línea y a un símbolo, y la lista de saltos (`CodeGoTo`, `CodeJumpList`) | ✅ desde 0.2.0-preview.66 |
 | Definiciones y referencias: F12, ⌘F12, ⇧F12, ⌘ y un clic, F4 (`CodeDefinitions`) | ✅ desde 0.2.0-preview.66 |
 | Plegar el código: las flechas, el `⋯`, siete teclas, un pliegue que nunca esconde aquello en que se trabaja (`CodeFolding`) | ✅ desde 0.2.0-preview.66 |
+| Buscar por patrón, palabra completa y mayúsculas, y reemplazar una o todas (`CodeFind`, `CodeSearch`) | ✅ desde 0.3.0-preview.3 |
 
 El modelo, la superficie y los comportamientos de acabado están cubiertos en
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
 Todo comportamiento de arriba se afirma ahí, que es además el mejor lugar para leer qué promete el
 editor.
 

@@ -17,6 +17,10 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **O editor de código busca por padrão e substitui:** a barra de busca aceita diferenciar maiúsculas, palavra inteira
+  e uma expressão regular na sintaxe do .NET, o ⌥⌘F (Ctrl+H) a abre com um campo de substituição, e substituir todos é
+  um passo só de desfazer, na web e no Photon ([Editor de código](CodeEditor-pt-BR#buscar-por-padrão-e-substituir)). Um
+  app que desenha um `CodeEditor` não escreve nada para isso. (#1120)
 - **O texto segue o tamanho da pessoa como cada linguagem de design declara:** um papel diz como cresce (`TypeScaling`: a curva da própria plataforma, um crescimento com teto ou uma tabela de tamanhos), e a web segue o tamanho de texto do browser sem script ([Como um papel cresce](DesignSystem-pt-BR#como-um-papel-cresce-com-o-tamanho-de-texto-da-pessoa)). Um app sem estilos próprios não escreve nada. (#343)
 - **Um toque fica onde você o põe na web:** um `Pressable` dentro de um `Positioned` está no deslocamento que você deu, em
   cada borda, e um `Box` em volta de um tem a altura do que o toque contém, como no Photon. (#2763)
@@ -82,6 +86,12 @@ se valeu a pena atualizar.
 - **O desfoque da própria caixa é desenhado em todos os alvos:** `BoxStyle.Blur` só era desenhado no navegador, e uma janela nativa mostrava a mesma caixa nítida. O Photon agora o desenha, com o raio que o navegador desenha ([O desfoque da própria caixa](Styling-pt-BR#o-desfoque-da-própria-caixa)). Um app não escreve nada para isso. (#2914)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
   construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
+- **Um `ref` e um `out` são a variável de quem chama no navegador:** um construtor, uma lambda, um delegate e uma extensão
+  sobre `ref` a escrevem como um método escreve, na hora e por todos os nomes que ela tem
+  ([Recursos suportados](SupportedFeatures-pt-BR)). Um `in` também lê essa variável, e não mais o valor que ela tinha
+  quando a chamada foi feita. O app não escreve nada para isso. Uma chamada agora para o build (EQ2008), onde respondia
+  outro valor que o do .NET: o método de uma struct que recebe a variável de que essa struct é membro,
+  `box.Cell.Both(ref box)`. Entregue uma variável local e atribua de volta. (#2652, #2960)
 - **Um teste desenha o que a página carregou depois de um toque também:** `ComponentTester` guarda os dados do servidor de
   uma página nos quadros seguintes, pela regra que o navegador segue, onde um componente sem estado voltava aos seus
   valores padrão. Um teste que afirmava esses valores padrão depois de um toque agora lê os dados
@@ -100,6 +110,11 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **Um menu, uma lista ou uma dica aparece inteira onde quer que abra:** fica do lado do controle em que a janela tem
+  espaço, e rola o que contém onde nenhum dos lados tem o bastante, na web e no Photon. Na web é desenhada sobre a página
+  inteira, então uma linha que rola, uma caixa que corta e um cartão elevado já não a cortam nem a cobrem
+  ([Um painel aberto fica onde há espaço](LayoutLinksAndOverlays-pt-BR#um-painel-aberto-fica-onde-há-espaço)). Um app não
+  escreve nada para isso, e uma lista que precisa ser baixa diz isso com `MaxHeight`. (#2696, #2738, #2806)
 - **Uma lista que a página entrega a um componente que carrega é uma só também no browser:** o que um componente com
   prefetch no servidor acrescenta à lista que a página lhe entregou está na lista da página, como já estava em um
   componente que não carrega nada, e dois componentes que mostram a mesma lista carregada guardam cada um a sua
@@ -134,6 +149,9 @@ se valeu a pena atualizar.
   `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
   20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
   `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
+- **Um valor responde no browser seja qual for o nome dos seus membros:** `ID`, `SKU` e um membro com `[JsonPropertyName]`
+  chegavam do servidor como `undefined`, e o que `[JsonExtensionData]` marca como um texto que nenhum browser conseguia ler
+  ([Um membro tem o nome que o seu gêmeo tem](ServerIntegration-pt-BR#um-membro-tem-o-nome-que-o-seu-gêmeo-tem)). (#2988, #2990)
 - **Uma página interrompe o trabalho que pediu ao servidor:** uma Server Action recebe um `CancellationToken`, como o código .NET
   assíncrono, e cancelar o que a página passa a interrompe no servidor
   ([Interromper uma action](WhereCodeRuns-pt-BR#interromper-uma-action)). Uma action assim respondia a cada chamada com um erro, e uma
@@ -171,6 +189,28 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### O `Search` do editor de código é um `CodeSearch`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+
+O que um app procura num `CodeEditor` diz como deve ser lido, então é um valor só: o texto, `MatchCase`, `WholeWord` e
+`IsRegex`. O `CodeEditor.Search` é um `CodeSearch?`, o `SearchMatchCase` saiu, e o `FindAll` e o `FindNext` do
+controlador recebem um `CodeSearch` onde recebiam o texto e as maiúsculas:
+
+```csharp
+new CodeEditor(source, "csharp") { Search = new CodeSearch("total", MatchCase: true) }
+// era: new CodeEditor(source, "csharp") { Search = "total", SearchMatchCase = true }
+
+editor.FindAll(new CodeSearch("total", MatchCase: true));
+// era: editor.FindAll("total", matchCase: true)
+
+editor.FindNext(new CodeSearch("total"), backward: true);
+// era: editor.FindNext("total", backward: true)
+```
+
+O ⌘F, o ⌥⌘F e as outras combinações da busca agora são comandos do mapa de teclas, então um app que guardava uma delas
+para si dentro do editor a liga a `CodeCommand.None` em `KeyBindings`. (#1120)
 
 ### Um estilo de texto declara como cresce, e a escala de texto é um valor
 
@@ -485,8 +525,7 @@ serviço em `PrefetchAsync` ou numa `[ServerAction]`.
 Uma marca ou uma imagem que um app punha para além da borda da célula, por cima da coluna seguinte, já não é desenhada ali.
 Ponha-a na coluna que ela cobre, ou dê a largura à própria coluna. A área de toque de um controle também acaba com a sua
 célula. Uma caixa sua com `Clip = true` já não corta, na web, um menu ou uma dica abertos dentro dela, como nunca cortou no
-Photon. Com um transform, um desfoque ou um desfoque de fundo, nela ou numa caixa entre ela e o menu, ainda corta (#2806).
-(#2681)
+Photon. (#2681)
 
 ### Um modelo por trás de uma `CodeSurface` responde o seu texto inteiro
 
@@ -822,6 +861,25 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
+
+### O JSON de uma Server Action dá a um membro o nome do seu gêmeo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+Uma página não precisa de mudança. Um cliente que você escreveu à mão e que chama uma Server Action lê `iD` onde lia `id`, e lê
+e envia um membro pelo nome dele onde usava o de um `[JsonPropertyName]`, que uma action já não conhece. Um membro para o qual o
+modelo não tem propriedade fica de fora, onde um `[JsonExtensionData]` o recolhia: envie-o no dicionário, sob o nome desse membro.
+O JSON seu que você escreve ou lê com `EqJson.Options` também passa a ter esses nomes, letra por letra: `{"Name":"a"}` já não
+preenche `Name`. Dê-lhe opções feitas para ele, `EqJson.Create`, onde o `[JsonPropertyName]` vale e um nome é lido em qualquer
+caixa.
+
+```csharp
+// era: JsonSerializer.Serialize(product, EqJson.Options)
+JsonSerializer.Serialize(product, EqJson.Create(JsonNamingPolicy.CamelCase));
+```
+
+Nessas, as entradas de um dicionário marcado com `[JsonExtensionData]` são escritas entre os membros, como o .NET as escreve,
+onde eram um array que nenhum leitor conseguia ler. (#2988, #2990)
 
 ### Um programa que chama uma action lê os membros que o valor recebeu
 

@@ -1171,6 +1171,33 @@ var signature = new CodeSignature("(int A, int B) Size(int A, int B)")
 
 Um `Start` onde o rótulo não está não marca nada, e um parâmetro sem ele é procurado como antes.
 
+### Uma classe para a lista e o painel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SignatureTriggerCharacters" src="src/eQuantic.UI.Code" -->
+
+Uma classe pode responder por uma linguagem, e cada contrato tem os seus próprios caracteres: os `TriggerCharacters` de um
+provedor abrem a lista de completar, e os seus `SignatureTriggerCharacters` (`(` por padrão) e `SignatureRetriggerCharacters`
+(`,` por padrão) abrem o painel e voltam a consultá-lo.
+
+```csharp
+public sealed class ScriptLanguage : ICodeCompletionProvider, ICodeSignatureProvider
+{
+    public IReadOnlyList<char> TriggerCharacters => ['.', ':'];                // opens the list
+
+    public IReadOnlyList<char> SignatureTriggerCharacters => ['(', '['];       // opens the panel
+
+    public Task<CodeCompletionList> CompleteAsync(CodeDocument document, CodePosition position,
+        CodeCompletionContext context, CancellationToken cancellation) =>
+        Task.FromResult(new CodeCompletionList([new CodeCompletionItem("total", CodeCompletionKind.Variable)]));
+
+    public Task<CodeSignatureHelp?> SignatureHelpAsync(CodeDocument document, CodePosition position,
+        CodeSignatureContext context, CancellationToken cancellation) =>
+        Task.FromResult<CodeSignatureHelp?>(null);
+}
+```
+
+A mesma classe vai em `Completions` e em `SignatureProviders`, na web e no Photon.
+
 ## Ir para uma linha, um símbolo, e voltar
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->

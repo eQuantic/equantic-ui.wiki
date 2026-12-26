@@ -1223,6 +1223,33 @@ var signature = new CodeSignature("(int A, int B) Size(int A, int B)")
 
 Ein `Start`, an dem die Bezeichnung nicht steht, markiert nichts, und ein Parameter ohne `Start` wird gesucht wie bisher.
 
+### Eine Klasse für die Liste und das Feld
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SignatureTriggerCharacters" src="src/eQuantic.UI.Code" -->
+
+Eine Klasse kann für eine Sprache antworten, und jeder Vertrag hat seine eigenen Zeichen: die `TriggerCharacters` eines
+Anbieters öffnen die Vervollständigungsliste, und seine `SignatureTriggerCharacters` (`(` als Vorgabe) und
+`SignatureRetriggerCharacters` (`,` als Vorgabe) öffnen das Feld und fragen es erneut.
+
+```csharp
+public sealed class ScriptLanguage : ICodeCompletionProvider, ICodeSignatureProvider
+{
+    public IReadOnlyList<char> TriggerCharacters => ['.', ':'];                // opens the list
+
+    public IReadOnlyList<char> SignatureTriggerCharacters => ['(', '['];       // opens the panel
+
+    public Task<CodeCompletionList> CompleteAsync(CodeDocument document, CodePosition position,
+        CodeCompletionContext context, CancellationToken cancellation) =>
+        Task.FromResult(new CodeCompletionList([new CodeCompletionItem("total", CodeCompletionKind.Variable)]));
+
+    public Task<CodeSignatureHelp?> SignatureHelpAsync(CodeDocument document, CodePosition position,
+        CodeSignatureContext context, CancellationToken cancellation) =>
+        Task.FromResult<CodeSignatureHelp?>(null);
+}
+```
+
+Dieselbe Klasse kommt in `Completions` und in `SignatureProviders`, im Web und auf Photon.
+
 ## Zu einer Zeile, zu einem Symbol, und zurück
 
 *Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->

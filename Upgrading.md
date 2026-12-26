@@ -571,6 +571,27 @@ typed. Tab accepts the first entry as before.
 
 Mark the entry to be taken there `Preselect = true`. An entry a key or the pointer moved to is accepted too.
 
+### A signature provider's characters carry its name
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SignatureTriggerCharacters" src="src/eQuantic.UI.Code" -->
+
+`ICodeSignatureProvider.TriggerCharacters` and `RetriggerCharacters` are `SignatureTriggerCharacters` and
+`SignatureRetriggerCharacters`. A completion provider has a `TriggerCharacters` too, so a class that answered both gave one
+list to the two: with `['.']` its signatures no longer opened on `(`, and in a page the way to tell them apart did not build.
+
+```csharp
+// Before
+public IReadOnlyList<char> TriggerCharacters => ['(', '['];
+public IReadOnlyList<char> RetriggerCharacters => [',', ')'];
+
+// After
+public IReadOnlyList<char> SignatureTriggerCharacters => ['(', '['];
+public IReadOnlyList<char> SignatureRetriggerCharacters => [',', ')'];
+```
+
+A class that implements both and declares only `TriggerCharacters` still compiles. Its signatures now open on `(`, the
+contract's own, so give them their characters if they need others. (#3016)
+
 ---
 
 ## To 0.3.0-preview.2

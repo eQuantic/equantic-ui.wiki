@@ -131,6 +131,45 @@ private async Task Reload()
 The exception's own message stays in the server's log. Outside the `Development` environment the
 browser is told only that the request failed, so a stack trace never reaches a visitor.
 
+### Stopping an action
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="cancellationTokens" src="src/eQuantic.UI.Compiler" -->
+
+An action that takes a `CancellationToken` gets the request's, as a controller or a minimal API does. Cancel the one the
+page passes, and the call ends in the browser and the work stops on the server. A search that asks at each key stops the
+question before it:
+
+```csharp
+private CancellationTokenSource? _asking;
+
+[ServerAction]
+public Task<List<Customer>> Find(string name, CancellationToken cancellationToken) =>
+    _customers.FindAsync(name, cancellationToken);
+
+private async Task Search(string name)
+{
+    _asking?.Cancel();
+    var asking = _asking = new CancellationTokenSource();
+    try
+    {
+        var found = await Find(name, asking.Token);
+        SetState(() => _found = found);
+    }
+    catch (OperationCanceledException)
+    {
+        // A newer search took this one's place.
+    }
+}
+```
+
+- The `await` throws an `OperationCanceledException`, as a cancelled call does in .NET, so catch it before any other
+  exception.
+- The server cancels the action's token too when the visitor closes or reloads the page, or the browser stops waiting
+  ([How long the browser waits](Security#how-long-the-browser-waits)). Hand the token on to what the action calls: a
+  query that never sees it runs to its end.
+- An action that ends this way with an `OperationCanceledException` is not logged as a failure, nor is one whose read or
+  write of the closed connection throws an `IOException`. One that throws anything else is.
+
 ### Services in an action
 
 A page is built on the server from the request's services, the way a controller is. A service the

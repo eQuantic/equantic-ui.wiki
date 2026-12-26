@@ -55,6 +55,29 @@ Le web écrit `left: 50%; top: calc(25% - 16px); transform: translate(-50%, -100
 la même arithmétique dans sa passe de layout, donc la région de clic est là où l'enfant est dessiné,
 comme un transform CSS le laisse dans le navigateur.
 
+### Ce qu'une couche laisse passer
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal const string Layer" src="src/eQuantic.UI.Web" -->
+
+Une couche d'un `Stack` reçoit le pointeur là où elle dessine quelque chose, et nulle part ailleurs. Un appui, un survol, la
+molette ou un fichier déposé à côté de ce qu'elle dessine atteint ce qui est dessous, si bien que des contrôles posés sur une page
+n'ont pas besoin d'une boîte découpée à leur taille :
+
+```csharp
+Stack(width: SizeValue.Fill, height: 480, children: [
+    OrderList(orders),
+    Positioned(Row(main: MainAlign.SpaceBetween, children: [ Back(), Share() ]), top: 12, start: 12, end: 12),
+])
+```
+
+La liste défile et répond aux appuis entre les deux boutons et sous eux. Ce que la couche contient reçoit le pointeur là où il se
+trouve : une boîte avec un fond, une bordure ou une ombre, un contrôle, un champ, un canvas, un `Listener` opaque et une zone de
+défilement. Sur le web, un texte, une icône et une image aussi, où qu'ils se trouvent, donc un appui sur un mot dessiné par-dessus
+un bouton n'actionne pas le bouton. Sur Photon, cet appui passe encore au bouton.
+
+Pour empêcher d'appuyer sur la page sous une couche qui ne dessine rien, dites-le : un `Listener` dont le comportement est
+`HitTestBehavior.Opaque`, ou un `Overlay`.
+
 ## Une grille qui répète une piste autant de fois qu'il en tient
 
 *Depuis **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public static GridTrack AutoFill" src="src/eQuantic.UI.Primitives" -->

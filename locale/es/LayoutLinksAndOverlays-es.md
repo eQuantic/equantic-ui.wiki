@@ -56,6 +56,29 @@ La web escribe `left: 50%; top: calc(25% - 16px); transform: translate(-50%, -10
 con la misma aritmética en su pasada de layout, así que la región de impacto está donde se dibuja el
 hijo, igual que un transform de CSS lo deja en el navegador.
 
+### Lo que una capa deja pasar
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal const string Layer" src="src/eQuantic.UI.Web" -->
+
+Una capa de un `Stack` recibe el puntero donde dibuja algo, y en ningún otro sitio. Una pulsación, un hover, la rueda del ratón o
+un archivo soltado al lado de lo que dibuja llega a lo que hay debajo, así que unos controles sobre una página no necesitan una
+caja recortada a su tamaño:
+
+```csharp
+Stack(width: SizeValue.Fill, height: 480, children: [
+    OrderList(orders),
+    Positioned(Row(main: MainAlign.SpaceBetween, children: [ Back(), Share() ]), top: 12, start: 12, end: 12),
+])
+```
+
+La lista se desplaza y responde a sus pulsaciones entre los dos botones y debajo de ellos. Lo que la capa contiene recibe el
+puntero donde está: una caja con relleno, borde o sombra, un control, un campo, un canvas, un `Listener` opaco y una zona de
+desplazamiento. En la web también un texto, un icono y una imagen, estén donde estén, así que pulsar una palabra dibujada sobre un
+botón no acciona el botón. En Photon esa pulsación todavía pasa al botón.
+
+Para impedir que se pulse la página bajo una capa que no dibuja nada, dígalo: un `Listener` con el comportamiento
+`HitTestBehavior.Opaque`, o un `Overlay`.
+
 ## Una cuadrícula que repite una pista tantas veces como quepa
 
 *Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public static GridTrack AutoFill" src="src/eQuantic.UI.Primitives" -->

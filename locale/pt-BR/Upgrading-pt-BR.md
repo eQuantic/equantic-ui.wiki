@@ -73,6 +73,10 @@ se valeu a pena atualizar.
   `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
   20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
   `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
+- **Controles sobre uma página deixam o resto dela ao alcance:** na web um toque ao lado do que uma camada de um `Stack` desenha
+  chega ao que está embaixo, onde a camada o parava em toda a área do stack, e um toque numa palavra, num ícone ou numa imagem fica
+  neles, onde acionava o botão de trás
+  ([O que uma camada deixa passar](LayoutLinksAndOverlays-pt-BR#o-que-uma-camada-deixa-passar)). (#2865, #2871)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -560,6 +564,18 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
+
+### Uma camada que não desenha nada não para nenhum toque
+
+Na web um `Row` ou um `Column` que não pinta nada, posto sobre uma página só para que ela não seja tocada, agora deixa os toques
+passarem (#2865). Diga para que ele serve:
+
+```csharp
+Listener(cover, behavior: HitTestBehavior.Opaque)    // era: cover, um Column do seu próprio tamanho e sem preenchimento
+```
+
+Uma camada com preenchimento, ou um `Overlay`, para os toques como antes. E o que é desenhado sobre um controle só pela aparência,
+uma imagem ou um canvas, recebe os toques onde é desenhado (#2871): ponha-o dentro do controle, e o toque passa a ser do controle.
 
 ---
 

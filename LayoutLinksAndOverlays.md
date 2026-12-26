@@ -54,6 +54,28 @@ The web writes `left: 50%; top: calc(25% - 16px); transform: translate(-50%, -10
 places by the same arithmetic in its layout pass, so the hit region is where the child is drawn,
 as a CSS transform leaves it in the browser.
 
+### What a layer lets through
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal const string Layer" src="src/eQuantic.UI.Web" -->
+
+A layer of a `Stack` takes the pointer where it draws something, and nowhere else. A press, a hover, a wheel or a dropped file
+beside what it draws reaches what is under it, so controls laid over a page need no box cut to their size:
+
+```csharp
+Stack(width: SizeValue.Fill, height: 480, children: [
+    OrderList(orders),
+    Positioned(Row(main: MainAlign.SpaceBetween, children: [ Back(), Share() ]), top: 12, start: 12, end: 12),
+])
+```
+
+The list turns and answers its presses between the two buttons and below them. What a layer holds takes the pointer where it
+stands: a box with a fill, a border or a shadow, a control, a field, a canvas, an opaque `Listener` and a scroll view. On the web
+so do a text, an icon and a picture, whatever they stand in, so a press on a word drawn over a button does not run the button. On
+Photon such a press still goes through to the button.
+
+To keep the page from being pressed under a layer that draws nothing, say so: a `Listener` whose behaviour is
+`HitTestBehavior.Opaque`, or an `Overlay`.
+
 ## A grid that repeats a track as often as fits
 
 *Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public static GridTrack AutoFill" src="src/eQuantic.UI.Primitives" -->

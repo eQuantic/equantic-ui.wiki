@@ -54,6 +54,29 @@ A web escreve `left: 50%; top: calc(25% - 16px); transform: translate(-50%, -100
 posiciona pela mesma aritmética na passada de layout, então a região de toque fica onde o filho é
 desenhado, como um transform CSS a deixa no browser.
 
+### O que uma camada deixa passar
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal const string Layer" src="src/eQuantic.UI.Web" -->
+
+Uma camada de um `Stack` recebe o ponteiro onde desenha algo, e em mais nenhum lugar. Um toque, um hover, a roda do mouse ou um
+arquivo solto ao lado do que ela desenha chega ao que está embaixo, então controles sobre uma página não precisam de uma caixa
+recortada do tamanho deles:
+
+```csharp
+Stack(width: SizeValue.Fill, height: 480, children: [
+    OrderList(orders),
+    Positioned(Row(main: MainAlign.SpaceBetween, children: [ Back(), Share() ]), top: 12, start: 12, end: 12),
+])
+```
+
+A lista rola e responde aos toques entre os dois botões e abaixo deles. O que a camada contém recebe o ponteiro onde está: uma
+caixa com preenchimento, borda ou sombra, um controle, um campo, um canvas, um `Listener` opaco e uma área de rolagem. Na web
+também um texto, um ícone e uma imagem, onde quer que estejam, então um toque numa palavra desenhada sobre um botão não aciona o
+botão. No Photon esse toque ainda passa para o botão.
+
+Para impedir que a página seja tocada sob uma camada que não desenha nada, diga isso: um `Listener` com o comportamento
+`HitTestBehavior.Opaque`, ou um `Overlay`.
+
 ## Uma grade que repete uma trilha quantas vezes couber
 
 *Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public static GridTrack AutoFill" src="src/eQuantic.UI.Primitives" -->

@@ -56,6 +56,29 @@ Das Web schreibt `left: 50%; top: calc(25% - 16px); transform: translate(-50%, -
 platziert mit derselben Arithmetik in seinem Layout-Durchgang, also liegt die Trefferregion dort, wo
 das Kind gezeichnet wird, so wie ein CSS-Transform es im Browser lässt.
 
+### Was eine Ebene durchlässt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal const string Layer" src="src/eQuantic.UI.Web" -->
+
+Eine Ebene eines `Stack` nimmt den Zeiger dort an, wo sie etwas zeichnet, und sonst nirgends. Ein Druck, ein Hover, das Mausrad
+oder eine abgelegte Datei neben dem, was sie zeichnet, erreicht, was darunter liegt. Bedienelemente über einer Seite brauchen also
+keine Box, die auf ihre Größe zugeschnitten ist:
+
+```csharp
+Stack(width: SizeValue.Fill, height: 480, children: [
+    OrderList(orders),
+    Positioned(Row(main: MainAlign.SpaceBetween, children: [ Back(), Share() ]), top: 12, start: 12, end: 12),
+])
+```
+
+Die Liste scrollt und beantwortet jeden Druck zwischen den beiden Schaltflächen und unter ihnen. Was die Ebene enthält, nimmt den
+Zeiger dort an, wo es steht: eine Box mit Füllung, Rand oder Schatten, ein Bedienelement, ein Feld, ein Canvas, ein deckender
+`Listener` und ein Scrollbereich. Im Web gilt das auch für einen Text, ein Symbol und ein Bild, worin sie auch stehen, sodass ein
+Druck auf ein Wort über einer Schaltfläche die Schaltfläche nicht auslöst. Auf Photon geht dieser Druck noch zur Schaltfläche durch.
+
+Soll die Seite unter einer Ebene, die nichts zeichnet, nicht gedrückt werden, dann sagen Sie es: mit einem `Listener`, dessen
+Verhalten `HitTestBehavior.Opaque` ist, oder mit einem `Overlay`.
+
 ## Ein Gitter, das eine Spur so oft wiederholt, wie sie passt
 
 *Seit **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public static GridTrack AutoFill" src="src/eQuantic.UI.Primitives" -->

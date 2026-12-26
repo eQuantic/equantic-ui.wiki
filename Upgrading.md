@@ -71,6 +71,10 @@ whether the upgrade was worth taking.
   of a chip and of a stepper at Material's 18dp, where it drew 20
   ([An icon at the size its design states](Icons#an-icon-at-the-size-its-design-states)). A `Vector` written only to escape
   the four sizes can be an `Icon`. (#2571)
+- **Controls laid over a page leave the rest of it in reach:** on the web a press beside what a layer of a `Stack` draws reaches
+  what is under it, where the layer stopped it over the whole stack, and a press on a word, an icon or a picture stays on it, where
+  it ran the button behind
+  ([What a layer lets through](LayoutLinksAndOverlays#what-a-layer-lets-through)). (#2865, #2871)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -550,6 +554,18 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
+
+### A layer that draws nothing stops no press
+
+On the web a `Row` or a `Column` that paints nothing, stacked over a page only to keep the page from being pressed, lets the
+presses through now (#2865). Say what it is for:
+
+```csharp
+Listener(cover, behavior: HitTestBehavior.Opaque)    // was: cover, a Column of its own size with no fill
+```
+
+A layer with a fill, or an `Overlay`, stops them as before. And what is drawn over a control only for its looks, a picture or a
+canvas, takes the presses where it is drawn (#2871): put it inside the control, whose press it then is.
 
 ---
 

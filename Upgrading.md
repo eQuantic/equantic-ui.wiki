@@ -56,6 +56,9 @@ whether the upgrade was worth taking.
 - **A page keeps its navigator, or an editor's controller, in a field:** an object each side makes for itself stays with
   the side that made it, where it crossed with what the page loaded and stopped the page from starting
   ([An object each side makes stays with it](ServerIntegration#an-object-each-side-makes-stays-with-it)). (#2771)
+- **A class of your own in a page that loads data:** the browser's object keeps its methods and what its constructor gave it,
+  the lists it keeps among them, and is given what the server loaded, where the first method that read one threw
+  ([A class of your own comes back as it was](ServerIntegration#a-class-of-your-own-comes-back-as-it-was)). (#2922)
 - **An iPhone app that has an Info.plist of its own keeps both sides of a list:** the schemes it answers to, the ones it
   asks about and what the device must have are the file's and the ones the app states in C#, where the app's used to
   replace the file's ([Photon](Photon#an-iphone-app-that-has-an-infoplist-of-its-own)). (#2658)
@@ -454,6 +457,34 @@ if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // 
 The server runs `Build` before the prefetch as well, with `_name` still null. A record of the app's own that is always
 given one, `record Entry(string Title, VisualNode Icon)`, stays behind too. Keep the data in a record that is given no
 node, and draw the node in `Build`. (#2771)
+
+### A prefetch loads no object that keeps from the browser what it reads (EQ2021)
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class HeldObjects" src="src/eQuantic.UI.Compiler" -->
+
+Compile error `EQ2021`, at the line of `PrefetchAsync` that gives a page an object of your own whose class keeps something no
+public property shows, where code the browser runs reads it. Such a page drew the right thing from the server and lost it,
+or threw, once the browser had it. A public property that shows it is enough:
+
+```csharp
+public sealed class Basket
+{
+    private int _seen;
+    public int Seen => _seen;                        // new: what Said() reads crosses now
+    public void See() => _seen++;
+    public string Said() => $"seen {_seen} times";
+}
+```
+
+Where the class should keep it, load what it is made from into a field, and make the object in `Build`. A field of an
+interface of yours that the prefetch fills, and the browser reads, is refused too: declare the class. So is a Server
+Action that answers with such an object: answer with a record of what the page needs, and make the object from it in the
+browser.
+
+A null or a default that `[JsonIgnore(Condition = …)]` left out of a page's data, or of a Server Action's answer, is sent now,
+so the browser's object holds it. Leave a member out for good with `[JsonIgnore]` alone. The same goes for the JSON your own API
+writes with `EqJson.Configure` or `EqJson.Create`, which also stops carrying what a value of the SDK works out from its own
+members, `Rect.Right` say. (#2922)
 
 ### A capability the build cannot read fails the build
 

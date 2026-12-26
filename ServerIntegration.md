@@ -1090,6 +1090,57 @@ server-only code calls. It does not follow what a method of the page hands back,
 your own and read out of it again, a local that is given another object too, a method you hand the page itself, nor a
 method the browser's code calls too, which fills the browser's own there.
 
+#### A class of your own comes back as it was
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ClassTwin" src="src/eQuantic.UI.Compiler" -->
+
+A class of your own in a field is data, and what the browser holds there is an object of that class. The one the page's
+own code made stays, and is given what the class shows. Where the field starts empty, one is made by the class's
+constructor, as System.Text.Json makes it. Either way it has its methods, and a list behind a read-only property goes
+back into the list, so what the page adds joins what the server loaded:
+
+```csharp
+public sealed class Basket
+{
+    private readonly List<string> _lines = new();
+    public IReadOnlyList<string> Lines => _lines;
+    public void Add(string line) => _lines.Add(line);
+}
+
+[Page("/basket")]
+public sealed class BasketPage : StatefulComponent, IServerPrefetch
+{
+    private Basket? _basket;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _basket = await services.GetRequiredService<IBaskets>().OfTodayAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Column(children: [
+        Text($"{_basket?.Lines.Count ?? 0} lines"),
+        Button("Add milk", onPressed: () => SetState(() => _basket?.Add("milk"))),
+    ]);
+}
+```
+
+What a class keeps to itself is not sent: a counter no public property answers with, a listener, a parameter only its
+methods read. The browser's object has what its own constructor gave it. Where `PrefetchAsync` changed one of these and
+the browser's code reads it, the build fails with [`EQ2021`](Diagnostics) at that line, and names the field and the
+method that reads it. Show it with a public property, or keep what was loaded in a field and make the object from it in
+`Build`. An entity with a private version number for its repository, on a page that draws what the entity shows, builds.
+A Server Action that answers with an object of yours follows the same rule. Where `PrefetchAsync` hands the page itself
+to code the build cannot read, a package's `loader.Fill(this)`, `EQ2021` is a warning on the member it may have changed.
+
+An object the prefetch makes where it gives it, `_counter = new Counter { Title = "a" }`, is as its constructor leaves it on
+both sides, so a counter only a press adds to builds. A setter that marks the object beside keeping its value, with
+`_dirty = true`, is `EQ2021` where the browser reads the mark, since the browser gives the object its value through that
+setter. A member that `[JsonIgnore(Condition = …)]` leaves out for being null or a default crosses all the same, or the
+browser's object would keep what its constructor gave it.
+
+Nothing sent says which class an object is. A member declared as an interface of yours starts in the browser as the
+page's own code leaves it, and one that the prefetch fills and the browser reads is `EQ2021` too, as is one declared as
+a class that others derive from where what the browser does depends on which it is. Declare the class.
+
 #### A service a component takes through an interface
 
 A component that takes an app's own service through its constructor, as an interface, gets it on every

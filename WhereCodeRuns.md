@@ -164,7 +164,7 @@ private async Task Search(string name)
 
 - The `await` throws an `OperationCanceledException`, as a cancelled call does in .NET, so catch it before any other
   exception.
-- The server cancels the action's token too when the visitor leaves the page or the browser stops waiting
+- The server cancels the action's token too when the visitor closes or reloads the page, or the browser stops waiting
   ([How long the browser waits](Security#how-long-the-browser-waits)). Hand the token on to what the action calls: a
   query that never sees it runs to its end.
 - An action that stops this way is not logged as a failure.

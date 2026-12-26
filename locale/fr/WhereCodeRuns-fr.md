@@ -171,7 +171,7 @@ private async Task Search(string name)
 
 - L'`await` lève une `OperationCanceledException`, comme un appel annulé en .NET : attrapez-la avant toute autre
   exception.
-- Le serveur annule aussi le jeton de l'action quand le visiteur quitte la page ou que le navigateur cesse d'attendre
+- Le serveur annule aussi le jeton de l'action quand le visiteur ferme ou recharge la page, ou que le navigateur cesse d'attendre
   ([Combien de temps le navigateur attend](Security-fr#combien-de-temps-le-navigateur-attend)). Transmettez le jeton à ce que l'action appelle : une requête
   qui ne le voit jamais va jusqu'au bout.
 - Une action qui s'arrête ainsi n'est pas journalisée comme un échec.

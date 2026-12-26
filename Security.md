@@ -22,7 +22,8 @@ public async Task<bool> DeleteUser(Guid userId) {
 ### How long the browser waits
 
 The browser waits 30 seconds for an action and then abandons the call: the page's `await` throws
-"Server action timed out", even though the server goes on and finishes the work. A slow but bounded action
+"Server action timed out", even though the server goes on and finishes the work, unless the action takes a
+`CancellationToken`, which the server then cancels ([Stopping an action](WhereCodeRuns#stopping-an-action)). A slow but bounded action
 states its own wait, in seconds (*since 0.2.0-preview.73*):
 
 ```csharp

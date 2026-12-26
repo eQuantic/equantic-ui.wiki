@@ -171,8 +171,8 @@ private async Task Search(string name)
 
 - Das `await` wirft eine `OperationCanceledException`, wie ein abgebrochener Aufruf in .NET. Fangen Sie sie also vor jeder
   anderen Ausnahme ab.
-- Der Server bricht das Token der Action auch ab, wenn der Besucher die Seite verlässt oder der Browser nicht länger
-  wartet ([Wie lange der Browser wartet](Security-de#wie-lange-der-browser-wartet)). Reichen Sie das Token an das weiter, was die Action aufruft:
+- Der Server bricht das Token der Action auch ab, wenn der Besucher die Seite schließt oder neu lädt, oder der Browser
+  nicht länger wartet ([Wie lange der Browser wartet](Security-de#wie-lange-der-browser-wartet)). Reichen Sie das Token an das weiter, was die Action aufruft:
   Eine Abfrage, die es nie sieht, läuft bis zum Ende.
 - Eine Action, die so anhält, wird nicht als Fehler protokolliert.
 

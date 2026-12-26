@@ -170,7 +170,7 @@ private async Task Search(string name)
 
 - El `await` lanza una `OperationCanceledException`, como una llamada cancelada en .NET, así que captúrala antes que
   cualquier otra excepción.
-- El servidor también cancela el token de la acción cuando el visitante sale de la página o el navegador deja de esperar
+- El servidor también cancela el token de la acción cuando el visitante cierra o recarga la página, o el navegador deja de esperar
   ([Cuánto espera el navegador](Security-es#cuánto-espera-el-navegador)). Pasa el token a lo que la acción llama: una consulta que nunca lo ve
   corre hasta el final.
 - Una acción que se detiene así no se registra como un fallo.

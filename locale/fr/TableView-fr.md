@@ -72,7 +72,7 @@ ni appui ni focus : une sélection, un contour, la bande d'une recherche. Chacun
 fait avec `mark: true`, ses `rows` et `columns` disant combien de lignes et de colonnes elle couvre :
 
 ```csharp
-TableViewCell(row: 4, column: 2, Box(new BoxStyle { BorderWidth = 2, BorderColor = theme.FocusRing }),
+TableViewCell(row: 4, column: 2, Box(new BoxStyle { Background = theme.FocusRing.WithOpacity(0.2f) }),
     mark: true, rows: 3, columns: 2)
 ```
 

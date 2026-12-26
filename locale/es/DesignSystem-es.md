@@ -401,7 +401,7 @@ Un `PartStyle` declara el aspecto entero de una parte de un componente en un sol
 
 | Miembro | Lo que declara |
 |---|---|
-| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Shadows`, `Opacity`, `Transition` | la caja de la parte, como `BoxStyle`, con cada color un `ThemeColor` y el relleno un `ThemeBrush` |
+| `Padding`, `Background`, `Foreground`, `Border`, `CornerRadius`, `Elevation`, `Shadows`, `Opacity`, `Transition` | la caja de la parte, como `BoxStyle`, con cada color un `ThemeColor`, el relleno un `ThemeBrush` y el borde un `ThemeBorder` |
 | `Shape` | un paso de la escala de formas del tema; `CornerRadius` gana |
 | `Role`, `Type`, `IconSize` | el tipo y el tamaño de icono de lo que la parte contiene |
 | `Hover`, `Focus`, `Pressed`, `Disabled` | un `PartDiff`: lo que ese estado cambia en el relleno, la tinta, el contorno, la elevación, las sombras y la opacidad |
@@ -416,10 +416,9 @@ propio dibuja una parte del mismo modo:
 var card = new PartStyle
 {
     Background = ColorRole.Surface,
-    BorderWidth = 1,
-    BorderColor = ColorRole.Border,
+    Border = new ThemeBorder(1, ColorRole.Border),
     Shape = ShapeScale.Medium,
-    Hover = new PartDiff { BorderColor = ColorRole.BorderStrong },
+    Hover = new PartDiff { Border = new ThemeBorder(1, ColorRole.BorderStrong) },
 };
 
 return Box(card.ApplyTo(new BoxStyle { Padding = EdgeInsets.All(Space.S4) }, context.Theme), Text("Total"));
@@ -443,8 +442,9 @@ ThemeColor none = ThemeColor.None;                                   // no colou
 `OnBase`, `Pressed`, `Subtle`, `OnSubtle`, `Hover`), con el mismo nombre. El color se lee del tema vigente donde se
 construye el componente, así que un tema que cambia el color de un rol cambia todo aspecto que lo nombra, incluido un
 `Theme` alrededor de parte de una pantalla. `ThemeColor.None` quita lo que un aspecto de debajo declara en reposo o deshabilitado,
-y `BorderColor = ThemeColor.None` borra el contorno: su anchura pasa a 0. Dentro del diff de un `Hover`, un `Focus` o
-un `Pressed`, `None` deja el aspecto de reposo.
+y un lado de un `Border` cuyo color es `ThemeColor.None` no es un lado. Dentro del diff de un `Hover`, un `Focus` o un
+`Pressed`, `None` deja el aspecto de reposo, salvo en un `Border`: el borde del diff reemplaza el borde entero, así que
+uno sin color quita el contorno en ese estado.
 
 #### Un relleno que es un pincel
 
@@ -508,7 +508,7 @@ builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new B
     Container = new()
     {
         All = new() { Type = TypeStyle.OfSize(13, FontWeight.Bold, 0.1f, TypeScaling.Linear(1, 1.3f)) },
-        Outline = new() { BorderWidth = 2 },
+        Outline = new() { Border = new ThemeBorder(2, ColorRole.BorderStrong) },
         Ghost = new() { Background = ColorRole.SurfaceSubtle },
     },
 })));
@@ -532,7 +532,7 @@ var tinted = new ButtonTheme
         Background = ColorRole.Subtle,
         Foreground = ColorRole.OnSubtle,
         Padding = EdgeInsets.Symmetric(Space.S4, 0),
-        BorderWidth = 0,
+        Border = new ThemeBorder(0, ThemeColor.None),
         Hover = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.08f).Over(ColorRole.Subtle) },
         Pressed = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.1f).Over(ColorRole.Subtle) },
     }),
@@ -553,6 +553,9 @@ de Compose Material 3 en la versión 41.1.19:
 | `Outline` | contorneado | contorno de 1dp en outline-variant, etiqueta en on-surface-variant |
 | `Ghost`, `Link` | de texto | etiqueta en primary, 12dp de padding a cada lado |
 | `Destructive`, `Tertiary`, `Success`, `Warning`, `Info` | relleno, en los colores de la variante | Material no nombra un botón así: es elección del paquete |
+
+El contorno del botón contorneado se pone sobre el botón (`Overlay`) y no ocupa espacio, así que su etiqueta queda donde
+queda la de los demás botones.
 
 Un hover, un foco y una pulsación ponen el color de la etiqueta sobre el contenedor a 0.08, 0.1 y 0.1. Un botón
 relleno o tonal deshabilitado tiene el contenedor en on-surface a 0.1 y la etiqueta en on-surface-variant a 0.38. Un

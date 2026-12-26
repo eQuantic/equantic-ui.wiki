@@ -405,7 +405,7 @@ facultatif.
 
 | Membre | Ce qu'il déclare |
 |---|---|
-| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Shadows`, `Opacity`, `Transition` | la boîte de la partie, comme `BoxStyle`, chaque couleur étant un `ThemeColor` et le remplissage un `ThemeBrush` |
+| `Padding`, `Background`, `Foreground`, `Border`, `CornerRadius`, `Elevation`, `Shadows`, `Opacity`, `Transition` | la boîte de la partie, comme `BoxStyle`, chaque couleur étant un `ThemeColor`, le remplissage un `ThemeBrush` et la bordure un `ThemeBorder` |
 | `Shape` | un échelon de l'échelle de formes du thème ; `CornerRadius` l'emporte |
 | `Role`, `Type`, `IconSize` | le style de texte et la taille d'icône de ce que la partie contient |
 | `Hover`, `Focus`, `Pressed`, `Disabled` | un `PartDiff` : ce que cet état change au remplissage, à l'encre, au contour, à l'élévation, aux ombres et à l'opacité |
@@ -420,10 +420,9 @@ Un composant à vous dessine une partie de la même façon :
 var card = new PartStyle
 {
     Background = ColorRole.Surface,
-    BorderWidth = 1,
-    BorderColor = ColorRole.Border,
+    Border = new ThemeBorder(1, ColorRole.Border),
     Shape = ShapeScale.Medium,
-    Hover = new PartDiff { BorderColor = ColorRole.BorderStrong },
+    Hover = new PartDiff { Border = new ThemeBorder(1, ColorRole.BorderStrong) },
 };
 
 return Box(card.ApplyTo(new BoxStyle { Padding = EdgeInsets.All(Space.S4) }, context.Theme), Text("Total"));
@@ -447,8 +446,9 @@ ThemeColor none = ThemeColor.None;                                   // no colou
 `OnBase`, `Pressed`, `Subtle`, `OnSubtle`, `Hover`), sous le même nom. La couleur est lue dans le thème en vigueur là
 où le composant se construit, donc un thème qui recolore un rôle recolore toute apparence qui le nomme, y compris un
 `Theme` autour d'une partie d'écran. `ThemeColor.None` retire ce qu'une apparence du dessous déclare au repos ou désactivée,
-et `BorderColor = ThemeColor.None` efface le contour : sa largeur passe à 0. Dans le diff d'un `Hover`, d'un `Focus` ou
-d'un `Pressed`, `None` laisse l'apparence au repos.
+et un côté d'un `Border` dont la couleur est `ThemeColor.None` n'est pas un côté. Dans le diff d'un `Hover`, d'un `Focus`
+ou d'un `Pressed`, `None` laisse l'apparence au repos, sauf dans un `Border` : la bordure du diff remplace toute la
+bordure, et une bordure sans couleur retire donc le contour dans cet état.
 
 #### Un remplissage qui est un pinceau
 
@@ -513,7 +513,7 @@ builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new B
     Container = new()
     {
         All = new() { Type = TypeStyle.OfSize(13, FontWeight.Bold, 0.1f, TypeScaling.Linear(1, 1.3f)) },
-        Outline = new() { BorderWidth = 2 },
+        Outline = new() { Border = new ThemeBorder(2, ColorRole.BorderStrong) },
         Ghost = new() { Background = ColorRole.SurfaceSubtle },
     },
 })));
@@ -537,7 +537,7 @@ var tinted = new ButtonTheme
         Background = ColorRole.Subtle,
         Foreground = ColorRole.OnSubtle,
         Padding = EdgeInsets.Symmetric(Space.S4, 0),
-        BorderWidth = 0,
+        Border = new ThemeBorder(0, ThemeColor.None),
         Hover = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.08f).Over(ColorRole.Subtle) },
         Pressed = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.1f).Over(ColorRole.Subtle) },
     }),
@@ -558,6 +558,9 @@ tokens de Compose Material 3 à la version 41.1.19 :
 | `Outline` | à contour | contour de 1dp en outline-variant, libellé en on-surface-variant |
 | `Ghost`, `Link` | texte | libellé en primary, 12dp de padding de chaque côté |
 | `Destructive`, `Tertiary`, `Success`, `Warning`, `Info` | rempli, aux couleurs de la variante | Material ne nomme pas un tel bouton : c'est le choix du paquet |
+
+Le contour du bouton détouré est posé par-dessus le bouton (`Overlay`) et ne prend pas de place : son libellé se trouve
+là où se trouve celui des autres boutons.
 
 Un survol, un focus et un appui posent la couleur du libellé sur le conteneur à 0.08, 0.1 et 0.1. Un bouton rempli ou
 tonal désactivé a un conteneur en on-surface à 0.1 et un libellé en on-surface-variant à 0.38. Un bouton n'est jamais

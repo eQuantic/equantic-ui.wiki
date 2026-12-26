@@ -68,7 +68,7 @@ outline, the band of a find. Each is a `TableViewCell` made with `mark: true`, i
 `columns` saying how many it covers:
 
 ```csharp
-TableViewCell(row: 4, column: 2, Box(new BoxStyle { BorderWidth = 2, BorderColor = theme.FocusRing }),
+TableViewCell(row: 4, column: 2, Box(new BoxStyle { Background = theme.FocusRing.WithOpacity(0.2f) }),
     mark: true, rows: 3, columns: 2)
 ```
 

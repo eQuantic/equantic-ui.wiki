@@ -205,7 +205,7 @@ planilha pequena embaixo da linha que os carrega:
 style      BoxStyle    2 of 9 set
   │ Padding      EdgeInsets    EdgeInsets.All(Space.S4)   ×
   │ Background   ColorToken    context.Theme.Surface      ×
-  │ [ BorderWidth ▾ ]  float                              + set
+  │ [ Opacity ▾ ]      float                              + set
 ```
 
 Chaves à esquerda, valores no input do próprio editor, e uma última linha cuja chave é um **select**

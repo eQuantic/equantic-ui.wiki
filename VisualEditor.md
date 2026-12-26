@@ -197,7 +197,7 @@ small sheet under the row that carries them:
 style      BoxStyle    2 of 9 set
   │ Padding      EdgeInsets    EdgeInsets.All(Space.S4)   ×
   │ Background   ColorToken    context.Theme.Surface      ×
-  │ [ BorderWidth ▾ ]  float                              + set
+  │ [ Opacity ▾ ]      float                              + set
 ```
 
 Keys on the left, values in the editor's own input, and a last row whose key is a **select** of

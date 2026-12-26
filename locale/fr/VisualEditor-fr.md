@@ -215,7 +215,7 @@ le panneau les rend comme une petite feuille sous la rangée qui les porte :
 style      BoxStyle    2 of 9 set
   │ Padding      EdgeInsets    EdgeInsets.All(Space.S4)   ×
   │ Background   ColorToken    context.Theme.Surface      ×
-  │ [ BorderWidth ▾ ]  float                              + set
+  │ [ Opacity ▾ ]      float                              + set
 ```
 
 Les clés à gauche, les valeurs dans l'entrée propre de l'éditeur, et une dernière rangée dont la clé

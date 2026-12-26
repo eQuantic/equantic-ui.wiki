@@ -222,7 +222,7 @@ column.Add(new Drawing(new VectorDrawing(0, 0, 300, 200, shapes), SizeValue.Fill
 ```
 
 `Hover` aplica un `StyleDiff` sobre la pintura de la forma mientras el puntero está encima, por los
-miembros que tiene un path: `Background` es su relleno, `BorderColor` y `BorderWidth` su trazo, y
+miembros que tiene un path: `Background` es su relleno, `Border` (cuatro lados iguales, sólido, sin alineación ni superposición) su trazo, y
 `Opacity` su opacidad. Un diff que fije otra cosa (una elevación, un degradado, un desenfoque, una
 transformación, sombras) se rechaza al construir la forma, porque un path no tiene dónde dibujarlo.
 `Selected` es lo que oye un lector; lo que ve el ojo es el relleno que le das a la forma elegida.

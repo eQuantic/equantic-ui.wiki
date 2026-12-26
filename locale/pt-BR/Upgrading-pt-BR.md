@@ -113,6 +113,7 @@ se valeu a pena atualizar.
   guarda os uploads, onde qualquer conta de uma máquina Linux conseguia ler, e duas contas podem rodar apps que recebem
   uploads na mesma máquina ([Quem consegue ler a pasta](Uploads-pt-BR#quem-consegue-ler-a-pasta)). (#3009)
 - **Uma sombra é declarada como o seu autor a declara:** tem os dois deslocamentos e pode ficar dentro da caixa, a caixa guarda uma lista só, um nível de elevação é uma lista (duas no `MaterialTheme`), e a web e o Photon a desenham igual ([As sombras de uma caixa](Styling-pt-BR#as-sombras-de-uma-caixa)). (#2482)
+- **A borda é um valor só:** `Border` declara quatro lados, cada um com a sua largura, cor e linha (sólida, tracejada ou pontilhada), onde ela fica e se ocupa espaço, e a borda de um estado não move nada ([A borda é um valor só](Styling-pt-BR#a-borda-é-um-valor-só)). (#712)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -969,6 +970,42 @@ O que responde diferente:
 - O Photon não desenha mais a sombra externa sob a caixa, o desfoque é a gaussiana que um navegador desenha, e uma
   expansão deixa um canto reto reto. Capturas de tela de uma janela nativa mudam.
 - O `MaterialTheme` lança duas sombras por nível, as do Material, onde lançava uma.
+
+### A borda de uma caixa é um valor só
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+
+`BoxStyle.BorderWidth`, `.BorderColor` e `.BorderSides`, `StyleDiff.BorderWidth` e `.BorderColor`, os mesmos dois de
+`PartStyle` e `PartDiff`, e `Pinned.ScrolledBase` saíram. `Border` ocupa o lugar deles, e o de um visual é um
+`ThemeBorder`. O enum `BorderSides` fica, para `Border.Only`.
+
+```csharp
+// was: BorderWidth = 1, BorderColor = c
+Border = new Border(1, c)
+
+// was: BorderWidth = 1, BorderColor = c, BorderSides = BorderSides.Bottom
+Border = Border.Only(BorderSides.Bottom, 1, c)
+
+// era: Hover = new StyleDiff { BorderColor = h }
+Hover = new StyleDiff { Border = new Border(1, h) }      // ou rest.WithColor(h)
+
+// era: o fio de um cabeçalho, sobre Pinned.ScrolledBase
+ScrolledStyle = new StyleDiff { Border = Border.Only(BorderSides.Bottom, 1, c) }
+
+// era: BorderWidth = 2 sobre o contorno de um ButtonTheme (a entrada acima): a cor também é declarada
+Container = new() { Outline = new() { Border = new ThemeBorder(2, ColorRole.BorderStrong) } }
+```
+
+O que responde diferente:
+
+- A borda de um estado substitui a borda inteira e nunca move o conteúdo. A web o movia quando um estado a alargava.
+- A borda de um visual substitui a inteira que está por baixo, então um visual que declarava só a largura ou só a cor
+  declara as duas.
+- No diff de um visual de `Hover`, `Focus` ou `Pressed`, uma borda `ThemeColor.None` tira o contorno.
+- O Photon afina uma borda parcial ao contornar um canto arredondado, como a web, e desenha retos os cantos de uma caixa
+  reta. Capturas de tela de uma janela nativa mudam.
+- O botão contornado do `MaterialTheme` desenha o contorno sobre si: o botão fica 2 dp mais estreito e o rótulo fica
+  onde fica o dos outros botões.
 
 ---
 

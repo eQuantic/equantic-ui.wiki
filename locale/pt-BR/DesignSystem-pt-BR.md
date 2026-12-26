@@ -485,7 +485,7 @@ Um `PartStyle` declara o visual inteiro de uma parte de um componente em um só 
 
 | Membro | O que declara |
 |---|---|
-| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Shadows`, `Opacity`, `Transition` | a caixa da parte, como o `BoxStyle`, com cada cor um `ThemeColor` e o preenchimento um `ThemeBrush` |
+| `Padding`, `Background`, `Foreground`, `Border`, `CornerRadius`, `Elevation`, `Shadows`, `Opacity`, `Transition` | a caixa da parte, como o `BoxStyle`, com cada cor um `ThemeColor`, o preenchimento um `ThemeBrush` e a borda um `ThemeBorder` |
 | `Shape` | um degrau da escala de formas do tema; `CornerRadius` vence |
 | `Role`, `Type`, `IconSize` | o tipo e o tamanho de ícone do que a parte contém |
 | `Hover`, `Focus`, `Pressed`, `Disabled` | um `PartDiff`: o que esse estado muda no preenchimento, na tinta, no contorno, na elevação, nas sombras e na opacidade |
@@ -500,10 +500,9 @@ desenha uma parte do mesmo jeito:
 var card = new PartStyle
 {
     Background = ColorRole.Surface,
-    BorderWidth = 1,
-    BorderColor = ColorRole.Border,
+    Border = new ThemeBorder(1, ColorRole.Border),
     Shape = ShapeScale.Medium,
-    Hover = new PartDiff { BorderColor = ColorRole.BorderStrong },
+    Hover = new PartDiff { Border = new ThemeBorder(1, ColorRole.BorderStrong) },
 };
 
 return Box(card.ApplyTo(new BoxStyle { Padding = EdgeInsets.All(Space.S4) }, context.Theme), Text("Total"));
@@ -527,8 +526,9 @@ ThemeColor none = ThemeColor.None;                                   // no colou
 `OnBase`, `Pressed`, `Subtle`, `OnSubtle`, `Hover`), com o mesmo nome. A cor é lida do tema em vigor onde o
 componente é construído, então um tema que muda a cor de um papel muda todo visual que o nomeia, inclusive um `Theme`
 em volta de parte de uma tela. `ThemeColor.None` retira o que um visual embaixo declara em repouso ou desabilitado, e
-`BorderColor = ThemeColor.None` apaga o contorno: a largura passa a 0. Dentro do diff de um `Hover`, um `Focus` ou um
-`Pressed`, `None` deixa o visual de repouso.
+um lado de uma `Border` cuja cor é `ThemeColor.None` não é lado nenhum. Dentro do diff de um `Hover`, um `Focus` ou um
+`Pressed`, `None` deixa o visual de repouso, menos numa `Border`: a borda do diff substitui a borda inteira, então uma
+sem cor tira o contorno naquele estado.
 
 #### Um preenchimento que é um pincel
 
@@ -592,7 +592,7 @@ builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new B
     Container = new()
     {
         All = new() { Type = TypeStyle.OfSize(13, FontWeight.Bold, 0.1f, TypeScaling.Linear(1, 1.3f)) },
-        Outline = new() { BorderWidth = 2 },
+        Outline = new() { Border = new ThemeBorder(2, ColorRole.BorderStrong) },
         Ghost = new() { Background = ColorRole.SurfaceSubtle },
     },
 })));
@@ -616,7 +616,7 @@ var tinted = new ButtonTheme
         Background = ColorRole.Subtle,
         Foreground = ColorRole.OnSubtle,
         Padding = EdgeInsets.Symmetric(Space.S4, 0),
-        BorderWidth = 0,
+        Border = new ThemeBorder(0, ThemeColor.None),
         Hover = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.08f).Over(ColorRole.Subtle) },
         Pressed = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.1f).Over(ColorRole.Subtle) },
     }),
@@ -637,6 +637,9 @@ tokens do Compose Material 3 na versão 41.1.19:
 | `Outline` | contornado | contorno de 1dp em outline-variant, rótulo em on-surface-variant |
 | `Ghost`, `Link` | de texto | rótulo em primary, 12dp de padding em cada lado |
 | `Destructive`, `Tertiary`, `Success`, `Warning`, `Info` | preenchido, nas cores da variante | o Material não nomeia um botão assim: é escolha do pacote |
+
+O contorno do botão contornado é posto sobre o botão (`Overlay`) e não ocupa espaço, então o rótulo fica onde fica o dos
+outros botões.
 
 Um hover, um foco e uma pressão põem a cor do rótulo sobre o container a 0.08, 0.1 e 0.1. Um botão preenchido ou
 tonal desabilitado tem o container em on-surface a 0.1 e o rótulo em on-surface-variant a 0.38. Um botão nunca é mais

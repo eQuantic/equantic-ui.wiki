@@ -225,7 +225,7 @@ column.Add(new Drawing(new VectorDrawing(0, 0, 300, 200, shapes), SizeValue.Fill
 ```
 
 `Hover` legt ein `StyleDiff` über die Farbe der Form, solange der Zeiger darüber ist, über die
-Member, die ein Path hat: `Background` ist ihre Füllung, `BorderColor` und `BorderWidth` ihre Kontur und
+Member, die ein Path hat: `Background` ist ihre Füllung, `Border` (vier gleiche Seiten, durchgezogen, ohne Ausrichtung und Überlagerung) ihre Kontur und
 `Opacity` ihre Deckkraft. Ein Diff, das etwas anderes setzt (eine Elevation, einen Verlauf, eine
 Unschärfe, eine Transformation, Schatten), wird beim Bauen der Form abgelehnt, weil ein Path keinen Ort
 hat, es zu zeichnen. `Selected` ist, was ein Screenreader hört; was das Auge sieht, ist die Füllung, die

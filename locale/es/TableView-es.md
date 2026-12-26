@@ -69,7 +69,7 @@ pulsación ni foco: una selección, un contorno, la banda de una búsqueda. Cada
 hecho con `mark: true`, y sus `rows` y `columns` dicen cuántas filas y columnas cubre:
 
 ```csharp
-TableViewCell(row: 4, column: 2, Box(new BoxStyle { BorderWidth = 2, BorderColor = theme.FocusRing }),
+TableViewCell(row: 4, column: 2, Box(new BoxStyle { Background = theme.FocusRing.WithOpacity(0.2f) }),
     mark: true, rows: 3, columns: 2)
 ```
 

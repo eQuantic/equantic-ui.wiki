@@ -108,6 +108,7 @@ whether the upgrade was worth taking.
   runs the app alone, where every account of a Linux machine could read it, and two accounts can run apps that take
   uploads on one machine ([Who can read the folder](Uploads#who-can-read-the-folder)). (#3009)
 - **A shadow is stated as its author states it:** it has both offsets and can be inside the box, a box holds one list, an elevation level is a list (two on `MaterialTheme`), and the web and Photon draw it alike ([A box's shadows](Styling#a-boxs-shadows)). (#2482)
+- **A border is one value:** `Border` states four sides, each with its width, colour and line (solid, dashed or dotted), where it sits and whether it takes room, and a state's border moves nothing ([A border is one value](Styling#a-border-is-one-value)). (#712)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -953,6 +954,41 @@ What answers differently:
 - Photon no longer draws an outer shadow under its box, its blur is the Gaussian a browser draws, and a spread leaves a
   square corner square. Screenshots of a native window change.
 - `MaterialTheme` casts two shadows a level, Material's own, where it cast one.
+
+### A box's border is one value
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+
+`BoxStyle.BorderWidth`, `.BorderColor` and `.BorderSides`, `StyleDiff.BorderWidth` and `.BorderColor`, the same two of
+`PartStyle` and `PartDiff`, and `Pinned.ScrolledBase` are gone. `Border` takes their place, and a look's is a
+`ThemeBorder`. The `BorderSides` enum stays, for `Border.Only`.
+
+```csharp
+// was: BorderWidth = 1, BorderColor = c
+Border = new Border(1, c)
+
+// was: BorderWidth = 1, BorderColor = c, BorderSides = BorderSides.Bottom
+Border = Border.Only(BorderSides.Bottom, 1, c)
+
+// was: Hover = new StyleDiff { BorderColor = h }
+Hover = new StyleDiff { Border = new Border(1, h) }      // or rest.WithColor(h)
+
+// was: a header's hairline, laid on Pinned.ScrolledBase
+ScrolledStyle = new StyleDiff { Border = Border.Only(BorderSides.Bottom, 1, c) }
+
+// was: BorderWidth = 2 over a ButtonTheme's outline (the entry above): the colour is stated too
+Container = new() { Outline = new() { Border = new ThemeBorder(2, ColorRole.BorderStrong) } }
+```
+
+What answers differently:
+
+- A state's border replaces the whole one and never moves the content. The web moved it when a state widened it.
+- A look's border replaces the whole one under it, so a look that stated a width or a colour alone states both.
+- In the diff of a `Hover`, `Focus` or `Pressed` look, a border of `ThemeColor.None` takes the outline away.
+- Photon tapers a partial border around a rounded corner, as the web does, and draws a square box's corners square.
+  Screenshots of a native window change.
+- `MaterialTheme`'s outlined button draws its outline over itself: the button is 2 dp narrower and its label sits where
+  the other buttons' does.
 
 ---
 

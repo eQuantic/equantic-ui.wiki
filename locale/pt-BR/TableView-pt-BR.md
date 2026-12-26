@@ -71,7 +71,7 @@ toque nem foco: uma seleção, um contorno, a faixa de uma busca. Cada uma é um
 `mark: true`, e seus `rows` e `columns` dizem quantas linhas e colunas ela cobre:
 
 ```csharp
-TableViewCell(row: 4, column: 2, Box(new BoxStyle { BorderWidth = 2, BorderColor = theme.FocusRing }),
+TableViewCell(row: 4, column: 2, Box(new BoxStyle { Background = theme.FocusRing.WithOpacity(0.2f) }),
     mark: true, rows: 3, columns: 2)
 ```
 

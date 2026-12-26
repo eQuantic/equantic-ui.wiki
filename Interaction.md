@@ -649,10 +649,9 @@ Control(disabled: _locked, child: Column(gap: Space.S1, children: [
         Width = 320,
         Height = 40,
         Padding = EdgeInsets.Symmetric(Space.S3, 0),
-        BorderWidth = 1,
-        BorderColor = theme.Border,
-        Hover = new StyleDiff { BorderColor = theme.BorderStrong },
-        Focus = new StyleDiff { BorderColor = accent },
+        Border = new Border(1, theme.Border),
+        Hover = new StyleDiff { Border = new Border(1, theme.BorderStrong) },
+        Focus = new StyleDiff { Border = new Border(1, accent) },
     }, TextEntry(_email, value => SetState(() => _email = value), label: "Email", disabled: _locked)),
 ]))
 ```

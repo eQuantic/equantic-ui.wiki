@@ -115,7 +115,7 @@ Box(new BoxStyle
 That card lifts 2dp and deepens its glow under the pointer, and glides both ways. What each member
 does while the state is active:
 
-- `Background`, `BorderColor`, `BorderWidth`, `Opacity` and `BackdropBlur` replace the base's.
+- `Background`, `Border`, `Opacity` and `BackdropBlur` replace the base's.
 - `Transform` replaces the base's `Transform`, the way a CSS rule replaces `transform`: a card rotated
   at rest and lifted on hover states both in its hover, `Transform2D.Rotate(2).WithTranslate(0, -2)`,
   and `Transform2D.Scale(1)` undoes the resting one.
@@ -157,11 +157,11 @@ Pressable(Box(new BoxStyle
     Elevation = 2,
     Transition = new TransitionSpec(StyleChannels.Transform, Motion.BaseMs),
     Pressed = new StyleDiff { Transform = Transform2D.Scale(0.985f) },
-    Focus = new StyleDiff { BorderColor = theme.FocusRing, BorderWidth = 2 },
+    Focus = new StyleDiff { Background = theme.SurfaceSubtle },
 }, label), onPressed: save)
 ```
 
-That control presses in to 98.5% and back, and takes a focus border from the keyboard, on both
+That control presses in to 98.5% and back, and takes a quieter fill under the keyboard's focus, on both
 targets. The rules:
 
 - When states meet, a press beats a focus and a focus beats a hover, member by member, as the
@@ -258,8 +258,6 @@ new Pinned(header)
     {
         Background = theme.Surface,
         Elevation = 2,                  // Flutter's scrolledUnderElevation
-        BorderWidth = 1,
-        BorderColor = theme.Border,     // the hairline along the header's bottom edge
         BackdropBlur = 24,
     },
     Transition = new TransitionSpec(StyleChannels.Colors | StyleChannels.Shadow),
@@ -267,13 +265,27 @@ new Pinned(header)
 ```
 
 Every member of `ScrolledStyle` applies, on the web and on Photon, while the surface the header pins
-to has scrolled past `Pinned.ScrolledThreshold` (8dp). The diff is laid over `Pinned.ScrolledBase`: a
-header draws nothing of its own, and its border is the hairline along its bottom edge, the edge the
-content scrolls under. Under the header's `Transition` it glides in and out on both targets.
+to has scrolled past `Pinned.ScrolledThreshold` (8dp). A header
+draws nothing of its own, so the diff states everything it shows. Under the header's `Transition` it glides in and out on both targets.
 
 The surface is the one `position: sticky` pins to: the nearest `ScrollView` around the header, or the
 page when it is in none. A header inside a scrolling panel follows the panel, not the window. On
 Photon the page itself never scrolls, so a header outside every `ScrollView` is never scrolled there.
+
+#### The hairline under a scrolled header
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+
+A header's hairline is a `Border` on its bottom side, the edge the content scrolls under, stated in the
+`ScrolledStyle`:
+
+```csharp
+ScrolledStyle = new StyleDiff
+{
+    Background = theme.Surface,
+    Border = Border.Only(BorderSides.Bottom, 1, theme.Border),
+}
+```
 
 ### What is inside a header that scrolls
 
@@ -349,9 +361,9 @@ The blend follows the scroll frame by frame on the web and on Photon, with nothi
   `Pressed`, member by member. A bar that gains a shadow as it collapses still lights under the pointer.
 - **It blends from the box's own value** of each member it names, not from the scrolled one. A member
   both `Scrolled` and `Collapsed` name takes the collapsed blend.
-- **It accepts** the colours (`Background`, `Foreground`, `BorderColor`), `Opacity`, `Transform`,
+- **It accepts** the colours (`Background`, `Foreground`, and those of a `Border`), `Opacity`, `Transform`,
   `Elevation`, `Shadows` and `BackdropBlur`.
-- **It refuses `Gradient` and `BorderWidth`**, where the `BoxStyle` is written, with an
+- **It refuses `Gradient`, and a border of another shape than the box's**, where the `BoxStyle` is written, with an
   `ArgumentException` naming the member: a gradient does not blend between two looks, and a border's
   width moves layout where a collapse moves only paint.
 - **The nearest COLLAPSING header decides.** A header that collapses nothing passes the one around it
@@ -488,32 +500,9 @@ restyle after sunset.
 
 *Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="enum BorderSides" -->
 
-```csharp
-new BoxStyle
-{
-    BorderWidth = 1,
-    BorderColor = theme.Border,
-    BorderSides = BorderSides.Top,          // a rule above a section
-}
-
-new BoxStyle
-{
-    BorderWidth = 3,
-    BorderColor = theme.Colors(Variant.Primary).Base,
-    BorderSides = BorderSides.Start,        // an accent bar down a callout
-}
-```
-
-`BorderSides.All` by default, and a full border emits the one-declaration shorthand and its single
-atomic class.
-
 A border is inside the box, and so is the child: the box keeps its child inside its padding and its
 border on the sides the border is drawn on, and a box that hugs its child counts both in its size,
 on both targets.
-
-A state's border follows the same edges: a `Hover` with `BorderWidth = 2` on a box that draws its
-bottom edge thickens that edge alone, in the base's colour when the state names none
-(*since 0.2.0-preview.61*).
 
 None of these is a `Divider`. A `Divider` is a sibling **between** two things; these belong to the
 box itself, and drawing one as a `Row` wrapping a one-dp `Box` is a layout lie about what the design
@@ -523,10 +512,53 @@ meant.
 right-to-left reading, and an accent bar that stays on the left when the text flows the other way is
 on the wrong side of it.
 
-> **Fence.** With a corner radius, a partial border differs slightly between targets at the corner
-> where a present edge meets an absent one: the web mitres it, Photon squares it. At radius 0 (a
-> rule, an accent bar, a table cell, which is what partial borders are for) the two are identical. Use
-> `BorderSides.All` for a rounded outline.
+#### A border is one value
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+
+`BoxStyle.Border` is a `Border`: four sides, start, top, end and bottom, each a `BorderSide(Width, Color, Line)` with
+its width in dp. A side of width 0 is no side.
+
+```csharp
+new BoxStyle { Border = new Border(1, theme.Border) }                                    // every side, solid
+new BoxStyle { Border = new Border(1, theme.BorderStrong, BorderLine.Dashed) }           // a drop zone
+new BoxStyle { Border = Border.Only(BorderSides.Top, 1, theme.Border) }                  // a rule above a section
+new BoxStyle { Border = Border.Only(BorderSides.Start, 3, theme.Colors(Variant.Primary).Base) }   // an accent bar down a callout
+
+var line = new BorderSide(1, theme.Border);
+new BoxStyle { Border = new Border(line, line, line, new BorderSide(2, theme.BorderStrong)) }   // start, top, end, bottom
+```
+
+- **Where its sides meet.** Each corner of the inner edge is the box's radius less the widths that meet there, so a side
+  that meets none runs out to nothing around the corner, and two colours meet on the line from the box's corner to the
+  inner one. The web and Photon draw the same shape.
+- **The line** is `BorderLine.Solid`, `Dashed` or `Dotted`. On the web the dashes and dots are the browser's, and Photon
+  draws Chrome's: below 3 wide, dashes of three widths and gaps of two; from 3 up, dashes of two widths and gaps of one;
+  dots one width across, square up to 3 wide and round above, a width apart. The width that picks the rule is in device
+  pixels.
+- **`Align`** puts a border `Inside` the box's edge (the default), on it (`Center`) or `Outside` it. **`Overlay = true`**
+  draws it over the box and its content. Both ask for four sides alike, and refuse anything else with an
+  `ArgumentException` naming the member.
+- **Room.** The box keeps its content out of a border inside the edge, half of a centred one, and none of an outside or
+  an overlaid one.
+- **A negative width** is refused with an `ArgumentOutOfRangeException` naming `Width`.
+
+**A state's `Border` replaces the whole border and never moves the content.** It is drawn from the box's edge in the room
+the resting border keeps, and over the padding where it is wider. `WithColor` recolours a border:
+
+```csharp
+var rest = new Border(1, theme.Border);
+
+new BoxStyle
+{
+    Border = rest,
+    Hover = new StyleDiff { Border = rest.WithColor(theme.BorderStrong) },
+    Focus = new StyleDiff { Border = new Border(2, theme.FocusRing) },
+}
+```
+
+A collapsed look blends a border's colours alone: its widths, lines, `Align` and `Overlay` are the box's, and another
+shape is refused. An email writes each side's width, line and colour, and not `Align` or `Overlay`.
 
 ## A box's shadows
 
@@ -654,8 +686,7 @@ and a drawing tile's own opacity; a raster tile stays as it is.
 ```csharp
 new BoxStyle
 {
-    BorderWidth = 4,
-    BorderColor = theme.Border,
+    Border = new Border(4, theme.Border),
     Background = Brush.Solid(brand) with { ClipTo = BoxArea.Padding },   // stops inside the border
 }
 ```

@@ -212,7 +212,7 @@ column.Add(new Drawing(new VectorDrawing(0, 0, 300, 200, shapes), SizeValue.Fill
 ```
 
 `Hover` lays a `StyleDiff` over the shape's paint while the pointer is over it, through the members a
-path has: `Background` is its fill, `BorderColor` and `BorderWidth` its stroke, and `Opacity` its
+path has: `Background` is its fill, `Border` (four sides alike, solid, with no alignment or overlay) its stroke, and `Opacity` its
 opacity. A diff that sets anything else (an elevation, a gradient, a blur, a transform, shadows) is
 refused when the shape is built, since a path has nowhere to draw it. `Selected` is what a reader
 hears; what the eye sees is the fill you give the picked shape.

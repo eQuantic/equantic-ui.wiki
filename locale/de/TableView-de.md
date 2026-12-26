@@ -70,7 +70,7 @@ Druck noch Fokus an: eine Auswahl, eine Umrandung, das Band einer Suche. Jede is
 `mark: true` erzeugt, und ihre `rows` und `columns` sagen, wie viele Zeilen und Spalten sie abdeckt:
 
 ```csharp
-TableViewCell(row: 4, column: 2, Box(new BoxStyle { BorderWidth = 2, BorderColor = theme.FocusRing }),
+TableViewCell(row: 4, column: 2, Box(new BoxStyle { Background = theme.FocusRing.WithOpacity(0.2f) }),
     mark: true, rows: 3, columns: 2)
 ```
 

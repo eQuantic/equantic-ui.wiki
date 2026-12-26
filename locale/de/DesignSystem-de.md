@@ -404,7 +404,7 @@ Ein `PartStyle` legt das ganze Aussehen eines Teils einer Komponente in einem We
 
 | Member | Was es festlegt |
 |---|---|
-| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Shadows`, `Opacity`, `Transition` | die Box des Teils, wie `BoxStyle`, jede Farbe ein `ThemeColor` und die Füllung ein `ThemeBrush` |
+| `Padding`, `Background`, `Foreground`, `Border`, `CornerRadius`, `Elevation`, `Shadows`, `Opacity`, `Transition` | die Box des Teils, wie `BoxStyle`, jede Farbe ein `ThemeColor`, die Füllung ein `ThemeBrush` und der Rand ein `ThemeBorder` |
 | `Shape` | eine Stufe der Formenskala des Themes; `CornerRadius` gewinnt |
 | `Role`, `Type`, `IconSize` | Schrift und Icon-Größe dessen, was der Teil enthält |
 | `Hover`, `Focus`, `Pressed`, `Disabled` | ein `PartDiff`: was dieser Zustand an Füllung, Tinte, Umriss, Erhebung, Schatten und Deckkraft ändert |
@@ -419,10 +419,9 @@ Eine eigene Komponente zeichnet einen Teil genauso:
 var card = new PartStyle
 {
     Background = ColorRole.Surface,
-    BorderWidth = 1,
-    BorderColor = ColorRole.Border,
+    Border = new ThemeBorder(1, ColorRole.Border),
     Shape = ShapeScale.Medium,
-    Hover = new PartDiff { BorderColor = ColorRole.BorderStrong },
+    Hover = new PartDiff { Border = new ThemeBorder(1, ColorRole.BorderStrong) },
 };
 
 return Box(card.ApplyTo(new BoxStyle { Padding = EdgeInsets.All(Space.S4) }, context.Theme), Text("Total"));
@@ -446,8 +445,9 @@ ThemeColor none = ThemeColor.None;                                   // no colou
 `OnBase`, `Pressed`, `Subtle`, `OnSubtle`, `Hover`), unter demselben Namen. Die Farbe wird aus dem Theme gelesen, das
 dort gilt, wo die Komponente gebaut wird. Ein Theme, das eine Rolle umfärbt, färbt also jedes Aussehen um, das sie
 nennt, auch ein `Theme` um einen Teil eines Bildschirms. `ThemeColor.None` nimmt weg, was ein darunterliegendes
-Aussehen in Ruhe oder deaktiviert festlegt, und `BorderColor = ThemeColor.None` löscht den Umriss: Seine Breite wird 0.
-Im Diff eines `Hover`, `Focus` oder `Pressed` lässt `None` das Aussehen in Ruhe stehen.
+Aussehen in Ruhe oder deaktiviert festlegt, und eine Seite eines `Border`, deren Farbe `ThemeColor.None` ist, ist keine Seite. Im Diff eines `Hover`, `Focus` oder
+`Pressed` lässt `None` das Aussehen in Ruhe stehen, außer in einem `Border`: Der Rand des Diffs ersetzt den ganzen Rand,
+ein Rand ohne Farbe nimmt den Umriss in diesem Zustand also weg.
 
 #### Eine Füllung, die ein Brush ist
 
@@ -514,7 +514,7 @@ builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new B
     Container = new()
     {
         All = new() { Type = TypeStyle.OfSize(13, FontWeight.Bold, 0.1f, TypeScaling.Linear(1, 1.3f)) },
-        Outline = new() { BorderWidth = 2 },
+        Outline = new() { Border = new ThemeBorder(2, ColorRole.BorderStrong) },
         Ghost = new() { Background = ColorRole.SurfaceSubtle },
     },
 })));
@@ -538,7 +538,7 @@ var tinted = new ButtonTheme
         Background = ColorRole.Subtle,
         Foreground = ColorRole.OnSubtle,
         Padding = EdgeInsets.Symmetric(Space.S4, 0),
-        BorderWidth = 0,
+        Border = new ThemeBorder(0, ThemeColor.None),
         Hover = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.08f).Over(ColorRole.Subtle) },
         Pressed = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.1f).Over(ColorRole.Subtle) },
     }),
@@ -559,6 +559,9 @@ Material 3 in Version 41.1.19:
 | `Outline` | umrandet | 1dp Umriss in outline-variant, Beschriftung in on-surface-variant |
 | `Ghost`, `Link` | Text | Beschriftung in primary, 12dp Padding auf jeder Seite |
 | `Destructive`, `Tertiary`, `Success`, `Warning`, `Info` | gefüllt, in den Farben der Variante | Material benennt keinen solchen Button: das ist die Wahl des Pakets |
+
+Der Umriss des umrandeten Buttons liegt über dem Button (`Overlay`) und braucht keinen Platz, die Beschriftung sitzt also
+dort, wo die der anderen Buttons sitzt.
 
 Hover, Fokus und Druck legen die Farbe der Beschriftung mit 0.08, 0.1 und 0.1 über den Container. Ein deaktivierter
 gefüllter oder tonaler Button hat einen Container in on-surface bei 0.1 und eine Beschriftung in on-surface-variant

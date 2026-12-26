@@ -216,7 +216,7 @@ Eigenschaften, und das Panel rendert sie als kleines Blatt unter der Zeile, die 
 style      BoxStyle    2 of 9 set
   │ Padding      EdgeInsets    EdgeInsets.All(Space.S4)   ×
   │ Background   ColorToken    context.Theme.Surface      ×
-  │ [ BorderWidth ▾ ]  float                              + set
+  │ [ Opacity ▾ ]      float                              + set
 ```
 
 Schlüssel links, Werte in der eigenen Eingabe des Editors, und eine letzte Zeile, deren Schlüssel ein

@@ -125,7 +125,7 @@ Box(new BoxStyle
 Esa tarjeta se levanta 2dp y profundiza su resplandor bajo el puntero, y se desliza en los dos
 sentidos. Lo que hace cada miembro mientras el estado está activo:
 
-- `Background`, `BorderColor`, `BorderWidth`, `Opacity` y `BackdropBlur` reemplazan los de la base.
+- `Background`, `Border`, `Opacity` y `BackdropBlur` reemplazan los de la base.
 - `Transform` reemplaza el `Transform` de la base, igual que una regla de CSS reemplaza `transform`:
   una tarjeta rotada en reposo y levantada en hover declara los dos en su hover,
   `Transform2D.Rotate(2).WithTranslate(0, -2)`, y `Transform2D.Scale(1)` deshace el de reposo.
@@ -171,11 +171,11 @@ Pressable(Box(new BoxStyle
     Elevation = 2,
     Transition = new TransitionSpec(StyleChannels.Transform, Motion.BaseMs),
     Pressed = new StyleDiff { Transform = Transform2D.Scale(0.985f) },
-    Focus = new StyleDiff { BorderColor = theme.FocusRing, BorderWidth = 2 },
+    Focus = new StyleDiff { Background = theme.SurfaceSubtle },
 }, label), onPressed: save)
 ```
 
-Ese control se hunde al 98,5% y vuelve, y toma un borde de foco del teclado, en los dos destinos. Las
+Ese control se hunde al 98,5% y vuelve, y toma un relleno más discreto con el foco del teclado, en los dos destinos. Las
 reglas:
 
 - Cuando los estados se encuentran, una pulsación le gana a un foco y un foco le gana a un hover,
@@ -279,8 +279,6 @@ new Pinned(header)
     {
         Background = theme.Surface,
         Elevation = 2,                  // el scrolledUnderElevation de Flutter
-        BorderWidth = 1,
-        BorderColor = theme.Border,     // la línea fina a lo largo del borde inferior de la cabecera
         BackdropBlur = 24,
     },
     Transition = new TransitionSpec(StyleChannels.Colors | StyleChannels.Shadow),
@@ -288,15 +286,28 @@ new Pinned(header)
 ```
 
 Cada miembro de `ScrolledStyle` se aplica, en la web y en Photon, mientras la superficie a la que la
-cabecera se fija se ha desplazado más allá de `Pinned.ScrolledThreshold` (8dp). El diff se pone sobre
-`Pinned.ScrolledBase`: una cabecera no dibuja nada propio, y su borde es la línea fina a lo largo de
-su borde inferior, el borde por debajo del que el contenido se desplaza. Bajo la `Transition` de la
+cabecera se fija se ha desplazado más allá de `Pinned.ScrolledThreshold` (8dp). Una cabecera no dibuja nada propio, así que el diff declara todo lo que muestra. Bajo la `Transition` de la
 cabecera, entra y sale deslizándose en los dos destinos.
 
 La superficie es aquella a la que `position: sticky` se fija: el `ScrollView` más cercano alrededor de
 la cabecera, o la página cuando no está en ninguno. Una cabecera dentro de un panel que se desplaza
 sigue al panel, no a la ventana. En Photon la página misma nunca se desplaza, así que una cabecera
 fuera de todo `ScrollView` nunca está desplazada ahí.
+
+#### La línea bajo una cabecera desplazada
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+
+La línea fina de una cabecera es un `Border` en su lado inferior, el borde por debajo del que se desplaza el contenido,
+declarado en el `ScrolledStyle`:
+
+```csharp
+ScrolledStyle = new StyleDiff
+{
+    Background = theme.Surface,
+    Border = Border.Only(BorderSides.Bottom, 1, theme.Border),
+}
+```
 
 ### Lo que hay dentro de una cabecera que se desplaza
 
@@ -373,11 +384,11 @@ La mezcla sigue el desplazamiento fotograma a fotograma en la web y en Photon, s
   `Pressed`, miembro a miembro. Una barra que gana sombra al contraerse sigue iluminándose bajo el puntero.
 - **Se mezcla a partir del valor de la propia caja** de cada miembro que nombra, no del desplazado. Un miembro
   que nombran `Scrolled` y `Collapsed` se queda con la mezcla de la contracción.
-- **Acepta** los colores (`Background`, `Foreground`, `BorderColor`), `Opacity`, `Transform`, `Elevation`,
+- **Acepta** los colores (`Background`, `Foreground` y los de un `Border`), `Opacity`, `Transform`, `Elevation`,
   `Shadows` y `BackdropBlur`.
-- **Rechaza `Gradient` y `BorderWidth`**, donde se escribe el `BoxStyle`, con una `ArgumentException` que nombra
-  el miembro: un degradado no se mezcla entre dos aspectos, y el ancho de un borde mueve el layout donde una
-  contracción solo mueve la pintura.
+- **Rechaza `Gradient` y un borde de forma distinta a la del de la caja**, donde se escribe el `BoxStyle`, con una
+  `ArgumentException` que nombra el miembro: un degradado no se mezcla entre dos aspectos, y el ancho de un borde
+  mueve el layout donde una contracción solo mueve la pintura.
 - **Decide la cabecera que se contrae MÁS CERCANA.** Una cabecera que no contrae nada deja pasar la que la
   rodea, así que la toolbar fijada dentro de una barra que se contrae sigue a la barra. (`Scrolled` sigue a la
   cabecera más cercana, contraiga lo que contraiga.) Una caja que no está en ninguna cabecera que se contraiga
@@ -520,32 +531,9 @@ marca que una empresa no reestiliza al caer el sol.
 
 *Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="enum BorderSides" -->
 
-```csharp
-new BoxStyle
-{
-    BorderWidth = 1,
-    BorderColor = theme.Border,
-    BorderSides = BorderSides.Top,          // una línea sobre una sección
-}
-
-new BoxStyle
-{
-    BorderWidth = 3,
-    BorderColor = theme.Colors(Variant.Primary).Base,
-    BorderSides = BorderSides.Start,        // una barra de acento a lo largo de una llamada
-}
-```
-
-`BorderSides.All` por defecto, y un borde completo emite el atajo de una declaración y su única clase
-atómica.
-
 Un borde está dentro de la caja, y el hijo también: la caja mantiene a su hijo dentro de su padding y
 de su borde en los lados en los que el borde se dibuja, y una caja que abraza a su hijo cuenta los dos
 en su tamaño, en los dos destinos.
-
-El borde de un estado sigue los mismos lados: un `Hover` con `BorderWidth = 2` en una caja que dibuja
-su lado inferior engrosa ese lado solo, en el color de la base cuando el estado no nombra ninguno
-(*desde 0.2.0-preview.61*).
 
 Nada de esto es un `Divider`. Un `Divider` es un hermano **entre** dos cosas; estos pertenecen a la
 caja misma, y dibujar uno como una `Row` envolviendo una `Box` de un dp es una mentira de layout
@@ -555,10 +543,54 @@ sobre lo que el diseño quería decir.
 derecha a izquierda, y una barra de acento que se queda a la izquierda cuando el texto fluye al otro
 lado está en el lado equivocado de él.
 
-> **Valla.** Con un radio de esquina, un borde parcial difiere ligeramente entre destinos en la
-> esquina donde un lado presente se encuentra con uno ausente: la web lo mitra, Photon lo escuadra. A
-> radio 0 (una línea, una barra de acento, una celda de tabla, que es para lo que están los bordes
-> parciales) los dos son idénticos. Usa `BorderSides.All` para un contorno redondeado.
+#### El borde es un solo valor
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+
+`BoxStyle.Border` es un `Border`: cuatro lados, inicio, arriba, fin y abajo, cada uno un `BorderSide(Width, Color, Line)`
+con su ancho en dp. Un lado de ancho 0 no es un lado.
+
+```csharp
+new BoxStyle { Border = new Border(1, theme.Border) }                                    // todos los lados, sólido
+new BoxStyle { Border = new Border(1, theme.BorderStrong, BorderLine.Dashed) }           // una zona para soltar
+new BoxStyle { Border = Border.Only(BorderSides.Top, 1, theme.Border) }                  // una línea sobre una sección
+new BoxStyle { Border = Border.Only(BorderSides.Start, 3, theme.Colors(Variant.Primary).Base) }   // una barra de acento a lo largo de una llamada
+
+var line = new BorderSide(1, theme.Border);
+new BoxStyle { Border = new Border(line, line, line, new BorderSide(2, theme.BorderStrong)) }   // inicio, arriba, fin, abajo
+```
+
+- **Donde se encuentran sus lados.** Cada esquina del borde interior es el radio de la caja menos los anchos que se
+  encuentran allí, así que un lado que no se encuentra con ninguno se desvanece al rodear la esquina, y dos colores se
+  encuentran en la línea que va de la esquina de la caja a la interior. La web y Photon dibujan la misma forma.
+- **La línea** es `BorderLine.Solid`, `Dashed` o `Dotted`. En la web los guiones y los puntos son los del navegador, y
+  Photon dibuja los de Chrome: por debajo de 3 de ancho, guiones de tres anchos y huecos de dos; de 3 en adelante,
+  guiones de dos anchos y huecos de uno; puntos de un ancho, cuadrados hasta 3 y redondos por encima, separados un ancho.
+  El ancho que elige la regla se cuenta en píxeles del dispositivo.
+- **`Align`** pone el borde dentro del canto de la caja (`Inside`, el valor por defecto), sobre él (`Center`) o fuera
+  (`Outside`). **`Overlay = true`** lo dibuja sobre la caja y su contenido. Ambos piden los cuatro lados iguales, y
+  rechazan lo demás con una `ArgumentException` que nombra el miembro.
+- **Espacio.** La caja mantiene su contenido fuera de un borde interior, fuera de la mitad de uno centrado, y no reserva
+  nada para uno exterior o superpuesto.
+- **Un ancho negativo** se rechaza con una `ArgumentOutOfRangeException` que nombra `Width`.
+
+**El `Border` de un estado reemplaza el borde entero y nunca mueve el contenido.** Se dibuja desde el canto de la caja,
+en el espacio que reserva el borde en reposo, y sobre el padding donde es más ancho. `WithColor` cambia el color de un
+borde:
+
+```csharp
+var rest = new Border(1, theme.Border);
+
+new BoxStyle
+{
+    Border = rest,
+    Hover = new StyleDiff { Border = rest.WithColor(theme.BorderStrong) },
+    Focus = new StyleDiff { Border = new Border(2, theme.FocusRing) },
+}
+```
+
+Un aspecto contraído mezcla solo los colores del borde: los anchos, las líneas, `Align` y `Overlay` son los de la caja, y
+otra forma se rechaza. Un correo escribe el ancho, la línea y el color de cada lado, y no escribe `Align` ni `Overlay`.
 
 ## Las sombras de una caja
 
@@ -690,8 +722,7 @@ pincel, y la opacidad propia de una baldosa vectorial; una baldosa raster queda 
 ```csharp
 new BoxStyle
 {
-    BorderWidth = 4,
-    BorderColor = theme.Border,
+    Border = new Border(4, theme.Border),
     Background = Brush.Solid(brand) with { ClipTo = BoxArea.Padding },   // stops inside the border
 }
 ```

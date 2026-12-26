@@ -128,7 +128,7 @@ Box(new BoxStyle
 Diese Karte hebt sich unter dem Zeiger um 2dp und vertieft ihr Glühen, und gleitet in beide
 Richtungen. Was jedes Mitglied tut, während der Zustand aktiv ist:
 
-- `Background`, `BorderColor`, `BorderWidth`, `Opacity` und `BackdropBlur` ersetzen die der Basis.
+- `Background`, `Border`, `Opacity` und `BackdropBlur` ersetzen die der Basis.
 - `Transform` ersetzt das `Transform` der Basis, so wie eine CSS-Regel `transform` ersetzt: Eine
   Karte, die im Ruhezustand gedreht ist und beim Hover angehoben wird, nennt beide in ihrem Hover,
   `Transform2D.Rotate(2).WithTranslate(0, -2)`, und `Transform2D.Scale(1)` macht das des
@@ -175,11 +175,11 @@ Pressable(Box(new BoxStyle
     Elevation = 2,
     Transition = new TransitionSpec(StyleChannels.Transform, Motion.BaseMs),
     Pressed = new StyleDiff { Transform = Transform2D.Scale(0.985f) },
-    Focus = new StyleDiff { BorderColor = theme.FocusRing, BorderWidth = 2 },
+    Focus = new StyleDiff { Background = theme.SurfaceSubtle },
 }, label), onPressed: save)
 ```
 
-Dieses Control drückt auf 98,5% ein und zurück und nimmt von der Tastatur einen Fokusrand, auf beiden
+Dieses Control drückt auf 98,5% ein und zurück und nimmt unter dem Fokus der Tastatur eine ruhigere Füllung an, auf beiden
 Zielen. Die Regeln:
 
 - Wenn Zustände zusammentreffen, schlägt ein Druck einen Fokus und ein Fokus einen Hover, Mitglied
@@ -284,8 +284,6 @@ new Pinned(header)
     {
         Background = theme.Surface,
         Elevation = 2,                  // Flutters scrolledUnderElevation
-        BorderWidth = 1,
-        BorderColor = theme.Border,     // die Haarlinie entlang der Unterkante des Headers
         BackdropBlur = 24,
     },
     Transition = new TransitionSpec(StyleChannels.Colors | StyleChannels.Shadow),
@@ -293,15 +291,28 @@ new Pinned(header)
 ```
 
 Jedes Mitglied von `ScrolledStyle` gilt, im Web und auf Photon, solange die Fläche, an die sich der
-Header heftet, über `Pinned.ScrolledThreshold` (8dp) hinaus gescrollt ist. Der Diff wird über
-`Pinned.ScrolledBase` gelegt: Ein Header zeichnet nichts Eigenes, und sein Rand ist die Haarlinie
-entlang seiner Unterkante, der Kante, unter der der Inhalt scrollt. Unter der `Transition` des Headers
+Header heftet, über `Pinned.ScrolledThreshold` (8dp) hinaus gescrollt ist. Ein Header zeichnet nichts Eigenes, der Diff gibt also alles an, was er zeigt. Unter der `Transition` des Headers
 gleitet er auf beiden Zielen ein und aus.
 
 Die Fläche ist die, an die sich `position: sticky` heftet: die nächste `ScrollView` um den Header,
 oder die Seite, wenn er in keiner ist. Ein Header in einem scrollenden Panel folgt dem Panel, nicht
 dem Fenster. Auf Photon scrollt die Seite selbst nie, ein Header außerhalb jeder `ScrollView` ist dort
 also nie gescrollt.
+
+#### Die Haarlinie unter einem gescrollten Header
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+
+Die Haarlinie eines Headers ist ein `Border` an seiner Unterseite, der Kante, unter der der Inhalt scrollt, angegeben im
+`ScrolledStyle`:
+
+```csharp
+ScrolledStyle = new StyleDiff
+{
+    Background = theme.Surface,
+    Border = Border.Only(BorderSides.Bottom, 1, theme.Border),
+}
+```
 
 ### Was in einem Header liegt, der scrollt
 
@@ -380,11 +391,11 @@ Die Überblendung folgt dem Scrollen Frame für Frame im Web und auf Photon, ohn
   Zeiger trotzdem auf.
 - **Sie geht vom eigenen Wert der Box aus**, für jedes Mitglied, das sie nennt, nicht vom gescrollten. Ein Mitglied,
   das `Scrolled` und `Collapsed` nennen, erhält die Überblendung des Einklappens.
-- **Sie akzeptiert** die Farben (`Background`, `Foreground`, `BorderColor`), `Opacity`, `Transform`, `Elevation`,
-  `Shadows` und `BackdropBlur`.
-- **Sie verweigert `Gradient` und `BorderWidth`**, dort, wo der `BoxStyle` geschrieben wird, mit einer
-  `ArgumentException`, die das Mitglied nennt: Ein Verlauf blendet nicht zwischen zwei Aussehen über, und die
-  Breite eines Rands verschiebt das Layout, wo ein Einklappen nur das Zeichnen verschiebt.
+- **Sie akzeptiert** die Farben (`Background`, `Foreground` und die eines `Border`), `Opacity`, `Transform`,
+  `Elevation`, `Shadows` und `BackdropBlur`.
+- **Sie verweigert `Gradient` und einen Rand von anderer Form als dem der Box**, dort, wo der `BoxStyle` geschrieben
+  wird, mit einer `ArgumentException`, die das Mitglied nennt: Ein Verlauf blendet nicht zwischen zwei Aussehen über,
+  und die Breite eines Rands verschiebt das Layout, wo ein Einklappen nur das Zeichnen verschiebt.
 - **Der NÄCHSTE einklappende Header entscheidet.** Ein Header, der nichts einklappt, reicht den ihn umgebenden
   durch, die in eine einklappende Leiste angeheftete Toolbar folgt also weiter der Leiste. (`Scrolled` folgt dem
   nächsten Header, was er auch einklappt.) Eine Box in keinem einklappenden Header zeigt ihr `Collapsed`-Diff nie.
@@ -529,32 +540,9 @@ dunkel bleiben muss, und eine Markenfarbe, die ein Unternehmen nach Sonnenunterg
 
 *Seit **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="enum BorderSides" -->
 
-```csharp
-new BoxStyle
-{
-    BorderWidth = 1,
-    BorderColor = theme.Border,
-    BorderSides = BorderSides.Top,          // eine Linie über einem Abschnitt
-}
-
-new BoxStyle
-{
-    BorderWidth = 3,
-    BorderColor = theme.Colors(Variant.Primary).Base,
-    BorderSides = BorderSides.Start,        // ein Akzentbalken an einem Hinweiskasten
-}
-```
-
-`BorderSides.All` ist die Voreinstellung, und ein voller Rand gibt die Ein-Deklarations-Kurzform und
-ihre eine atomare Klasse aus.
-
 Ein Rand liegt innerhalb der Box, und das Kind auch: Die Box hält ihr Kind innerhalb ihres Paddings
 und ihres Randes an den Seiten, an denen der Rand gezeichnet wird, und eine Box, die ihr Kind
 umschließt, zählt beides in ihre Größe, auf beiden Zielen.
-
-Der Rand eines Zustands folgt denselben Kanten: Ein `Hover` mit `BorderWidth = 2` an einer Box, die
-ihre Unterkante zeichnet, verdickt nur diese Kante, in der Farbe der Basis, wenn der Zustand keine
-nennt (*seit 0.2.0-preview.61*).
 
 Keines davon ist ein `Divider`. Ein `Divider` ist ein Geschwister **zwischen** zwei Dingen; diese
 gehören der Box selbst, und einen als `Row` zu zeichnen, die eine Ein-dp-`Box` umhüllt, ist eine
@@ -564,11 +552,54 @@ Layout-Lüge über das, was das Design meinte.
 Rechts-nach-links-Lesung, und ein Akzentbalken, der links bleibt, wenn der Text in die andere
 Richtung fließt, ist auf der falschen Seite davon.
 
-> **Zaun.** Mit einem Eckenradius unterscheidet sich ein teilweiser Rand zwischen den Zielen leicht an
-> der Ecke, an der eine vorhandene Kante eine fehlende trifft: Das Web stößt sie auf Gehrung, Photon
-> stößt sie rechtwinklig. Bei Radius 0 (eine Linie, ein Akzentbalken, eine Tabellenzelle, und dafür
-> sind teilweise Ränder da) sind die beiden identisch. Nutzen Sie `BorderSides.All` für eine
-> gerundete Umrandung.
+#### Der Rand ist ein einziger Wert
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+
+`BoxStyle.Border` ist ein `Border`: vier Seiten, Anfang, oben, Ende und unten, jede ein `BorderSide(Width, Color, Line)`
+mit ihrer Breite in dp. Eine Seite der Breite 0 ist keine Seite.
+
+```csharp
+new BoxStyle { Border = new Border(1, theme.Border) }                                    // alle Seiten, durchgezogen
+new BoxStyle { Border = new Border(1, theme.BorderStrong, BorderLine.Dashed) }           // eine Ablagefläche
+new BoxStyle { Border = Border.Only(BorderSides.Top, 1, theme.Border) }                  // eine Linie über einem Abschnitt
+new BoxStyle { Border = Border.Only(BorderSides.Start, 3, theme.Colors(Variant.Primary).Base) }   // ein Akzentbalken an einem Hinweiskasten
+
+var line = new BorderSide(1, theme.Border);
+new BoxStyle { Border = new Border(line, line, line, new BorderSide(2, theme.BorderStrong)) }   // Anfang, oben, Ende, unten
+```
+
+- **Wo sich die Seiten treffen.** Jede Ecke der inneren Kante ist der Radius der Box abzüglich der Breiten, die sich dort
+  treffen. Eine Seite, die keine andere trifft, läuft also um die Ecke herum aus, und zwei Farben treffen sich auf der
+  Linie von der Ecke der Box zur inneren Ecke. Web und Photon zeichnen dieselbe Form.
+- **Die Linie** ist `BorderLine.Solid`, `Dashed` oder `Dotted`. Im Web stammen Striche und Punkte vom Browser, und Photon
+  zeichnet die von Chrome: unter 3 Breite Striche von drei Breiten und Lücken von zwei; ab 3 Striche von zwei Breiten und
+  Lücken von einer; Punkte von einer Breite, bis 3 eckig und darüber rund, eine Breite auseinander. Die Breite, die die
+  Regel wählt, zählt in Gerätepixeln.
+- **`Align`** legt den Rand innerhalb der Kante der Box (`Inside`, die Voreinstellung), auf sie (`Center`) oder außerhalb
+  (`Outside`). **`Overlay = true`** zeichnet ihn über die Box und ihren Inhalt. Beide verlangen vier gleiche Seiten und
+  lehnen anderes mit einer `ArgumentException` ab, die das Mitglied nennt.
+- **Platz.** Die Box hält ihren Inhalt aus einem inneren Rand heraus, aus der Hälfte eines zentrierten, und reserviert
+  nichts für einen äußeren oder überlagerten.
+- **Eine negative Breite** wird mit einer `ArgumentOutOfRangeException` abgelehnt, die `Width` nennt.
+
+**Der `Border` eines Zustands ersetzt den ganzen Rand und verschiebt den Inhalt nie.** Er wird von der Kante der Box aus
+in dem Platz gezeichnet, den der Ruherand hält, und über dem Padding, wo er breiter ist. `WithColor` färbt einen Rand um:
+
+```csharp
+var rest = new Border(1, theme.Border);
+
+new BoxStyle
+{
+    Border = rest,
+    Hover = new StyleDiff { Border = rest.WithColor(theme.BorderStrong) },
+    Focus = new StyleDiff { Border = new Border(2, theme.FocusRing) },
+}
+```
+
+Ein eingeklapptes Aussehen blendet nur die Farben des Rands über: Breiten, Linien, `Align` und `Overlay` sind die der
+Box, und eine andere Form wird abgelehnt. Eine E-Mail schreibt Breite, Linie und Farbe jeder Seite, aber weder `Align`
+noch `Overlay`.
 
 ## Die Schatten einer Box
 
@@ -701,8 +732,7 @@ Farbe eines Brushes und die eigene Deckkraft einer Vektorkachel; eine Rasterkach
 ```csharp
 new BoxStyle
 {
-    BorderWidth = 4,
-    BorderColor = theme.Border,
+    Border = new Border(4, theme.Border),
     Background = Brush.Solid(brand) with { ClipTo = BoxArea.Padding },   // stops inside the border
 }
 ```

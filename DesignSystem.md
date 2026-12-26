@@ -393,7 +393,7 @@ A `PartStyle` states the whole look of one part of a component in one value. Eve
 
 | Member | What it states |
 |---|---|
-| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Shadows`, `Opacity`, `Transition` | the part's box, as `BoxStyle` does, with each colour a `ThemeColor` and the fill a `ThemeBrush` |
+| `Padding`, `Background`, `Foreground`, `Border`, `CornerRadius`, `Elevation`, `Shadows`, `Opacity`, `Transition` | the part's box, as `BoxStyle` does, with each colour a `ThemeColor`, the fill a `ThemeBrush` and the border a `ThemeBorder` |
 | `Shape` | a step of the theme's shape scale; `CornerRadius` wins over it |
 | `Role`, `Type`, `IconSize` | the type and the icon size of what the part holds |
 | `Hover`, `Focus`, `Pressed`, `Disabled` | a `PartDiff`: what that state changes in the fill, ink, outline, elevation, shadows and opacity |
@@ -408,10 +408,9 @@ part the same way:
 var card = new PartStyle
 {
     Background = ColorRole.Surface,
-    BorderWidth = 1,
-    BorderColor = ColorRole.Border,
+    Border = new ThemeBorder(1, ColorRole.Border),
     Shape = ShapeScale.Medium,
-    Hover = new PartDiff { BorderColor = ColorRole.BorderStrong },
+    Hover = new PartDiff { Border = new ThemeBorder(1, ColorRole.BorderStrong) },
 };
 
 return Box(card.ApplyTo(new BoxStyle { Padding = EdgeInsets.All(Space.S4) }, context.Theme), Text("Total"));
@@ -435,8 +434,9 @@ ThemeColor none = ThemeColor.None;                                   // no colou
 `OnBase`, `Pressed`, `Subtle`, `OnSubtle`, `Hover`), under the same name. The colour is read from the theme in
 effect where the component builds, so a theme that recolours a role recolours every look that names it, a `Theme`
 around part of a screen included. `ThemeColor.None` takes away what a look under it states at rest or disabled,
-and `BorderColor = ThemeColor.None` erases the outline: its width becomes 0. Inside the diff of a `Hover`, a `Focus` or
-a `Pressed`, `None` leaves the look at rest.
+and a side of a `Border` whose colour is `ThemeColor.None` is no side. Inside the diff of a `Hover`, a `Focus` or a
+`Pressed`, `None` leaves the look at rest, except in a `Border`: the diff's border replaces the whole one, so one of
+no colour takes the outline away under that state.
 
 #### A fill that is a brush
 
@@ -500,7 +500,7 @@ builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new B
     Container = new()
     {
         All = new() { Type = TypeStyle.OfSize(13, FontWeight.Bold, 0.1f, TypeScaling.Linear(1, 1.3f)) },
-        Outline = new() { BorderWidth = 2 },
+        Outline = new() { Border = new ThemeBorder(2, ColorRole.BorderStrong) },
         Ghost = new() { Background = ColorRole.SurfaceSubtle },
     },
 })));
@@ -524,7 +524,7 @@ var tinted = new ButtonTheme
         Background = ColorRole.Subtle,
         Foreground = ColorRole.OnSubtle,
         Padding = EdgeInsets.Symmetric(Space.S4, 0),
-        BorderWidth = 0,
+        Border = new ThemeBorder(0, ThemeColor.None),
         Hover = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.08f).Over(ColorRole.Subtle) },
         Pressed = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.1f).Over(ColorRole.Subtle) },
     }),
@@ -545,6 +545,9 @@ Material 3 at version 41.1.19:
 | `Outline` | outlined | a 1dp outline of outline-variant, a label of on-surface-variant |
 | `Ghost`, `Link` | text | a primary label, 12dp of padding at each side |
 | `Destructive`, `Tertiary`, `Success`, `Warning`, `Info` | filled, in the variant's colours | Material names no such button: this is the package's choice |
+
+The outlined button's outline is laid over the button (`Overlay`) and takes no room, so its label sits where the other
+buttons' does.
 
 A hover, a focus and a press lay the label's colour over the container at 0.08, 0.1 and 0.1. A disabled filled or
 tonal button has a container of on-surface at 0.1 and a label of on-surface-variant at 0.38. A button is never

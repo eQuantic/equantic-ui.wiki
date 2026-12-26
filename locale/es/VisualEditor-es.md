@@ -208,7 +208,7 @@ como una pequeña hoja bajo la fila que los lleva:
 style      BoxStyle    2 of 9 set
   │ Padding      EdgeInsets    EdgeInsets.All(Space.S4)   ×
   │ Background   ColorToken    context.Theme.Surface      ×
-  │ [ BorderWidth ▾ ]  float                              + set
+  │ [ Opacity ▾ ]      float                              + set
 ```
 
 Claves a la izquierda, valores en la entrada propia del editor, y una última fila cuya clave es un

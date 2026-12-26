@@ -108,6 +108,43 @@ Um tipo cujo namespace o arquivo não importa não é oferecido. O `using` dele 
 escreve na sua própria linha. O nome dele, digitado inteiro, fica como foi digitado. Um método a sobrescrever é oferecido quaisquer que sejam os seus tipos, e é escrito sem o
 `using`.
 
+## O que ele diz do código
+
+O mesmo arquivo responde às outras perguntas do editor. Passe-o a cada parâmetro que você quer respondido:
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    var file = _project.File("Script.cs");
+    return new CodeEditor(_code, "csharp")
+    {
+        Height = SizeValue.Fill,
+        OnChanged = code => _code = code,
+        Completions = [file],
+        HoverProviders = [file],
+        SignatureProviders = [file],
+        DefinitionProviders = [file],
+        ReferenceProviders = [file],
+        SymbolProviders = [file],
+        FoldProviders = [file],
+        OnOpenRequested = place => Open(place.Document, place.Range),
+    };
+}
+```
+
+- **O cartão sobre um nome** diz a assinatura dele, a da sobrecarga que a chamada usa, e a documentação.
+- **O painel sobre uma chamada** lista o que pode ser chamado ali, e marca o argumento que está sendo escrito. Um
+  argumento passado pelo nome marca aquele parâmetro, onde quer que ele esteja.
+- **Ir para a definição, para o tipo e para as implementações** atravessa os arquivos do projeto. Um lugar em outro
+  arquivo chega a `OnOpenRequested` com o nome pelo qual o projeto o conhece. O tipo de um `List<Circle>` é `Circle`, e
+  um tipo parcial tem tantos lugares quantas partes. Um membro de um assembly não tem texto para onde ir.
+- **As referências** são as do projeto inteiro, com a declaração entre elas.
+- **Ir para o símbolo** lista os tipos, os membros deles e as funções locais, cada um com o tipo e os parâmetros.
+- **Um corpo recolhe para a linha que o nomeia**, com a linha da chave que o fecha. As linhas de `using`, os
+  comentários, as regiões e os casos de um `switch` também recolhem.
+
+Os símbolos e os trechos que recolhem vêm só do texto, então um arquivo que não compila tem os dois.
+
 ## Onde ele roda
 
 Num app de desktop no [Photon](Photon-pt-BR), no processo do app. Nenhum pedido sai dele, e nenhum outro processo é

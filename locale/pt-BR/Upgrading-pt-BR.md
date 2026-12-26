@@ -114,6 +114,9 @@ se valeu a pena atualizar.
 - **Um editor de código completa C# a partir do seu projeto:** o pacote `eQuantic.UI.Code.CSharp` põe o Roslyn por trás de
   um `CodeEditor`, com os tipos dos outros arquivos do projeto, assinaturas e documentação, também num app publicado com
   trimming ou em um único arquivo ([C# no editor](CodeEditorCSharp-pt-BR)). (#2933)
+- **O mesmo arquivo explica o código e leva a onde ele está escrito:** entregue aos outros parâmetros do editor, um
+  `CSharpFile` responde o cartão, a ajuda de assinatura, as definições, as referências, os símbolos e as dobras, por todos
+  os arquivos do projeto ([O que ele diz do código](CodeEditorCSharp-pt-BR#o-que-ele-diz-do-código)). (#2934)
 - **Uma opção que você não conhece está onde você a procuraria:** no `AddUI` um interruptor é uma propriedade, um recurso é
   `Use…`, uma lista é `Add…` ou `Allow…`, e as configurações de uma coisa são `Configure…`, com um jeito só de dizer cada
   uma ([Como cada opção se escreve](ServerIntegration-pt-BR#como-cada-opção-se-escreve)). (#2367)
@@ -833,6 +836,28 @@ Enter faz o mesmo numa lista que um espaço abriu (`' '` em `TriggerCharacters`)
 da palavra foi digitada. Tab aceita a primeira entrada como antes.
 
 Marque com `Preselect = true` a entrada que deve ser aceita ali. Uma entrada a que uma tecla ou o ponteiro foi é aceita também.
+
+### Os caracteres de um provedor de assinaturas levam o nome dele
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SignatureTriggerCharacters" src="src/eQuantic.UI.Code" -->
+
+`ICodeSignatureProvider.TriggerCharacters` e `RetriggerCharacters` são agora `SignatureTriggerCharacters` e
+`SignatureRetriggerCharacters`. Um provedor de completar também tem um `TriggerCharacters`, então uma classe que respondia aos
+dois dava uma lista só para ambos: com `['.']` as assinaturas deixavam de abrir em `(`, e numa página a forma de as separar
+não compilava.
+
+```csharp
+// Before
+public IReadOnlyList<char> TriggerCharacters => ['(', '['];
+public IReadOnlyList<char> RetriggerCharacters => [',', ')'];
+
+// After
+public IReadOnlyList<char> SignatureTriggerCharacters => ['(', '['];
+public IReadOnlyList<char> SignatureRetriggerCharacters => [',', ')'];
+```
+
+Uma classe que implementa os dois e declara só `TriggerCharacters` continua a compilar. As assinaturas dela agora abrem em
+`(`, o do próprio contrato, então declare os caracteres delas se precisarem de outros. (#3016)
 
 ### As opções de um app seguem uma regra
 

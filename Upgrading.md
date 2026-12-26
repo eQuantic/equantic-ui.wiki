@@ -109,6 +109,9 @@ whether the upgrade was worth taking.
 - **A code editor completes C# from its project:** the package `eQuantic.UI.Code.CSharp` puts Roslyn behind a `CodeEditor`,
   with the types of the project's other files, signatures and documentation, in an app published trimmed or in a single
   file too ([C# in the Code Editor](CodeEditorCSharp)). (#2933)
+- **The same file explains the code and leads to where it is written:** handed to the editor's other parameters, a
+  `CSharpFile` answers its hover, signature help, definitions, references, symbols and folds, across the project's files
+  ([What it says about the code](CodeEditorCSharp#what-it-says-about-the-code)). (#2934)
 - **An option you have not met is where you would look for it:** in `AddUI` a switch is a property, a feature is `Use…`, a
   list is `Add…` or `Allow…`, and the settings of one thing are `Configure…`, with one way to say each
   ([How each option is written](ServerIntegration#how-each-option-is-written)). (#2367)
@@ -816,6 +819,27 @@ Enter does the same in a list a space opened (`' '` in `TriggerCharacters`): it 
 typed. Tab accepts the first entry as before.
 
 Mark the entry to be taken there `Preselect = true`. An entry a key or the pointer moved to is accepted too.
+
+### A signature provider's characters carry its name
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SignatureTriggerCharacters" src="src/eQuantic.UI.Code" -->
+
+`ICodeSignatureProvider.TriggerCharacters` and `RetriggerCharacters` are `SignatureTriggerCharacters` and
+`SignatureRetriggerCharacters`. A completion provider has a `TriggerCharacters` too, so a class that answered both gave one
+list to the two: with `['.']` its signatures no longer opened on `(`, and in a page the way to tell them apart did not build.
+
+```csharp
+// Before
+public IReadOnlyList<char> TriggerCharacters => ['(', '['];
+public IReadOnlyList<char> RetriggerCharacters => [',', ')'];
+
+// After
+public IReadOnlyList<char> SignatureTriggerCharacters => ['(', '['];
+public IReadOnlyList<char> SignatureRetriggerCharacters => [',', ')'];
+```
+
+A class that implements both and declares only `TriggerCharacters` still compiles. Its signatures now open on `(`, the
+contract's own, so give them their characters if they need others. (#3016)
 
 ### An app's options follow one rule
 

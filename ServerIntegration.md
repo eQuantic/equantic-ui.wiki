@@ -904,7 +904,8 @@ publishes are written the same way.
 - **What the value was given always crosses:** a positional parameter, a property with a `set` or an `init`, one the
   type sets as it is built (`public int Made { get; } = 7;`), and one whose accessors share a `field`.
 - **Where the browser reads the value as plain JSON, every member crosses:** a value held as `object`, one inside a
-  class, and one of a type a package brings.
+  class, one of a type a package brings, and one a generic component declares by its own type parameter (the `List<T>` of a
+  `Feed<T>`).
 - **A program of your own that calls a Server Action, or reads a topic's stream, does not receive the computed members.** Give
   it an endpoint of its own with `app.MapGet`, which writes every public property as ASP.NET Core does.
 

@@ -939,7 +939,8 @@ publie un topic sont écrits de la même façon.
 - **Ce que la valeur a reçu traverse toujours :** un paramètre positionnel, une propriété avec un `set` ou un `init`, une
   que le type fixe à sa construction (`public int Made { get; } = 7;`) et une dont les accesseurs partagent un `field`.
 - **Là où le navigateur lit la valeur comme du JSON brut, chaque membre traverse :** une valeur tenue comme `object`, une
-  dans une classe et une d'un type qu'un paquet apporte.
+  dans une classe, une d'un type qu'un paquet apporte et une qu'un composant générique déclare par son propre paramètre de
+  type (la `List<T>` d'un `Feed<T>`).
 - **Un programme à vous qui appelle une Server Action, ou lit le flux d'un topic, ne reçoit pas les membres calculés.**
   Donnez-lui un endpoint à lui avec `app.MapGet`, qui écrit chaque propriété publique comme le fait ASP.NET Core.
 

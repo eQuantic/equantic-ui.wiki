@@ -887,7 +887,7 @@ remet un service. Un composant qui dessine la page lui en passe un lui-même.
 
 ### Une classe à vous pour une capacité
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
 
 La classe que vous enregistrez pour une interface du SDK y répond partout : sur le serveur, sur Photon et dans le navigateur.
 

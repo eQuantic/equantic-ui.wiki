@@ -898,7 +898,7 @@ Eine Seite baut der Container, also übergibt er ihr das `IRowMark`, das die App
 
 ### Eine eigene Klasse für eine Fähigkeit
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
 
 Die Klasse, die Sie für eine Schnittstelle des SDK registrieren, antwortet überall für sie: auf dem Server, auf Photon und im Browser.
 

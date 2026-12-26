@@ -834,7 +834,7 @@ that draws the page passes it one instead.
 
 ### A class of your own for a capability
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
 
 The class you register for an interface of the SDK answers it everywhere: on the server, on Photon and in the browser.
 

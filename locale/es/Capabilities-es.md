@@ -880,7 +880,7 @@ servicio. Un componente que dibuja la página le pasa uno propio.
 
 ### Una clase tuya para una capacidad
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
 
 La clase que registras para una interfaz del SDK responde por ella en todas partes: en el servidor, en Photon y en el navegador.
 

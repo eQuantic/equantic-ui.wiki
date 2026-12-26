@@ -110,7 +110,7 @@ pruebas.
 
 ### También en el navegador
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class CapabilityRegistrations" src="src/eQuantic.UI.Compiler" -->
 
 Tu clase responde también en el navegador, para tu código y para los componentes de la biblioteca, y se compila para el navegador
 como cualquier clase que usa una página. Márcala con `[ServerOnly]` cuando solo el servidor puede ejecutarla, y el navegador conserva

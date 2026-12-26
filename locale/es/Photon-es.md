@@ -395,6 +395,28 @@ bundle desde `EqBundleId`, por defecto `com.equantic.<assemblyname>`), el icono 
 firma de forma ad hoc bajo ese identificador. Quédate fuera con
 `<EqMacAppBundle>false</EqMacAppBundle>`.
 
+### Un solo id en toda plataforma
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
+
+`EqBundleId` es el id de la app dondequiera que se entregue: el identificador de bundle del Mac y del iPhone, y el paquete
+de Android.
+
+```xml
+<PropertyGroup>
+  <EqBundleId>com.acme.wallet</EqBundleId>
+</PropertyGroup>
+```
+
+El nombre que le da .NET, `ApplicationId`, recibe el mismo valor, y una app que declara solo ese también tiene el mismo id
+en todas partes. Dos ids distintos detienen el build ([`EQ4014`](Diagnostics-es)). Una app que se entrega con otro id en
+una plataforma le da a `EqBundleId` una `Condition` sobre el `TargetFramework`.
+
+Una app que no declara ninguno es `com.equantic.` y el nombre de su ensamblado en las letras que aceptan los dos sistemas:
+minúsculas, dígitos y puntos, así que `My_App` es `com.equantic.myapp`. Un build para un teléfono o un Mac que no es Debug
+lo avisa ([`EQ4015`](Diagnostics-es)): define el tuyo antes de que la app llegue a una tienda o a un cliente, porque después
+un id ya no cambia.
+
 ### Firmar una app que puedas entregar de verdad
 
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class PhotonEntitlementAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -558,7 +580,7 @@ arriba nunca llega al teléfono, ni el del teléfono al Mac. Lee `!`, `&&`, `||`
 llamada.
 
 Tres claves vienen del archivo del proyecto y quedan fuera cuando se declaran por su nombre: `CFBundleIdentifier`
-(`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) y `CFBundleExecutable` (`AssemblyName`). Una línea
+(`EqBundleId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) y `CFBundleExecutable` (`AssemblyName`). Una línea
 que declara por su nombre una de ellas, o una clave que solo un Mac lee, es un aviso en el build de un iPhone
 ([`EQ3009`](Diagnostics-es)), que la misma guarda resuelve.
 

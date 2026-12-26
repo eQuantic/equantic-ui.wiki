@@ -962,6 +962,35 @@ left. A delegate does not cross, and neither does a dependency the browser resol
 below). A property with a body of its own stores nothing, so the browser computes it again from the
 values that did cross.
 
+#### What a value computes stays behind
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
+
+A record or a struct of the app's own crosses with the members it was given, and without the ones it computes. The
+browser rebuilds the value on the same type, whose property computes them again:
+
+```csharp
+public record OrderLine(string Name, int Quantity, decimal Price)
+{
+    public decimal Total => Quantity * Price;
+}
+```
+
+A page that holds a `List<OrderLine>` writes the name, the quantity and the price of each line into its HTML, and no
+total: `line.Total` answers in the browser what it answers on the server. What a Server Action answers and what a topic
+publishes are written the same way.
+
+- **What the value was given always crosses:** a positional parameter, a property with a `set` or an `init`, one the
+  type sets as it is built (`public int Made { get; } = 7;`), and one whose accessors share a `field`.
+- **Everywhere else, every member crosses:** a value held as `object`, one inside a
+  class, one of a type a package brings, and one a generic component declares by its own type parameter (the `List<T>` of a
+  `Feed<T>`).
+- **A program of your own that calls a Server Action, or reads a topic's stream, does not receive the computed members.** Give
+  it an endpoint of its own with `app.MapGet`, which writes every public property as ASP.NET Core does.
+
+A record that derives from another arrives whole: a `long`, a `decimal`, a date or a record its base declares is read
+back as that type, as the derived record's own members are.
+
 #### Every field is public
 
 *Since **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->

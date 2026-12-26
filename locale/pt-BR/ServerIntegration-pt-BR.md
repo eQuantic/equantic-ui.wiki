@@ -918,7 +918,7 @@ publica são escritos do mesmo jeito.
 
 - **O que o valor recebeu sempre atravessa:** um parâmetro posicional, uma propriedade com `set` ou `init`, uma que o
   tipo define ao ser construído (`public int Made { get; } = 7;`) e uma cujos acessores compartilham um `field`.
-- **Onde o browser lê o valor como JSON puro, todo membro atravessa:** um valor guardado como `object`, um dentro de uma
+- **Em qualquer outro lugar, todo membro atravessa:** um valor guardado como `object`, um dentro de uma
   classe, um de um tipo que um pacote traz e um que um componente genérico declara com o próprio parâmetro de tipo (a
   `List<T>` de um `Feed<T>`).
 - **Um programa seu que chama uma Server Action, ou lê o stream de um tópico, não recebe os membros calculados.** Dê a ele um

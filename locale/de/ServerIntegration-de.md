@@ -952,7 +952,7 @@ veröffentlicht, wird genauso geschrieben.
 
 - **Was der Wert bekommen hat, geht immer hinüber:** ein Positionsparameter, eine Eigenschaft mit `set` oder `init`, eine,
   die der Typ beim Bauen setzt (`public int Made { get; } = 7;`), und eine, deren Accessoren sich ein `field` teilen.
-- **Wo der Browser den Wert als reines JSON liest, geht jedes Mitglied hinüber:** ein als `object` gehaltener Wert, einer
+- **Überall sonst geht jedes Mitglied hinüber:** ein als `object` gehaltener Wert, einer
   in einer Klasse, einer von einem Typ, den ein Paket mitbringt, und einer, den eine generische Komponente mit ihrem eigenen
   Typparameter deklariert (die `List<T>` eines `Feed<T>`).
 - **Ein eigenes Programm, das eine Server Action aufruft oder den Stream eines Topics liest, bekommt die berechneten Mitglieder

@@ -310,7 +310,7 @@ Um componente que recebe um serviço do próprio app pelo construtor o recebe no
 ## EQ3101–EQ3108 — os source generators e seus analisadores
 
 A superfície de factories gerada e os modelos de formulário, e o que os analisadores dos generators
-leem em todo build e no editor, enquanto se digita. EQ3106 e EQ3107 vêm dos dois SDKs: um app Photon
+leem em todo build e no editor, enquanto se digita. Eles vêm dos dois SDKs: um app Photon
 os encontra como um app web.
 
 | Código | Significado |

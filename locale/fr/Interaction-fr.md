@@ -813,6 +813,15 @@ sont pas membres.
 L'écran `/gestures` du dashboard le montre : des cartes dans une liste défilante qu'un appui long soulève et qu'un
 glisser emporte sur le côté.
 
+### Un lien participe aussi
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? the tap of a link became a press of the arena, which is a behaviour and has no name" -->
+
+Le toucher d'un `Link`, et d'un passage de texte qui est un lien, concourt dans l'arène comme l'appui d'un bouton. Un
+toucher sur un lien à l'intérieur d'un détecteur le suit toujours, et un geste qui gagne ne suit rien, où que le
+pointeur se relâche. Un contrôle à l'intérieur du lien garde son propre toucher, et un contrôle désactivé ne le laisse
+pas atteindre le lien.
+
 ## Focus : un composant tient le clavier
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->

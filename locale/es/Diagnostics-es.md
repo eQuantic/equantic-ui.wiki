@@ -311,7 +311,7 @@ Un componente que recibe un servicio propio de la app por su constructor lo reci
 ## EQ3101–EQ3108: los generadores de código fuente y sus analizadores
 
 La superficie de fábrica generada y los modelos de formulario, y lo que los analizadores de los
-generadores leen en cada compilación y en el editor mientras se escribe. EQ3106 y EQ3107 vienen de los
+generadores leen en cada compilación y en el editor mientras se escribe. Vienen de los
 dos SDK: una app de Photon los encuentra igual que una app web.
 
 | Código | Significado |

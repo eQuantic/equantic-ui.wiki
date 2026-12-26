@@ -79,6 +79,11 @@ se valeu a pena atualizar.
   `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
   20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
   `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
+- **O que uma struct escreve, e um método partial, atravessam inteiros:** `var b = a; b.Next;` deixa `a` como estava quando
+  `Next` é um getter que escreve a própria struct, o método de uma struct vê o que escreve na própria variável pelo nome
+  dela, `Sum` aceita um seletor que declara uma variável (`texts.Sum(t => int.TryParse(t, out var n) ? n : 0)`), e o
+  método partial de um componente está na página qualquer que seja a metade escrita primeiro
+  ([Recursos suportados](SupportedFeatures-pt-BR)). O app não escreve nada por isso. (#2959, #2962, #2963, #2969)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

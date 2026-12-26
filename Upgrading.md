@@ -77,6 +77,11 @@ whether the upgrade was worth taking.
   of a chip and of a stepper at Material's 18dp, where it drew 20
   ([An icon at the size its design states](Icons#an-icon-at-the-size-its-design-states)). A `Vector` written only to escape
   the four sizes can be an `Icon`. (#2571)
+- **What a struct writes, and a partial method, cross whole:** `var b = a; b.Next;` leaves `a` as it was where `Next` is a
+  getter that writes its struct, a struct's method sees what it writes to its own variable by the variable's name, `Sum`
+  takes a selector that declares a variable (`texts.Sum(t => int.TryParse(t, out var n) ? n : 0)`), and a component's
+  partial method is in the page whichever half you write first ([Supported features](SupportedFeatures)). An app writes
+  nothing for it. (#2959, #2962, #2963, #2969)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

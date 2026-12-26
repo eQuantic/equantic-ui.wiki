@@ -35,9 +35,9 @@ public async Task<Report> BuildReport(int year) {
 
 Le build lit la valeur comme une constante (`2 * 60` et une `const` comprises) et l'appel la transmet au
 navigateur. 0, ou aucune valeur, garde les 30 secondes, et une valeur inférieure à 0 ou supérieure à 600
-fait échouer le build avec [`EQ2017`](Diagnostics-fr). Rien sur le serveur ne limite une action, mais un
-proxy inverse devant l'application peut couper la requête plus tôt (beaucoup la coupent à 60 ou
-100 secondes). Un travail sans borne doit répondre tout de suite et envoyer son résultat plus tard, par un
+fait échouer le build avec [`EQ2017`](Diagnostics-fr). Le serveur du SDK ne limite aucune action, mais
+les délais de l'application elle-même (`UseRequestTimeouts`) et un proxy inverse devant elle peuvent couper la requête plus
+tôt (beaucoup la coupent à 60 ou 100 secondes). Un travail sans borne doit répondre tout de suite et envoyer son résultat plus tard, par un
 [`ServerTopic<T>`](ServerEvents-fr).
 
 ## 🔒 Une page qui exige une autorisation

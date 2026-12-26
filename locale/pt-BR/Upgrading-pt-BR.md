@@ -81,6 +81,10 @@ se valeu a pena atualizar.
 - **O desfoque da própria caixa é desenhado em todos os alvos:** `BoxStyle.Blur` só era desenhado no navegador, e uma janela nativa mostrava a mesma caixa nítida. O Photon agora o desenha, com o raio que o navegador desenha ([O desfoque da própria caixa](Styling-pt-BR#o-desfoque-da-própria-caixa)). Um app não escreve nada para isso. (#2914)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
   construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
+- **Um teste desenha o que a página carregou depois de um toque também:** `ComponentTester` guarda os dados do servidor de
+  uma página nos quadros seguintes, pela regra que o navegador segue, onde um componente sem estado voltava aos seus
+  valores padrão. Um teste que afirmava esses valores padrão depois de um toque agora lê os dados
+  ([Testing](Testing-pt-BR#um-toque-muda-a-página)). (#2726)
 - **Uma imagem desenhada sem janela tem o layout da janela:** `--Eq:Photon:ScreenshotPath` deixa o espaço que uma janela
   de desktop deixa para os seus controles, então uma barra sob `WindowChrome.Unified` fica na imagem onde fica na
   janela. (#2733)

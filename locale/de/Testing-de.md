@@ -140,6 +140,35 @@ eine Komponente, die die Daten mitbringen (eine Karte pro Zeile einer Liste, die
 hat). Eine Seite, die nach fünf Runden noch Daten anfordert, lässt den Test fehlschlagen und nennt,
 wer sie angefordert hat: Der Server hätte die Standardwerte gezeichnet.
 
+### Ein Tippen ändert die Seite
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class LoadedData" src="src/eQuantic.UI.Web" -->
+
+Was eine Seite geladen hat, bleibt in den folgenden Bildern bei ihr, wie im Browser, und ein Test macht von dort aus
+weiter:
+
+```csharp
+await tester.PumpPageAsync(new CatalogPage());
+
+tester.Tap("Neueste zuerst");
+tester.Pump();
+
+Assert.Equal(SemanticRole.StaticText, tester.Find("beta: 20").Role);
+```
+
+Eine Komponente, die lädt, behält ihre Daten, solange die Seite ihr dieselben Argumente übergibt, wohin ihr `Key` sie
+auch bewegt. Ohne `Key` zeigt eine, die erhält, womit eine andere der Seite geladen wurde, die Daten dieser anderen.
+Ein Argument, das die Seite ändert, gehört der Seite.
+
+Der Browser kann kein Prefetch ausführen, also wird für eine Komponente, die ein Tippen hinzufügt, nichts geladen. Mit
+einem eigenen `Key` zeichnet sie ihre Standardwerte, und das ist der Fall zum Testen. Ohne `Key` zeigt sie die Daten der
+Komponente, deren Platz sie einnimmt.
+
+Eine Komponente, die Ihr Testprojekt deklariert, ein Stellvertreter, wird nicht vom SDK gebaut. Nichts sagt also, welche
+ihrer Member die Seite ihr übergibt, und alle zählen. Erzeugt ein Stellvertreter für sich selbst eine Uhrzeit oder eine
+Id, sieht jede neue Instanz wie eine andere Komponente aus, und er behält seine Daten nur an seinem eigenen Platz: Geben
+Sie ihm einen `Key`, damit sein Platz ihm folgt.
+
 ## Was ein Tester beantwortet
 
 | Member | Was es ist |

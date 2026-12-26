@@ -199,6 +199,16 @@ agora dá a `numbers` outro array, com o valor padrão do tipo nos elementos nov
 **Migração:** código que lia `numbers.Length` como 0 depois de limpar lê o comprimento que ele tinha. Esvazie uma
 `List<T>` com o `Clear()` dela, ou atribua `numbers = []`. (#2666, #2693)
 
+### Uma escrita além do fim de um array lança exceção
+
+`scores[scores.Length] = 3` fazia o array crescer no navegador, onde o .NET lança `IndexOutOfRangeException`. Agora lança
+lá também, e deixa o array como estava, seja qual for a escrita: `=`, `+=`, `++`, `??=`, um `out`, um `ref` ou um membro do
+elemento. A escrita de uma lista atrás de `?.`, `list?[5] = 3`, lança `ArgumentOutOfRangeException` como `list[5] = 3` já
+lançava.
+
+**Migração:** uma página que fazia o array crescer assim guarda uma `List<T>` e chama `Add`, ou dá à variável um array
+maior com `Array.Resize`. (#2886)
+
 ### Um app Photon tem fábricas dos próprios componentes
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->

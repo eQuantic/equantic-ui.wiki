@@ -400,6 +400,28 @@ depuis `EqBundleId`, par défaut `com.equantic.<assemblyname>`), l'icône depuis
 en ad hoc sous cet identifiant. Retirez-vous avec
 `<EqMacAppBundle>false</EqMacAppBundle>`.
 
+### Un seul id sur toutes les plateformes
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
+
+`EqBundleId` est l'id de l'app partout où elle est livrée : l'identifiant de bundle du Mac et de l'iPhone, et le package
+d'Android.
+
+```xml
+<PropertyGroup>
+  <EqBundleId>com.acme.wallet</EqBundleId>
+</PropertyGroup>
+```
+
+Le nom que lui donne .NET, `ApplicationId`, reçoit la même valeur, et une app qui ne déclare que celui-là a aussi le même id
+partout. Deux ids différents arrêtent le build ([`EQ4014`](Diagnostics-fr)). Une app livrée sous un autre id sur une
+plateforme donne à `EqBundleId` une `Condition` sur le `TargetFramework`.
+
+Une app qui n'en déclare aucun est `com.equantic.` et le nom de son assemblage dans les lettres que les deux systèmes
+acceptent : minuscules, chiffres et points, donc `My_App` est `com.equantic.myapp`. Un build pour un téléphone ou un Mac qui
+n'est pas Debug en avertit ([`EQ4015`](Diagnostics-fr)) : définissez le vôtre avant que l'app n'arrive dans un store ou chez
+un client, car un id ne change plus ensuite.
+
 ### Signer une app que vous pouvez vraiment livrer
 
 *Depuis **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class PhotonEntitlementAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -565,7 +587,7 @@ n'arrive jamais au téléphone, ni celui du téléphone au Mac. Il lit `!`, `&&`
 avant l'appel.
 
 Trois clés viennent du fichier du projet et restent dehors quand elles sont déclarées par leur nom :
-`CFBundleIdentifier` (`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) et `CFBundleExecutable`
+`CFBundleIdentifier` (`EqBundleId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) et `CFBundleExecutable`
 (`AssemblyName`). Une ligne qui déclare par son nom l'une d'elles, ou une clé que seul un Mac lit, est un avertissement
 dans le build d'un iPhone ([`EQ3009`](Diagnostics-fr)), que la même garde résout.
 

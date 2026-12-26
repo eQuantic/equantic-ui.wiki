@@ -143,7 +143,7 @@ Os documentos do app do benchmark, servidos em Production (bytes, sem compressã
 
 Todo documento leva a folha de estilo do shell (15,565 bytes aqui), então a primeira pintura não espera outra
 requisição: no 4G fraco do benchmark, uma folha linkada deixava a primeira pintura de uma página fria cerca de duas
-vezes mais tarde. Um app que chama `UseLinkedShellStylesheet()` poupa esses bytes em toda página depois da primeira,
+vezes mais tarde. Um app que liga `LinkedShellStylesheet` poupa esses bytes em toda página depois da primeira,
 que linka o arquivo do cache do navegador, ao custo de um cookie (veja [ServerIntegration](ServerIntegration-pt-BR#htmlshelloptions)).
 
 O que sobra é sobretudo as classes atômicas do markup: uma caixa usa uma classe por declaração, e em

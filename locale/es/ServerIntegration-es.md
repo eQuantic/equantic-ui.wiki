@@ -1076,6 +1076,14 @@ publica un topic se escriben de la misma manera.
 Un record que deriva de otro llega entero: un `long`, un `decimal`, una fecha o un record que declara su base se lee de
 vuelta como ese tipo, igual que los miembros del propio record derivado.
 
+#### Una base en una biblioteca de clases
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+Un componente lleva lo que cargó una base suya esté donde esté declarada, en la app o en una biblioteca de clases que la
+app referencia, y la compilación escribe la segunda junto al bundle, porque la biblioteca es otro ensamblado
+([Lo que carga una base suya](BuildFlow-es#lo-que-carga-una-base-suya)).
+
 #### Todo campo es público
 
 *Desde **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->
@@ -1160,7 +1168,7 @@ valor.
 
 #### Un objeto que cada lado crea se queda en él
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/eQuantic.UI.Generators" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/Shared" -->
 
 Parte de lo que una página guarda en un campo no es un dato. El navegador de rutas mueve la página en la que está, el
 controlador de un editor o de un formulario guarda lo que se escribe en este lado, y un nodo es lo que la página

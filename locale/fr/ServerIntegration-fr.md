@@ -1081,6 +1081,14 @@ publie un topic sont écrits de la même façon.
 Un record qui dérive d'un autre arrive entier : un `long`, un `decimal`, une date ou un record que sa base déclare est
 relu comme ce type, comme les membres du record dérivé lui-même.
 
+#### Une base dans une bibliothèque de classes
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+Un composant porte ce qu'une de ses bases a chargé où que cette base soit déclarée, dans l'app ou dans une bibliothèque de
+classes que l'app référence, et le build écrit la seconde à côté du bundle, car la bibliothèque est un autre assembly
+([Ce que charge une de ses bases](BuildFlow-fr#ce-que-charge-une-de-ses-bases)).
+
 #### Chaque champ est public
 
 *Depuis **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->
@@ -1168,7 +1176,7 @@ valeur est.
 
 #### Un objet que chaque côté crée y reste
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/eQuantic.UI.Generators" -->
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/Shared" -->
 
 Une partie de ce qu'une page garde dans un champ n'est pas une donnée. Le navigateur de routes déplace la page où il se
 trouve, le contrôleur d'un éditeur ou d'un formulaire garde ce qui est saisi de ce côté, et un nœud est ce que la page

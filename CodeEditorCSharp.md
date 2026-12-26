@@ -104,6 +104,43 @@ them, whatever `DefineConstants` says. An XML file beside an assembly of your ow
 A type whose namespace the file does not import is not offered. Its `using` would go at the top of the file, and an
 entry writes on its own line. Its name, typed whole, stays as it is typed. A method to override is offered whatever its types are, and is written without the `using`.
 
+## What it says about the code
+
+The same file answers the editor's other questions. Hand it to each parameter you want answered:
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    var file = _project.File("Script.cs");
+    return new CodeEditor(_code, "csharp")
+    {
+        Height = SizeValue.Fill,
+        OnChanged = code => _code = code,
+        Completions = [file],
+        HoverProviders = [file],
+        SignatureProviders = [file],
+        DefinitionProviders = [file],
+        ReferenceProviders = [file],
+        SymbolProviders = [file],
+        FoldProviders = [file],
+        OnOpenRequested = place => Open(place.Document, place.Range),
+    };
+}
+```
+
+- **The card over a name** says its signature, as the overload the call takes, and its documentation.
+- **The panel over a call** lists what can be called there, and marks the argument being written. An argument given by
+  its name marks that parameter, wherever it stands.
+- **Go to definition, to the type and to the implementations** cross the project's files. A place in another file
+  arrives at `OnOpenRequested` with the name the project knows it by. The type of a `List<Circle>` is `Circle`, and a
+  partial type has as many places as parts. A member of an assembly has no text to go to.
+- **The references** are those of the whole project, the declaration among them.
+- **Go to symbol** lists the types, their members and the local functions, each with its type and its parameters.
+- **A body folds onto the line that names it**, the line of its closing brace included. The `using` lines, the
+  comments, the regions and the cases of a `switch` fold too.
+
+The symbols and the folds come from the text alone, so a file that does not compile has both.
+
 ## Where it runs
 
 In a desktop app on [Photon](Photon), in the process of the app. No request leaves it, and no other process is started.

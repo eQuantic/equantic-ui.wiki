@@ -856,8 +856,9 @@ an edit in every ancestor between it and the page.
 answer every capability's caller has to handle anyway.
 
 Where it resolves FROM is the host's business: SSR uses the REQUEST's container (so a scoped
-registration works and a page's own registrations win), the browser uses what the boot registered,
-a Photon app uses the shell's. The component asks the same question everywhere.
+registration works and a page's own registrations win), the browser uses its own, which a page
+downloads only when it asks for one, and a Photon app uses the shell's. The component asks the same
+question everywhere.
 
 ## Where there is no context
 

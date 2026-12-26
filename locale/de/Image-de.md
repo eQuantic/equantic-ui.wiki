@@ -97,7 +97,8 @@ entfällt: `images/hero.jpg` ist `Images.Hero`, `brand/logo-dark.svg` ist `Image
 Dateien, die denselben Namen bekämen, erhält die zweite kein Mitglied.
 
 Eine Datei, die ohne Mitglied bleibt, weil ihre Größe nicht lesbar oder ihr Name nicht verwendbar ist, erhält eine
-Warnung mit dem Grund ([`EQ4016`](Diagnostics-de)), ein symbolischer Link weder das eine noch das andere. Ein gelöschtes Bild nimmt sein Mitglied mit, sodass ein Bildschirm, der es noch
+Warnung mit dem Grund ([`EQ4016`](Diagnostics-de)), ein symbolischer Link weder das eine noch das andere.
+Ebenso wenig ein Bild, das das Projekt aus seinem Inhalt nimmt (`<Content Remove="wwwroot/drafts/**" />`), denn die veröffentlichte App hat es nicht. Ein gelöschtes Bild nimmt sein Mitglied mit, sodass ein Bildschirm, der es noch
 nennt, nicht mehr kompiliert. Der Katalog liegt im Wurzel-Namespace der App, und `EqImagesNamespace`
 verschiebt ihn. Das Photon-SDK schreibt keinen Katalog: Eine native App gibt die Größe mit
 `new ImageSource(location, width, height)` an.

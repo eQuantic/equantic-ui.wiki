@@ -94,7 +94,8 @@ Um membro leva o nome do caminho do arquivo sob `wwwroot`, sem a extensão, e um
 De dois arquivos que tomariam um mesmo nome, o segundo não ganha membro.
 
 Um arquivo que fica sem membro, porque o tamanho não pode ser lido ou o nome não pode ser usado, gera um aviso
-que diz o motivo ([`EQ4016`](Diagnostics-pt-BR)), e um link simbólico não ganha nem um nem outro. Uma imagem apagada leva o membro junto, então uma tela que ainda a nomeia
+que diz o motivo ([`EQ4016`](Diagnostics-pt-BR)), e um link simbólico não ganha nem um nem outro.
+Tampouco uma imagem que o projeto tira do seu conteúdo (`<Content Remove="wwwroot/drafts/**" />`), que o app publicado não tem. Uma imagem apagada leva o membro junto, então uma tela que ainda a nomeia
 deixa de compilar. O catálogo fica no namespace raiz do app, e `EqImagesNamespace` o move.
 O SDK do Photon não escreve catálogo: um app nativo declara o tamanho com
 `new ImageSource(location, width, height)`.

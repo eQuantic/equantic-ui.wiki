@@ -94,7 +94,8 @@ llamada `images` se omite: `images/hero.jpg` es `Images.Hero`, `brand/logo-dark.
 De dos archivos que tomarían el mismo nombre, el segundo no recibe miembro.
 
 Un archivo que se queda sin miembro, porque su tamaño no se puede leer o su nombre no se puede usar, produce una
-advertencia que dice el motivo ([`EQ4016`](Diagnostics-es)), y un enlace simbólico no recibe ni lo uno ni lo otro. Una imagen borrada se lleva su miembro, así que una pantalla que aún la nombra
+advertencia que dice el motivo ([`EQ4016`](Diagnostics-es)), y un enlace simbólico no recibe ni lo uno ni lo otro.
+Tampoco una imagen que el proyecto saca de su contenido (`<Content Remove="wwwroot/drafts/**" />`), que la app publicada no tiene. Una imagen borrada se lleva su miembro, así que una pantalla que aún la nombra
 deja de compilar. El catálogo está en el namespace raíz de la app, y `EqImagesNamespace` lo
 mueve. El SDK de Photon no escribe catálogo: una app nativa declara el tamaño con
 `new ImageSource(location, width, height)`.

@@ -93,7 +93,8 @@ A member is named after the file's path under `wwwroot`, without its extension, 
 Of two files that would take one name, the second gets none.
 
 A file that gets no member, because its size cannot be read or its name cannot be used, gets a warning that says
-why ([`EQ4016`](Diagnostics)), and a symbolic link gets neither. A picture you
+why ([`EQ4016`](Diagnostics)), and a symbolic link gets neither. Neither does a picture the project
+takes out of its content (`<Content Remove="wwwroot/drafts/**" />`), which the published app does not have. A picture you
 delete takes its member with it, so a screen that still names it fails to compile. The catalog is in the
 app's root namespace, and `EqImagesNamespace` moves it. The Photon SDK writes no catalog:
 a native app states a size with `new ImageSource(location, width, height)`.

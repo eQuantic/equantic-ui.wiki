@@ -172,8 +172,9 @@ consumidor usa es ese archivo, byte por byte.
 
 **Contiene:**
 
-- Solo el generador. `Sdk.props` lo entrega como analizador (`PrivateAssets="all"`), así que es una dependencia de tiempo de build y nada de él se entrega con la aplicación
-- Se desactiva con `<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`. Vea [Superficie declarativa](DeclarativeSurface-es)
+- Solo los generadores y sus analizadores: las factories, los formularios, los valores que una página hidrata, la política de contenido que lee el build y las comprobaciones `EQ3106` a `EQ3108`. `Sdk.props` los entrega como analizador (`PrivateAssets="all"`), así que son una dependencia de tiempo de build y nada de ellos se entrega con la aplicación
+- Una app de Photon recibe las factories, los formularios y las mismas comprobaciones de `eQuantic.UI.Native.Generators`, compilados de los mismos archivos, así que ningún SDK trae un segundo ensamblado
+- Las factories se dejan fuera con `<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`. Vea [Superficie declarativa](DeclarativeSurface-es)
 
 ### eQuantic.UI.Sdk
 

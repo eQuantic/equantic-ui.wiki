@@ -960,6 +960,57 @@ registered as its own type or as an interface or a base type the value's type de
 of the page, and the log names the member that held it and the service it is registered as: a field
 typed `object` is the one place the build cannot see what a value is.
 
+#### An object each side makes stays with it
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/eQuantic.UI.Generators" -->
+
+Some of what a page keeps in a field is no data. The navigator moves the page it stands in, a form's or an editor's
+controller holds what is typed on this side, and a node is what the page builds. The server's says nothing to the
+browser, which has its own, so such a field does not cross, and the browser starts with the one its own code makes:
+
+```csharp
+[Page("/profile")]
+public sealed class ProfilePage : StatefulComponent, IServerPrefetch
+{
+    private readonly FormController _form = new();
+    private Navigator? _navigator;
+    private string? _name;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _name = await services.GetRequiredService<IProfiles>().NameAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        _navigator = Navigator.Of(context);
+        if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);
+        return Column(children: [
+            new FormInput(_form, "name", "Name"),
+            Button("Home", onPressed: () => _navigator.Go("/")),
+        ]);
+    }
+}
+```
+
+`_name` crosses. `_form` and `_navigator` do not, and the button navigates. The server runs `Build` before the prefetch
+as well, when `_name` is still null, so the form takes its field once there is a name.
+
+The rule reads what the type is and asks for no attribute: a class of the SDK that cannot be made again from what it
+answers in public stays, and so do a class of yours that derives from one, a list, an array or a tuple of them, and a
+record or a class of yours that is always given one, as `record Entry(string Title, VisualNode Icon)` is. Declared
+`VisualNode?`, the icon may be missing, and the record crosses. So does one that computes it, as a `Badge` property that
+answers `new Text(Name)`: the browser computes it again. Every other record, struct and class of yours is data, and crosses.
+
+What the server would write into such an object never reaches the browser, so a `PrefetchAsync` or a `[ServerOnly]`
+member that fills one in fails the build with [`EQ2117`](Diagnostics). Keep what was loaded in a field of its own, as
+`_name` above, and hand it to the object in `Build`. Asking one something is accepted, as `_navigator?.Location` is,
+except by a method of the SDK's that takes something: `Insert(text)` answers whether it did, so one that takes an argument
+is read as filling it in. The build follows the object by the names the code gives it, a local, a pattern, a loop or a
+lambda's parameter, into a list or an object it keeps (`_editor.KeyBindings`), and into the private methods that only
+server-only code calls. It does not follow what a method of the page hands back, what you put in a list or an object of
+your own and read out of it again, a local that is given another object too, a method you hand the page itself, nor a
+method the browser's code calls too, which fills the browser's own there.
+
 #### A service a component takes through an interface
 
 A component that takes an app's own service through its constructor, as an interface, gets it on every
@@ -1123,6 +1174,25 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `Robots(bool, bool)`        | Index/follow directives |
 | `OpenGraph(string, string)` | OG property             |
 | `Twitter(string, string)`   | Twitter card property   |
+
+#### What only the server calls stays on the server
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ServerContract" src="src/Shared/ServerContract.cs" -->
+
+`ConfigureMetadata`, `ConfigureAssets` and `PrefetchAsync` need no mark: the interface says that only the server calls
+them, so the browser gets none of their code. A method of your own that takes the builder says it with `[ServerOnly]`:
+
+```csharp
+public class BlogPost(Post post) : StatelessComponent, IHandleMetadata
+{
+    public void ConfigureMetadata(SeoBuilder seo) => Share(seo.Title(post.Title));
+
+    [ServerOnly]
+    private static void Share(SeoBuilder seo) => seo.Twitter("card", "summary_large_image");
+}
+```
+
+An interface of your own says the same of whoever implements it: mark its method `[ServerOnly]`.
 
 #### App-wide defaults, and a page overriding them
 

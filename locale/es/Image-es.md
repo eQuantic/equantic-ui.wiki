@@ -91,13 +91,16 @@ Image(Images.Hero, SizeValue.Fill)   // wwwroot/images/hero.jpg
 
 Un miembro toma el nombre de la ruta del archivo bajo `wwwroot`, sin la extensión, y una primera carpeta
 llamada `images` se omite: `images/hero.jpg` es `Images.Hero`, `brand/logo-dark.svg` es `Images.BrandLogoDark`.
-De dos archivos que tomarían el mismo nombre, el segundo no recibe miembro, y la compilación lo dice.
+De dos archivos que tomarían el mismo nombre, el segundo no recibe miembro.
 
-Un archivo cuyo tamaño la compilación no puede leer no recibe miembro y produce una advertencia
-([`EQ4014`](Diagnostics-es)). Una imagen borrada se lleva su miembro, así que una pantalla que aún la nombra
+Un archivo que se queda sin miembro, porque su tamaño no se puede leer o su nombre no se puede usar, produce una
+advertencia que dice el motivo ([`EQ4016`](Diagnostics-es)), y un enlace simbólico no recibe ni lo uno ni lo otro. Una imagen borrada se lleva su miembro, así que una pantalla que aún la nombra
 deja de compilar. El catálogo está en el namespace raíz de la app, y `EqImagesNamespace` y `EqImagesFile` lo
 mueven. El SDK de Photon no escribe catálogo: una app nativa declara el tamaño con
 `new ImageSource(location, width, height)`.
+
+Una página que nombra un miembro lleva la clase entera al navegador, así que la dirección de cada imagen bajo
+`wwwroot` se puede leer allí. Una imagen que nadie debe encontrar todavía no tiene lugar en esa carpeta.
 
 ## Fit
 

@@ -90,12 +90,16 @@ Image(Images.Hero, SizeValue.Fill)   // wwwroot/images/hero.jpg
 
 A member is named after the file's path under `wwwroot`, without its extension, and a first folder named
 `images` is left out: `images/hero.jpg` is `Images.Hero`, `brand/logo-dark.svg` is `Images.BrandLogoDark`.
-Of two files that would take one name, the second gets none, and the build says so.
+Of two files that would take one name, the second gets none.
 
-A file whose size the build cannot read gets no member and a warning ([`EQ4014`](Diagnostics)). A picture you
+A file that gets no member, because its size cannot be read or its name cannot be used, gets a warning that says
+why ([`EQ4016`](Diagnostics)), and a symbolic link gets neither. A picture you
 delete takes its member with it, so a screen that still names it fails to compile. The catalog is in the
 app's root namespace, and `EqImagesNamespace` and `EqImagesFile` move it. The Photon SDK writes no catalog:
 a native app states a size with `new ImageSource(location, width, height)`.
+
+A page that names a member carries the whole class to the browser, so the address of every picture under
+`wwwroot` can be read there. A picture nobody should find yet does not belong in that folder.
 
 ## Fit
 

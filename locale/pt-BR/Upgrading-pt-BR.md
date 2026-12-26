@@ -75,6 +75,9 @@ se valeu a pena atualizar.
 - **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
 - **O preenchimento de uma caixa é um valor só:** `Background` recebe um `Brush`, uma cor, um gradiente com qualquer número de paradas em um ângulo, para um lado ou um canto ou entre dois pontos, um padrão, ou vários destes em camadas, desenhado igual na web e no Photon ([O preenchimento de uma caixa é um pincel](Styling-pt-BR#o-preenchimento-de-uma-caixa-é-um-pincel)). `Background = theme.Surface` continua como está escrito. (#2528)
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
+- **Um botão, um checkbox, um chip, um pressable ou um link é uma chamada:** `Button("Save", onPressed: Save, disabled: !valid)`,
+  `Checkbox(any, ToggleAll, "Select all", indeterminate: some)` e `Link("/docs", title, keepsPosition: true)`, onde uma
+  tela escrevia um inicializador. (#2143)
 - **Um desenho em escala mantém todas as linhas:** um `Icon`, um `Vector`, um `Drawing` e o texto de um campo são rasterizados nos pixels do dispositivo em que são desenhados, onde uma escala em volta deles, ou uma caixa de tamanho fracionário, repetia ou perdia uma linha e toda borda dava um degrau na mesma altura. Num Mac e num iPhone as palavras de um campo também sobem até um ponto, para a linha em que ficam as de um `Text`. Um app não escreve nada para isso. (#2430)
 - **O desfoque da própria caixa é desenhado em todos os alvos:** `BoxStyle.Blur` só era desenhado no navegador, e uma janela nativa mostrava a mesma caixa nítida. O Photon agora o desenha, com o raio que o navegador desenha ([O desfoque da própria caixa](Styling-pt-BR#o-desfoque-da-própria-caixa)). Um app não escreve nada para isso. (#2914)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
@@ -737,6 +740,30 @@ sempre um único gradiente. (#1947)
 ```csharp
 var id = gradients.Add(paint);   // antes: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
+
+### Os ajustes de um botão, de uma alternância, de um pressable e de um link são argumentos
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool keepsPosition = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Button("Save", onPressed: Save, disabled: !valid, loading: saving)      // era: new Button("Save", onPressed: Save) { Disabled = !valid, Loading = saving }
+IconButton(Icon(Icons.Heart), "Like", onPressed: Like, selected: liked)  // era: new IconButton(…) { Selected = liked }
+Checkbox(any, ToggleAll, "Select all", indeterminate: some)              // era: new Checkbox(any, ToggleAll, "Select all") { Indeterminate = some }
+Chip("Paid", ChipKind.Tag, variant: Variant.Success)                     // era: new Chip("Paid", ChipKind.Tag) { Variant = Variant.Success }
+SegmentedControl(ranges, range, Pick, stretch: false, size: SizeVariant.Small)
+// era: new SegmentedControl(ranges, range, Pick) { Stretch = false, Size = SizeVariant.Small }
+Pressable(row, Open, label: "Open", canRequestFocus: false)              // era: new Pressable(row, Open) { Label = "Open", CanRequestFocus = false }
+Link("/docs/Storage", title, keepsPosition: true)                        // era: new Link("/docs/Storage", title) { KeepsPosition = true }
+```
+
+`Disabled`, `Expand` e `Loading` de `Button`, `Disabled` e `Selected` de `IconButton`, `Disabled`,
+`Label`, `Error` e `Indeterminate` de `Checkbox`, `Chip.Variant`, `Stretch`, `Size` e `Disabled` de `SegmentedControl`,
+os oito ajustes de `Pressable` (`Label`, `Selected`, `Disabled`, `Expanded`, `Role`, `CanRequestFocus`,
+`Mixed` e `TreePlace`) e os quatro de `Link` (`Label`, `Current`, `OpensBeside` e `KeepsPosition`) são somente leitura.
+Cada construtor os recebe como parâmetros opcionais depois dos que já tinha, e a sua fábrica os espelha, então uma
+chamada posicional compila sem mudança. `Pressable.OnPressed` e `Link.Destination`, que já eram parâmetros do
+construtor, também são somente leitura. Um inicializador que definia um deles não compila mais (CS0200): passe-o pelo
+nome. (#2143)
 
 ### O raster de uma curva é só do realizador
 

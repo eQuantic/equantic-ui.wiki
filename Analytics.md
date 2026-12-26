@@ -78,15 +78,38 @@ at startup).
 ## Options
 
 ```csharp
-.UseGtm("GTM-XXXXXXX", gtm => gtm
-    .WithDataLayerName("eqData")          // when another script already owns `dataLayer`
-    .WithoutSpaPageViews()                // container uses GA4's history trigger instead
-    .WithEnvironment("auth…", "env-9")    // GTM environments (gtm_auth / gtm_preview)
-    .WithoutConsent())                    // load the container without asking first (consent is the default)
+.UseGtm("GTM-XXXXXXX", gtm =>
+{
+    gtm.DataLayerName = "eqData";         // when another script already owns `dataLayer`
+    gtm.TrackSpaPageViews = false;        // container uses GA4's history trigger instead
+    gtm.EnvironmentAuth = "auth…";        // GTM environments (gtm_auth / gtm_preview)
+    gtm.EnvironmentPreview = "env-9";
+    gtm.RequireConsent = false;           // load the container without asking first (consent is the default)
+})
 ```
 
-Turn `WithoutSpaPageViews()` on when the container tracks history changes itself, or the same
+Turn `TrackSpaPageViews` off when the container tracks history changes itself, or the same
 navigation counts twice.
+
+### Settings per environment
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class GtmOptionsValidator" src="src/eQuantic.UI.Gtm" -->
+
+Every setting is read from the configuration too, so a staging deployment loads its own GTM environment with the
+same build:
+
+```json
+"Eq": {
+  "Gtm": {
+    "EnvironmentAuth": "auth…",
+    "EnvironmentPreview": "env-9"
+  }
+}
+```
+
+`Eq:Gtm` speaks of every container, and `Eq:Gtm:Containers:GTM-XXXXXXX` of that one. What `UseGtm` says stands over both.
+Half of an environment, a data layer with no name, or one environment said of two containers stops the app at start,
+with an error that names the setting.
 
 ## Consent (GDPR / LGPD)
 
@@ -125,13 +148,13 @@ Pinned(CookieConsent("/privacy"))
 On by default: a plain `UseGtm` waits for the answer, every signal `denied` until then, so the card
 and a policy page behind the link belong with it, because a consent card without a policy behind it is
 a promise the site cannot keep. An app whose visitors no consent rule covers says so with
-`gtm.WithoutConsent()`.
+`gtm.RequireConsent = false`.
 
 Over HTTPS the answer is kept in `__Host-eq-consent`, a cookie only the page's own host can write;
 a page served over HTTP, as in development, keeps it in `eq-consent`. A decline after an accept turns
 every Consent Mode signal back to `denied` on the page. An accept turns on `analytics_storage` alone; an
 app whose card asks for advertising too names those signals:
-`gtm.WithConsentGrants(GtmConsentSignals.All)`.
+`gtm.ConsentGrants = GtmConsentSignals.All`.
 
 ### The card's texts are nodes
 

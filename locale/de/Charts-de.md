@@ -95,3 +95,12 @@ new ApexChart<MyData>
 ```
 
 Ihre Skripte werden über das [Asset-System](Assets-de) deklariert und dort injiziert, wo eine Seite sie nutzt; nichts wird von Hand hinzugefügt. Eine Seite, die nur ein Balkendiagramm braucht, sollte das `BarChart` von oben nutzen: Es rendert auf jedem Ziel, und es ist das, was bleibt.
+
+### Eine Seite, die einen Wrapper nennt, baut noch nicht
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HasARuntimeTwin" src="src/eQuantic.UI.Compiler" -->
+
+Die Runtime des Browsers hat von keinem der beiden Pakete etwas. Eine Seite, die `ApexChart` oder `ChartJs` in ihrem Code
+nennt, lässt den Build mit `EQ2004` scheitern ([Diagnosen](Diagnostics-de)), das die Zeile nennt. Früher baute sie: Der
+Server zeichnete die Seite, und im Browser blieb sie stehen. Zeichnen Sie mit den nativen Diagrammen oben, bis die
+Wrapper ihren Teil im Browser haben ([#2378](https://github.com/eQuantic/equantic-ui/issues/2378), [#2379](https://github.com/eQuantic/equantic-ui/issues/2379)).

@@ -263,6 +263,18 @@ lance rien, et un focus dont le contrôle quitte l'arbre est lâché, comme celu
 position porte un id entier dès qu'elle est montée et tant qu'elle vit (`Element.Id`), et c'est par
 cet id que `PhotonHost.FocusedId` et les ponts d'accessibilité nomment un nœud.
 
+## La taille de texte de la personne est une valeur
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+L'hôte met en page et dessine à un seul `TypeScale`, que portent ses `SystemSettings`. `LayoutContext`, `ITextMeasurer.Measure`, `ITextRasterizer.Rasterize` et la clé du cache de rasters le prennent là où ils prenaient un nombre, si bien qu'aucun appel ne peut dimensionner un texte en oubliant la fonction de la plateforme : elle est dans la valeur que l'appel passe déjà.
+
+- `TypeStyle.ScaledSize`, `ScaledLineHeight` et `ScaledTracking` sont l'unique résolution. Un service de texte les appelle et ne garde aucune règle à lui.
+- Une taille qui suit la fenêtre est résolue d'abord, par `TypeStyle.AtWindow(windowWidth, typeScale)`, qui rend un style dont le scaling est `Fixed`, pour que le service ne le fasse pas grandir une seconde fois.
+- Un run est dimensionné par le scaling de son paragraphe.
+- Aucune taille n'est arrondie à un pas : il n'y a pas d'atlas de glyphes par taille à borner, et un pas d'un demi-dp dessinerait le 18,8 d'Android à 19.
+- Deux échelles de texte sont égales quand leur facteur et leur fonction le sont, un shell garde donc sa fonction dans un champ, et une lecture qui ne change rien ne demande pas de frame.
+
 ## Shaders : UNE source normative en Slang
 
 `Sdf.slang` (translittérant `Sdf.cs`) compile hors ligne par la chaîne slangc épinglée en MSL +

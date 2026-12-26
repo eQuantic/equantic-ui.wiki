@@ -47,6 +47,8 @@ whether the upgrade was worth taking.
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
+- **A native app states its id once:** `EqBundleId` reaches the Mac, the iPhone and Android, and an app that states none
+  builds on each of them ([One id on every platform](Photon#one-id-on-every-platform)). (#2798)
 - **A page keeps its navigator, or an editor's controller, in a field:** an object each side makes for itself stays with
   the side that made it, where it crossed with what the page loaded and stopped the page from starting
   ([An object each side makes stays with it](ServerIntegration#an-object-each-side-makes-stays-with-it)). (#2771)
@@ -78,6 +80,9 @@ whether the upgrade was worth taking.
 - **A sheet of Excel's size loses no cell and copies at once:** `SheetController.Insert` answers `false` where it would push
   a cell off the last row or column, as Excel refuses it, and a copy of the whole sheet costs what the sheet holds, not what
   it spans ([the sheet's commands](ListsAndData#inserting-deleting-and-copying-at-excels-size)). (#2268, #2269)
+- **A code editor completes C# from its project:** the package `eQuantic.UI.Code.CSharp` puts Roslyn behind a `CodeEditor`,
+  with the types of the project's other files, signatures and documentation, in an app published trimmed or in a single
+  file too ([C# in the Code Editor](CodeEditorCSharp)). (#2933)
 - **An icon is drawn at the size its design states:** `Icon(Icons.Search, 18)` draws 18dp on every target, where any size
   but 16, 20, 24 and 32 failed the build or threw, and so does a `Spinner`. `MaterialTheme` draws the icons of a button,
   of a chip and of a stepper at Material's 18dp, where it drew 20
@@ -387,6 +392,25 @@ The build now reads that guard for every fact on `builder.Bundle`, URL schemes i
 `if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
 need it. (#878)
 
+### A native app has one id
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
+
+- **`EqBundleId` and `ApplicationId` with different values**, one that differs in the case of a letter included, stop the
+  build with [`EQ4014`](Diagnostics). Keep the one your app has in its
+  store. An app that is known by one id on the Mac and by another on a phone states `EqBundleId` alone, once for each, the
+  phone's with a `Condition`: `Condition="$(TargetFramework.Contains('-ios'))"`, or `'-android'`. The
+  Mac's has none and comes first.
+- **An app that stated only `ApplicationId`** now has that id on the Mac too, where it had the default. If the Mac's app was
+  given to anyone under the default, state both ids as above, the default being the Mac's.
+- **An app that states none** may have another default. Android's was the assembly's name (`Gate` was the package
+  `Gate.Gate`) and is `com.equantic.gate`. The Mac's keeps small letters, digits and dots alone, so `com.equantic.my_app` is
+  now `com.equantic.myapp`, and so for a `-`, a space or a letter with an accent, and a part that starts with a digit or is
+  a word of Java has `app` before it. Set `EqBundleId` to the old one if the app was given to anyone: under another id it is
+  another app, with none of the settings, the keychain items and the permissions of the first.
+- **A build that is not Debug, for a phone or a Mac, warns when the app states no id** ([`EQ4015`](Diagnostics)). Set
+  `EqBundleId`. A build started with `-warnaserror` stops until then.
+
 ### A page fills in no object of the browser's on the server
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/eQuantic.UI.Generators" -->
@@ -641,6 +665,20 @@ string url = image.Source.Location;   // was: string url = image.Source;
   of that name there moves the catalog with `EqImagesNamespace`.
 
 See [Sized by layout](Image#sized-by-layout). (#682)
+
+### A commit character waits for a word that is short for its entry
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+A provider of the app's own whose entries carry `CommitCharacters` sees one of them typed alone where it used to accept
+whatever the list selected: with no word typed, after one character alone, and after a word that does not begin the entry
+or its parts ([what a commit character accepts](CodeEditor#what-a-commit-character-accepts)). A word typed whole also ranks
+above every longer entry, for `CodeFuzzyMatch` everywhere. Nothing fails to compile (#2933).
+
+Enter does the same in a list a space opened (`' '` in `TriggerCharacters`): it ends the line while no letter of the word is
+typed. Tab accepts the first entry as before.
+
+Mark the entry to be taken there `Preselect = true`. An entry a key or the pointer moved to is accepted too.
 
 ---
 

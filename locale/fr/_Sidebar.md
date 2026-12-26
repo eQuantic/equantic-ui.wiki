@@ -50,6 +50,7 @@
 - [Fonctionnalités C# prises en charge](SupportedFeatures-fr)
 - [Diagnostics](Diagnostics-fr)
 - [Éditeur de code](CodeEditor-fr)
+- [C# dans l'éditeur de code](CodeEditorCSharp-fr)
 - [Vue de tableau](TableView-fr)
 - [Formules](Formulas-fr)
 - [Markdown](Markdown-fr)

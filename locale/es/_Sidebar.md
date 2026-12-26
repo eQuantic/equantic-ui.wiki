@@ -50,6 +50,7 @@
 - [Funciones de C# compatibles](SupportedFeatures-es)
 - [Diagnósticos](Diagnostics-es)
 - [Editor de código](CodeEditor-es)
+- [C# en el editor de código](CodeEditorCSharp-es)
 - [Vista de tabla](TableView-es)
 - [Fórmulas](Formulas-es)
 - [Markdown](Markdown-es)

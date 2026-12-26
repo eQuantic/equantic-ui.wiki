@@ -98,7 +98,7 @@ Um `Spacer` não tem filho que guarde um tamanho, então o seu peso é 1 ou mais
 
 #### Uma parte é preenchida pelo filho
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class DeclaredSize" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class DeclaredSize" src="src/eQuantic.UI.Primitives" -->
 
 Uma parte é um espaço reservado, e um filho que não declara tamanho próprio o preenche nos dois eixos, na web e no Photon,
 seja ele uma caixa, uma lista, um botão ou um texto:

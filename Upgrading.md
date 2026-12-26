@@ -13,7 +13,7 @@ whether the upgrade was worth taking.
 
 ---
 
-## To 0.3.0-preview.3
+## To 0.3.0-preview.4
 
 **What got simpler.**
 - **A share is filled by its child on the web too:** what a `Flexible` holds reaches both edges of its share, as on
@@ -35,8 +35,6 @@ Flexible(Row(children: [Button("Save")]))     // as wide as its label, at the st
 ```
 
 A `Pinned` needs nothing: it stays as tall as its content in a share, and in a row that stretches as well.
-
----
 
 ## To 0.3.0-preview.3
 

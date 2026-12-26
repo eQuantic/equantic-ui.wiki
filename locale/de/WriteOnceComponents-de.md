@@ -84,7 +84,7 @@ Flutter: `Spacer(0)` wird genauso abgelehnt, und ein starrer Abstand ist `Gap(dp
 
 #### Ein Anteil wird von seinem Kind gefüllt
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class DeclaredSize" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class DeclaredSize" src="src/eQuantic.UI.Primitives" -->
 
 Ein Anteil ist ein Platz, und ein Kind ohne eigene Größe füllt ihn auf beiden Achsen, im Web und auf Photon, ob es eine Box,
 eine Liste, ein Button oder ein Text ist:

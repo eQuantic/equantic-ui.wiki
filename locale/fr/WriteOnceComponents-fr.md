@@ -82,7 +82,7 @@ Flutter : `Spacer(0)` est refusé de la même façon, et un espace rigide est `G
 
 #### Une part est remplie par son enfant
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class DeclaredSize" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class DeclaredSize" src="src/eQuantic.UI.Primitives" -->
 
 Une part est un emplacement, et un enfant qui ne déclare aucune taille le remplit sur les deux axes, sur le web et sur
 Photon, que ce soit une boîte, une liste, un bouton ou un texte :

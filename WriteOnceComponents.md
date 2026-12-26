@@ -81,7 +81,7 @@ is refused the same way, and a rigid gap is `Gap(dp)`.
 
 #### A share is filled by its child
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class DeclaredSize" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class DeclaredSize" src="src/eQuantic.UI.Primitives" -->
 
 A share is a slot, and a child that states no size of its own fills it on both axes, on the web and on Photon, whether it
 is a box, a list, a button or a text:

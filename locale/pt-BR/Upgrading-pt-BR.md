@@ -13,7 +13,7 @@ se valeu a pena atualizar.
 
 ---
 
-## Para 0.3.0-preview.3
+## Para 0.3.0-preview.4
 
 **O que ficou mais simples.**
 - **O filho preenche a sua parte também na web:** o que um `Flexible` contém chega às duas bordas da sua parte, como no
@@ -36,8 +36,6 @@ Flexible(Row(children: [Button("Save")]))     // tão largo quanto o rótulo, no
 ```
 
 Um `Pinned` não precisa de nada: ele continua com a altura do seu conteúdo numa parte, e também numa linha que estica.
-
----
 
 ## Para 0.3.0-preview.3
 

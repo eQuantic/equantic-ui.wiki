@@ -18,6 +18,11 @@ se valeu a pena atualizar.
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
 - **O texto segue o tamanho da pessoa como cada linguagem de design declara:** um papel diz como cresce (`TypeScaling`: a curva da própria plataforma, um crescimento com teto ou uma tabela de tamanhos), e a web segue o tamanho de texto do browser sem script ([Como um papel cresce](DesignSystem-pt-BR#como-um-papel-cresce-com-o-tamanho-de-texto-da-pessoa)). Um app sem estilos próprios não escreve nada. (#343)
+- **Um toque fica onde você o põe na web:** um `Pressable` dentro de um `Positioned` está no deslocamento que você deu, em
+  cada borda, e um `Box` em volta de um tem a altura do que o toque contém, como no Photon. (#2763)
+- **Um cartão é agarrado por qualquer parte dele:** na web, um `Sortable`, um `DragItem`, um `Draggable` ou um reconhecedor do
+  próprio app segue um mouse que começa numa imagem ou num link. Antes o navegador tomava esse toque para um arrasto
+  dele. (#2757)
 - **Uma página nunca nomeia o que o browser não tem:** o build recusa um tipo de um pacote do SDK de que o browser não
   tem nada, na linha que o nomeia, onde a página era desenhada pelo servidor e parava no browser. (#2552)
 - **Um array retangular funciona numa página:** `int[,]` e toda dimensão acima guardam cada elemento, leem e gravam
@@ -54,6 +59,9 @@ se valeu a pena atualizar.
 - **Uma página guarda o seu navegador de rotas, ou o controller de um editor, num campo:** um objeto que cada lado cria
   para si fica com o lado que o criou, onde atravessava com o que a página carregou e impedia a página de começar
   ([Um objeto que cada lado cria fica com ele](ServerIntegration-pt-BR#um-objeto-que-cada-lado-cria-fica-com-ele)). (#2771)
+- **Uma classe sua numa página que carrega dados:** o objeto do navegador mantém os métodos e o que o construtor lhe deu, com
+  as listas que guarda, e recebe o que o servidor carregou, onde o primeiro método que lia uma delas lançava
+  ([Uma classe sua volta como era](ServerIntegration-pt-BR#uma-classe-sua-volta-como-era)). (#2922)
 - **Um app de iPhone que tem um Info.plist próprio fica com os dois lados de uma lista:** os esquemas a que ele responde, os
   que ele consulta e o que o aparelho precisa ter são os do arquivo e os que o app declara em C#, que antes tomavam o lugar
   dos do arquivo ([Photon](Photon-pt-BR#um-app-de-iphone-que-tem-um-infoplist-próprio)). (#2658)
@@ -160,6 +168,19 @@ Num host montado à mão, o padrão da plataforma é `TypeScale.None`, então o 
 **O que responde diferente.** O texto na web agora cresce com o tamanho de fonte do browser, e com o do sistema no Chrome a partir do 146 e no Safari do iOS. `TypeStyle.OfSize` parava em 1,3 quando a chamada não dizia nada, e agora recebe o `scaling` sem valor padrão: escreva `TypeScaling.Linear(1, 1.3f)` para manter isso. Os papéis do `MaterialTheme` não têm teto. Os papéis do `PhotonTheme` crescem pelo par do handoff, então um Display agora cresce 0,3 do fator até 1,15. Nenhum tamanho é arredondado a meio dp. No iOS o body assume o estilo Body da Apple, então um texto sem tamanho próprio tem 17px lá. Um layout que não cabe num tamanho de texto grande transborda até o #2479.
 
 **Não mude o tamanho de fonte da raiz.** A web escreve o texto em `rem`, então um app cujo CSS próprio define `html { font-size: 62.5% }`, ou qualquer tamanho diferente do do browser, tem todo o texto do SDK seguindo esse valor (em todo browser menos o Safari do iOS, que tira a unidade do body). Remova essa regra, e dimensione o CSS escrito à mão do app em `rem` sobre o tamanho do browser.
+
+### Uma caixa em volta de um toque perde até 4 px na web
+
+Lá, um `Pressable` ficava numa linha de texto, então um `Box` sem altura em volta de um tinha a altura dessa linha, até 4 px a
+mais que o toque (#2763). Agora tem a altura do toque, que é o que o Photon desenha. Um app que empurrava um toque de volta para
+o lugar, com um deslocamento menor ou uma margem abaixo de zero, tira esse ajuste.
+
+Na marcação que um app escreve à mão com `HtmlElement`, um toque ao lado de um texto ou de outro toque fica numa linha só sua.
+Um `Row` em volta deles os põe lado a lado:
+
+```csharp
+Row(gap: Space.S2, children: [ Pressable(first, OpenFirst), Pressable(second, OpenSecond) ])
+```
 
 ### Uma página que nomeia um tipo que o browser não tem é recusada
 
@@ -478,6 +499,34 @@ if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // 
 O servidor também executa o `Build` antes do prefetch, com `_name` ainda nulo. Um record do próprio app que sempre recebe
 um, `record Entry(string Title, VisualNode Icon)`, também fica para trás. Guarde os dados num record que não recebe nó, e
 desenhe o nó no `Build`. (#2771)
+
+### Um prefetch não carrega um objeto que esconde do navegador o que ele lê (EQ2021)
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class HeldObjects" src="src/eQuantic.UI.Compiler" -->
+
+Erro de compilação `EQ2021`, na linha do `PrefetchAsync` que dá à página um objeto seu cuja classe guarda algo que nenhuma
+propriedade pública mostra, onde o código que o navegador executa o lê. Uma página assim desenhava o certo a partir do
+servidor e o perdia, ou lançava, quando o navegador assumia. Uma propriedade pública que o mostre basta:
+
+```csharp
+public sealed class Basket
+{
+    private int _seen;
+    public int Seen => _seen;                        // novo: o que Said() lê agora atravessa
+    public void See() => _seen++;
+    public string Said() => $"visto {_seen} vezes";
+}
+```
+
+Onde a classe deve guardá-lo para si, carregue num campo aquilo de que ela é feita, e faça o objeto no `Build`. Um campo
+do tipo de uma interface sua que o prefetch preenche, e o navegador lê, também é recusado: declare a classe. Uma Server
+Action que responde com um objeto assim também é: responda com um record do que a página precisa, e faça o objeto a
+partir dele no navegador.
+
+Um nulo ou um valor padrão que o `[JsonIgnore(Condition = …)]` omitia dos dados de uma página, ou da resposta de uma Server
+Action, agora é enviado, e o objeto do navegador o recebe. Para omitir um membro sempre, use só `[JsonIgnore]`. O mesmo vale para o
+JSON que a sua própria API escreve com `EqJson.Configure` ou `EqJson.Create`, que também deixa de levar o que um valor do SDK
+calcula a partir dos próprios membros, `Rect.Right`, por exemplo. (#2922)
 
 ### Uma capacidade que o build não consegue ler falha o build
 

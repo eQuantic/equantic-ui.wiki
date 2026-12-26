@@ -18,6 +18,10 @@ whether the upgrade was worth taking.
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
 - **Text follows the person's size as each design language states it:** a role says how it grows (`TypeScaling`: the platform's own curve, a growth with a ceiling, or a table of sizes), and the web follows the browser's text size with no script ([How a role grows](DesignSystem#how-a-role-grows-with-the-persons-text-size)). An app that states no style of its own writes nothing. (#343)
+- **A press stands where you put it on the web:** a `Pressable` inside a `Positioned` is at the offset you gave, at every
+  edge, and a `Box` around one is as tall as what the press holds, as on Photon. (#2763)
+- **A card is grabbed by any part of it:** on the web a `Sortable`, a `DragItem`, a `Draggable` or a recognizer of the app's
+  own follows a mouse that starts on a picture or a link. The browser used to take that press for a drag of its own. (#2757)
 - **A page never names what the browser does not have:** the build refuses a type of an SDK package the browser has
   nothing of, at the line that names it, where the page was drawn by the server and stopped in the browser. (#2552)
 - **A rectangular array works in a page:** `int[,]` and every higher rank hold each element, read and write it by its
@@ -53,6 +57,9 @@ whether the upgrade was worth taking.
 - **A page keeps its navigator, or an editor's controller, in a field:** an object each side makes for itself stays with
   the side that made it, where it crossed with what the page loaded and stopped the page from starting
   ([An object each side makes stays with it](ServerIntegration#an-object-each-side-makes-stays-with-it)). (#2771)
+- **A class of your own in a page that loads data:** the browser's object keeps its methods and what its constructor gave it,
+  the lists it keeps among them, and is given what the server loaded, where the first method that read one threw
+  ([A class of your own comes back as it was](ServerIntegration#a-class-of-your-own-comes-back-as-it-was)). (#2922)
 - **An iPhone app that has an Info.plist of its own keeps both sides of a list:** the schemes it answers to, the ones it
   asks about and what the device must have are the file's and the ones the app states in C#, where the app's used to
   replace the file's ([Photon](Photon#an-iphone-app-that-has-an-infoplist-of-its-own)). (#2658)
@@ -156,6 +163,19 @@ In a host built by hand, the platform's default is `TypeScale.None`, so `TypeSca
 **What answers differently.** Web text now grows with the browser's font size, and with the system's on Chrome from 146 and on Safari on iOS. `TypeStyle.OfSize` stopped at 1.3 when a call said nothing, and now takes its `scaling` with no default: write `TypeScaling.Linear(1, 1.3f)` to keep it. `MaterialTheme`'s roles have no ceiling. `PhotonTheme`'s roles grow by the handoff's pair, so a Display now grows 0.3 of the factor up to 1.15. No size is rounded to half a dp. On iOS the body takes Apple's Body style, so text with no size of its own is 17px there. A layout that cannot fit at a large text size overflows until #2479.
 
 **Leave the root's font size alone.** The web writes type in `rem`, so an app whose own CSS sets `html { font-size: 62.5% }`, or any size other than the browser's, has all of the SDK's text follow it (every browser but Safari on iOS, which takes the unit from the body). Remove that rule, and size the app's own hand-written CSS in `rem` of the browser's size.
+
+### A box around a press loses up to 4 px on the web
+
+A `Pressable` was laid on a line of text there, so a `Box` with no height around one was as tall as that line, up to 4 px more
+than the press (#2763). It is as tall as the press now, which is what Photon draws. An app that nudged a press back to its place,
+an offset made smaller or a margin below zero, takes the nudge out.
+
+In markup an app writes by hand with `HtmlElement`, a press beside a text or beside another press stands on a line of its own.
+A `Row` around them puts them side by side:
+
+```csharp
+Row(gap: Space.S2, children: [ Pressable(first, OpenFirst), Pressable(second, OpenSecond) ])
+```
 
 ### A page that names a type the browser does not have is refused
 
@@ -469,6 +489,34 @@ if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // 
 The server runs `Build` before the prefetch as well, with `_name` still null. A record of the app's own that is always
 given one, `record Entry(string Title, VisualNode Icon)`, stays behind too. Keep the data in a record that is given no
 node, and draw the node in `Build`. (#2771)
+
+### A prefetch loads no object that keeps from the browser what it reads (EQ2021)
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class HeldObjects" src="src/eQuantic.UI.Compiler" -->
+
+Compile error `EQ2021`, at the line of `PrefetchAsync` that gives a page an object of your own whose class keeps something no
+public property shows, where code the browser runs reads it. Such a page drew the right thing from the server and lost it,
+or threw, once the browser had it. A public property that shows it is enough:
+
+```csharp
+public sealed class Basket
+{
+    private int _seen;
+    public int Seen => _seen;                        // new: what Said() reads crosses now
+    public void See() => _seen++;
+    public string Said() => $"seen {_seen} times";
+}
+```
+
+Where the class should keep it, load what it is made from into a field, and make the object in `Build`. A field of an
+interface of yours that the prefetch fills, and the browser reads, is refused too: declare the class. So is a Server
+Action that answers with such an object: answer with a record of what the page needs, and make the object from it in the
+browser.
+
+A null or a default that `[JsonIgnore(Condition = …)]` left out of a page's data, or of a Server Action's answer, is sent now,
+so the browser's object holds it. Leave a member out for good with `[JsonIgnore]` alone. The same goes for the JSON your own API
+writes with `EqJson.Configure` or `EqJson.Create`, which also stops carrying what a value of the SDK works out from its own
+members, `Rect.Right` say. (#2922)
 
 ### A capability the build cannot read fails the build
 

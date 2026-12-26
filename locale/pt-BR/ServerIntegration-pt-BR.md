@@ -1109,6 +1109,58 @@ página devolve, o que você põe numa lista ou num objeto seu e lê de volta, u
 objeto, um método que recebe a própria página, nem um método que o código do navegador também chama, que preenche lá o do
 próprio navegador.
 
+#### Uma classe sua volta como era
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ClassTwin" src="src/eQuantic.UI.Compiler" -->
+
+Uma classe sua num campo é dado, e o que o navegador tem ali é um objeto dessa classe. O que o código da própria página
+criou fica, e recebe o que a classe mostra. Onde o campo começa vazio, um é feito pelo construtor da classe, como o
+System.Text.Json faz. Dos dois jeitos ele tem os seus métodos, e uma lista por trás de uma propriedade só de leitura
+volta para a lista, então o que a página adiciona se junta ao que o servidor carregou:
+
+```csharp
+public sealed class Basket
+{
+    private readonly List<string> _lines = new();
+    public IReadOnlyList<string> Lines => _lines;
+    public void Add(string line) => _lines.Add(line);
+}
+
+[Page("/basket")]
+public sealed class BasketPage : StatefulComponent, IServerPrefetch
+{
+    private Basket? _basket;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _basket = await services.GetRequiredService<IBaskets>().OfTodayAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Column(children: [
+        Text($"{_basket?.Lines.Count ?? 0} itens"),
+        Button("Adicionar leite", onPressed: () => SetState(() => _basket?.Add("leite"))),
+    ]);
+}
+```
+
+O que uma classe guarda para si não é enviado: um contador que nenhuma propriedade pública responde, um ouvinte, um
+parâmetro que só os métodos leem. O objeto do navegador tem o que o seu próprio construtor lhe deu. Onde o
+`PrefetchAsync` mudou um deles e o código do navegador o lê, o build falha com [`EQ2021`](Diagnostics-pt-BR) naquela
+linha, e nomeia o campo e o método que o lê. Mostre-o com uma propriedade pública, ou guarde num campo o que foi
+carregado e faça o objeto a partir dele no `Build`. Uma entidade com um número de versão privado para o repositório,
+numa página que desenha o que a entidade mostra, compila. Uma Server Action que responde com um objeto seu segue a mesma
+regra. Onde o `PrefetchAsync` entrega a própria página a um código que o build não consegue ler, o `loader.Fill(this)`
+de um pacote, o `EQ2021` é um aviso no membro que ele pode ter mudado.
+
+Um objeto que o prefetch faz no lugar onde o entrega, `_counter = new Counter { Title = "a" }`, está como o construtor o
+deixa dos dois lados, então um contador que só um clique aumenta compila. Um setter que marca o objeto além de guardar o
+valor, com `_dirty = true`, é `EQ2021` onde o navegador lê a marca, porque é por esse setter que o navegador entrega o
+valor ao objeto. Um membro que o `[JsonIgnore(Condition = …)]` omite por ser nulo ou o valor padrão atravessa do mesmo
+jeito, ou o objeto do navegador ficaria com o que o construtor lhe deu.
+
+Nada do que é enviado diz de qual classe é um objeto. Um membro declarado como uma interface sua começa no navegador
+como o código da própria página o deixa, e um que o prefetch preenche e o navegador lê também é `EQ2021`, assim como um
+declarado como uma classe da qual outras derivam, onde o que o navegador faz depende de qual delas é. Declare a classe.
+
 #### Um serviço que um componente recebe por uma interface
 
 Um componente que recebe um serviço do próprio app pelo construtor, como interface, o recebe em todo

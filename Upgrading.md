@@ -663,6 +663,16 @@ Mark the entry to be taken there `Preselect = true`. An entry a key or the point
 
 ---
 
+### `ServerActionDescriptor.ParameterTypes` is gone
+
+An app that registers a Server Action itself, through `IServerActionRegistry.RegisterAction`, drops the line that set it. The
+endpoint reads the parameters off `Method`, with their defaults and their cancellation token, and code that read the types
+does too (#3013):
+
+```csharp
+var types = descriptor.Method.GetParameters().Select(parameter => parameter.ParameterType);   // was: descriptor.ParameterTypes
+```
+
 ## To 0.3.0-preview.2
 
 **What got simpler.**

@@ -675,6 +675,16 @@ Marque com `Preselect = true` a entrada que deve ser aceita ali. Uma entrada a q
 
 ---
 
+### `ServerActionDescriptor.ParameterTypes` foi embora
+
+Um app que registra uma Server Action por conta própria, com `IServerActionRegistry.RegisterAction`, tira a linha que o
+definia. O endpoint lê os parâmetros de `Method`, com os seus padrões e o seu token de cancelamento, e o código que lia os
+tipos faz o mesmo (#3013):
+
+```csharp
+var types = descriptor.Method.GetParameters().Select(parameter => parameter.ParameterType);   // era: descriptor.ParameterTypes
+```
+
 ## Para 0.3.0-preview.2
 
 **O que ficou mais simples.**

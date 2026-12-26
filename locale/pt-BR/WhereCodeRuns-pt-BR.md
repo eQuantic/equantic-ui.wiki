@@ -170,8 +170,8 @@ private async Task Search(string name)
 - O servidor também cancela o token da action quando o visitante fecha ou recarrega a página, ou o browser para de esperar
   ([Quanto tempo o browser espera](Security-pt-BR#quanto-tempo-o-browser-espera)). Passe o token adiante para o que a action chama: uma consulta que
   nunca o vê roda até o fim.
-- Uma action que termina assim com uma `OperationCanceledException` não é registrada como falha no log. Uma que lança
-  outra exceção é.
+- Uma action que termina assim com uma `OperationCanceledException` não é registrada como falha no log, nem uma cuja leitura
+  ou escrita da conexão fechada lança uma `IOException`. Uma que lança outra exceção é.
 
 ### Serviços numa action
 

@@ -174,8 +174,9 @@ private async Task Search(string name)
 - Der Server bricht das Token der Action auch ab, wenn der Besucher die Seite schließt oder neu lädt, oder der Browser
   nicht länger wartet ([Wie lange der Browser wartet](Security-de#wie-lange-der-browser-wartet)). Reichen Sie das Token an das weiter, was die Action aufruft:
   Eine Abfrage, die es nie sieht, läuft bis zum Ende.
-- Eine Action, die so mit einer `OperationCanceledException` endet, wird nicht als Fehler protokolliert. Eine, die etwas
-  anderes wirft, schon.
+- Eine Action, die so mit einer `OperationCanceledException` endet, wird nicht als Fehler protokolliert, ebenso wenig eine,
+  deren Lesen oder Schreiben auf der geschlossenen Verbindung eine `IOException` wirft. Eine, die etwas anderes wirft,
+  schon.
 
 ### Dienste in einer Action
 

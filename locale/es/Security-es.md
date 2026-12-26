@@ -22,8 +22,7 @@ public async Task<bool> DeleteUser(Guid userId) {
 ### Cuánto espera el navegador
 
 El navegador espera 30 segundos por una action y luego abandona la llamada: el `await` de la página
-lanza "Server action timed out", aunque el servidor sigue y termina el trabajo, salvo que la action reciba un
-`CancellationToken`, que el servidor cancela entonces ([Detener una acción](WhereCodeRuns-es#detener-una-acción)). Una action lenta pero
+lanza "Server action timed out", aunque el servidor sigue y termina el trabajo. Una action lenta pero
 acotada indica su propia espera, en segundos (*desde 0.2.0-preview.73*):
 
 ```csharp

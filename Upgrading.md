@@ -13,6 +13,32 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.4
+
+**What got simpler.**
+- **An argument you leave out is the one C# hands:** a call through an interface, of a virtual method or of a delegate
+  takes the default its own member declares, in the browser as on the server ([Supported Features](SupportedFeatures)).
+  An app writes nothing for it. (#3059)
+
+### A call through an interface takes the interface's default
+
+An argument a call left out was filled by the method that ran, with its own default. It is filled where the call is
+written now, as C# fills it, so a page whose implementation declares another default shows the interface's:
+
+```csharp
+public interface IStep { int Go(int by = 1); }
+public class Step : IStep { public int Go(int by = 2) => by; }
+
+IStep step = new Step();
+step.Go();       // 1, as the server answered. The browser answered 2
+new Step().Go(); // 2, on both
+```
+
+The same holds for an override whose default differs from its base's, and for a method behind a delegate.
+
+**Migration:** none for a page that was right on the server. Code that leaned on the implementation's default through its
+interface passes the argument, or gives the two the same default. (#3059)
+
 ## To 0.3.0-preview.3
 
 **What got simpler.**

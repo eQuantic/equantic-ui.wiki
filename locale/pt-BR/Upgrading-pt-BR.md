@@ -13,6 +13,32 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.4
+
+**O que ficou mais simples.**
+- **Um argumento que você omite é o que o C# passa:** uma chamada por uma interface, de um método virtual ou de um
+  delegate recebe o valor padrão que o próprio membro declara, no navegador como no servidor
+  ([Recursos suportados](SupportedFeatures-pt-BR)). O app não escreve nada para isso. (#3059)
+
+### Uma chamada por uma interface recebe o padrão da interface
+
+Um argumento que a chamada omitia era preenchido pelo método que rodava, com o padrão dele. Agora ele é preenchido onde
+a chamada está escrita, como o C# faz, então uma página cuja implementação declara outro padrão mostra o da interface:
+
+```csharp
+public interface IStep { int Go(int by = 1); }
+public class Step : IStep { public int Go(int by = 2) => by; }
+
+IStep step = new Step();
+step.Go();       // 1, como o servidor respondia. O navegador respondia 2
+new Step().Go(); // 2, nos dois
+```
+
+O mesmo vale para um override cujo padrão difere do da sua base, e para um método por trás de um delegate.
+
+**Migração:** nenhuma para uma página que estava certa no servidor. Um código que contava com o padrão da implementação
+pela interface passa o argumento, ou dá aos dois o mesmo padrão. (#3059)
+
 ## Para 0.3.0-preview.3
 
 **O que ficou mais simples.**

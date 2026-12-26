@@ -105,6 +105,11 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **Um menu, uma lista ou uma dica aparece inteira onde quer que abra:** fica do lado do controle em que a janela tem
+  espaço, e rola o que contém onde nenhum dos lados tem o bastante, na web e no Photon. Na web é desenhada sobre a página
+  inteira, então uma linha que rola, uma caixa que corta e um cartão elevado já não a cortam nem a cobrem
+  ([Um painel aberto fica onde há espaço](LayoutLinksAndOverlays-pt-BR#um-painel-aberto-fica-onde-há-espaço)). Um app não
+  escreve nada para isso, e uma lista que precisa ser baixa diz isso com `MaxHeight`. (#2696, #2738, #2806)
 - **Uma lista que a página entrega a um componente que carrega é uma só também no browser:** o que um componente com
   prefetch no servidor acrescenta à lista que a página lhe entregou está na lista da página, como já estava em um
   componente que não carrega nada, e dois componentes que mostram a mesma lista carregada guardam cada um a sua
@@ -468,8 +473,7 @@ serviço em `PrefetchAsync` ou numa `[ServerAction]`.
 Uma marca ou uma imagem que um app punha para além da borda da célula, por cima da coluna seguinte, já não é desenhada ali.
 Ponha-a na coluna que ela cobre, ou dê a largura à própria coluna. A área de toque de um controle também acaba com a sua
 célula. Uma caixa sua com `Clip = true` já não corta, na web, um menu ou uma dica abertos dentro dela, como nunca cortou no
-Photon. Com um transform, um desfoque ou um desfoque de fundo, nela ou numa caixa entre ela e o menu, ainda corta (#2806).
-(#2681)
+Photon. (#2681)
 
 ### Um modelo por trás de uma `CodeSurface` responde o seu texto inteiro
 

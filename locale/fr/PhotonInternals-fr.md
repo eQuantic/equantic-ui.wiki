@@ -306,11 +306,11 @@ alloue : un objet de plus par couche échoue. Le harnais tourne seul (`PerfHarne
 parallélisation éteinte), parce qu'une règle d'octets par image mesurée à côté du reste de la suite en
 mesure une partie aussi.
 
-Chaque règle avec pool lit une image en régime établi, une fois exécutée par le dernier niveau du JIT : les
-premiers allouent sur le tas ce que le dernier garde sur la pile, donc une image lue plus tôt compte aussi
-la machine. Et ce que l'hôte dit de l'entrée de la personne pour une image (l'appui, le focus, le pointeur,
-le curseur, la composition) est gardé une fois pour toutes ses couches, donc ce qu'une couche ajoute ne
-grandit pas avec.
+Chaque règle avec pool lit une image en régime établi, la plus petite valeur de plusieurs séries. Les
+premières images d'une scène allouent davantage : un nœud recyclé garde sa liste d'enfants à la plus
+grande taille qu'elle a eue, et avec 24 couches ouvertes la dernière liste grandit à l'image 332. Et ce
+que l'hôte dit de l'entrée de la personne pour une image (l'appui, le focus, le pointeur, le curseur, la
+composition) est gardé une fois pour toutes ses couches, donc ce qu'une couche ajoute ne grandit pas avec.
 
 ## IME : la composition est le texte de la plateforme
 

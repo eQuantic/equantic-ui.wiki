@@ -295,10 +295,11 @@ o que deixa uma folga menor que o menor objeto que o .NET aloca: um objeto a mai
 harness roda sozinho (`PerfHarnessCollection`, com a paralelização desligada), porque uma régua de
 bytes por frame medida ao lado do resto da suíte mede um pouco dela também.
 
-Cada régua com pool lê um frame em regime, já executado pela última camada do JIT: as primeiras alocam no
-heap o que a última mantém na pilha, então um frame lido antes conta também a máquina. E o que o host diz
-da entrada da pessoa para um frame (o toque, o foco, o ponteiro, o cursor, a composição) é guardado uma vez
-para todas as camadas dele, então o que uma camada acrescenta não cresce com isso.
+Cada régua com pool lê um frame em regime, o menor valor de várias rodadas. Os primeiros frames de uma
+cena alocam mais: um nó reciclado mantém a lista de filhos no maior tamanho que ela já teve, e com 24
+camadas abertas a última lista cresce no frame 332. E o que o host diz da entrada da pessoa para um frame
+(o toque, o foco, o ponteiro, o cursor, a composição) é guardado uma vez para todas as camadas dele, então
+o que uma camada acrescenta não cresce com isso.
 
 ## IME: a composição é o texto da plataforma
 

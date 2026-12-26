@@ -304,11 +304,12 @@ Luft lässt als das kleinste Objekt, das .NET alloziert: ein Objekt mehr je Schi
 Gerüst läuft allein (`PerfHarnessCollection`, Parallelisierung aus), denn ein Maß von Bytes je Bild,
 neben dem Rest der Suite gemessen, misst einen Teil davon mit.
 
-Jedes Maß mit Pool liest ein Bild im Dauerzustand, sobald die letzte Stufe des JIT es ausführt: Die ersten
-Stufen allozieren auf dem Heap, was die letzte auf dem Stack behält, also zählt ein früher gelesenes Bild
-auch die Maschine mit. Und was der Host für ein Bild von der Eingabe des Menschen sagt (der Druck, der
-Fokus, der Zeiger, die Einfügemarke, die Komposition), wird einmal für alle seine Schichten gehalten, also
-wächst das, was eine Schicht hinzufügt, damit nicht.
+Jedes Maß mit Pool liest ein Bild im Dauerzustand, den kleinsten Wert aus mehreren Runden. Die ersten
+Bilder einer Szene allozieren mehr: Ein wiederverwendeter Knoten behält seine Kinderliste in der größten
+Länge, die sie je hatte, und mit 24 offenen Schichten wächst die letzte Liste in Bild 332. Und was der
+Host für ein Bild von der Eingabe des Menschen sagt (der Druck, der Fokus, der Zeiger, die Einfügemarke,
+die Komposition), wird einmal für alle seine Schichten gehalten, also wächst das, was eine Schicht
+hinzufügt, damit nicht.
 
 ## IME: die Komposition ist der Text der Plattform
 

@@ -293,10 +293,11 @@ leaves less headroom than the smallest object .NET allocates: one more object pe
 harness runs alone (`PerfHarnessCollection`, parallelization off), because a ruler of bytes per frame
 measured beside the rest of the suite measures some of it too.
 
-Each pooled ruler reads a steady frame, once the JIT's last tier runs it: the first tiers allocate on the
-heap what the last one keeps on the stack, so a frame read earlier counts the machine as well. And what
-the host says of the person's input for a frame (the press, the focus, the pointer, the caret, the
-composition) is held once for all of its layers, so what a layer adds does not grow with it.
+Each pooled ruler reads a steady frame, the least of several rounds. A scene's first frames allocate more:
+a recycled node keeps its list of children as long as it ever grew, and with 24 layers open the last list
+grows in frame 332. And what the host says of the person's input for a frame (the press, the focus, the
+pointer, the caret, the composition) is held once for all of its layers, so what a layer adds does not
+grow with it.
 
 ## IME: composition is the platform's text
 

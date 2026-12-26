@@ -306,11 +306,11 @@ objeto más por capa falla. El arnés corre solo (`PerfHarnessCollection`, paral
 porque una regla de bytes por fotograma medida al lado del resto de la suite mide también algo de
 ella.
 
-Cada regla con pool lee un fotograma en estado estable, ya ejecutado por el último nivel del JIT: los
-primeros asignan en el heap lo que el último deja en la pila, así que un fotograma leído antes cuenta
-también la máquina. Y lo que el host dice de la entrada de la persona para un fotograma (la pulsación, el
-foco, el puntero, el cursor, la composición) se guarda una vez para todas sus capas, así que lo que agrega
-una capa no crece con ello.
+Cada regla con pool lee un fotograma en estado estable, el menor valor de varias rondas. Los primeros
+fotogramas de una escena asignan más: un nodo reciclado conserva su lista de hijos en el mayor tamaño que
+ha tenido, y con 24 capas abiertas la última lista crece en el fotograma 332. Y lo que el host dice de la
+entrada de la persona para un fotograma (la pulsación, el foco, el puntero, el cursor, la composición) se
+guarda una vez para todas sus capas, así que lo que agrega una capa no crece con ello.
 
 ## IME: la composición es el texto de la plataforma
 

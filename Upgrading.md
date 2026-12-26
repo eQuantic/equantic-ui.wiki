@@ -17,6 +17,10 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **A press stands where you put it on the web:** a `Pressable` inside a `Positioned` is at the offset you gave, at every
+  edge, and a `Box` around one is as tall as what the press holds, as on Photon. (#2763)
+- **A card is grabbed by any part of it:** on the web a `Sortable`, a `DragItem`, a `Draggable` or a recognizer of the app's
+  own follows a mouse that starts on a picture or a link. The browser used to take that press for a drag of its own. (#2757)
 - **A page never names what the browser does not have:** the build refuses a type of an SDK package the browser has
   nothing of, at the line that names it, where the page was drawn by the server and stopped in the browser. (#2552)
 - **A rectangular array works in a page:** `int[,]` and every higher rank hold each element, read and write it by its
@@ -52,6 +56,9 @@ whether the upgrade was worth taking.
 - **A page keeps its navigator, or an editor's controller, in a field:** an object each side makes for itself stays with
   the side that made it, where it crossed with what the page loaded and stopped the page from starting
   ([An object each side makes stays with it](ServerIntegration#an-object-each-side-makes-stays-with-it)). (#2771)
+- **A class of your own in a page that loads data:** the browser's object keeps its methods and what its constructor gave it,
+  the lists it keeps among them, and is given what the server loaded, where the first method that read one threw
+  ([A class of your own comes back as it was](ServerIntegration#a-class-of-your-own-comes-back-as-it-was)). (#2922)
 - **An iPhone app that has an Info.plist of its own keeps both sides of a list:** the schemes it answers to, the ones it
   asks about and what the device must have are the file's and the ones the app states in C#, where the app's used to
   replace the file's ([Photon](Photon#an-iphone-app-that-has-an-infoplist-of-its-own)). (#2658)
@@ -83,11 +90,20 @@ whether the upgrade was worth taking.
 - **A code editor completes C# from its project:** the package `eQuantic.UI.Code.CSharp` puts Roslyn behind a `CodeEditor`,
   with the types of the project's other files, signatures and documentation, in an app published trimmed or in a single
   file too ([C# in the Code Editor](CodeEditorCSharp)). (#2933)
+- **An option you have not met is where you would look for it:** in `AddUI` a switch is a property, a feature is `Use…`, a
+  list is `Add…` or `Allow…`, and the settings of one thing are `Configure…`, with one way to say each
+  ([How each option is written](ServerIntegration#how-each-option-is-written)). (#2367)
+- **A deployment is configured, not built:** the switches, the theme's cookie, a Tag Manager container's environment and the
+  image optimizer are read from `Eq:UI`, `Eq:ThemeCookie`, `Eq:Gtm` and `Eq:Images`, so staging and production run the
+  same build, and a value a setting cannot take stops the app at start with the name of its key. (#2367)
 - **An icon is drawn at the size its design states:** `Icon(Icons.Search, 18)` draws 18dp on every target, where any size
   but 16, 20, 24 and 32 failed the build or threw, and so does a `Spinner`. `MaterialTheme` draws the icons of a button,
   of a chip and of a stepper at Material's 18dp, where it drew 20
   ([An icon at the size its design states](Icons#an-icon-at-the-size-its-design-states)). A `Vector` written only to escape
   the four sizes can be an `Icon`. (#2571)
+- **What people upload is closed to other accounts:** the folder the server keeps it in is readable by the account that
+  runs the app alone, where every account of a Linux machine could read it, and two accounts can run apps that take
+  uploads on one machine ([Who can read the folder](Uploads#who-can-read-the-folder)). (#3009)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -115,6 +131,19 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### A box around a press loses up to 4 px on the web
+
+A `Pressable` was laid on a line of text there, so a `Box` with no height around one was as tall as that line, up to 4 px more
+than the press (#2763). It is as tall as the press now, which is what Photon draws. An app that nudged a press back to its place,
+an offset made smaller or a margin below zero, takes the nudge out.
+
+In markup an app writes by hand with `HtmlElement`, a press beside a text or beside another press stands on a line of its own.
+A `Row` around them puts them side by side:
+
+```csharp
+Row(gap: Space.S2, children: [ Pressable(first, OpenFirst), Pressable(second, OpenSecond) ])
+```
 
 ### A page that names a type the browser does not have is refused
 
@@ -161,6 +190,15 @@ does. `Array.Resize(ref numbers, 5)` changed the length of the array itself, for
 
 **Migration:** code that read `numbers.Length` as 0 after a clear reads the length it had. Empty a `List<T>` with its
 `Clear()`, or assign `numbers = []`. (#2666, #2693)
+
+### A write past an array's end throws
+
+`scores[scores.Length] = 3` grew the array in the browser, where .NET throws `IndexOutOfRangeException`. It throws there
+too now, and leaves the array as it was, whatever writes: `=`, `+=`, `++`, `??=`, an `out`, a `ref` or a member of the
+element. A list's write behind `?.`, `list?[5] = 3`, throws `ArgumentOutOfRangeException` as `list[5] = 3` did.
+
+**Migration:** a page that grew an array this way holds a `List<T>` and calls `Add`, or gives the variable a longer array
+with `Array.Resize`. (#2886)
 
 ### A Photon app has factories of its own components
 
@@ -429,6 +467,34 @@ The server runs `Build` before the prefetch as well, with `_name` still null. A 
 given one, `record Entry(string Title, VisualNode Icon)`, stays behind too. Keep the data in a record that is given no
 node, and draw the node in `Build`. (#2771)
 
+### A prefetch loads no object that keeps from the browser what it reads (EQ2021)
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class HeldObjects" src="src/eQuantic.UI.Compiler" -->
+
+Compile error `EQ2021`, at the line of `PrefetchAsync` that gives a page an object of your own whose class keeps something no
+public property shows, where code the browser runs reads it. Such a page drew the right thing from the server and lost it,
+or threw, once the browser had it. A public property that shows it is enough:
+
+```csharp
+public sealed class Basket
+{
+    private int _seen;
+    public int Seen => _seen;                        // new: what Said() reads crosses now
+    public void See() => _seen++;
+    public string Said() => $"seen {_seen} times";
+}
+```
+
+Where the class should keep it, load what it is made from into a field, and make the object in `Build`. A field of an
+interface of yours that the prefetch fills, and the browser reads, is refused too: declare the class. So is a Server
+Action that answers with such an object: answer with a record of what the page needs, and make the object from it in the
+browser.
+
+A null or a default that `[JsonIgnore(Condition = …)]` left out of a page's data, or of a Server Action's answer, is sent now,
+so the browser's object holds it. Leave a member out for good with `[JsonIgnore]` alone. The same goes for the JSON your own API
+writes with `EqJson.Configure` or `EqJson.Create`, which also stops carrying what a value of the SDK works out from its own
+members, `Rect.Right` say. (#2922)
+
 ### A capability the build cannot read fails the build
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
@@ -610,6 +676,15 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
 
+### Uploads are kept in a new folder when the app names none
+
+An app without `Eq:Uploads:Folder` starts with an empty folder after the upgrade, so a file that was half sent, or that no
+Server Action had received yet, is sent again. Nothing reads the old folder any more or removes what expired in it: delete
+`equantic-uploads` in the system's temporary folder (#3009).
+
+A folder you name is created closed to other accounts. If another account has to read it, create it with its permissions
+before the app starts.
+
 ### A table's flexible column is 64 dp wide at least
 
 `DataColumn.MinWidth` is now the least width of a flexible column too, and it is 64 dp unless you say so. A table whose
@@ -653,6 +728,71 @@ Enter does the same in a list a space opened (`' '` in `TriggerCharacters`): it 
 typed. Tab accepts the first entry as before.
 
 Mark the entry to be taken there `Preselect = true`. An entry a key or the pointer moved to is accepted too.
+
+### An app's options follow one rule
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class UISwitches" src="src/eQuantic.UI.Server" -->
+
+Three settings had two ways to be said, and turning something off had five. Each has one now, and the compiler names every
+line to change, with CS1061 or CS0117 (#2367):
+
+| was | write |
+| --- | --- |
+| `options.WithSsr(false)`, `options.EnableSsr = false` | `options.ServerRendering = false` |
+| `[Page("/x", DisableSsr = true)]` | `[Page("/x", ServerRendering = false)]` |
+| `options.WithoutPoweredByHeader()`, `options.DisablePoweredByHeader = true` | `options.PoweredByHeader = false` |
+| `options.UseLinkedShellStylesheet()` | `options.LinkedShellStylesheet = true` |
+| `options.UseThemeCookie("acme-theme", 30)` | `options.ConfigureThemeCookie(cookie => { cookie.Name = "acme-theme"; cookie.Days = 30; })` |
+| `options.WithoutThemeCookie()` | `options.ConfigureThemeCookie(cookie => cookie.Enabled = false)` |
+| `options.WithAssetProvider<T>()` | `options.AddAssetProvider<T>()` |
+| `options.AllowedDeserializationAssemblies.Add(assembly)` | `options.AllowServerActionTypesFrom(assembly)` |
+| `options.HtmlShell.…` | `options.ConfigureHtmlShell(shell => shell.…)` |
+| `options.ContentSecurity.…` | `options.ConfigureContentSecurityPolicy(csp => csp.…)` |
+| `shell.SetTitle("Acme")`, `shell.SetHtmlClass("dark")` | `shell.Title = "Acme"`, `shell.HtmlClass = "dark"` |
+| `shell.AddDescription("…")` | `shell.ConfigureMetadata(seo => seo.Description("…"))` |
+| `shell.AddScript(new Uri("https://…"))`, `AddStylesheet`, `AddPreconnect` | the same, with the address: `shell.AddScript("https://…")`, or a file of the app's from its root, `"/js/app.js"` |
+| `gtm.WithoutConsent()` | `gtm.RequireConsent = false` |
+| `gtm.WithConsentGrants(grants)` | `gtm.ConsentGrants = grants` |
+| `gtm.WithDataLayerName("eqData")` | `gtm.DataLayerName = "eqData"` |
+| `gtm.WithoutSpaPageViews()` | `gtm.TrackSpaPageViews = false` |
+| `gtm.WithEnvironment(auth, preview)` | `gtm.EnvironmentAuth = auth; gtm.EnvironmentPreview = preview;` |
+
+A property does not chain, so a shell written as one chain opens a block:
+
+```csharp
+.ConfigureHtmlShell(shell =>
+{
+    shell.Title = "Acme";
+    shell.ConfigureMetadata(seo => seo.Description("What the app is"));
+    shell.AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));
+})
+```
+
+The lambda handed to `ConfigureHtmlShell` runs once the app's services exist, where it ran inside `AddUI`. A line after
+`AddUI` that read what the lambda had set reads it too early now.
+
+### The image cache leaves the project's folder
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ImageOptimizationOptionsValidator" src="src/eQuantic.UI.Images" -->
+
+The optimized copies were kept in `obj/eQuantic/image-cache`, a folder a published app does not have. With no
+`CacheDirectory` they go to a folder of the app's own under the system's temporary folder, which the server names in its
+log, so the first request of each size is optimized once more after the upgrade. An app whose machine empties that folder
+between deployments names one of its own, in code or in `Eq:Images:CacheDirectory`. `ImageOptimizationOptions.Validate()`
+and `AllowedWidths` are gone: the options are checked as the app starts. (#2367)
+
+### The server's own types are its own
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal class ServerRenderingService" src="src/eQuantic.UI.Server" -->
+
+`HtmlTemplateEngine`, `TemplateContext`, `HotReloadService`, `ServerRenderingService` with its interface and its result, the
+capabilities a render hands a page (`SsrConsent`, `SsrThemeController`, `SsrCultureController`, `SsrUiDispatcher`), the
+class `ServerActionRegistry`, `ThemeCookie`, `CultureRouteMap` and its constraint, the metadata's tags (`MetaTag`,
+`NameMetaTag`, `PropertyMetaTag`, `LinkTag`) and the assets' (`ScriptAsset`, `InlineScriptAsset`, `StylesheetAsset`,
+`InlineStyleAsset`) are internal, and code that names one meets CS0122. Nothing an app writes needed them: it takes the
+capability's interface, a page states its metadata on `SeoBuilder`, a component states its scripts and styles on
+`AssetBuilder`, and `IServerActionRegistry` is still the registry an app replaces. `Set` is no longer offered on every `Dictionary<string, string>` of a file that imports
+`eQuantic.UI.Server`: write `headers["x"] = "y"`. (#2374)
 
 ---
 

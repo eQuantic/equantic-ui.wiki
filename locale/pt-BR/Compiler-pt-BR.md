@@ -89,7 +89,7 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
 - **Padrões modernos**: suporte completo a padrões recursivos, de propriedade, posicionais, relacionais e lógicos (C# 9.0 - 12.0)
 - **Gestão de recursos**: suporte a instruções `using` e declarações `using var`
 - **Exceções**: suporte completo a `try-catch-finally` e a instruções `throw` (Exception → Error)
-- **Índices e intervalos**: suporte ao operador de índice a partir do fim (`array[^1]` → `array[array.length - 1]`), o receptor avaliado uma vez, seja quem for que o escreva (`Get()[^1] += 5` chama `Get` uma vez), e o deslocamento um só valor, como o C# os avalia. Um alvo `out` ou `ref` a partir do fim, depois de um receptor ou de um argumento que executa código, falha o build (EQ1004): atribua o elemento depois da chamada (*Desde 0.2.0-preview.66*)
+- **Índices e intervalos**: suporte ao operador de índice a partir do fim (`array[^1]` → `array[array.length - 1]`), o receptor avaliado uma vez, seja quem for que o escreva (`Get()[^1] += 5` chama `Get` uma vez), e o deslocamento um só valor, como o C# os avalia (*Desde 0.2.0-preview.66*). Um alvo `out` ou `ref` a partir do fim é tomado na sua vez, depois do que está escrito antes dele (*Desde 0.3.0-preview.3*)
 - **Métodos de string**: métodos de instância (`Split`, `Replace`, `StartsWith`, `EndsWith`, `Contains`, `Substring`, `IndexOf`, `LastIndexOf`, `PadLeft`, `PadRight`, `Trim`, `TrimStart`, `TrimEnd`, `ToUpper`, `ToLower`, `ToUpperInvariant`, `ToLowerInvariant`, `Insert`, `Remove`, `ToCharArray`) e métodos estáticos (`IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Join`, `Concat`, `Compare`, `Equals`, `Format`). Um método com um `StringComparison` responde por ele, pelo runtime, e uma busca por uma comparação de cultura falha o build (EQ1004): o navegador não tem busca sensível à cultura (*Desde 0.2.0-preview.60*)
 - **Métodos numéricos**: `Parse` e `TryParse` de todo tipo numérico (`int`, `uint`, `long`, `ulong`, `short`, `ushort`, `byte`, `sbyte`, `float`, `double`, `decimal`), lidos pelo runtime com a gramática do .NET
 - **Métodos de List**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`. `AddRange` e `InsertRange` aceitam um intervalo de qualquer tamanho, um elemento por vez, além do limite que o motor põe nos argumentos de uma chamada (cerca de 124.000 no V8), e recusam uma coleção nula e um índice fora da lista como o .NET recusa (*Desde 0.2.0-preview.66*). `Insert`, `RemoveAt`, `RemoveRange` e `GetRange` recebem cada argumento no lugar do seu parâmetro, um nomeado incluído, e recusam uma posição fora da lista com a exceção do .NET, nas palavras dele (*Desde 0.2.0-preview.66*)
@@ -105,8 +105,8 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
   - `Array.LastIndexOf(array, value)` → `$eq.collections.arrayLastIndexOf(array, value)` - acha o último índice de um valor, comparado do mesmo jeito (*Desde 0.2.0-preview.61*)
   - `Array.Exists(array, predicate)` → `array.some(predicate)` - confere se algum elemento casa
   - `Array.TrueForAll(array, predicate)` → `array.every(predicate)` - confere se todos os elementos casam
-  - `Array.Clear(array)` → `array.splice(0)` - limpa todos os elementos
-  - `Array.Resize(ref array, size)` → `array.length = size` - redimensiona o array
+  - `Array.Clear(array)` → `$eq.collections.arrayClear(array, () => 0)` - cada elemento, ou cada um de um intervalo (`Array.Clear(array, index, length)`), volta ao valor padrão do seu tipo, e o array mantém o comprimento (*Desde 0.3.0-preview.3*)
+  - `Array.Resize(ref array, size)` → `array = $eq.collections.arrayResize(size, array, () => 0)` - outro array do novo tamanho para a variável, e o que ela guardava fica como estava (*Desde 0.3.0-preview.3*)
 - **Métodos de enum**: um enum não tem objeto próprio no navegador, então os estáticos de `Enum` chamam
   as funções de enum do runtime, `$eq.enums`, com a forma do enum escrita na chamada: os nomes, os nomes
   em camelCase que o navegador guarda, os valores e se é um enum `[Flags]` (*Desde 0.2.0-preview.60*)
@@ -260,6 +260,26 @@ let next = ($o => (caret = $o.caret, $o.$))(document.replace(range, text));
 
 O `out` sai da lista de parâmetros do JS (ele não é passado PARA DENTRO); o `ref` fica, porque é lido
 antes de ser escrito. `out _` não atribui nada.
+
+#### O lugar que um argumento nomeia é tomado uma vez
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class TakenArguments" src="src/eQuantic.UI.Compiler" -->
+
+O C# toma o lugar que um argumento `ref` ou `out` nomeia onde o argumento está escrito, e lê e escreve esse único lugar,
+seja o que for que o método faça aos nomes com que foi escrito. Por isso a chamada guarda o receptor e a posição antes de
+executar, com o que está escrito antes deles e que notaria a diferença, e nada é avaliado duas vezes:
+
+```csharp
+Step(ref Line[N]);          // Step moves N: the element N named before the call is written
+Add(Next(), ref Line[N]);   // Next moves N: the element N names after it is
+```
+```js
+($n0 = [this.line, $eq.collections.arrayIndex(this.line, this.n)], ($o => ($n0[0][$n0[1]] = $o.cell, $o.$))(this.step($n0[0][$n0[1]])));
+```
+
+Um elemento é sempre guardado, numa posição que o array tem: uma depois do fim lança `IndexOutOfRangeException` antes da
+chamada. Um lugar que nada pode mover, `Swap(ref i, ref j)` sobre variáveis locais que nenhuma lambda, consulta ou outro
+argumento escreve, é nomeado de novo depois da chamada, como acima. (#2672)
 
 #### Os `out` de um método do SDK e o `Deconstruct` de um record
 
@@ -436,6 +456,31 @@ Um valor a caminho de TEXTO assenta da mesma forma: embalado numa concatenação
 de uma, ou buraco simples de interpolação, imprime como o C# imprime — null como nada, um bool
 como "True", um enum pelo nome do membro — `s += flag` incluído, que nenhuma regra sintática veria.
 
+#### Um texto somado a um que é nulo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
+
+O `+=` sobre um texto nulo parte do texto vazio, como no .NET, seja qual for o alvo: uma variável, um campo, uma
+propriedade, um elemento, uma entrada de dicionário, um parâmetro `ref`, um membro atrás de `?.` ou um `object`. O alvo é
+lido e escrito uma vez:
+
+```csharp
+string? line = null;
+line += "a";                  // "a"
+var parts = new string[2];
+parts[0] += 1;                // "1"
+```
+```js
+line = (line ?? '') + 'a';
+parts[0] = (parts[0] ?? '') + 1;
+```
+
+Um alvo que se sabe guardar um texto mantém o `line += 'a'` do JavaScript. De um elemento de array nunca se sabe: um
+`string[]` novo guarda nulos, seja qual for a anotação do tipo, e um `+` ou um buraco de interpolação também o lê como
+nada. De um campo ou de uma propriedade declarados `string?` que podem voltar a ser escritos também não se sabe, escreva o
+que escrever o código logo acima: outro método pode tê-los posto a null entretanto, o que a própria análise do C# não vê.
+(#2665)
+
 ### Os operadores próprios de um tipo atravessam
 
 O JavaScript não sobrecarrega `+`, então um record ou struct que você declara com operadores leva
@@ -516,6 +561,24 @@ classe, alcançados nele, leem os estáticos por `this`. O gêmeo não declara p
 TypeScript proíbe um membro estático de ler, e os nomeia `any`. Um argumento de tipo conhecido só em tempo
 de execução (`Cache<U>` em código genérico) não nomeia tipo fechado nenhum, e é recusado (EQ2018). *Desde
 0.2.0-preview.73*.
+
+### Um static é um só, seja qual for a classe que o nomeia
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class StaticsAClassHides" src="src/eQuantic.UI.Compiler" -->
+
+O C# acha o static de uma classe base pelo nome de uma derivada, e ele é um só: com `class Kid : Bag`,
+`Kid.Count++` soma em `Bag.Count`. Então uma classe ou um record de que se pode derivar guarda os seus
+statics em `$slots`, cada um um par de acessores que o gêmeo derivado herda para escrever e não só para
+ler, sempre que o C# puder escrever um deles por outro nome: um campo que não é `readonly`, uma
+propriedade com setter ou com um valor guardado pelos seus acessores, um evento de campo. Os
+inicializadores podem ser todos constantes. Uma classe selada ou estática, uma struct, e um static que só
+a inicialização escreve continuam com campos simples.
+
+Um static que a classe derivada declara de novo com `new` é dela, e o seu valor fica nessa classe desde o
+começo. Toda classe do JavaScript já tem um `name` e um `length`, então um static da base chamado `Name`
+ou `Length` é repassado pelo gêmeo de cada classe que deriva dela. Uma classe genérica que não é estática
+tem um gêmeo só para todos os seus tipos fechados, cujos statics o .NET mantém separados, então uma
+escrita pelo nome de uma classe derivada fica nessa classe.
 
 ### O que uma ANOTAÇÃO de tipo pode nomear
 

@@ -109,6 +109,14 @@ feuert nie.
 ausdrücken kann: Physik, eine Simulation, Geometrie, die in jedem Frame aus Daten neu berechnet
 wird, die nie stillstehen.
 
+#### Die Zeit eines Ticks
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct FrameTick(double TimeMs" src="src/eQuantic.UI.Primitives" -->
+
+`tick.TimeMs` ist die Frame-Uhr des Hosts, ein `double` in Millisekunden, nach Tagen so genau wie in der ersten Minute.
+Jeder Host startet sie zu einem eigenen Zeitpunkt, eine Komponente liest also die Differenz zweier Ticks: Behalten Sie
+die Zeit als `double` und verengen Sie die Differenz.
+
 ### Wenn die Anwendung aus dem Blick gerät
 
 *Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
@@ -705,19 +713,46 @@ als eine, die nichts sagt.
   die Person stattdessen in die Einstellungen.
 - Die Plattform kann auch eine Einschränkung melden, die der Nutzer gar nicht aufheben kann.
 
-Auf Native kommen die Texte, die das Betriebssystem bei der Abfrage zeigt, aus der Assembly:
+Auf Native kommen die Texte, die das Betriebssystem bei der Abfrage zeigt, vom Builder in `Program.cs`:
 
 ```csharp
-[assembly: PhotonCapability("camera", "Scan a barcode to add an item.")]
+builder.Capabilities.UseCamera("Scan a barcode to add an item.");
 ```
 
 Der Build liest sie in das Manifest der Plattform (`Info.plist`, das Android-Manifest), der Grund,
-den ein Nutzer liest, steht also einmal da, in der Anwendung, neben dem Code, der ihn braucht.
+den ein Nutzer liest, steht also einmal da, in der Anwendung. Er muss eine Konstante sein.
 
 > **Wandert per NAME hinüber, nie per Ordinalzahl.** Das Manifest gleicht den String der Fähigkeit
 > ab. Per Ordinalzahl würde ein Wert, der in die Mitte eines Enums eingefügt wird, in einem
 > ausgelieferten Manifest aus Location Motion machen: der Build grün, und die Anwendung fragte nach
 > der falschen Berechtigung.
+
+### Der Zustand des Netzes fragt niemanden
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+
+`INetworkStatus` braucht auf Android eine Berechtigung, die bei der Installation der App erteilt und niemandem gezeigt
+wird. Deshalb nimmt die Methode keinen Grund:
+
+```csharp
+builder.Capabilities.UseNetworkStatus();   // kein Grund: niemand bekommt je einen zu sehen
+```
+
+Ohne die Zeile verweigert Android schon das erste Lesen des Netzzustands. Ein iPhone, ein Mac und Windows verlangen
+nichts, und dort ändert die Zeile nichts.
+
+### Eine Fähigkeit wartet auf ihre API
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+Eine Fähigkeit wird nur deklariert, wenn eine API des SDK sie nutzt. `Microphone`, `PhotoLibraryAdd`, `Contacts` und
+`Notifications` haben noch keine, daher lässt `builder.Capabilities.Use(DeviceCapability.Contacts, …)` den Build mit
+[`EQ3008`](Diagnostics-de) fehlschlagen, das die Fähigkeit nennt: App Review und Google Play lehnen eine App ab, die
+eine Berechtigung anfordert, die sie nicht nutzt. Jede kommt mit ihrer API zurück.
+
+Eine App, deren eigener Plattformcode eine davon nutzt, deklariert die Berechtigung jeder Plattform selbst: Apples Satz
+mit `builder.Bundle.Key("NSMicrophoneUsageDescription", "…")` und die von Android mit dem Attribut
+von .NET for Android, `[assembly: Android.App.UsesPermission(Android.Manifest.Permission.RecordAudio)]`.
 
 ## Welche Shell antwortet
 
@@ -833,6 +868,34 @@ ist eine Abhängigkeit, alles andere sind Daten, die der Aufrufer übergibt. Ein
 was sie zeichnet (ein Label, eine Variante, einen Callback), und nichts davon ist je eine
 Schnittstelle. (`IReadOnlyList<T>` und `IEnumerable<T>` sind Daten, ausdrücklich.)
 
+### Eine Schnittstelle, die ein Wert ist
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+Eine Komponente nimmt auch Werte entgegen, die gegen eine Schnittstelle geschrieben sind: die Regel, durch die die
+Eingaben eines Feldes gehen, die Art, wie eine Zeile ihr Zeichen zeichnet. Nur die Schnittstelle selbst kann das
+sagen, und sie sagt es mit `[NotAService]`:
+
+```csharp
+[NotAService]
+public interface IRowMark
+{
+    VisualNode Draw(string name);
+}
+
+public sealed class PersonRow(string name, IRowMark mark) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children: [mark.Draw(name), Text(name)]);
+}
+```
+
+`PersonRow(name, new Initials())` übergibt ihn, in C#, in der Factory und im Browser. Die Schnittstellen des SDK, die
+eine Komponente so entgegennimmt, darunter `ITextInputFormatter`, tragen die Markierung bereits. Eine, die eine
+markierte erweitert, sagt es für sich selbst noch einmal.
+
+Eine Seite baut der Container, also übergibt er ihr das `IRowMark`, das die App registriert, wie er ihr einen Dienst
+übergibt. Eine Komponente, die die Seite zeichnet, übergibt ihr stattdessen selbst eines.
+
 ## Eine Komponente mitten in einem Baum
 
 *Seit **0.2.0-preview.18***  <!-- eq:since 0.2.0-preview.18 symbol="class CapabilityScope" -->
@@ -859,8 +922,8 @@ ist, die der Aufrufer jeder Fähigkeit ohnehin behandeln muss.
 
 WOHER aufgelöst wird, ist Sache des Hosts: SSR nutzt den Container der ANFRAGE (eine
 Scoped-Registrierung funktioniert also, und die eigenen Registrierungen einer Seite gewinnen), der
-Browser nutzt, was der Boot registriert hat, eine Photon-Anwendung nutzt den der Shell. Die
-Komponente stellt überall dieselbe Frage.
+Browser nutzt seine eigene Fassung, die eine Seite nur herunterlädt, wenn sie danach fragt, und eine
+Photon-Anwendung nutzt die der Shell. Die Komponente stellt überall dieselbe Frage.
 
 ## Wo es keinen Kontext gibt
 

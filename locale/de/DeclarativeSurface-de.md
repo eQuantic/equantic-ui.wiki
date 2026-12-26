@@ -33,10 +33,9 @@ Benutzeroberfläche, Layout und Styling eingeschlossen, und dieselbe Klasse rend
 - Nach den gespiegelten Parametern darf eine Factory einen optionalen **semantischen Schwanz**
   nehmen: Parameter, die je einer öffentlichen *init-only*-Eigenschaft des Knotens entsprechen
   (gleicher Name, gleicher Typ) und über einen Objektinitialisierer angewandt werden. So sagt ein
-  deklarativer Bildschirm, was Konstruktoren absichtlich nicht mitführen: `Pressable(child,
-  onPressed, label:, selected:, disabled:, expanded:)` und `Link(destination, child, label:, current:)`. Die Maschinerie für Komposita und Modale (`Role`, `Mixed`, `InitialFocus`) bleibt
-  absichtlich nur im Initialisierer: Sie gehört den Komponenten, die diese Muster besitzen.
-- Eine Einstellung wandert aus dem Schwanz in den **Konstruktor**, den die Fabrik dann spiegelt (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` nimmt so jede Einstellung eines Textfelds, und ein Initialisierer, der eine setzt, kompiliert nicht mehr.
+  deklarativer Bildschirm, was Konstruktoren absichtlich nicht mitführen:
+  `Slider(value, onChanged, min:, max:, step:, label:)` und `LiveRegion(child, urgency:, label:)`.
+- Eine Einstellung wandert aus dem Schwanz in den **Konstruktor**, den die Fabrik dann spiegelt (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` nimmt so jede Einstellung eines Textfelds, und `Pressable(child, onPressed, label:, selected:, disabled:, expanded:, role:, canRequestFocus:, mixed:, treePlace:)` und `Link(destination, child, label:, current:, opensBeside:, keepsPosition:)` nehmen jede ihrer eigenen. Ein Initialisierer, der eine setzt, kompiliert nicht mehr.
 - Container-Knoten nehmen einen abschließenden **`children`**-Parameter, geschrieben als
   Collection-Ausdruck.
 - **Es gibt keine Überladungen.** Die Oberfläche transpiliert zu einem JavaScript-Zwilling, und
@@ -239,6 +238,48 @@ kompiliert), und übergibt diese Menge dem Generator, der ihre öffentlichen Kom
 Regeln liest. Eine Komponente aus einem Paket bekommt keine: Der Browser hat kein Modul von ihr zu
 bauen. Deklarieren die App und eine Bibliothek eine Komponente gleichen Namens, behält die der App die
 Factory, und EQ3102 nennt die andere. Die Oberfläche bleibt im Namespace Ihrer App.
+
+### Auch in einer Photon-App
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+```csharp
+// Screens/HomeScreen.cs einer Photon-App: das StatTile von oben, ohne using, ohne new
+Row(gap: Space.S3, children: [
+    StatTile("Count", $"{_count}"),
+    StatTile("Doubled", $"{_count * 2}"),
+])
+```
+
+Eine App, die mit `eQuantic.UI.Sdk.Native` gebaut wird, bekommt ihre Factorys nach denselben Regeln: für ihre eigenen
+Komponenten und für die öffentlichen der Projekte, die sie referenziert. Eine Datei, die eine Web-App und eine
+Photon-App kompilieren, liest sich also in beiden gleich. Eine `[FormModel]`-Klasse bekommt dort auch ihr Formular,
+wie [Formulare](Forms-de) beschreibt. Der Schalter unten lässt die Factorys weg, und die Formulare bleiben.
+
+### Ein `required`-Member wird mit `new` gesetzt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AFactoryCanCall" src="src/Shared" -->
+
+```csharp
+public sealed class Invoice : StatelessComponent
+{
+    public required string Number { get; init; }
+    public override VisualNode Build(ComponentContext context) => Text(Number);
+}
+
+public static class Orders
+{
+    public static VisualNode First() => new Invoice { Number = "2026-041" };
+}
+```
+
+Eine Komponente mit einem `required`-Member bekommt keine Factory, weder in einer Web-App noch in einer Photon-App: Die
+Factory nimmt die Parameter des Konstruktors, und dieses Member setzt der Aufrufer, im Initialisierer. Machen Sie das
+Member zu einem Konstruktorparameter, um die Factory zu haben, oder lassen Sie [den Konstruktor, den die Factory
+spiegelt](#welcher-konstruktor-gespiegelt-wird), es setzen und mit `[SetsRequiredMembers]` sagen, dass er es tut.
+
+Ein Konstruktor, der ein `ref` oder ein `out` entgegennimmt, lässt seine Komponente ebenfalls ohne Factory, und auch eine
+solche Komponente wird mit `new` zusammengesetzt.
 
 ### Welcher Konstruktor gespiegelt wird
 

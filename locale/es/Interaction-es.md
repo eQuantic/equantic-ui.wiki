@@ -198,6 +198,28 @@ La capa también declara su NOMBRE (`Overlay.Label`, ya que el `Dialog` pasa su 
 (`Overlay.Alert`), y el foco inicial prefiere la acción SEGURA: el `Dialog` marca su botón Ghost
 (`Button.InitialFocus`), así que un Enter pulsado por reflejo cancela en lugar de destruir.
 
+#### Una capa empieza donde dice `Focus`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+Una capa empieza en el primer control de su interior que pide el foco con `Focus(autofocus: true)`, alrededor de un control de cualquier tipo: un `Pressable`, un `Link`, un campo, un componente propio. Sin ninguno, empieza en su primer control, y sin controles, en la propia capa. `Button.InitialFocus` y `Pressable.InitialFocus` ya no existen, y el `Dialog` envuelve su botón Ghost en el mismo `Focus` que escribe una app. Un campo de texto con su propio `autofocus: true` conserva el teclado que toma, así que un diálogo con un campo donde escribir empieza en el campo, no en el botón Ghost.
+
+```csharp
+public class RenameDialog(string name, Action<string> renamed, Action close) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Overlay(label: "Rename the file", child: Column(gap: Space.S3, children:
+        [
+            Button("Close", Variant.Ghost, onPressed: close),
+            Focus(autofocus: true, child: Button("Rename", onPressed: () => renamed(name))),
+        ]));
+}
+```
+
+La petición de la propia app va primero. `RequestFocus()` en un nodo de la capa, llamado en el handler que la abre, dice dónde empieza. Llamado en un nodo de la página en el handler que la cierra, dice adónde va el foco en lugar de volver a quien la abrió. Una petición que no encuentra dónde posarse no cambia nada.
+
+Una capa que ocupa el lugar de otra, el paso siguiente de un asistente, devuelve el foco a quien abrió la primera, y una capa abierta de nuevo empieza desde el principio, no donde se dejó. Las mismas reglas, escritas una vez en `FocusManager`, corren en la web y en Photon.
+
 ### Las teclas propias de un componente responden donde está el teclado
 
 *Desde **0.2.0-preview.59***  <!-- eq:since 0.2.0-preview.59 symbol="bool FocusScoped" src="src/eQuantic.UI.Primitives" -->
@@ -671,8 +693,7 @@ En un compuesto que mantiene el foco en su única parada y nombra su elemento ac
 tecla de menú y Shift+F10 llegan al objetivo que rodea ese elemento: un `ContextTarget` por fila da a cada fila de un
 árbol su propio menú.
 
-Alcance: la acción "mostrar menú" de un lector de pantalla aún no se ofrece, y un panel no se voltea en el borde de
-la ventana.
+Alcance: la acción "mostrar menú" de un lector de pantalla aún no se ofrece.
 
 ## Listener: el puntero en bruto sobre cualquier subárbol
 
@@ -790,6 +811,14 @@ toque. Un campo de texto, un editor de código y una hoja de cálculo toman la p
 
 La pantalla `/gestures` del dashboard lo muestra: tarjetas en una lista desplazable que una pulsación larga levanta y
 un arrastre lleva hacia un lado.
+
+### Un enlace también participa
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? the tap of a link became a press of the arena, which is a behaviour and has no name" -->
+
+El toque en un `Link`, y en un tramo de texto que enlaza, compite en la arena como la pulsación de un botón. Un toque
+en un enlace dentro de un detector lo sigue igual, y un gesto que gana no sigue nada, se levante donde se levante el
+puntero. Un control dentro del enlace conserva su propio toque, y uno deshabilitado no lo deja llegar al enlace.
 
 ## Foco: un componente sostiene el teclado
 
@@ -961,5 +990,4 @@ Cuando ninguna parada del ámbito queda en ese sentido, decide su `DirectionalTr
 mantiene el movimiento dentro de ella. La pantalla `/focus` del dashboard tiene un teclado numérico cuyas flechas mueven
 el teclado por dirección.
 
-Alcance: el foco inicial de una capa y la devolución del teclado al cerrarse como los de un ámbito (#1899), y el foco
-propio de las superficies de texto y de edición (#1900), son las próximas entregas.
+Alcance: el foco propio de las superficies de texto y de edición (#1900) es la próxima entrega.

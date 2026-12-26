@@ -272,6 +272,46 @@ its own, and the app's are the app's. An internal type the library opens to the 
 build knows the app by the name its project evaluates to, so an app whose project file sets
 `<AssemblyName>` apart from its own name is the friend the library named.
 
+### What a base of it loads
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+A component of the app may derive from a class of the library that loads its data on the server, and a page may place a
+component of the library that does. What either loaded is in the browser as it was on the server, a private field of the
+library's included, and neither project writes anything for it:
+
+```csharp
+// Shop.Common: loads the rate, and keeps it to itself
+public interface IRates { Task<decimal> TodayAsync(CancellationToken cancellationToken); }
+
+public abstract class LiveRate : StatelessComponent, IServerPrefetch
+{
+    private decimal _rate;
+
+    protected string Rate => $"1 EUR = {_rate} USD";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken) =>
+        _rate = await services.GetRequiredService<IRates>().TodayAsync(cancellationToken);
+}
+
+// Shop: draws it
+public sealed class RateLine : LiveRate
+{
+    public override VisualNode Build(ComponentContext context) => Text(Rate);
+}
+```
+
+The build writes what such a component carries in `_equantic/hydration.json`, beside its module, and the server reads it
+there. `dotnet publish` takes it with the rest of the folder, and a server that does not find it says in its log which
+component and which base are left without their data.
+
+The library's component is held to the rules the app's is held to, at the library's own file: a server value the build
+cannot follow is [`EQ2114`](Diagnostics), and an object each side makes for itself, filled in on the server, is
+[`EQ2117`](Diagnostics). A type of a package that ships no source cannot be a base: nothing writes it for the browser, so
+a component or a record that derives from one is [`EQ2004`](Diagnostics), and so is any other class that does, where the
+browser's code names it. A class only the server uses builds. Reference the project the base is written in.
+
 ### Its icons
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsInlinedGlyph" src="src/eQuantic.UI.Compiler" -->
@@ -566,7 +606,7 @@ Server Package ✅
 └─ tools/runtime/runtime.js (the runtime it serves, as a file)
 
 Components Package ✅
-└─ tools/source/*.cs (self-contained)
+└─ tools/strings/*.resx (the strings the components speak)
 
 SDK Package ✅
 └─ References other packages via $(PkgeQuantic_UI_*)
@@ -647,7 +687,7 @@ embeds, ahead of the static files. The copy is for the tools that load an app's 
 server (the VS Code preview reads `wwwroot/_equantic/runtime/<set hash>/runtime.js`), which is why it is that bundle,
 byte for byte.
 
-### Components Source Deployment
+### The components' strings
 
 **1. Packaging (Development)**
 
@@ -656,12 +696,11 @@ During `dotnet pack` of **eQuantic.UI.Components**:
 ```xml
 <!-- eQuantic.UI.Components.csproj -->
 <ItemGroup>
-  <Content Include="**\*.cs" Exclude="obj\**;bin\**" PackagePath="tools\source\" />
-  <Content Include="SdkResources*.resx" PackagePath="tools\source\" />
+  <Content Include="SdkResources*.resx" PackagePath="tools\strings\" />
 </ItemGroup>
 ```
 
-The Components package embeds its own C# source files for compiler type resolution.
+The Components package embeds the text its components speak, and no source: an app's build reads the types from the assembly.
 
 **2. Compilation (Consumer Build)**
 
@@ -672,19 +711,17 @@ During `dotnet build`, the SDK's **EqCompile** target executes:
 <Target Name="EqCompile" BeforeTargets="Build"
         DependsOnTargets="ResolveReferences;FindReferenceAssembliesForReferences;GenerateGlobalUsings">
   <PropertyGroup>
-    <!-- Resolve from Components package via NuGet property -->
-    <_StandardComponentsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/source</_StandardComponentsDir>
+    <!-- The Components package, via NuGet property -->
+    <_EqcLibraryStringsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/strings</_EqcLibraryStringsDir>
 
     <!-- Fallback to source tree (development only) -->
     <_DevComponentsDir>$(MSBuildThisFileDirectory)../../eQuantic.UI.Components</_DevComponentsDir>
-    <_StandardComponentsDir
-        Condition="'$(_StandardComponentsDir)' == '' And Exists('$(_DevComponentsDir)')">$(_DevComponentsDir)</_StandardComponentsDir>
-
-    <_EqcSourceDirs>$(MSBuildProjectDirectory);$(_StandardComponentsDir)</_EqcSourceDirs>
+    <_EqcLibraryStringsDir
+        Condition="'$(_EqcLibraryStringsDir)' == '' And Exists('$(_DevComponentsDir)')">$(_DevComponentsDir)</_EqcLibraryStringsDir>
   </PropertyGroup>
 
-  <Error Text="eQuantic.UI: Standard components not found. Ensure the eQuantic.UI.Components package (version $(_EqVersion)) is installed."
-         Condition="'$(_StandardComponentsDir)' == '' Or !Exists('$(_StandardComponentsDir)')" />
+  <Error Text="eQuantic.UI: the component library's strings were not found. They ship inside the eQuantic.UI.Components package (version $(_EqVersion)) at tools/strings/; try 'dotnet restore --force'."
+         Condition="'$(_EqcLibraryStringsDir)' == '' Or !Exists('$(_EqcLibraryStringsDir)')" />
 
   <!-- What eqc is handed is a file, one argument a line, among them the exact assemblies csc
        compiles against (refs), so eqc's semantic model matches the real build -->
@@ -694,7 +731,7 @@ During `dotnet build`, the SDK's **EqCompile** target executes:
 </Target>
 ```
 
-In `Sdk.targets` this is three targets, chained: what eqc reads (its source roots and the lists of the
+In `Sdk.targets` this is three targets, chained: what eqc reads (the app's folder, the library's strings and the lists of the
 references, the icon packs and the referenced projects), the response file, and eqc itself. eqc is
 started with `RunProgram`, the task the SDK starts every program with: the compiler and the response
 file by its full path, as a list of arguments, with no shell between the build and the program.

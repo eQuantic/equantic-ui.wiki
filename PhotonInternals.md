@@ -59,7 +59,7 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 | Layout (flex + wrap, grid, stacks, adaptive, truncation) | ✅ C# engine |
 | Shadows (elevation) | ✅ Analytic `ShadowCoverage`, both backends |
 | **Text** | ✅ REAL. `Texture` primitive (A8 coverage × tint) + platform `ITextRasterizer`; macOS = **CoreText** (system frameworks only, no HarfBuzz/FreeType where the platform has a text engine). One engine measures AND rasters, so line breaks agree by construction. Two faces: the system's proportional one and its **monospaced** one (`TypeStyle.Mono`). **No glyph is ever clipped**: the bitmap is sized from the line's INK box (`CTLineGetImageBounds`, not the font's declared metrics, since a deep `g` tail passes beyond them) and reports how far above the line box it had to reach, so the realizer raises the draw by exactly that and the line box still lands where layout put it |
-| **Icons** | ✅ REAL. Pure-C# SVG path parser (full command set, arcs via F.6.5) + CoreGraphics rasterizer, same Texture primitive |
+| **Icons** | ✅ REAL. Pure-C# SVG path parser (full command set, arcs via F.6.5) + CoreGraphics rasterizer, same Texture primitive. The raster is the device pixels the curve covers: whole pixels where only the device's scale is around it, as a fill, and where the transform puts it under a scale, so a texel is always one pixel |
 | Group opacity / transforms | ✅ Engine layers |
 | Scroll compositor | ✅ Each view's offset kept on its position, real `Pinned` pinning (vertical) |
 | Motion | ✅ Loop motion, Presence enter/exit with command-snapshot replay, and **every style channel glides** — see below |
@@ -139,6 +139,21 @@ frame: `AppleLocale` reads `NSLocale`, where `preferredLanguages[0]` is the UI c
 current-thread, so every later thread agrees) and repaints on `Apply`, the theme controller's
 shape; registered TryAdd, so an app that forces a culture wins. Observing the OS locale *changing*
 at runtime is a per-shell fence.
+
+### A box's own blur
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` records a `BeginLayer` that carries the blur, in the transform it is recorded under. A renderer asks the
+display list for a `BlurredLayer`: the layer's commands moved into a target of their own, as large as what the layer
+paints of the surface and a spread around it: the pyramid repeats what lies on its target's edge, so nothing may lie there.
+It draws them, walks the dual-Kawase pyramid `BackdropBlur` uses, and composites the result once, at the layer's alpha and
+through its clip.
+
+The walk is a `BlurKernel`: how many times the pyramid halves, and how far each pass reads from its centre along each
+axis. A depth alone gives eight blurs, each about twice the last, so the reach gives the deviations between them, computed
+from the variance of the taps and of the sampler. The edge it draws is within 2.5 % of the Gaussian's. A backdrop keeps the four depths
+it had, at a reach of 1.
 
 ## Layout: the CSS rules the engine owes you
 
@@ -237,6 +252,18 @@ button, a press whose control is replaced before the finger lifts runs nothing, 
 control leaves the tree is let go, as a browser's is. Each position carries an integer id from the
 moment it mounts for as long as it lives (`Element.Id`), and that id is what `PhotonHost.FocusedId`
 and the accessibility bridges name a node by.
+
+## The person's text size is a value
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+The host lays out and draws at one `TypeScale`, which its `SystemSettings` carry. `LayoutContext`, `ITextMeasurer.Measure`, `ITextRasterizer.Rasterize` and the raster cache's key take it where they took a number, so no call can size a text and forget the platform's function: it is inside the value the call already passes.
+
+- `TypeStyle.ScaledSize`, `ScaledLineHeight` and `ScaledTracking` are the one resolution. A text service calls them and keeps no rule of its own.
+- A size that follows the window is resolved first, by `TypeStyle.AtWindow(windowWidth, typeScale)`, which answers a style whose scaling is `Fixed`, so the service does not grow it a second time.
+- A run is sized by its paragraph's scaling.
+- No size is rounded to a step: there is no glyph atlas of sizes to bound, and a half-dp step would draw Android's 18.8 at 19.
+- Two type scales are equal when their factor and their function are, so a shell keeps its function in a field, and a read that changes nothing asks for no frame.
 
 ## Shaders: ONE normative Slang source
 

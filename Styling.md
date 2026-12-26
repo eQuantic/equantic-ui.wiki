@@ -21,6 +21,19 @@ class, byte-identical between SSR (C#) and hydration (TS); theme colors referenc
 `var(--eq-color-*)` custom properties. Hover/focus states, window-size-class adaptivity, sticky
 positioning and transforms are all part of the vocabulary, with zero JavaScript involved.
 
+### A class draws one declaration
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="uint HashState(" src="src/eQuantic.UI.Web" -->
+
+An atomic class is named by a hash of its declaration, and a hash is short, so two declarations can be offered
+the same name. The page keeps which declaration each name was given to, and a name that is taken is never shared:
+the second declaration takes another. What an app draws from its data, an avatar's address or a width it
+computed, is therefore never drawn by the rule of another element, and never changes how another one looks. The
+id of a gradient in a vector drawing follows the same rule.
+
+The browser reads the names the server gave from the page's own styles before it names anything, so a page
+hydrates with the classes it was served with. Nothing changes in what an app writes.
+
 ### Hover is derived, and it is pointer-only
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="MidpointWith" src="src/eQuantic.UI.Primitives" -->
@@ -669,6 +682,34 @@ are read exactly, texel by texel, so a hard step is as hard as the browser draws
 
 > **Fence.** The mask fades by opacity, never by colour: Flutter's other blend modes, and a shader that is not a
 > gradient, are not offered. The email realizer draws the child unmasked, since a mail client has no mask.
+
+## A box's own blur
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record BlurredLayer" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` blurs what the box itself draws: its shadow, its background, its border and its children.
+`BackdropBlur` is the other one, and blurs what is behind. The web and Photon draw the same pixels, so the glow of a hero,
+a disc of the brand's colour melted into the background, looks alike in a browser and in a native window:
+
+```csharp
+Stack(children: [
+    Positioned(Box(new BoxStyle
+    {
+        Width = 320, Height = 320, CornerRadius = new(160), Background = brand, Opacity = 0.2f, Blur = 64,
+    }), top: -128, end: -128),
+    content,
+])
+```
+
+- **The number is a Gaussian's standard deviation in dp**, as in CSS's `filter: blur()` and the sigma of Flutter's
+  `ImageFilter.blur`. What is drawn spreads about three times as far.
+- **The glow runs past the box's bounds** and takes no part in the layout. The box's `Opacity` fades it, and a surface
+  around it with `Clip = true` cuts it.
+- **The box's transform scales it**, with everything else the box draws.
+- **It glides** under a `Transition` that names `StyleChannels.Filters`.
+
+> **Fence.** Photon draws a deviation of up to 375 device pixels, and a larger one as that. A `BackdropBlur` on a box
+> inside a blurred one draws nothing there, as inside a box with an `Opacity`.
 
 ## A decoration past its surface
 

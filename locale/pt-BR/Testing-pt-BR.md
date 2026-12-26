@@ -138,6 +138,35 @@ dados trazem (um card por linha de uma lista que a página carregou). Uma págin
 depois de cinco rodadas faz o teste falhar, nomeando quem pediu: o servidor teria desenhado os
 valores padrão.
 
+### Um toque muda a página
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class LoadedData" src="src/eQuantic.UI.Web" -->
+
+O que uma página carregou fica com ela nos quadros seguintes, como fica no navegador, então um teste continua
+dali:
+
+```csharp
+await tester.PumpPageAsync(new CatalogPage());
+
+tester.Tap("Mais novos primeiro");
+tester.Pump();
+
+Assert.Equal(SemanticRole.StaticText, tester.Find("beta: 20").Role);
+```
+
+Um componente que carrega guarda os seus dados enquanto a página lhe entrega os mesmos argumentos, para onde quer
+que a sua `Key` o leve. Sem uma `Key`, um que recebe aquilo com que outro da página carregou mostra os dados desse
+outro. Um argumento que a página muda é da página.
+
+O navegador não pode rodar um prefetch, então nada é carregado para um componente que um toque acrescenta. Com uma
+`Key` própria ele desenha os seus valores padrão, que é o caso a testar. Sem nenhuma, mostra os dados do componente
+cujo lugar ocupa.
+
+Um componente que o seu projeto de testes declara, um substituto, não é compilado pelo SDK, então nada diz quais dos
+seus membros a página lhe entrega, e todos contam. Quando um substituto cria um horário ou um id para si, cada
+instância nova parece outro componente, e ele só guarda os seus dados no próprio lugar: dê a ele uma `Key`, para que o
+lugar o acompanhe.
+
 ## O que um testador responde
 
 | Membro | O que é |
@@ -184,6 +213,41 @@ Um componente que lê do seu contexto as configurações da pessoa ou o modo do 
 new ComponentTester(
     reducedMotion: true,      // context.ReducedMotion; false quando omitido
     mode: ThemeMode.Dark);    // context.AppMode; claro quando omitido
+```
+
+### Se um botão está ligado
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
+
+Um botão que alterna, um chip de filtro ou um `Pressable` cujo `selected` você declara, diz isso pelo
+mesmo `Selected` que uma aba ou uma opção tem: `true` quando está ligado, `false` quando está desligado
+e `null` para um botão que não alterna nada, então um teste nunca lê "desligado" num botão comum.
+
+```csharp
+public sealed class Filters : StatefulComponent
+{
+    private bool _income = true;
+
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children:
+    [
+        Pressable(Text("Income"), () => SetState(() => _income = !_income), selected: _income),
+        Button("Apply", onPressed: () => { }),
+    ]);
+}
+
+[Fact]
+public void AFilterThatIsOn()
+{
+    using var tester = new ComponentTester();
+    tester.Pump(new Filters());
+    Assert.True(tester.Find("Income").Selected);
+
+    tester.Tap("Income");
+    tester.Pump();
+
+    Assert.False(tester.Find("Income").Selected);
+    Assert.Null(tester.Find("Apply").Selected);
+}
 ```
 
 ## Como ele desenha
@@ -256,6 +320,33 @@ de cada vez. No xUnit é uma linha no projeto de testes:
 ```
 
 Um testador bombeado de uma segunda thread enquanto outro está montado falha, e diz por quê.
+
+### Um tamanho de texto que a plataforma define pela sua própria função
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="platformTypeSize" src="src/eQuantic.UI.Native.Testing" -->
+
+```csharp
+// Android's answers at a font scale of 1.3, for Material's 14 and 45.
+var tester = new PhotonTester(MaterialTheme.Instance, typeScale: 1.3f,
+    platformTypeSize: size => size switch { 14 => 18.8f, 45 => 45, _ => size * 1.3f });
+```
+
+`typeScale` sozinho faz todo tamanho crescer por esse fator. `platformTypeSize` declara o tamanho que a própria plataforma dá a um texto de um tamanho dado, então um teste roda a curva de uma plataforma em qualquer máquina: um estilo que cresce por `TypeScaling.Platform` é posto nessa resposta, e um estilo `Linear` ou `Stops` lê o fator. A propriedade `TypeScale` do tester é o `TypeScale` montado com os dois.
+
+### O que o Photon anuncia
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
+
+`Semantics` lista o que um shell do Photon entrega ao VoiceOver, ao TalkBack ou ao Narrator no último
+quadro, em ordem de leitura. Cada parada é um `SemanticNode`: o seu papel, o seu nome em `Label`, o seu
+valor e os mesmos estados que um `Announcement` tem, então a pergunta que você faz à web é a que faz aqui.
+
+```csharp
+using var tester = new PhotonTester(width: 360, height: 640);
+tester.Pump(new Filters());
+
+Assert.True(tester.Semantics.Single(stop => stop.Label == "Income").Selected);
+```
 
 ## Uma página que hidrata
 

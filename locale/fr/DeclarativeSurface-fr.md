@@ -32,11 +32,9 @@ l'interface, layout et styles compris, et la même classe se rend sur le web et 
 - Après les paramètres reflétés, une factory peut prendre une **queue sémantique** facultative : des
   paramètres qui correspondent chacun à une propriété publique *init-only* du nœud (même nom, même
   type) et qui sont appliqués via un initialiseur d'objet. C'est ainsi qu'un écran déclaratif énonce
-  ce que les constructeurs ne portent délibérément pas : `Pressable(child, onPressed, label:,
-  selected:, disabled:, expanded:)` et `Link(destination, child, label:, current:)`. La
-  mécanique de composition et des modales (`Role`, `Mixed`, `InitialFocus`) reste réservée à
-  l'initialiseur à dessein : elle appartient aux composants qui possèdent ces motifs.
-- Un réglage passe de la queue au **constructeur**, que la fabrique reflète alors (#2122) : `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` prend ainsi chaque réglage d'un champ de texte, et un initialiseur qui en fixe un ne compile plus.
+  ce que les constructeurs ne portent délibérément pas :
+  `Slider(value, onChanged, min:, max:, step:, label:)` et `LiveRegion(child, urgency:, label:)`.
+- Un réglage passe de la queue au **constructeur**, que la fabrique reflète alors (#2122) : `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` prend ainsi chaque réglage d'un champ de texte, et `Pressable(child, onPressed, label:, selected:, disabled:, expanded:, role:, canRequestFocus:, mixed:, treePlace:)` et `Link(destination, child, label:, current:, opensBeside:, keepsPosition:)` prennent chacun des leurs. Un initialiseur qui en fixe un ne compile plus.
 - Les nœuds conteneurs prennent un paramètre **`children`** final, écrit comme une expression de
   collection.
 - **Il n'y a pas de surcharges.** La surface se transpile en un jumeau JavaScript, et les méthodes JS
@@ -236,6 +234,49 @@ remet cet ensemble au générateur, qui lit leurs composants publics avec les m�
 venu d'un paquet n'en reçoit aucune : le navigateur n'a pas de module de lui à construire. Quand l'app
 et une bibliothèque déclarent un composant du même nom, celui de l'app garde la factory, et EQ3102
 nomme l'autre. La surface reste dans le namespace de votre app.
+
+### Dans une app Photon aussi
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+```csharp
+// Screens/HomeScreen.cs d'une app Photon : le StatTile ci-dessus, sans using, sans new
+Row(gap: Space.S3, children: [
+    StatTile("Count", $"{_count}"),
+    StatTile("Doubled", $"{_count * 2}"),
+])
+```
+
+Une app construite avec `eQuantic.UI.Sdk.Native` reçoit ses factories selon les mêmes règles : celles de ses propres
+composants, et celles des composants publics des projets qu'elle référence. Un fichier compilé par une app web et
+par une app Photon se lit donc de la même façon dans les deux. Une classe `[FormModel]` y reçoit aussi son
+formulaire, comme l'explique [Formulaires](Forms-fr). Le réglage ci-dessous retire les factories, et les
+formulaires restent.
+
+### Un membre `required` se définit avec `new`
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AFactoryCanCall" src="src/Shared" -->
+
+```csharp
+public sealed class Invoice : StatelessComponent
+{
+    public required string Number { get; init; }
+    public override VisualNode Build(ComponentContext context) => Text(Number);
+}
+
+public static class Orders
+{
+    public static VisualNode First() => new Invoice { Number = "2026-041" };
+}
+```
+
+Un composant qui a un membre `required` ne reçoit pas de factory, ni dans une app web ni dans une app Photon : la factory
+prend les paramètres du constructeur, et ce membre revient à l'appelant, dans l'initialiseur. Faites du membre un paramètre
+du constructeur pour avoir la factory, ou faites en sorte que [le constructeur que la factory
+reflète](#quel-constructeur-est-reflété) le définisse et le dise avec `[SetsRequiredMembers]`.
+
+Un constructeur qui prend un `ref` ou un `out` laisse aussi son composant sans factory, et un tel composant se compose
+lui aussi avec `new`.
 
 ### Quel constructeur est reflété
 

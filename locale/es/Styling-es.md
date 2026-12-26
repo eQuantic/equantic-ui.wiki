@@ -25,6 +25,19 @@ tema referencian custom properties `var(--eq-color-*)`. Los estados de hover y f
 adaptabilidad por clase de tamaño de ventana, el posicionamiento sticky y los transforms son todos
 parte del vocabulario, sin nada de JavaScript involucrado.
 
+### Una clase dibuja una declaración
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="uint HashState(" src="src/eQuantic.UI.Web" -->
+
+Una clase atómica se nombra con un hash de su declaración, y un hash es corto, así que a dos declaraciones se les
+puede proponer el mismo nombre. La página guarda a qué declaración se dio cada nombre, y un nombre ocupado
+nunca se comparte: la segunda declaración toma otro. Lo que una app dibuja a partir de sus datos, la dirección
+de un avatar o un ancho calculado, nunca se dibuja por tanto con la regla de otro elemento, ni cambia el
+aspecto de otro. El id de un degradado en un dibujo vectorial sigue la misma regla.
+
+El navegador lee los nombres que dio el servidor en los propios estilos de la página antes de nombrar nada, así
+que la página se hidrata con las clases con las que se sirvió. Nada cambia en lo que una app escribe.
+
 ### El hover es derivado, y es solo de puntero
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="MidpointWith" src="src/eQuantic.UI.Primitives" -->
@@ -704,6 +717,34 @@ paradas se leen con exactitud, texel a texel, así que un escalón duro es tan d
 > **Valla.** La máscara desvanece por opacidad, nunca por color: los demás modos de mezcla de Flutter y un shader que
 > no sea un degradado no se ofrecen. El renderizador de correo dibuja el hijo sin máscara, ya que un cliente de correo no
 > tiene máscara.
+
+## El desenfoque de la propia caja
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record BlurredLayer" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` desenfoca lo que dibuja la propia caja: su sombra, su fondo, su borde y sus hijos. El otro es
+`BackdropBlur`, que desenfoca lo que hay detrás. La web y Photon dibujan los mismos píxeles, así que el resplandor de un
+hero, un disco del color de la marca fundido en el fondo, se ve igual en el navegador y en una ventana nativa:
+
+```csharp
+Stack(children: [
+    Positioned(Box(new BoxStyle
+    {
+        Width = 320, Height = 320, CornerRadius = new(160), Background = brand, Opacity = 0.2f, Blur = 64,
+    }), top: -128, end: -128),
+    content,
+])
+```
+
+- **El número es la desviación estándar de una gaussiana en dp**, como en el `filter: blur()` de CSS y en el sigma de
+  `ImageFilter.blur` de Flutter. Lo dibujado se extiende unas tres veces esa distancia.
+- **El resplandor pasa de los límites de la caja** y no participa en el layout. La `Opacity` de la caja lo desvanece, y
+  una superficie alrededor con `Clip = true` lo recorta.
+- **La transformación de la caja lo escala**, con todo lo demás que dibuja la caja.
+- **Se desliza** con una `Transition` que nombra `StyleChannels.Filters`.
+
+> **Límite.** Photon dibuja una desviación de hasta 375 píxeles del dispositivo, y una mayor como esa. Un `BackdropBlur`
+> en una caja dentro de una desenfocada no dibuja nada allí, como dentro de una caja con `Opacity`.
 
 ## Una decoración más allá de su superficie
 

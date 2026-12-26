@@ -346,7 +346,22 @@ Todo shell declara los cuatro ajustes de [`SystemSettings`](DesignSystem-es#los-
 - **macOS** sigue el modo, el contraste y el menos movimiento mientras la ventana está abierta: AppKit avisa a la content view de la ventana de que su apariencia efectiva cambió, y el workspace notifica que sus opciones de visualización de accesibilidad cambiaron. La escala de tipo sigue en 1: macOS tiene un ajuste de tamaño de texto (Ajustes del Sistema > Accesibilidad > Pantalla > Tamaño del texto), que se aplica a las apps que ese panel enumera, todas de Apple, y a las superficies del propio sistema, y Apple no da a ninguna otra app una lectura pública de él ni un aviso de su cambio.
 - **La web** le pregunta al navegador por `prefers-reduced-motion` una vez y sigue su evento de cambio ([Un componente pide menos movimiento](DesignSystem-es#un-componente-pide-menos-movimiento)).
 
-Todo rol de texto crece por la escala de texto hasta el techo que declara su tema, así que un tamaño de texto mayor nunca lleva un rol más allá de lo que su tema permite. Un componente lee el ajuste que necesita como `context.ReducedMotion` y `context.TypeScale`.
+Todo rol de texto crece como declara su tema ([Cómo crece un rol](DesignSystem-es#cómo-crece-un-rol-con-el-tamaño-de-texto-de-la-persona)), así que un rol con techo nunca lo supera. Un componente lee el ajuste que necesita como `context.ReducedMotion` y `context.TypeScale`.
+
+### La función con la que la plataforma dimensiona el texto
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+El tamaño de texto que un shell entrega a su host es un `TypeScale`: el factor, y el tamaño que la propia plataforma da a un texto de un tamaño dado (`SizeOf`). Un estilo que crece por `TypeScaling.Platform` se pone en esa respuesta, así que vale la curva de la propia plataforma.
+
+| Shell | Factor | El tamaño de un texto |
+|---|---|---|
+| **iOS** | el tamaño de Body con los traits de la pantalla entre el de Body al tamaño por defecto | aquello a lo que `UIFontMetrics.default` escala el tamaño |
+| **Android** | el font scale de la configuración | lo que `TypedValue.applyDimension` responde para esa cantidad de píxeles escalados |
+| **Windows** | el ajuste de tamaño de texto | el tamaño por el factor |
+| **macOS** | 1 | el propio tamaño |
+
+Android 14 dejó de escalar el texto por un solo número: con un font scale de 1,3 un texto de 14dp queda en 18,8 y uno de 45dp se queda en 45. Por debajo de Android 14 la respuesta es el tamaño por la escala. Un cambio del tamaño de texto llega al siguiente frame como un nuevo `TypeScale`, sin reiniciar. Un shell construido a mano declara `TypeScale.Proportional(factor)` o `TypeScale.OfPlatform(factor, size)`, guardando `size` en un campo para que dos lecturas con el mismo tamaño de texto sean iguales.
 
 ## Movimiento que significa lo que dice
 
@@ -394,6 +409,28 @@ bundle desde `EqBundleId`, por defecto `com.equantic.<assemblyname>`), el icono 
 `Assets/AppIcon` que alimenta a los teléfonos, el manifiesto de capacidades leído del ensamblado, y lo
 firma de forma ad hoc bajo ese identificador. Quédate fuera con
 `<EqMacAppBundle>false</EqMacAppBundle>`.
+
+### Un solo id en toda plataforma
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
+
+`EqBundleId` es el id de la app dondequiera que se entregue: el identificador de bundle del Mac y del iPhone, y el paquete
+de Android.
+
+```xml
+<PropertyGroup>
+  <EqBundleId>com.acme.wallet</EqBundleId>
+</PropertyGroup>
+```
+
+El nombre que le da .NET, `ApplicationId`, recibe el mismo valor, y una app que declara solo ese también tiene el mismo id
+en todas partes. Dos ids distintos detienen el build ([`EQ4014`](Diagnostics-es)). Una app que se entrega con otro id en
+una plataforma le da a `EqBundleId` una `Condition` sobre el `TargetFramework`.
+
+Una app que no declara ninguno es `com.equantic.` y el nombre de su ensamblado en las letras que aceptan los dos sistemas:
+minúsculas, dígitos y puntos, así que `My_App` es `com.equantic.myapp`. Un build para un teléfono o un Mac que no es Debug
+lo avisa ([`EQ4015`](Diagnostics-es)): define el tuyo antes de que la app llegue a una tienda o a un cliente, porque después
+un id ya no cambia.
 
 ### Firmar una app que puedas entregar de verdad
 
@@ -534,6 +571,54 @@ está a un error de tipeo de ser ignorada en silencio y nadie debería tener que
 Una cosa que el SDK arregla sin preguntar: la versión de Apple son de uno a tres enteros, y una versión
 de prelanzamiento de .NET no lo es, así que la notarización rechaza un bundle que la lleve.
 `0.2.0-preview.46` se vuelve `0.2.0`, y la compilación lo dice una vez.
+
+### Lo que un iPhone lee de ello
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+Los mismos datos llegan al Info.plist de un iPhone, incluidos los declarados por su nombre:
+`builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` responde a la pregunta que Apple hace sobre el cifrado
+de una app. Lo que la app declara gana también ahí, sobre el nombre y la versión que .NET for iOS escribe por su cuenta.
+
+Tres quedan fuera, porque solo un Mac los lee: `Category`, `MinimumSystemVersion` y `Agent`. El compilador lo dice en la
+propia línea, con el aviso de .NET para una API sin uso en una plataforma (`CA1416`). Un `Program.cs` que sirve a un Mac
+y a un teléfono los declara para el Mac:
+
+```csharp
+builder.Bundle.UrlScheme("acme");
+if (OperatingSystem.IsMacOS()) builder.Bundle.Agent().Key("CFBundleDisplayName", "Acme for Mac");
+else builder.Bundle.Key("CFBundleDisplayName", "Acme");
+```
+
+El build lee ese `if`, así que el manifiesto de cada sistema recibe las líneas que se ejecutan en él: el nombre del Mac de
+arriba nunca llega al teléfono, ni el del teléfono al Mac. Lee `!`, `&&`, `||` y `else`, y no un `return` antes de la
+llamada.
+
+Tres claves vienen del archivo del proyecto y quedan fuera cuando se declaran por su nombre: `CFBundleIdentifier`
+(`EqBundleId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) y `CFBundleExecutable` (`AssemblyName`). Una línea
+que declara por su nombre una de ellas, o una clave que solo un Mac lee, es un aviso en el build de un iPhone
+([`EQ3009`](Diagnostics-es)), que la misma guarda resuelve.
+
+### Una app de iPhone que tiene un Info.plist propio
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+Ninguna app necesita uno. Donde lo hay, por ejemplo para un paquete de inicio de sesión que pide su propio esquema, cuenta
+junto a lo que la app declara en C#:
+
+```csharp
+builder.Bundle.UrlScheme("acme");          // acme:// opens the app, beside the scheme its file lists
+builder.Workspace.OpensMail();             // asked about once, whichever side says it
+```
+
+- Los esquemas a los que la app responde, los esquemas por los que pregunta y lo que el dispositivo debe tener reúnen los
+  de ambos lados, cada uno una vez.
+- Las orientaciones que lista el archivo sustituyen el retrato del SDK, porque una lista así dice hacia dónde no gira la app.
+- Una clave de un solo valor tiene una sola respuesta: un dato declarado por su nombre en C# gana al del archivo, y la frase
+  del archivo para un permiso gana a la que está en C#.
+
+Lo que lista el manifiesto parcial de un paquete también cuenta. Donde el archivo de la app llena la misma lista, .NET
+para iOS se queda por defecto solo con la del paquete, y lo que la app declara en C# se suma a ella.
 
 ### Notarización y una imagen de disco
 
@@ -728,6 +813,27 @@ extremos, así que TalkBack lee lo que el cursor recorrió. Un cambio nunca se c
 Una code surface entrega al lector las líneas alrededor del cursor, una ventana que se desliza cuando
 el cursor cambia de línea, así que allí un cambio solo se cuenta como edición cuando termina donde
 ahora está el cursor, como escribir, borrar y pegar.
+
+### Un lector sigue el cursor por un código largo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FieldReading" src="src/eQuantic.UI.Native.Components" -->
+
+Un editor de código de cualquier tamaño se lee en Android y en Windows como los editores de esos
+sistemas ([#2262](https://github.com/eQuantic/equantic-ui/issues/2262)):
+TalkBack y Narrator leen la línea, la palabra o el carácter que el cursor recorrió, esté donde
+esté, y una edición hecha lejos del cursor, como la de reemplazar todo, también se cuenta.
+
+- Los dos reciben el texto entero, y no las líneas alrededor del cursor, así que un fragmento que un
+  lector guarda mantiene su texto mientras el cursor se mueve. En Windows, lo que el campo dice mostrar
+  son las líneas alrededor del cursor.
+- Android recibe hasta 32.000 caracteres de un campo. De un texto más largo recibe la parte alrededor
+  del cursor, y el lector oye los mismos movimientos y ediciones.
+- Un cursor que pasa por encima de un fragmento plegado se oye sobre las líneas dibujadas, y no sobre lo
+  que está oculto.
+- Un lector que llega al editor en el Mac, en iOS y en la web oye las líneas alrededor del cursor, diez
+  a cada lado, y no el archivo entero.
+- Un modelo propio detrás de una `CodeSurface` responde su texto entero en `ReadWhole()`, junto a las
+  líneas de su `Reading`, y dice allí qué fragmentos de él no dibuja ninguna línea.
 
 ### Cada rol presionable, en las palabras de cada plataforma
 

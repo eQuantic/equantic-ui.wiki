@@ -31,10 +31,8 @@ through [Photon](Photon).
 - After the mirrored parameters, a factory may take an optional **semantic tail**: parameters that
   each match a public *init-only* property of the node (same name, same type) and are applied via
   an object initializer. This is how a declarative screen states what constructors deliberately do
-  not carry: `Pressable(child, onPressed, label:, selected:, disabled:, expanded:)` and `Link(destination, child, label:, current:)`. Composite and modal machinery (`Role`, `Mixed`,
-  `InitialFocus`) stays initializer-only on purpose: it belongs to the components that own those
-  patterns.
-- A knob is moving out of the tail into the **constructor**, which the factory then mirrors (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` takes every knob of a text field this way, and an initializer that sets one no longer compiles.
+  not carry: `Slider(value, onChanged, min:, max:, step:, label:)` and `LiveRegion(child, urgency:, label:)`.
+- A knob is moving out of the tail into the **constructor**, which the factory then mirrors (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` takes every knob of a text field this way, and `Pressable(child, onPressed, label:, selected:, disabled:, expanded:, role:, canRequestFocus:, mixed:, treePlace:)` and `Link(destination, child, label:, current:, opensBeside:, keepsPosition:)` every knob of theirs. An initializer that sets one no longer compiles.
 - Container nodes take a final trailing **`children`** parameter, written as a collection expression.
 - There are **no overloads**. The surface transpiles to a JavaScript twin, and JS methods cannot
   overload, so each type has ONE canonical factory.
@@ -229,6 +227,48 @@ generator, which reads their public components with the same rules. A component 
 package gets none: the browser has no module of it to build. When the app and a library both declare a
 component of one name, the app's keeps the factory, and EQ3102 names the other. The surface stays in
 your app's namespace.
+
+### In a Photon app too
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+```csharp
+// Screens/HomeScreen.cs of a Photon app: the StatTile above, no using, no new
+Row(gap: Space.S3, children: [
+    StatTile("Count", $"{_count}"),
+    StatTile("Doubled", $"{_count * 2}"),
+])
+```
+
+An app built with `eQuantic.UI.Sdk.Native` gets its factories by the same rules: its own components, and the public
+ones of the projects it references. So a file that a web app and a Photon app both compile reads the same in each.
+A `[FormModel]` class gets its form there too, as [Forms](Forms) says. The switch below leaves the factories out,
+and the forms stay.
+
+### A `required` member is set with `new`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AFactoryCanCall" src="src/Shared" -->
+
+```csharp
+public sealed class Invoice : StatelessComponent
+{
+    public required string Number { get; init; }
+    public override VisualNode Build(ComponentContext context) => Text(Number);
+}
+
+public static class Orders
+{
+    public static VisualNode First() => new Invoice { Number = "2026-041" };
+}
+```
+
+A component with a `required` member gets no factory, in a web app or a Photon one: the factory takes the constructor's
+parameters, and this member is the caller's to set, in the initializer. Make the member a constructor parameter to have
+the factory, or have [the constructor the factory mirrors](#which-constructor-is-mirrored) set it and say so with
+`[SetsRequiredMembers]`.
+
+A constructor that takes a `ref` or an `out` leaves its component without a factory too, and such a component is also
+composed with `new`.
 
 ### Which constructor is mirrored
 

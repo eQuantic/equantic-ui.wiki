@@ -274,6 +274,47 @@ la app, y la compilación conoce la app por el nombre al que su proyecto evalúa
 archivo de proyecto pone un `<AssemblyName>` distinto de su propio nombre es el amigo que la
 biblioteca nombró.
 
+### Lo que carga una base suya
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+Un componente de la app puede derivar de una clase de la biblioteca que carga sus datos en el servidor, y una página puede
+colocar un componente de la biblioteca que lo hace. Lo que uno u otro cargó está en el navegador como estaba en el
+servidor, incluido un campo privado de la biblioteca, y ninguno de los dos proyectos escribe nada para ello:
+
+```csharp
+// Shop.Common: loads the rate, and keeps it to itself
+public interface IRates { Task<decimal> TodayAsync(CancellationToken cancellationToken); }
+
+public abstract class LiveRate : StatelessComponent, IServerPrefetch
+{
+    private decimal _rate;
+
+    protected string Rate => $"1 EUR = {_rate} USD";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken) =>
+        _rate = await services.GetRequiredService<IRates>().TodayAsync(cancellationToken);
+}
+
+// Shop: draws it
+public sealed class RateLine : LiveRate
+{
+    public override VisualNode Build(ComponentContext context) => Text(Rate);
+}
+```
+
+La compilación escribe lo que lleva un componente así en `_equantic/hydration.json`, junto a su módulo, y el servidor lo lee
+de ahí. `dotnet publish` se lo lleva con el resto de la carpeta, y un servidor que no lo encuentra dice en su registro qué
+componente y qué base se quedan sin sus datos.
+
+El componente de la biblioteca sigue las reglas que sigue el de la app, en el archivo de la propia biblioteca: un valor del
+servidor que la compilación no puede seguir es [`EQ2114`](Diagnostics-es), y un objeto que cada lado crea para sí, rellenado
+en el servidor, es [`EQ2117`](Diagnostics-es). Un tipo de un paquete que no trae su código fuente no puede ser base: nada lo
+escribe para el navegador, así que un componente o un record que deriva de él es [`EQ2004`](Diagnostics-es), y también
+cualquier otra clase que derive, donde el código del navegador la nombra. Una clase que solo usa el servidor compila.
+Referencia el proyecto en el que está escrita la base.
+
 ### Sus iconos
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsInlinedGlyph" src="src/eQuantic.UI.Compiler" -->
@@ -577,7 +618,7 @@ Server Package ✅
 └─ tools/runtime/runtime.js (the runtime it serves, as a file)
 
 Components Package ✅
-└─ tools/source/*.cs (self-contained)
+└─ tools/strings/*.resx (los textos que dicen los componentes)
 
 SDK Package ✅
 └─ References other packages via $(PkgeQuantic_UI_*)
@@ -659,7 +700,7 @@ incrusta, por delante de los archivos estáticos. La copia es para las herramien
 módulos de una app fuera de un servidor (la vista previa de VS Code lee
 `wwwroot/_equantic/runtime/<set hash>/runtime.js`), que es por lo que es ese bundle, byte a byte.
 
-### Despliegue de la fuente de Components
+### Los textos de los componentes
 
 **1. Empaquetado (desarrollo)**
 
@@ -668,12 +709,11 @@ Durante el `dotnet pack` de **eQuantic.UI.Components**:
 ```xml
 <!-- eQuantic.UI.Components.csproj -->
 <ItemGroup>
-  <Content Include="**\*.cs" Exclude="obj\**;bin\**" PackagePath="tools\source\" />
-  <Content Include="SdkResources*.resx" PackagePath="tools\source\" />
+  <Content Include="SdkResources*.resx" PackagePath="tools\strings\" />
 </ItemGroup>
 ```
 
-El paquete Components incrusta sus propios archivos de C# para la resolución de tipos del compilador.
+El paquete Components incrusta los textos que dicen sus componentes, y ninguna fuente: la compilación de una aplicación lee los tipos en el ensamblado.
 
 **2. Compilación (compilación del consumidor)**
 
@@ -684,19 +724,17 @@ Durante `dotnet build`, el target **EqCompile** del SDK se ejecuta:
 <Target Name="EqCompile" BeforeTargets="Build"
         DependsOnTargets="ResolveReferences;FindReferenceAssembliesForReferences;GenerateGlobalUsings">
   <PropertyGroup>
-    <!-- Resuelve desde el paquete Components por una propiedad de NuGet -->
-    <_StandardComponentsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/source</_StandardComponentsDir>
+    <!-- El paquete Components, por una propiedad de NuGet -->
+    <_EqcLibraryStringsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/strings</_EqcLibraryStringsDir>
 
     <!-- Reserva al árbol de código (solo en desarrollo) -->
     <_DevComponentsDir>$(MSBuildThisFileDirectory)../../eQuantic.UI.Components</_DevComponentsDir>
-    <_StandardComponentsDir
-        Condition="'$(_StandardComponentsDir)' == '' And Exists('$(_DevComponentsDir)')">$(_DevComponentsDir)</_StandardComponentsDir>
-
-    <_EqcSourceDirs>$(MSBuildProjectDirectory);$(_StandardComponentsDir)</_EqcSourceDirs>
+    <_EqcLibraryStringsDir
+        Condition="'$(_EqcLibraryStringsDir)' == '' And Exists('$(_DevComponentsDir)')">$(_DevComponentsDir)</_EqcLibraryStringsDir>
   </PropertyGroup>
 
-  <Error Text="eQuantic.UI: Standard components not found. Ensure the eQuantic.UI.Components package (version $(_EqVersion)) is installed."
-         Condition="'$(_StandardComponentsDir)' == '' Or !Exists('$(_StandardComponentsDir)')" />
+  <Error Text="eQuantic.UI: the component library's strings were not found. They ship inside the eQuantic.UI.Components package (version $(_EqVersion)) at tools/strings/; try 'dotnet restore --force'."
+         Condition="'$(_EqcLibraryStringsDir)' == '' Or !Exists('$(_EqcLibraryStringsDir)')" />
 
   <!-- A eqc se le entrega un archivo, un argumento por línea, entre ellos los ensamblados exactos
        contra los que csc compila (refs), así que el modelo semántico de eqc coincide con la
@@ -707,7 +745,7 @@ Durante `dotnet build`, el target **EqCompile** del SDK se ejecuta:
 </Target>
 ```
 
-En `Sdk.targets` esto son tres targets, encadenados: lo que eqc lee (sus raíces de fuente y las listas
+En `Sdk.targets` esto son tres targets, encadenados: lo que eqc lee (la carpeta de la aplicación, los textos de la biblioteca y las listas
 de las referencias, los paquetes de iconos y los proyectos referenciados), el archivo de respuesta, y
 eqc mismo. eqc se inicia con `RunProgram`, la tarea con la que el SDK inicia todo programa: el
 compilador y el archivo de respuesta por su ruta completa, como una lista de argumentos, sin ningún

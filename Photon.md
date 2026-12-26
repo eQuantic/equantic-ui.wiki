@@ -329,7 +329,22 @@ Every shell states all four settings of [`SystemSettings`](DesignSystem#the-pers
 - **macOS** follows the mode, the contrast and less motion while the window is open: AppKit tells the window's content view that its effective appearance changed, and the workspace posts that its accessibility display options changed. The type scale stays 1: macOS has a text size setting (System Settings > Accessibility > Display > Text size), which applies to the apps that pane lists, all Apple's, and to the system's own surfaces, and Apple gives any other app no public read of it and no announcement of its change.
 - **The web** asks the browser for `prefers-reduced-motion` once and follows its change event ([A component asks for less motion](DesignSystem#a-component-asks-for-less-motion)).
 
-Every text role grows by the type scale up to the ceiling its theme states, so a larger text size never grows a role past what its theme allows. A component reads the setting it needs as `context.ReducedMotion` and `context.TypeScale`.
+Every text role grows as its theme states ([How a role grows](DesignSystem#how-a-role-grows-with-the-persons-text-size)), so a role with a ceiling never grows past it. A component reads the setting it needs as `context.ReducedMotion` and `context.TypeScale`.
+
+### The function the platform sizes type by
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+The text size a shell hands its host is a `TypeScale`: the factor, and the size the platform itself sets a text of a given size at (`SizeOf`). A style that grows by `TypeScaling.Platform` is set at that answer, so the platform's own curve is the one in effect.
+
+| Shell | Factor | The size of a text |
+|---|---|---|
+| **iOS** | Body's size at the screen's traits over Body's at the default text size | what `UIFontMetrics.default` scales the size to |
+| **Android** | the configuration's font scale | what `TypedValue.applyDimension` answers for that many scaled pixels |
+| **Windows** | the text size setting | the size times the factor |
+| **macOS** | 1 | the size itself |
+
+Android 14 stopped scaling type by one number: at a font scale of 1.3 a text of 14dp is set at 18.8 and one of 45dp stays at 45. Below Android 14 the answer is the size times the scale. A change of the text size reaches the next frame as a new `TypeScale`, with no restart. A shell built by hand states `TypeScale.Proportional(factor)` or `TypeScale.OfPlatform(factor, size)`, keeping `size` in a field so that two reads at the same text size are equal.
 
 ## Motion that means what it says
 
@@ -372,6 +387,26 @@ output — `Info.plist` from the project (`ApplicationTitle`, `Version`, the bun
 `EqBundleId`, default `com.equantic.<assemblyname>`), the icon from the same `Assets/AppIcon`
 that feeds the phones, the capability manifest read from the assembly — and signs it ad hoc under
 that identifier. Opt out with `<EqMacAppBundle>false</EqMacAppBundle>`.
+
+### One id on every platform
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
+
+`EqBundleId` is the app's id wherever it ships: the bundle identifier of the Mac and of the iPhone, and Android's package.
+
+```xml
+<PropertyGroup>
+  <EqBundleId>com.acme.wallet</EqBundleId>
+</PropertyGroup>
+```
+
+.NET's own name for it, `ApplicationId`, is given the same value, and an app that states only that one has the same id
+everywhere too. Two different ids stop the build ([`EQ4014`](Diagnostics)). An app that ships under another id on one
+platform gives `EqBundleId` a `Condition` on the `TargetFramework`.
+
+An app that states none is `com.equantic.` and its assembly's name in the letters both systems take: small letters, digits
+and dots, so `My_App` is `com.equantic.myapp`. A build for a phone or a Mac that is not Debug warns of it
+([`EQ4015`](Diagnostics)): set yours before the app reaches a store or a customer, since an id cannot change after that.
 
 ### Signing an app you can actually ship
 
@@ -509,6 +544,52 @@ away from being silently ignored and nobody should have to look it up.
 One thing the SDK fixes without asking: Apple's version is one to three integers, and a .NET
 prerelease version is not, so a bundle carrying it is refused by notarization. `0.2.0-preview.46`
 becomes `0.2.0`, and the build says so once.
+
+### What an iPhone reads of it
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+The same facts reach an iPhone's Info.plist, the ones stated by name included:
+`builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` answers the question Apple asks about an app's
+encryption. What the app states wins there too, over the name and the version .NET for iOS writes by itself.
+
+Three stay out, because only a Mac reads them: `Category`, `MinimumSystemVersion` and `Agent`. The compiler says so at
+the line, with .NET's own warning for an API a platform has no use for (`CA1416`). A `Program.cs` that serves a Mac
+and a phone states them for the Mac:
+
+```csharp
+builder.Bundle.UrlScheme("acme");
+if (OperatingSystem.IsMacOS()) builder.Bundle.Agent().Key("CFBundleDisplayName", "Acme for Mac");
+else builder.Bundle.Key("CFBundleDisplayName", "Acme");
+```
+
+The build reads that `if`, so each system's manifest takes the lines that run on it: the Mac's name above never reaches
+the phone, and the phone's never reaches the Mac. It reads `!`, `&&`, `||` and `else`, and not a `return` above the call.
+
+Three keys come from the project's file and are left out when stated by name: `CFBundleIdentifier` (`EqBundleId`),
+`MinimumOSVersion` (`SupportedOSPlatformVersion`) and `CFBundleExecutable` (`AssemblyName`). A line that states one of
+them, or a key only a Mac reads, by its name is a warning in an iPhone's build ([`EQ3009`](Diagnostics)), which the
+same guard answers.
+
+### An iPhone app that has an Info.plist of its own
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+No app has to have one. Where there is one, for a sign-in package that asks for its own scheme say, it counts beside
+what the app states in C#:
+
+```csharp
+builder.Bundle.UrlScheme("acme");          // acme:// opens the app, beside the scheme its file lists
+builder.Workspace.OpensMail();             // asked about once, whichever side says it
+```
+
+- The schemes the app answers to, the schemes it asks about and what the device must have hold both sides', each once.
+- The orientations the file lists replace the SDK's portrait, since such a list says which way the app does not turn.
+- A key with one value has one answer: a fact stated by name in C# wins over the file's, and the file's sentence for a
+  permission wins over the one in C#.
+
+What a package's partial manifest lists counts too. Where the app's file fills the same list, .NET for iOS keeps the
+package's alone by default, and what the app states in C# joins that.
 
 ### Notarization and a disk image
 
@@ -692,6 +773,25 @@ characters typed or deleted, and a field whose caret moved reports its two ends,
 what the caret moved over. A change is never told as half an emoji. A code surface hands a reader the
 lines around its caret, a window that slides as the caret moves between lines, so there a change is
 told as an edit only when it ends where the caret now stands, as typing, deleting and pasting do.
+
+### A reader follows the caret through long code
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FieldReading" src="src/eQuantic.UI.Native.Components" -->
+
+A code editor of any length is read on Android and on Windows as those systems' own editors are
+([#2262](https://github.com/eQuantic/equantic-ui/issues/2262)):
+TalkBack and Narrator read the line, the word or the character the caret moved over wherever it
+stands, and an edit made away from the caret, as a replacement everywhere makes one, is told too.
+
+- Both are handed the whole text, and not the lines around the caret, so a span a reader holds keeps
+  its text while the caret moves. On Windows what the field says it shows is the lines around the caret.
+- Android is handed up to 32,000 characters of a field. A longer text goes as the part of it around
+  the caret, and a reader hears the same moves and edits.
+- A caret that steps over a fold is heard over the lines that are drawn, and not over what the fold hides.
+- A reader that lands in the editor on the Mac, on iOS and on the web hears the lines around the caret,
+  ten on each side, and not the whole file.
+- A model of your own behind a `CodeSurface` answers its whole text in `ReadWhole()`, beside the lines
+  of its `Reading`, and says there which spans of it no row draws.
 
 ### Each pressable role, in each platform's words
 

@@ -417,6 +417,28 @@ Build-Ausgabe, die `Info.plist` aus dem Projekt (`ApplicationTitle`, `Version`, 
 signiert es ad hoc unter diesem Bezeichner. Steig mit
 `<EqMacAppBundle>false</EqMacAppBundle>` aus.
 
+### Eine Id auf jeder Plattform
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
+
+`EqBundleId` ist die Id der App, wo immer sie ausgeliefert wird: der Bundle-Identifier des Macs und des iPhones und das
+Package von Android.
+
+```xml
+<PropertyGroup>
+  <EqBundleId>com.acme.wallet</EqBundleId>
+</PropertyGroup>
+```
+
+Der Name, den .NET dafür hat, `ApplicationId`, bekommt denselben Wert, und eine App, die nur diesen setzt, hat ebenfalls
+überall dieselbe Id. Zwei verschiedene Ids halten den Build an ([`EQ4014`](Diagnostics-de)). Eine App, die auf einer
+Plattform unter einer anderen Id erscheint, gibt `EqBundleId` eine `Condition` auf das `TargetFramework`.
+
+Eine App, die keine setzt, ist `com.equantic.` und der Name ihrer Assembly in den Zeichen, die beide Systeme annehmen:
+Kleinbuchstaben, Ziffern und Punkte, also ist `My_App` `com.equantic.myapp`. Ein Build für ein Telefon oder einen Mac, der
+nicht Debug ist, warnt davor ([`EQ4015`](Diagnostics-de)): Setze deine, bevor die App in einen Store oder zu einem Kunden
+kommt, denn danach ändert sich eine Id nicht mehr.
+
 ### Eine App signieren, die du wirklich ausliefern kannst
 
 *Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class PhotonEntitlementAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -587,7 +609,7 @@ Macs oben kommt nie auf das Telefon und der des Telefons nie auf den Mac. Er lie
 `return` vor dem Aufruf.
 
 Drei Schlüssel kommen aus der Projektdatei und bleiben draußen, wenn sie mit ihrem Namen deklariert werden:
-`CFBundleIdentifier` (`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) und `CFBundleExecutable`
+`CFBundleIdentifier` (`EqBundleId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) und `CFBundleExecutable`
 (`AssemblyName`). Eine Zeile, die einen davon oder einen Schlüssel, den nur ein Mac liest, mit seinem Namen deklariert,
 ist im Build eines iPhones eine Warnung ([`EQ3009`](Diagnostics-de)), die dieselbe Abfrage löst.
 

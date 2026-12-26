@@ -244,6 +244,28 @@ aucun registre à consulter et rien à enregistrer.
 Il n'y a pas d'interface de fournisseur : un fournisseur ne peut répondre que sur la cible pour
 laquelle il a été écrit, et une icône doit être la même icône sur trois.
 
+## Une icône à la taille que son design énonce
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="static void Require(float size, string parameter)" src="src/eQuantic.UI.Primitives" -->
+
+Un `Icon` et un `Spinner` se dessinent à toute taille au-dessus de zéro, en dp, et de même les icônes d'une boîte qui
+énonce `ContentStyle.IconSize`. Les tailles appartiennent à un design system, donc un thème énonce les siennes : les
+quatre de Photon sont `IconSize.Sm`, `Dense`, `Md` et `Lg` (16, 20, 24 et 32), et `MaterialTheme` dessine les icônes de
+18dp que Material donne à un bouton, à une puce et à un bouton segmenté.
+
+```csharp
+Row(gap: Space.S2, children: [
+    Icon(Icons.Search, size: 18),
+    Icon(Icons.Search, size: IconSize.Lg),
+    Spinner(size: 40),
+])
+```
+
+Une icône qui ne nomme pas de taille prend celle qu'énonce la boîte qui l'entoure, et 24 là où aucune n'en énonce.
+Photon rastérise le glyphe sur les pixels de l'appareil qu'il couvre, donc 18 est aussi net que 24. Zéro, un nombre
+négatif et un nombre sans fin sont refusés à la construction de l'icône, sur le serveur comme dans le navigateur, avec une
+`ArgumentOutOfRangeException`.
+
 ## Vos propres icônes
 
 Deux façons, toutes les deux sans fournisseur :

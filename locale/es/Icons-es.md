@@ -242,6 +242,27 @@ nada que registrar.
 No hay interfaz de proveedor: un proveedor solo puede responder en el destino para el que fue
 escrito, y un icono tiene que ser el mismo icono en tres.
 
+## Un icono en el tamaño que declara su diseño
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="static void Require(float size, string parameter)" src="src/eQuantic.UI.Primitives" -->
+
+Un `Icon` y un `Spinner` se dibujan en cualquier tamaño por encima de cero, en dp, y también los iconos de una caja que
+declara `ContentStyle.IconSize`. Los tamaños pertenecen a un sistema de diseño, así que un tema declara los suyos: los
+cuatro de Photon son `IconSize.Sm`, `Dense`, `Md` y `Lg` (16, 20, 24 y 32), y `MaterialTheme` dibuja los iconos de 18dp
+que Material da a un botón, a un chip y a un botón segmentado.
+
+```csharp
+Row(gap: Space.S2, children: [
+    Icon(Icons.Search, size: 18),
+    Icon(Icons.Search, size: IconSize.Lg),
+    Spinner(size: 40),
+])
+```
+
+Un icono que no nombra tamaño toma el que declara la caja que lo rodea, y 24 donde ninguna lo declara. Photon rasteriza
+el glifo en los píxeles del dispositivo que cubre, así que 18 es tan nítido como 24. Cero, un número negativo y un número
+sin fin se rechazan al construir el icono, en el servidor y en el navegador, con una `ArgumentOutOfRangeException`.
+
 ## Tus propios iconos
 
 Dos maneras, ambas sin proveedor:

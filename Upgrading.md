@@ -17,6 +17,9 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **A rectangular array works in a page:** `int[,]` and every higher rank hold each element, read and write it by its
+  indexes and answer `Length`, `Rank` and `GetLength` as .NET does. (#2651)
+- **A Photon app composes its own components without `new`**, as a web app does, and those of the projects it references, so a file both apps share reads the same in each. A `[FormModel]` class gets its form there too ([In a Photon app too](DeclarativeSurface#in-a-photon-app-too)). (#2744)
 - **A dialog of your own starts and ends where it should, with one word:** `Focus(autofocus: true)` around any control says where a layer starts, and the web and Photon give the focus back by the same rules, to the button now in the place of one the dialog deleted or disabled too ([A layer starts where `Focus` says](Interaction#a-layer-starts-where-focus-says)). (#1899)
 - **A sheet computes 113 functions, named in the page's language:** `FormulaCatalog.Standard` adds statistics with
   conditions (`SUMIFS`, `COUNTIF`), text, dates (`EDATE`, `NETWORKDAYS`) and lookups (`VLOOKUP`, `XLOOKUP`, `INDEX`) to
@@ -35,6 +38,9 @@ whether the upgrade was worth taking.
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
+- **A page keeps its navigator, or an editor's controller, in a field:** an object each side makes for itself stays with
+  the side that made it, where it crossed with what the page loaded and stopped the page from starting
+  ([An object each side makes stays with it](ServerIntegration#an-object-each-side-makes-stays-with-it)). (#2771)
 - **An iPhone app that has an Info.plist of its own keeps both sides of a list:** the schemes it answers to, the ones it
   asks about and what the device must have are the file's and the ones the app states in C#, where the app's used to
   replace the file's ([Photon](Photon#an-iphone-app-that-has-an-infoplist-of-its-own)). (#2658)
@@ -47,6 +53,7 @@ whether the upgrade was worth taking.
 - **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
 - **A scaled drawing keeps every row:** an `Icon`, a `Vector`, a `Drawing` and a field's text are rasterized on the device pixels they are drawn on, where a scale around them, or a box of a fractional size, repeated or lost a row and every edge stepped on the same line. On a Mac and an iPhone a field's words also rise by up to a point, to the line a `Text`'s stand on. An app writes nothing for it. (#2430)
+- **A box's own blur is drawn on every target:** `BoxStyle.Blur` was drawn in a browser alone, and a native window showed the same box sharp. Photon draws it now, to the radius the browser draws ([A box's own blur](Styling#a-boxs-own-blur)). An app writes nothing for it. (#2914)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
   starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
 - **A picture drawn with no window has the window's layout:** `--Eq:Photon:ScreenshotPath` leaves the room a desktop window
@@ -89,6 +96,50 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### `Array.Clear` of a value typed `Array` fails the build
+
+`Array.Clear(held)` over an `Array held` builds no more. It took every element out of the array, where .NET keeps its
+length and leaves each element its type's default, and the type `Array` says neither how many dimensions the array has nor
+what that default is.
+
+```csharp
+Array held = numbers;
+Array.Clear(held);
+// error EQ2004: 'Array.Clear' of 'held', a value of the type 'System.Array', has no JavaScript translation
+```
+
+**Migration:** clear it by a variable of the array's own type, `Array.Clear(numbers)`. (#2651)
+
+### `Array.Clear` keeps the array's length, and `Array.Resize` leaves the old array
+
+`Array.Clear(numbers)` emptied the array and leaves it as long as it was now, each element its type's default, as .NET
+does. `Array.Resize(ref numbers, 5)` changed the length of the array itself, for every other name of it, and gives
+`numbers` another array now, with the type's default for the new elements.
+
+**Migration:** code that read `numbers.Length` as 0 after a clear reads the length it had. Empty a `List<T>` with its
+`Clear()`, or assign `numbers = []`. (#2666, #2693)
+
+### A Photon app has factories of its own components
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+Nothing has to change: `new SettingRow(…)` still compiles, and can become `SettingRow(…)`. What an app may meet:
+
+- **A component named like one of the SDK's**, a `Card` of the app's own, has a factory beside the SDK's. A call that fits both
+  is CS0121, and one that fits the app's better now takes it. Say which with `UI.Card(…)` or `AppUI.Card(…)`, as in a web app.
+- **`<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`** leaves the factories out of a Photon app too. In a web app it
+  used to drop the checks `EQ3106` to `EQ3108` with them, and now leaves those on, so an app that has it may meet an error
+  that was always there.
+- **A web app whose components share no namespace** had no factory at all, and now has one of each, under the name of its
+  assembly, so it may meet what the first point says.
+- **A component with a `required` member its caller sets** has no factory in either kind of app, and is composed with `new`
+  and its initializer. One was written for it and did not compile, CS9035
+  ([A `required` member is set with `new`](DeclarativeSurface#a-required-member-is-set-with-new)).
+- **A constructor that ends in a `params` collection** has a factory that may be called without it, as the constructor may.
+  Its parameter is now optional, and a call that passes the collection reads as before.
+- **A component marked `[Obsolete]` or `[Experimental]`** has a factory marked the same, in either kind of app. The mark was
+  not carried, so an app that treats warnings as errors stopped in the generated file.
 
 ### A layer starts on `Focus(autofocus: true)`, and `InitialFocus` goes
 
@@ -298,6 +349,25 @@ The build now reads that guard for every fact on `builder.Bundle`, URL schemes i
 `if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
 need it. (#878)
 
+### A page fills in no object of the browser's on the server
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/eQuantic.UI.Generators" -->
+
+A page with a `PrefetchAsync` that keeps a node, the navigator, a form's or an editor's controller, or another such object
+of the SDK in a field no longer sends it with its data: the browser starts with the one its own code makes. Where
+`PrefetchAsync` or a `[ServerOnly]` member writes into one, the build fails with [`EQ2117`](Diagnostics), since the browser
+would never see it. Load into a field of its own, and hand it to the object in `Build`:
+
+```csharp
+// was: _form.Set("name", await LoadNameAsync());               in PrefetchAsync
+_name = await LoadNameAsync();                                // in PrefetchAsync: a string? field, which crosses
+if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // in Build, on both sides
+```
+
+The server runs `Build` before the prefetch as well, with `_name` still null. A record of the app's own that is always
+given one, `record Entry(string Title, VisualNode Icon)`, stays behind too. Keep the data in a record that is given no
+node, and draw the node in `Build`. (#2771)
+
 ### A capability the build cannot read fails the build
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
@@ -412,6 +482,14 @@ var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); g
 `IconRasterCache.Get` goes. It took a size in dp and a scale, which cannot say on which pixels a curve stands. The
 realizer asks for the raster of a node by itself, so an app shows a curve with `Icon`, `Vector` or `Drawing`, and an
 `IIconRasterizer` of the app's own is asked as it was. (#2430)
+
+### A pyramid is walked by a kernel
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+For code that draws with the engine itself: `Blur.Apply` takes a `BlurKernel` where it took a radius.
+`Blur.Apply(image, BlurKernel.Backdrop(radius))` draws what it drew, and `BlurKernel.Gaussian(x, y)` is the deviation
+`BoxStyle.Blur` names.
 
 ### A scroll view's `Offset` starts it, and `Request` moves it
 

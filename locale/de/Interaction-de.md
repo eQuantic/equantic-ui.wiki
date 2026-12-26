@@ -821,6 +821,15 @@ nicht. Ein Textfeld, ein Code-Editor und ein Tabellenblatt übernehmen das Drüc
 Der Bildschirm `/gestures` des Dashboards zeigt es: Karten in einer scrollenden Liste, die ein langer Druck anhebt
 und ein Ziehen zur Seite trägt.
 
+### Ein Link nimmt auch teil
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? the tap of a link became a press of the arena, which is a behaviour and has no name" -->
+
+Das Antippen eines `Link` und eines Textlaufs, der verlinkt, konkurriert in der Arena wie das Drücken eines Buttons.
+Ein Antippen eines Links in einem Detektor folgt ihm weiterhin, und eine Geste, die gewinnt, folgt nichts, wo immer der
+Zeiger losgelassen wird. Ein Steuerelement im Link behält sein eigenes Antippen, und ein deaktiviertes lässt es nicht
+bis zum Link.
+
 ## Fokus: eine Komponente hält die Tastatur
 
 *Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->

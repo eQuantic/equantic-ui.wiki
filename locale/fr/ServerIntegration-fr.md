@@ -918,6 +918,25 @@ construit avec `"acme"` exactement comme le serveur l'a fait : ce qu'il dessine 
 navigateur résout lui-même (voir plus bas). Une propriété avec un corps à elle ne stocke rien, donc le
 navigateur la recalcule depuis les valeurs qui ont traversé.
 
+#### Un membre a le nom de son jumeau
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+Chaque membre d'une valeur qui atteint le navigateur, dans l'état d'une page, dans ce que répond une Server Action ou sur un
+sujet, traverse sous le nom par lequel le code du navigateur le lit : le nom en C# avec sa première lettre en minuscule, quoi
+qu'il y ait ensuite.
+
+```csharp
+using System.Text.Json.Serialization;
+
+public sealed record Product(long ID, string SKU, [property: JsonPropertyName("unit_price")] decimal Price);
+```
+
+Un `Product` traverse en `{"iD":"1","sKU":"tea","price":"2.5"}`, et son `ID`, son `SKU` et son `Price` répondent dans le
+navigateur ce qu'ils répondent sur le serveur. `[JsonPropertyName]` nomme un membre dans le JSON d'une API à vous, qui dit
+toujours `unit_price`. Un dictionnaire marqué `[JsonExtensionData]` traverse entier, comme un membre à part entière, et revient
+en dictionnaire.
+
 #### Chaque champ est public
 
 *Depuis **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->

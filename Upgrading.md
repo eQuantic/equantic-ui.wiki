@@ -71,6 +71,9 @@ whether the upgrade was worth taking.
   of a chip and of a stepper at Material's 18dp, where it drew 20
   ([An icon at the size its design states](Icons#an-icon-at-the-size-its-design-states)). A `Vector` written only to escape
   the four sizes can be an `Icon`. (#2571)
+- **A value answers in the browser whatever its members are called:** `ID`, `SKU` and a member with a `[JsonPropertyName]` came
+  from the server as `undefined`, and what `[JsonExtensionData]` marks as text no browser could parse
+  ([A member has the name its twin has](ServerIntegration#a-member-has-the-name-its-twin-has)). (#2988, #2990)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -550,6 +553,22 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
+
+### A Server Action's JSON names a member as its twin does
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+An app's C# changes nothing. A client you wrote by hand that calls a Server Action reads `iD` where it read `id`, and the
+member's own name where it read the one of a `[JsonPropertyName]`. JSON of your own that you write with `EqJson.Options` takes
+those names too: write it with options made for it, where every attribute holds.
+
+```csharp
+// was: JsonSerializer.Serialize(product, EqJson.Options)
+JsonSerializer.Serialize(product, EqJson.Create(JsonNamingPolicy.CamelCase));
+```
+
+In those, what `[JsonExtensionData]` marks is written as .NET writes it, among the members, where it was an array that no
+reader could parse. (#2988, #2990)
 
 ---
 

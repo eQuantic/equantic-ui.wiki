@@ -73,6 +73,9 @@ se valeu a pena atualizar.
   `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
   20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
   `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
+- **Um valor responde no browser seja qual for o nome dos seus membros:** `ID`, `SKU` e um membro com `[JsonPropertyName]`
+  chegavam do servidor como `undefined`, e o que `[JsonExtensionData]` marca como um texto que nenhum browser conseguia ler
+  ([Um membro tem o nome que o seu gêmeo tem](ServerIntegration-pt-BR#um-membro-tem-o-nome-que-o-seu-gêmeo-tem)). (#2988, #2990)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -560,6 +563,22 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
+
+### O JSON de uma Server Action dá a um membro o nome do seu gêmeo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+O C# de um app não muda em nada. Um cliente que você escreveu à mão e que chama uma Server Action lê `iD` onde lia `id`, e o
+nome do próprio membro onde lia o de um `[JsonPropertyName]`. O JSON seu que você escreve com `EqJson.Options` também passa a
+ter esses nomes: escreva-o com opções feitas para ele, onde todo atributo vale.
+
+```csharp
+// era: JsonSerializer.Serialize(product, EqJson.Options)
+JsonSerializer.Serialize(product, EqJson.Create(JsonNamingPolicy.CamelCase));
+```
+
+Nessas, o que `[JsonExtensionData]` marca é escrito como o .NET escreve, entre os membros, onde era um array que nenhum leitor
+conseguia ler. (#2988, #2990)
 
 ---
 

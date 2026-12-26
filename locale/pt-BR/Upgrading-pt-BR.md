@@ -568,17 +568,19 @@ Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compil
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
 
-O C# de um app não muda em nada. Um cliente que você escreveu à mão e que chama uma Server Action lê `iD` onde lia `id`, e o
-nome do próprio membro onde lia o de um `[JsonPropertyName]`. O JSON seu que você escreve com `EqJson.Options` também passa a
-ter esses nomes: escreva-o com opções feitas para ele, onde todo atributo vale.
+Uma página não precisa de mudança. Um cliente que você escreveu à mão e que chama uma Server Action lê `iD` onde lia `id`, e lê
+e envia um membro pelo nome dele onde usava o de um `[JsonPropertyName]`, que uma action já não conhece. Um membro para o qual o
+modelo não tem propriedade fica de fora, onde um `[JsonExtensionData]` o recolhia: envie-o no dicionário, sob o nome desse membro.
+O JSON seu que você escreve ou lê com `EqJson.Options` também passa a ter esses nomes. Dê-lhe opções feitas para ele, onde o
+`[JsonPropertyName]` vale.
 
 ```csharp
 // era: JsonSerializer.Serialize(product, EqJson.Options)
 JsonSerializer.Serialize(product, EqJson.Create(JsonNamingPolicy.CamelCase));
 ```
 
-Nessas, o que `[JsonExtensionData]` marca é escrito como o .NET escreve, entre os membros, onde era um array que nenhum leitor
-conseguia ler. (#2988, #2990)
+Nessas, as entradas de um dicionário marcado com `[JsonExtensionData]` são escritas entre os membros, como o .NET as escreve,
+onde eram um array que nenhum leitor conseguia ler. (#2988, #2990)
 
 ---
 

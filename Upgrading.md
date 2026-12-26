@@ -558,17 +558,19 @@ Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
 
-An app's C# changes nothing. A client you wrote by hand that calls a Server Action reads `iD` where it read `id`, and the
-member's own name where it read the one of a `[JsonPropertyName]`. JSON of your own that you write with `EqJson.Options` takes
-those names too: write it with options made for it, where every attribute holds.
+A page needs no change. A client you wrote by hand that calls a Server Action reads `iD` where it read `id`, and reads and
+sends a member under its own name where it used the one of a `[JsonPropertyName]`, which an action no longer knows. A member the
+model has no property for is left out, where a `[JsonExtensionData]` used to collect it: send it in the dictionary, under that
+member's name. JSON of your own that you write or read with `EqJson.Options` takes those names too. Give it options made for it,
+where `[JsonPropertyName]` holds.
 
 ```csharp
 // was: JsonSerializer.Serialize(product, EqJson.Options)
 JsonSerializer.Serialize(product, EqJson.Create(JsonNamingPolicy.CamelCase));
 ```
 
-In those, what `[JsonExtensionData]` marks is written as .NET writes it, among the members, where it was an array that no
-reader could parse. (#2988, #2990)
+In those, the entries of a dictionary marked `[JsonExtensionData]` are written among the members, as .NET writes them, where
+they were an array that no reader could parse. (#2988, #2990)
 
 ---
 

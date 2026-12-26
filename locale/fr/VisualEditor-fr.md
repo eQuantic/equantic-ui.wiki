@@ -322,6 +322,26 @@ est celle de l'élément seul, donc rien n'est dit deux fois. Il en va de même 
 Une liste écrite sur une seule ligne reste sur une seule ligne, sauf si l'élément qu'elle reçoit a un
 commentaire qui demande une ligne à lui.
 
+### Un conteneur de la palette accepte des enfants
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool TakesACollectionExpression" src="src/eQuantic.UI.Design" -->
+
+Une entrée de la palette dont la fabrique prend une liste de composants écrit cette liste, vide : ce que vous
+venez d'ajouter accepte donc un enfant. Insérez-y un élément, ou faites-en glisser un depuis l'écran.
+
+```csharp
+Column(gap: Space.S4, children: [
+    Row(children: []),          // tel que la palette l'ajoute
+])
+```
+
+Cela vaut pour tout composant de ce genre, lu dans la signature de la fabrique : `AppBar` arrive avec
+`actions: []`, et un composant de l'application avec le nom que portent ses listes. Une liste que le
+constructeur exige est écrite aussi : un composant qui en demande une est donc maintenant dans la palette.
+
+Un conteneur que quelqu'un a écrit sans liste garde sa réponse, qu'il a été appelé sans elle : y ajouter la
+liste changerait la façon dont le fichier est écrit.
+
 ### Depuis la liste
 
 L'écran entier est aussi un arbre, dans l'Explorateur à côté du Plan. Chaque rangée dit où elle est

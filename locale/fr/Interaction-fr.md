@@ -664,7 +664,7 @@ pourrait égaler.
 
 ### Un contrôle fait de plusieurs nœuds
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
 
 Le `Hover`, le `Focus` et le `Pressed` d'une boîte sont ceux de son contrôle, et son contrôle est le plus proche autour
 d'elle, un `Pressable` ou un `Control`. Un `Control` dit que ce qu'il contient est un seul contrôle : il ne dessine rien,
@@ -705,7 +705,7 @@ Control(disabled: _locked, child: Column(gap: Space.S1, children: [
 
 #### Ce que dessine un contrôle désactivé
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
 
 Un contrôle désactivé ne montre aucun de ses états, `Control(disabled: true)` comme un `Pressable` désactivé : aucune
 boîte à l'intérieur n'applique de diff `Hover`, `Focus` ou `Pressed`, réel ou représenté avec `Simulated`, jusqu'à un

@@ -641,7 +641,7 @@ anuncia o estado na língua do usuário, o que nenhum resx nosso alcançaria.
 
 ### Um controle feito de vários nós
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
 
 O `Hover`, o `Focus` e o `Pressed` de uma caixa são do seu controle, e o controle é o mais próximo em volta dela, um
 `Pressable` ou um `Control`. Um `Control` diz que o que ele contém é um controle só: não desenha nada, não recebe foco e
@@ -681,7 +681,7 @@ Control(disabled: _locked, child: Column(gap: Space.S1, children: [
 
 #### O que um controle desabilitado desenha
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
 
 Um controle desabilitado não mostra nenhum dos seus estados, tanto `Control(disabled: true)` como um `Pressable`
 desabilitado: nenhuma caixa dentro aplica um diff de `Hover`, `Focus` ou `Pressed`, real ou retratado com `Simulated`,

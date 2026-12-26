@@ -672,7 +672,7 @@ könnte.
 
 ### Ein Control aus mehreren Knoten
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
 
 `Hover`, `Focus` und `Pressed` einer Box gehören ihrem Control, und das ist das nächste um sie herum, ein `Pressable` oder
 ein `Control`. Ein `Control` sagt, dass sein Inhalt ein einziges Control ist: Es zeichnet nichts, erhält keinen Fokus und
@@ -712,7 +712,7 @@ Control(disabled: _locked, child: Column(gap: Space.S1, children: [
 
 #### Was ein deaktiviertes Control zeichnet
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
 
 Ein deaktiviertes Control zeigt keinen seiner Zustände, `Control(disabled: true)` ebenso wie ein deaktiviertes
 `Pressable`: Keine Box darin wendet ein `Hover`-, `Focus`- oder `Pressed`-Diff an, echt oder mit `Simulated` abgebildet,

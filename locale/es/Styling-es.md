@@ -148,7 +148,7 @@ declara ningún estado lleva un null en su lugar.
 
 #### Un estado cambia también las esquinas y el tamaño
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
 
 `CornerRadius`, `Width` y `Height` también son miembros de un `StyleDiff`. Qué hace cada uno, y cómo se desliza, está en
 [Un estado cambia la forma y el tamaño de una caja](FieldsAndStyles-es#un-estado-cambia-la-forma-y-el-tamaño-de-una-caja).
@@ -205,7 +205,7 @@ tiene.
 
 #### Un control deshabilitado, y un control de varios nodos
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
 
 Una caja dentro de un control deshabilitado tampoco muestra hover. Un control de varios nodos, la etiqueta y la caja de un
 campo, por ejemplo, dice que es uno solo con `Control` ([Un control hecho de varios nodos](Interaction-es#un-control-hecho-de-varios-nodos)).
@@ -295,7 +295,7 @@ fuera de todo `ScrollView` nunca está desplazada ahí.
 
 #### La línea bajo una cabecera desplazada
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
 
 La línea fina de una cabecera es un `Border` en su lado inferior, el borde por debajo del que se desplaza el contenido,
 declarado en el `ScrolledStyle`:
@@ -544,7 +544,7 @@ lado está en el lado equivocado de él.
 
 #### El borde es un solo valor
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
 
 `BoxStyle.Border` es un `Border`: cuatro lados, inicio, arriba, fin y abajo, cada uno un `BorderSide(Width, Color, Line)`
 con su ancho en dp. Un lado de ancho 0 no es un lado.
@@ -593,7 +593,7 @@ otra forma se rechaza. Un correo escribe el ancho, la línea y el color de cada 
 
 ## Las sombras de una caja
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
 
 `BoxStyle.Shadows` es una lista de `ShadowSpec`, la primera encima, cada una tal como su autor la declara:
 `ShadowSpec(OffsetX, OffsetY, Blur, Spread, Color)`, en dp, e `Inner` para una dentro de la caja. Significa lo mismo en
@@ -640,7 +640,7 @@ Un correo no dibuja sombra.
 
 ## El relleno de una caja es un pincel
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Background`, `StyleDiff.Background` y el `Background` de un `Row` o un `Column` reciben un `Brush`:
 aquello con lo que se rellena la caja, un color, un degradado, un arte que se repite o varios de estos unos sobre

@@ -653,7 +653,7 @@ plataforma anuncia el estado en el idioma del usuario, que ningún resx nuestro 
 
 ### Un control hecho de varios nodos
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
 
 El `Hover`, el `Focus` y el `Pressed` de una caja son de su control, y su control es el más cercano a su alrededor, un
 `Pressable` o un `Control`. Un `Control` dice que lo que contiene es un solo control: no dibuja nada, no recibe el foco y
@@ -693,7 +693,7 @@ Control(disabled: _locked, child: Column(gap: Space.S1, children: [
 
 #### Qué dibuja un control deshabilitado
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
 
 Un control deshabilitado no muestra ninguno de sus estados, tanto `Control(disabled: true)` como un `Pressable`
 deshabilitado: ninguna caja de dentro aplica un diff de `Hover`, `Focus` o `Pressed`, real o representado con

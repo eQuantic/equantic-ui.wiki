@@ -13,6 +13,174 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.4
+
+**What got simpler.**
+- **A box's fill is one value:** `Background` takes a `Brush`, a colour, a gradient of any number of stops along an angle, toward a side or a corner or between two points, a pattern, or several of these in layers, drawn alike on the web and on Photon ([A box's fill is a brush](Styling#a-boxs-fill-is-a-brush)). `Background = theme.Surface` stays as it is written. (#2528)
+- **A control's state reaches every part of it:** a state changes a box's corners and its own size, a control of several nodes is one control (`Control`), and a button's icon takes a look of its own (`ButtonTheme.Icon`) ([A state changes a box's shape and size](FieldsAndStyles#a-state-changes-a-boxs-shape-and-size), [A control made of several nodes](Interaction#a-control-made-of-several-nodes)). (#2569, #2602)
+- **A shadow is stated as its author states it:** it has both offsets and can be inside the box, a box holds one list, an elevation level is a list (two on `MaterialTheme`), and the web and Photon draw it alike ([A box's shadows](Styling#a-boxs-shadows)). (#2482)
+- **A border is one value:** `Border` states four sides, each with its width, colour and line (solid, dashed or dotted), where it sits and whether it takes room, and a state's border moves nothing ([A border is one value](Styling#a-border-is-one-value)). (#712)
+
+### A box's fill is a `Brush`
+
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Gradient`, `Glow` and `Patterns` and `StyleDiff.Gradient` are gone, and `Background` on `BoxStyle`,
+`StyleDiff` and a `Row` or a `Column` is a `Brush?` where it was a `ColorToken?`. A colour written there compiles
+unchanged. `LinearGradient` and `RadialGradient` are kinds of `Brush`, classes built from stops.
+
+```csharp
+// Several members of a fill: one brush, in the order they were painted
+// was: Background = cream, Patterns = [tile],
+//      Glow = new RadialGradient(glow, clear, 0.5f, 0, 400, 300),
+//      Gradient = new LinearGradient(top, bottom, GradientDirection.ToBottom)
+Background = Brush.Layered(
+    cream,
+    tile,
+    Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), glow, clear),
+    Brush.Linear(GradientDirection.ToBottom, top, bottom))
+
+// One member alone needs no Layered
+Background = tile                                                    // was Patterns = [tile]
+
+// A gradient and its middle stop
+// was: new LinearGradient(a, b)
+Brush.Linear(GradientDirection.ToRight, a, b)
+// was: new LinearGradient(a, b, direction) { Via = via, ViaPosition = 0.3f }
+Brush.Linear(direction, a, new GradientStop(via, 0.3f), b)
+
+// A state's gradient, with the layers of the base it keeps
+Hover = new StyleDiff { Background = Brush.Layered(cream, tile, sheen) }   // was Gradient = sheen
+
+// A text's gradient
+Text("Aurora", gradient: Brush.Linear(GradientDirection.ToRight, a, b))
+
+// Reading a fill back
+if (style.Background is SolidBrush { Color: var colour }) { /* … */ }  // was ColorToken? colour = style.Background
+var grid = style.Background switch
+{
+    GridPattern g => g,
+    LayeredBrush layered => layered.Layers.OfType<GridPattern>().FirstOrDefault(),
+    _ => null,
+};                                                                     // was style.Patterns?.OfType<GridPattern>()
+
+// A mask's radii
+gradient.Extent.RadiiOn(gradient.Center, box)                          // was gradient.Radii(box)
+```
+
+- `LinearGradient`'s `From`, `To` and `Via` are `Stops`, `Direction` is `Line.Direction`, and `ViaPosition` is the
+  middle stop's offset. `RadialGradient`'s `From` and `To` are `Stops`, `CenterX` and `CenterY` are `Center`, and
+  `RadiusX` and `RadiusY` are `Extent`.
+- `Text.Gradient` and the `Text` factory's `gradient:` take a `Gradient`, linear or radial.
+- `IPatternVisitor`, `PatternKind`, `Pattern.PatternKind` and `Pattern.Accept` are `IBrushVisitor`, `BrushKind` and
+  `Brush.Accept`, with a method for each of the seven kinds. `Pattern.Area` and `Pattern.ClipTo` are members of
+  `Brush`, and code that reads them compiles unchanged.
+- `TokenCss.Gradient` and `TokenCss.Glow` are gone: a fill set on `BoxStyle.Background` is written by the realizer.
+- `RadialOpacityGradient.Radii(box)` is `Extent.RadiiOn(Center, box)`.
+
+What answers differently:
+
+- A state that sets a `Background` replaces the box's whole fill. A hover of a colour over a gradient or a pattern
+  shows the colour alone, and a state that keeps a layer of the base writes it again.
+- A gradient is laid on the border box, so under a border it no longer starts again on the web.
+- Photon draws a gradient's middle stop, which only the web drew.
+- An email draws a gradient, as its mean colour with the gradient over it.
+- On the web, a box that can show a gradient, a pattern or layers applies a change of fill at once.
+
+See [A box's fill is a brush](Styling#a-boxs-fill-is-a-brush).
+
+### A state reaches every part of its control
+
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
+
+Most code is written as it was. What an app sees change on screen, with no error:
+
+- **Corners glide under `StyleChannels.Size`.** A box whose transition names it, or `All`, now glides a corner that a
+  rebuild or a state changed, where it snapped. The channel is the box's geometry: its width, height, caps, corners and a
+  state's size.
+- **A disabled control shows no hover.** A box inside a disabled `Pressable` no longer applies its own `Hover`. A box that
+  is to light under the pointer there goes around the `Pressable`, outside every control.
+- **`MaterialTheme`'s buttons change shape when pressed**, to the theme's small step at every size, and
+  `MaterialButtons.Elevated` does the same under any theme. A disabled button's leading icon is on-surface at 0.38, beside
+  a label in on-surface-variant at 0.38.
+
+What the compiler names:
+
+- A realizer of the app's own (`IVisualNodeVisitor<TState, TResult>`) meets CS0535 until it has `Visit(Control node, …)`.
+  A realizer that draws no state answers `node.Child.Accept(this, state)`.
+- `PhotonRealizer.Realize`, on the experimental native track, takes one more optional parameter, `heldControlAt`, at the
+  end. The signature without it is gone, and a call compiles as written, so there is nothing to write instead. An
+  assembly built against the earlier one is built again.
+
+### A box's shadows are one list
+
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
+
+`ShadowSpec` has five values, the horizontal offset first, `BoxStyle.Shadow` and `BoxStyle.InsetHighlight` are gone, and
+`IAppTheme.Elevation` answers a list. `PartStyle.Shadows` and `PartDiff.Shadows` state a look's shadows by role.
+
+```csharp
+// was: new ShadowSpec(4, 12, 0, c)
+new ShadowSpec(0, 4, 12, 0, c)
+
+// was: Shadow = s
+Shadows = [s]
+
+// was: InsetHighlight = c
+Shadows = [new ShadowSpec(0, 1, 0, 0, c) { Inner = true }]
+
+// a theme's own Elevation returns a list, and [] for level 0
+public IReadOnlyList<ShadowSpec> Elevation(int level) =>
+    level == 0 ? [] : [new ShadowSpec(0, 2 * level, 8 * level, 0, shadow)];
+```
+
+- A positional pattern or `Deconstruct` of a `ShadowSpec` takes five values.
+- `Shadow = theme.Elevation(2)` is `Elevation = 2`, or `Shadows = theme.Elevation(2)` where the box already states an
+  elevation of its own.
+
+What answers differently:
+
+- A box's own shadows are painted over its elevation's. The web painted the elevation first.
+- The first of a list is on top on both targets. Photon painted the last on top.
+- Photon no longer draws an outer shadow under its box, its blur is the Gaussian a browser draws, and a spread leaves a
+  square corner square. Screenshots of a native window change.
+- `MaterialTheme` casts two shadows a level, Material's own, where it cast one.
+
+### A box's border is one value
+
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+
+`BoxStyle.BorderWidth`, `.BorderColor` and `.BorderSides`, `StyleDiff.BorderWidth` and `.BorderColor`, the same two of
+`PartStyle` and `PartDiff`, and `Pinned.ScrolledBase` are gone. `Border` takes their place, and a look's is a
+`ThemeBorder`. The `BorderSides` enum stays, for `Border.Only`.
+
+```csharp
+// was: BorderWidth = 1, BorderColor = c
+Border = new Border(1, c)
+
+// was: BorderWidth = 1, BorderColor = c, BorderSides = BorderSides.Bottom
+Border = Border.Only(BorderSides.Bottom, 1, c)
+
+// was: Hover = new StyleDiff { BorderColor = h }
+Hover = new StyleDiff { Border = new Border(1, h) }      // or rest.WithColor(h)
+
+// was: a header's hairline, laid on Pinned.ScrolledBase
+ScrolledStyle = new StyleDiff { Border = Border.Only(BorderSides.Bottom, 1, c) }
+
+// was: BorderWidth = 2 over a ButtonTheme's outline (the entry above): the colour is stated too
+Container = new() { Outline = new() { Border = new ThemeBorder(2, ColorRole.BorderStrong) } }
+```
+
+What answers differently:
+
+- A state's border replaces the whole one and never moves the content. The web moved it when a state widened it.
+- A look's border replaces the whole one under it, so a look that stated a width or a colour alone states both.
+- In the diff of a `Hover`, `Focus` or `Pressed` look, a border of `ThemeColor.None` takes the outline away.
+- Photon tapers a partial border around a rounded corner, as the web does, and draws a square box's corners square.
+  Screenshots of a native window change.
+- `MaterialTheme`'s outlined button draws its outline over itself: the button is 2 dp narrower and its label sits where
+  the other buttons' does.
+
 ## To 0.3.0-preview.3
 
 **What got simpler.**
@@ -70,9 +238,7 @@ whether the upgrade was worth taking.
   announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)). (#2624)
 - **A Photon frame costs what it paints:** each draw shades only the pixels its command can reach, where it shaded the whole surface, on Metal and on Vulkan alike. An app writes nothing for it. (#2608)
 - **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
-- **A box's fill is one value:** `Background` takes a `Brush`, a colour, a gradient of any number of stops along an angle, toward a side or a corner or between two points, a pattern, or several of these in layers, drawn alike on the web and on Photon ([A box's fill is a brush](Styling#a-boxs-fill-is-a-brush)). `Background = theme.Surface` stays as it is written. (#2528)
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
-- **A control's state reaches every part of it:** a state changes a box's corners and its own size, a control of several nodes is one control (`Control`), and a button's icon takes a look of its own (`ButtonTheme.Icon`) ([A state changes a box's shape and size](FieldsAndStyles#a-state-changes-a-boxs-shape-and-size), [A control made of several nodes](Interaction#a-control-made-of-several-nodes)). (#2569, #2602)
 - **A scaled drawing keeps every row:** an `Icon`, a `Vector`, a `Drawing` and a field's text are rasterized on the device pixels they are drawn on, where a scale around them, or a box of a fractional size, repeated or lost a row and every edge stepped on the same line. On a Mac and an iPhone a field's words also rise by up to a point, to the line a `Text`'s stand on. An app writes nothing for it. (#2430)
 - **A box's own blur is drawn on every target:** `BoxStyle.Blur` was drawn in a browser alone, and a native window showed the same box sharp. Photon draws it now, to the radius the browser draws ([A box's own blur](Styling#a-boxs-own-blur)). An app writes nothing for it. (#2914)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
@@ -107,8 +273,6 @@ whether the upgrade was worth taking.
 - **What people upload is closed to other accounts:** the folder the server keeps it in is readable by the account that
   runs the app alone, where every account of a Linux machine could read it, and two accounts can run apps that take
   uploads on one machine ([Who can read the folder](Uploads#who-can-read-the-folder)). (#3009)
-- **A shadow is stated as its author states it:** it has both offsets and can be inside the box, a box holds one list, an elevation level is a list (two on `MaterialTheme`), and the web and Photon draw it alike ([A box's shadows](Styling#a-boxs-shadows)). (#2482)
-- **A border is one value:** `Border` states four sides, each with its width, colour and line (solid, dashed or dotted), where it sits and whether it takes room, and a state's border moves nothing ([A border is one value](Styling#a-border-is-one-value)). (#712)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -626,74 +790,6 @@ An app on `MaterialTheme` sees these changes on screen:
 
 See [A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes).
 
-### A box's fill is a `Brush`
-
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
-
-`BoxStyle.Gradient`, `Glow` and `Patterns` and `StyleDiff.Gradient` are gone, and `Background` on `BoxStyle`,
-`StyleDiff` and a `Row` or a `Column` is a `Brush?` where it was a `ColorToken?`. A colour written there compiles
-unchanged. `LinearGradient` and `RadialGradient` are kinds of `Brush`, classes built from stops.
-
-```csharp
-// Several members of a fill: one brush, in the order they were painted
-// was: Background = cream, Patterns = [tile],
-//      Glow = new RadialGradient(glow, clear, 0.5f, 0, 400, 300),
-//      Gradient = new LinearGradient(top, bottom, GradientDirection.ToBottom)
-Background = Brush.Layered(
-    cream,
-    tile,
-    Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), glow, clear),
-    Brush.Linear(GradientDirection.ToBottom, top, bottom))
-
-// One member alone needs no Layered
-Background = tile                                                    // was Patterns = [tile]
-
-// A gradient and its middle stop
-// was: new LinearGradient(a, b)
-Brush.Linear(GradientDirection.ToRight, a, b)
-// was: new LinearGradient(a, b, direction) { Via = via, ViaPosition = 0.3f }
-Brush.Linear(direction, a, new GradientStop(via, 0.3f), b)
-
-// A state's gradient, with the layers of the base it keeps
-Hover = new StyleDiff { Background = Brush.Layered(cream, tile, sheen) }   // was Gradient = sheen
-
-// A text's gradient
-Text("Aurora", gradient: Brush.Linear(GradientDirection.ToRight, a, b))
-
-// Reading a fill back
-if (style.Background is SolidBrush { Color: var colour }) { /* … */ }  // was ColorToken? colour = style.Background
-var grid = style.Background switch
-{
-    GridPattern g => g,
-    LayeredBrush layered => layered.Layers.OfType<GridPattern>().FirstOrDefault(),
-    _ => null,
-};                                                                     // was style.Patterns?.OfType<GridPattern>()
-
-// A mask's radii
-gradient.Extent.RadiiOn(gradient.Center, box)                          // was gradient.Radii(box)
-```
-
-- `LinearGradient`'s `From`, `To` and `Via` are `Stops`, `Direction` is `Line.Direction`, and `ViaPosition` is the
-  middle stop's offset. `RadialGradient`'s `From` and `To` are `Stops`, `CenterX` and `CenterY` are `Center`, and
-  `RadiusX` and `RadiusY` are `Extent`.
-- `Text.Gradient` and the `Text` factory's `gradient:` take a `Gradient`, linear or radial.
-- `IPatternVisitor`, `PatternKind`, `Pattern.PatternKind` and `Pattern.Accept` are `IBrushVisitor`, `BrushKind` and
-  `Brush.Accept`, with a method for each of the seven kinds. `Pattern.Area` and `Pattern.ClipTo` are members of
-  `Brush`, and code that reads them compiles unchanged.
-- `TokenCss.Gradient` and `TokenCss.Glow` are gone: a fill set on `BoxStyle.Background` is written by the realizer.
-- `RadialOpacityGradient.Radii(box)` is `Extent.RadiiOn(Center, box)`.
-
-What answers differently:
-
-- A state that sets a `Background` replaces the box's whole fill. A hover of a colour over a gradient or a pattern
-  shows the colour alone, and a state that keeps a layer of the base writes it again.
-- A gradient is laid on the border box, so under a border it no longer starts again on the web.
-- Photon draws a gradient's middle stop, which only the web drew.
-- An email draws a gradient, as its mean colour with the gradient over it.
-- On the web, a box that can show a gradient, a pattern or layers applies a change of fill at once.
-
-See [A box's fill is a brush](Styling#a-boxs-fill-is-a-brush).
-
 ### `GradientSink.Add` answers the id a gradient is declared under
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public string Add(VectorPaint paint)" src="src/eQuantic.UI.Web" -->
@@ -705,29 +801,6 @@ gradient. (#1947)
 ```csharp
 var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
-
-### A state reaches every part of its control
-
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
-
-Most code is written as it was. What an app sees change on screen, with no error:
-
-- **Corners glide under `StyleChannels.Size`.** A box whose transition names it, or `All`, now glides a corner that a
-  rebuild or a state changed, where it snapped. The channel is the box's geometry: its width, height, caps, corners and a
-  state's size.
-- **A disabled control shows no hover.** A box inside a disabled `Pressable` no longer applies its own `Hover`. A box that
-  is to light under the pointer there goes around the `Pressable`, outside every control.
-- **`MaterialTheme`'s buttons change shape when pressed**, to the theme's small step at every size, and
-  `MaterialButtons.Elevated` does the same under any theme. A disabled button's leading icon is on-surface at 0.38, beside
-  a label in on-surface-variant at 0.38.
-
-What the compiler names:
-
-- A realizer of the app's own (`IVisualNodeVisitor<TState, TResult>`) meets CS0535 until it has `Visit(Control node, …)`.
-  A realizer that draws no state answers `node.Child.Accept(this, state)`.
-- `PhotonRealizer.Realize`, on the experimental native track, takes one more optional parameter, `heldControlAt`, at the
-  end. The signature without it is gone, and a call compiles as written, so there is nothing to write instead. An
-  assembly built against the earlier one is built again.
 
 ### A curve's raster is the realizer's alone
 
@@ -920,75 +993,6 @@ class `ServerActionRegistry`, `ThemeCookie`, `CultureRouteMap` and its constrain
 capability's interface, a page states its metadata on `SeoBuilder`, a component states its scripts and styles on
 `AssetBuilder`, and `IServerActionRegistry` is still the registry an app replaces. `Set` is no longer offered on every `Dictionary<string, string>` of a file that imports
 `eQuantic.UI.Server`: write `headers["x"] = "y"`. (#2374)
-
-### A box's shadows are one list
-
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
-
-`ShadowSpec` has five values, the horizontal offset first, `BoxStyle.Shadow` and `BoxStyle.InsetHighlight` are gone, and
-`IAppTheme.Elevation` answers a list. `PartStyle.Shadows` and `PartDiff.Shadows` state a look's shadows by role.
-
-```csharp
-// was: new ShadowSpec(4, 12, 0, c)
-new ShadowSpec(0, 4, 12, 0, c)
-
-// was: Shadow = s
-Shadows = [s]
-
-// was: InsetHighlight = c
-Shadows = [new ShadowSpec(0, 1, 0, 0, c) { Inner = true }]
-
-// a theme's own Elevation returns a list, and [] for level 0
-public IReadOnlyList<ShadowSpec> Elevation(int level) =>
-    level == 0 ? [] : [new ShadowSpec(0, 2 * level, 8 * level, 0, shadow)];
-```
-
-- A positional pattern or `Deconstruct` of a `ShadowSpec` takes five values.
-- `Shadow = theme.Elevation(2)` is `Elevation = 2`, or `Shadows = theme.Elevation(2)` where the box already states an
-  elevation of its own.
-
-What answers differently:
-
-- A box's own shadows are painted over its elevation's. The web painted the elevation first.
-- The first of a list is on top on both targets. Photon painted the last on top.
-- Photon no longer draws an outer shadow under its box, its blur is the Gaussian a browser draws, and a spread leaves a
-  square corner square. Screenshots of a native window change.
-- `MaterialTheme` casts two shadows a level, Material's own, where it cast one.
-
-### A box's border is one value
-
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
-
-`BoxStyle.BorderWidth`, `.BorderColor` and `.BorderSides`, `StyleDiff.BorderWidth` and `.BorderColor`, the same two of
-`PartStyle` and `PartDiff`, and `Pinned.ScrolledBase` are gone. `Border` takes their place, and a look's is a
-`ThemeBorder`. The `BorderSides` enum stays, for `Border.Only`.
-
-```csharp
-// was: BorderWidth = 1, BorderColor = c
-Border = new Border(1, c)
-
-// was: BorderWidth = 1, BorderColor = c, BorderSides = BorderSides.Bottom
-Border = Border.Only(BorderSides.Bottom, 1, c)
-
-// was: Hover = new StyleDiff { BorderColor = h }
-Hover = new StyleDiff { Border = new Border(1, h) }      // or rest.WithColor(h)
-
-// was: a header's hairline, laid on Pinned.ScrolledBase
-ScrolledStyle = new StyleDiff { Border = Border.Only(BorderSides.Bottom, 1, c) }
-
-// was: BorderWidth = 2 over a ButtonTheme's outline (the entry above): the colour is stated too
-Container = new() { Outline = new() { Border = new ThemeBorder(2, ColorRole.BorderStrong) } }
-```
-
-What answers differently:
-
-- A state's border replaces the whole one and never moves the content. The web moved it when a state widened it.
-- A look's border replaces the whole one under it, so a look that stated a width or a colour alone states both.
-- In the diff of a `Hover`, `Focus` or `Pressed` look, a border of `ThemeColor.None` takes the outline away.
-- Photon tapers a partial border around a rounded corner, as the web does, and draws a square box's corners square.
-  Screenshots of a native window change.
-- `MaterialTheme`'s outlined button draws its outline over itself: the button is 2 dp narrower and its label sits where
-  the other buttons' does.
 
 ---
 

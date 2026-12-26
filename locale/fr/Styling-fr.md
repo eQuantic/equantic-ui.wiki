@@ -149,7 +149,7 @@ déclare aucun état porte un null à sa place.
 
 #### Un état change aussi les coins et la taille
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
 
 `CornerRadius`, `Width` et `Height` sont aussi des membres d'un `StyleDiff`. Ce que fait chacun, et comment il glisse, est
 dans [Un état change la forme et la taille d'une boîte](FieldsAndStyles-fr#un-état-change-la-forme-et-la-taille-dune-boîte).
@@ -206,7 +206,7 @@ jamais.
 
 #### Un contrôle désactivé, et un contrôle de plusieurs nœuds
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
 
 Une boîte à l'intérieur d'un contrôle désactivé ne montre pas non plus de survol. Un contrôle de plusieurs nœuds, le
 libellé et la boîte d'un champ par exemple, dit qu'il n'en fait qu'un avec `Control`
@@ -297,7 +297,7 @@ panneau, pas la fenêtre. Sur Photon la page elle-même ne défile jamais, donc 
 
 #### Le filet sous un en-tête défilé
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
 
 Le filet d'un en-tête est un `Border` sur son côté bas, le bord sous lequel le contenu défile, déclaré dans le
 `ScrolledStyle` :
@@ -550,7 +550,7 @@ est du mauvais côté de lui.
 
 #### La bordure est une seule valeur
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
 
 `BoxStyle.Border` est un `Border` : quatre côtés, début, haut, fin et bas, chacun un `BorderSide(Width, Color, Line)` dont
 la largeur est en dp. Un côté de largeur 0 n'est pas un côté.
@@ -600,7 +600,7 @@ boîte, et une autre forme est refusée. Un e-mail écrit la largeur, la ligne e
 
 ## Les ombres d'une boîte
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
 
 `BoxStyle.Shadows` est une liste de `ShadowSpec`, la première au-dessus, chacune telle que son auteur l'énonce :
 `ShadowSpec(OffsetX, OffsetY, Blur, Spread, Color)`, en dp, et `Inner` pour une ombre dans la boîte. Elle veut dire la
@@ -647,7 +647,7 @@ Un e-mail ne dessine aucune ombre.
 
 ## Le remplissage d'une boîte est un pinceau
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Background`, `StyleDiff.Background` et le `Background` d'un `Row` ou d'un `Column` prennent un `Brush` :
 ce dont la boîte est remplie, une couleur, un dégradé, un motif répété, ou plusieurs de ceux-ci les uns sur les

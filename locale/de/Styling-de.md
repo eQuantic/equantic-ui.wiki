@@ -152,7 +152,7 @@ eine Box, die keinen Zustand deklariert, trägt an seiner Stelle ein null.
 
 #### Ein Zustand ändert auch Ecken und Größe
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
 
 `CornerRadius`, `Width` und `Height` sind ebenfalls Mitglieder eines `StyleDiff`. Was jedes tut und wie es gleitet, steht
 unter [Ein Zustand ändert Form und Größe einer Box](FieldsAndStyles-de#ein-zustand-ändert-form-und-größe-einer-box).
@@ -210,7 +210,7 @@ hat.
 
 #### Ein deaktiviertes Control, und ein Control aus mehreren Knoten
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
 
 Auch eine Box in einem deaktivierten Control zeigt keinen Hover. Ein Control aus mehreren Knoten, etwa Beschriftung und
 Box eines Feldes, sagt mit `Control`, dass es eines ist ([Ein Control aus mehreren Knoten](Interaction-de#ein-control-aus-mehreren-knoten)).
@@ -300,7 +300,7 @@ also nie gescrollt.
 
 #### Die Haarlinie unter einem gescrollten Header
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
 
 Die Haarlinie eines Headers ist ein `Border` an seiner Unterseite, der Kante, unter der der Inhalt scrollt, angegeben im
 `ScrolledStyle`:
@@ -552,7 +552,7 @@ Richtung fließt, ist auf der falschen Seite davon.
 
 #### Der Rand ist ein einziger Wert
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
 
 `BoxStyle.Border` ist ein `Border`: vier Seiten, Anfang, oben, Ende und unten, jede ein `BorderSide(Width, Color, Line)`
 mit ihrer Breite in dp. Eine Seite der Breite 0 ist keine Seite.
@@ -601,7 +601,7 @@ noch `Overlay`.
 
 ## Die Schatten einer Box
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
 
 `BoxStyle.Shadows` ist eine Liste von `ShadowSpec`, der erste liegt oben, jeder so, wie sein Autor ihn angibt:
 `ShadowSpec(OffsetX, OffsetY, Blur, Spread, Color)`, in dp, und `Inner` für einen Schatten innerhalb der Box. Im Web und
@@ -648,7 +648,7 @@ Eine E-Mail zeichnet keinen Schatten.
 
 ## Die Füllung einer Box ist ein Brush
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Background`, `StyleDiff.Background` und das `Background` einer `Row` oder `Column` nehmen einen `Brush`:
 womit die Box gefüllt wird, eine Farbe, ein Verlauf, sich wiederholende Grafik oder mehrere davon übereinander. Ein

@@ -13,6 +13,176 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.4
+
+**O que ficou mais simples.**
+- **O preenchimento de uma caixa é um valor só:** `Background` recebe um `Brush`, uma cor, um gradiente com qualquer número de paradas em um ângulo, para um lado ou um canto ou entre dois pontos, um padrão, ou vários destes em camadas, desenhado igual na web e no Photon ([O preenchimento de uma caixa é um pincel](Styling-pt-BR#o-preenchimento-de-uma-caixa-é-um-pincel)). `Background = theme.Surface` continua como está escrito. (#2528)
+- **O estado de um controle chega a todas as suas partes:** um estado muda os cantos e o tamanho de uma caixa, um controle de vários nós é um controle só (`Control`), e o ícone de um botão tem um visual próprio (`ButtonTheme.Icon`) ([Um estado muda a forma e o tamanho de uma caixa](FieldsAndStyles-pt-BR#um-estado-muda-a-forma-e-o-tamanho-de-uma-caixa), [Um controle feito de vários nós](Interaction-pt-BR#um-controle-feito-de-vários-nós)). (#2569, #2602)
+- **Uma sombra é declarada como o seu autor a declara:** tem os dois deslocamentos e pode ficar dentro da caixa, a caixa guarda uma lista só, um nível de elevação é uma lista (duas no `MaterialTheme`), e a web e o Photon a desenham igual ([As sombras de uma caixa](Styling-pt-BR#as-sombras-de-uma-caixa)). (#2482)
+- **A borda é um valor só:** `Border` declara quatro lados, cada um com a sua largura, cor e linha (sólida, tracejada ou pontilhada), onde ela fica e se ocupa espaço, e a borda de um estado não move nada ([A borda é um valor só](Styling-pt-BR#a-borda-é-um-valor-só)). (#712)
+
+### O preenchimento de uma caixa é um `Brush`
+
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Gradient`, `Glow` e `Patterns` e `StyleDiff.Gradient` saíram, e o `Background` de `BoxStyle`,
+`StyleDiff` e de um `Row` ou `Column` é um `Brush?` onde era um `ColorToken?`. Uma cor escrita ali compila sem
+mudança. `LinearGradient` e `RadialGradient` são tipos de `Brush`, classes construídas a partir de paradas.
+
+```csharp
+// Several members of a fill: one brush, in the order they were painted
+// was: Background = cream, Patterns = [tile],
+//      Glow = new RadialGradient(glow, clear, 0.5f, 0, 400, 300),
+//      Gradient = new LinearGradient(top, bottom, GradientDirection.ToBottom)
+Background = Brush.Layered(
+    cream,
+    tile,
+    Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), glow, clear),
+    Brush.Linear(GradientDirection.ToBottom, top, bottom))
+
+// One member alone needs no Layered
+Background = tile                                                    // was Patterns = [tile]
+
+// A gradient and its middle stop
+// was: new LinearGradient(a, b)
+Brush.Linear(GradientDirection.ToRight, a, b)
+// was: new LinearGradient(a, b, direction) { Via = via, ViaPosition = 0.3f }
+Brush.Linear(direction, a, new GradientStop(via, 0.3f), b)
+
+// A state's gradient, with the layers of the base it keeps
+Hover = new StyleDiff { Background = Brush.Layered(cream, tile, sheen) }   // was Gradient = sheen
+
+// A text's gradient
+Text("Aurora", gradient: Brush.Linear(GradientDirection.ToRight, a, b))
+
+// Reading a fill back
+if (style.Background is SolidBrush { Color: var colour }) { /* … */ }  // was ColorToken? colour = style.Background
+var grid = style.Background switch
+{
+    GridPattern g => g,
+    LayeredBrush layered => layered.Layers.OfType<GridPattern>().FirstOrDefault(),
+    _ => null,
+};                                                                     // was style.Patterns?.OfType<GridPattern>()
+
+// A mask's radii
+gradient.Extent.RadiiOn(gradient.Center, box)                          // was gradient.Radii(box)
+```
+
+- `From`, `To` e `Via` de `LinearGradient` são `Stops`, `Direction` é `Line.Direction`, e `ViaPosition` é a posição
+  da parada do meio. `From` e `To` de `RadialGradient` são `Stops`, `CenterX` e `CenterY` são `Center`, e `RadiusX` e
+  `RadiusY` são `Extent`.
+- `Text.Gradient` e o `gradient:` da factory `Text` recebem um `Gradient`, linear ou radial.
+- `IPatternVisitor`, `PatternKind`, `Pattern.PatternKind` e `Pattern.Accept` são `IBrushVisitor`, `BrushKind` e
+  `Brush.Accept`, com um método para cada um dos sete tipos. `Pattern.Area` e `Pattern.ClipTo` são membros de `Brush`,
+  e o código que os lê compila sem mudança.
+- `TokenCss.Gradient` e `TokenCss.Glow` saíram: um preenchimento posto em `BoxStyle.Background` é escrito pelo realizer.
+- `RadialOpacityGradient.Radii(box)` é `Extent.RadiiOn(Center, box)`.
+
+O que responde diferente:
+
+- Um estado que define um `Background` substitui o preenchimento inteiro da caixa. Um hover de uma cor sobre um
+  gradiente ou um padrão mostra só a cor, e um estado que mantém uma camada da base a escreve de novo.
+- Um gradiente é disposto na caixa da borda, então sob uma borda ele já não recomeça na web.
+- O Photon desenha a parada do meio de um gradiente, que só a web desenhava.
+- Um e-mail desenha um gradiente, como a sua cor média com o gradiente por cima.
+- Na web, uma caixa que pode mostrar um gradiente, um padrão ou camadas aplica uma mudança de preenchimento de uma vez.
+
+Veja [O preenchimento de uma caixa é um pincel](Styling-pt-BR#o-preenchimento-de-uma-caixa-é-um-pincel).
+
+### O estado chega a todas as partes do seu controle
+
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
+
+A maior parte do código continua como está. O que um app vê mudar na tela, sem erro:
+
+- **Os cantos deslizam sob `StyleChannels.Size`.** Uma caixa cuja transição o nomeia, ou nomeia `All`, agora desliza um
+  canto que uma reconstrução ou um estado mudou, onde antes ele saltava. O canal é a geometria da caixa: largura, altura,
+  limites, cantos e o tamanho de um estado.
+- **Um controle desabilitado não mostra hover.** Uma caixa dentro de um `Pressable` desabilitado não aplica mais o próprio
+  `Hover`. Uma caixa que deva acender sob o ponteiro ali vai em volta do `Pressable`, fora de todos os controles.
+- **Os botões do `MaterialTheme` mudam de forma quando pressionados**, para o degrau pequeno do tema em todo tamanho, e o
+  `MaterialButtons.Elevated` faz o mesmo sob qualquer tema. O ícone inicial de um botão desabilitado é on-surface a 0.38,
+  ao lado de um rótulo em on-surface-variant a 0.38.
+
+O que o compilador nomeia:
+
+- Um realizador do próprio app (`IVisualNodeVisitor<TState, TResult>`) recebe CS0535 até ter `Visit(Control node, …)`. Um
+  realizador que não desenha estados responde `node.Child.Accept(this, state)`.
+- `PhotonRealizer.Realize`, na trilha nativa experimental, recebe mais um parâmetro opcional, `heldControlAt`, no fim. A
+  assinatura sem ele deixa de existir, e uma chamada compila como está escrita, então não há nada a escrever no lugar. Um
+  assembly compilado contra a anterior é compilado de novo.
+
+### As sombras de uma caixa são uma lista só
+
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
+
+`ShadowSpec` tem cinco valores, o deslocamento horizontal primeiro, `BoxStyle.Shadow` e `BoxStyle.InsetHighlight`
+saíram, e `IAppTheme.Elevation` responde uma lista. `PartStyle.Shadows` e `PartDiff.Shadows` declaram as sombras de um
+visual por papel.
+
+```csharp
+// was: new ShadowSpec(4, 12, 0, c)
+new ShadowSpec(0, 4, 12, 0, c)
+
+// was: Shadow = s
+Shadows = [s]
+
+// was: InsetHighlight = c
+Shadows = [new ShadowSpec(0, 1, 0, 0, c) { Inner = true }]
+
+// o Elevation de um tema seu retorna uma lista, e [] para o nível 0
+public IReadOnlyList<ShadowSpec> Elevation(int level) =>
+    level == 0 ? [] : [new ShadowSpec(0, 2 * level, 8 * level, 0, shadow)];
+```
+
+- Um padrão posicional ou `Deconstruct` de um `ShadowSpec` recebe cinco valores.
+- `Shadow = theme.Elevation(2)` é `Elevation = 2`, ou `Shadows = theme.Elevation(2)` onde a caixa já declara uma
+  elevação sua.
+
+O que responde diferente:
+
+- As sombras próprias da caixa são pintadas sobre as da elevação. A web pintava a elevação primeiro.
+- A primeira de uma lista fica por cima nos dois alvos. O Photon punha a última por cima.
+- O Photon não desenha mais a sombra externa sob a caixa, o desfoque é a gaussiana que um navegador desenha, e uma
+  expansão deixa um canto reto reto. Capturas de tela de uma janela nativa mudam.
+- O `MaterialTheme` lança duas sombras por nível, as do Material, onde lançava uma.
+
+### A borda de uma caixa é um valor só
+
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
+
+`BoxStyle.BorderWidth`, `.BorderColor` e `.BorderSides`, `StyleDiff.BorderWidth` e `.BorderColor`, os mesmos dois de
+`PartStyle` e `PartDiff`, e `Pinned.ScrolledBase` saíram. `Border` ocupa o lugar deles, e o de um visual é um
+`ThemeBorder`. O enum `BorderSides` fica, para `Border.Only`.
+
+```csharp
+// was: BorderWidth = 1, BorderColor = c
+Border = new Border(1, c)
+
+// was: BorderWidth = 1, BorderColor = c, BorderSides = BorderSides.Bottom
+Border = Border.Only(BorderSides.Bottom, 1, c)
+
+// era: Hover = new StyleDiff { BorderColor = h }
+Hover = new StyleDiff { Border = new Border(1, h) }      // ou rest.WithColor(h)
+
+// era: o fio de um cabeçalho, sobre Pinned.ScrolledBase
+ScrolledStyle = new StyleDiff { Border = Border.Only(BorderSides.Bottom, 1, c) }
+
+// era: BorderWidth = 2 sobre o contorno de um ButtonTheme (a entrada acima): a cor também é declarada
+Container = new() { Outline = new() { Border = new ThemeBorder(2, ColorRole.BorderStrong) } }
+```
+
+O que responde diferente:
+
+- A borda de um estado substitui a borda inteira e nunca move o conteúdo. A web o movia quando um estado a alargava.
+- A borda de um visual substitui a inteira que está por baixo, então um visual que declarava só a largura ou só a cor
+  declara as duas.
+- No diff de um visual de `Hover`, `Focus` ou `Pressed`, uma borda `ThemeColor.None` tira o contorno.
+- O Photon afina uma borda parcial ao contornar um canto arredondado, como a web, e desenha retos os cantos de uma caixa
+  reta. Capturas de tela de uma janela nativa mudam.
+- O botão contornado do `MaterialTheme` desenha o contorno sobre si: o botão fica 2 dp mais estreito e o rótulo fica
+  onde fica o dos outros botões.
+
 ## Para 0.3.0-preview.3
 
 **O que ficou mais simples.**
@@ -73,9 +243,7 @@ se valeu a pena atualizar.
   ([Testes](Testing-pt-BR#se-um-botão-está-ligado)). (#2624)
 - **Um quadro do Photon custa o que ele pinta:** cada desenho sombreia só os pixels que o seu comando alcança, onde antes sombreava a superfície inteira, no Metal e no Vulkan. O app não escreve nada para isso. (#2608)
 - **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
-- **O preenchimento de uma caixa é um valor só:** `Background` recebe um `Brush`, uma cor, um gradiente com qualquer número de paradas em um ângulo, para um lado ou um canto ou entre dois pontos, um padrão, ou vários destes em camadas, desenhado igual na web e no Photon ([O preenchimento de uma caixa é um pincel](Styling-pt-BR#o-preenchimento-de-uma-caixa-é-um-pincel)). `Background = theme.Surface` continua como está escrito. (#2528)
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
-- **O estado de um controle chega a todas as suas partes:** um estado muda os cantos e o tamanho de uma caixa, um controle de vários nós é um controle só (`Control`), e o ícone de um botão tem um visual próprio (`ButtonTheme.Icon`) ([Um estado muda a forma e o tamanho de uma caixa](FieldsAndStyles-pt-BR#um-estado-muda-a-forma-e-o-tamanho-de-uma-caixa), [Um controle feito de vários nós](Interaction-pt-BR#um-controle-feito-de-vários-nós)). (#2569, #2602)
 - **Um desenho em escala mantém todas as linhas:** um `Icon`, um `Vector`, um `Drawing` e o texto de um campo são rasterizados nos pixels do dispositivo em que são desenhados, onde uma escala em volta deles, ou uma caixa de tamanho fracionário, repetia ou perdia uma linha e toda borda dava um degrau na mesma altura. Num Mac e num iPhone as palavras de um campo também sobem até um ponto, para a linha em que ficam as de um `Text`. Um app não escreve nada para isso. (#2430)
 - **O desfoque da própria caixa é desenhado em todos os alvos:** `BoxStyle.Blur` só era desenhado no navegador, e uma janela nativa mostrava a mesma caixa nítida. O Photon agora o desenha, com o raio que o navegador desenha ([O desfoque da própria caixa](Styling-pt-BR#o-desfoque-da-própria-caixa)). Um app não escreve nada para isso. (#2914)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
@@ -112,8 +280,6 @@ se valeu a pena atualizar.
 - **O que as pessoas enviam fica fechado para outras contas:** só a conta que roda o app lê a pasta em que o servidor
   guarda os uploads, onde qualquer conta de uma máquina Linux conseguia ler, e duas contas podem rodar apps que recebem
   uploads na mesma máquina ([Quem consegue ler a pasta](Uploads-pt-BR#quem-consegue-ler-a-pasta)). (#3009)
-- **Uma sombra é declarada como o seu autor a declara:** tem os dois deslocamentos e pode ficar dentro da caixa, a caixa guarda uma lista só, um nível de elevação é uma lista (duas no `MaterialTheme`), e a web e o Photon a desenham igual ([As sombras de uma caixa](Styling-pt-BR#as-sombras-de-uma-caixa)). (#2482)
-- **A borda é um valor só:** `Border` declara quatro lados, cada um com a sua largura, cor e linha (sólida, tracejada ou pontilhada), onde ela fica e se ocupa espaço, e a borda de um estado não move nada ([A borda é um valor só](Styling-pt-BR#a-borda-é-um-valor-só)). (#712)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -638,74 +804,6 @@ Um app no `MaterialTheme` vê estas mudanças na tela:
 
 Veja [O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão).
 
-### O preenchimento de uma caixa é um `Brush`
-
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
-
-`BoxStyle.Gradient`, `Glow` e `Patterns` e `StyleDiff.Gradient` saíram, e o `Background` de `BoxStyle`,
-`StyleDiff` e de um `Row` ou `Column` é um `Brush?` onde era um `ColorToken?`. Uma cor escrita ali compila sem
-mudança. `LinearGradient` e `RadialGradient` são tipos de `Brush`, classes construídas a partir de paradas.
-
-```csharp
-// Several members of a fill: one brush, in the order they were painted
-// was: Background = cream, Patterns = [tile],
-//      Glow = new RadialGradient(glow, clear, 0.5f, 0, 400, 300),
-//      Gradient = new LinearGradient(top, bottom, GradientDirection.ToBottom)
-Background = Brush.Layered(
-    cream,
-    tile,
-    Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), glow, clear),
-    Brush.Linear(GradientDirection.ToBottom, top, bottom))
-
-// One member alone needs no Layered
-Background = tile                                                    // was Patterns = [tile]
-
-// A gradient and its middle stop
-// was: new LinearGradient(a, b)
-Brush.Linear(GradientDirection.ToRight, a, b)
-// was: new LinearGradient(a, b, direction) { Via = via, ViaPosition = 0.3f }
-Brush.Linear(direction, a, new GradientStop(via, 0.3f), b)
-
-// A state's gradient, with the layers of the base it keeps
-Hover = new StyleDiff { Background = Brush.Layered(cream, tile, sheen) }   // was Gradient = sheen
-
-// A text's gradient
-Text("Aurora", gradient: Brush.Linear(GradientDirection.ToRight, a, b))
-
-// Reading a fill back
-if (style.Background is SolidBrush { Color: var colour }) { /* … */ }  // was ColorToken? colour = style.Background
-var grid = style.Background switch
-{
-    GridPattern g => g,
-    LayeredBrush layered => layered.Layers.OfType<GridPattern>().FirstOrDefault(),
-    _ => null,
-};                                                                     // was style.Patterns?.OfType<GridPattern>()
-
-// A mask's radii
-gradient.Extent.RadiiOn(gradient.Center, box)                          // was gradient.Radii(box)
-```
-
-- `From`, `To` e `Via` de `LinearGradient` são `Stops`, `Direction` é `Line.Direction`, e `ViaPosition` é a posição
-  da parada do meio. `From` e `To` de `RadialGradient` são `Stops`, `CenterX` e `CenterY` são `Center`, e `RadiusX` e
-  `RadiusY` são `Extent`.
-- `Text.Gradient` e o `gradient:` da factory `Text` recebem um `Gradient`, linear ou radial.
-- `IPatternVisitor`, `PatternKind`, `Pattern.PatternKind` e `Pattern.Accept` são `IBrushVisitor`, `BrushKind` e
-  `Brush.Accept`, com um método para cada um dos sete tipos. `Pattern.Area` e `Pattern.ClipTo` são membros de `Brush`,
-  e o código que os lê compila sem mudança.
-- `TokenCss.Gradient` e `TokenCss.Glow` saíram: um preenchimento posto em `BoxStyle.Background` é escrito pelo realizer.
-- `RadialOpacityGradient.Radii(box)` é `Extent.RadiiOn(Center, box)`.
-
-O que responde diferente:
-
-- Um estado que define um `Background` substitui o preenchimento inteiro da caixa. Um hover de uma cor sobre um
-  gradiente ou um padrão mostra só a cor, e um estado que mantém uma camada da base a escreve de novo.
-- Um gradiente é disposto na caixa da borda, então sob uma borda ele já não recomeça na web.
-- O Photon desenha a parada do meio de um gradiente, que só a web desenhava.
-- Um e-mail desenha um gradiente, como a sua cor média com o gradiente por cima.
-- Na web, uma caixa que pode mostrar um gradiente, um padrão ou camadas aplica uma mudança de preenchimento de uma vez.
-
-Veja [O preenchimento de uma caixa é um pincel](Styling-pt-BR#o-preenchimento-de-uma-caixa-é-um-pincel).
-
 ### `GradientSink.Add` responde o id com que um gradiente é declarado
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public string Add(VectorPaint paint)" src="src/eQuantic.UI.Web" -->
@@ -717,29 +815,6 @@ sempre um único gradiente. (#1947)
 ```csharp
 var id = gradients.Add(paint);   // antes: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
-
-### O estado chega a todas as partes do seu controle
-
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
-
-A maior parte do código continua como está. O que um app vê mudar na tela, sem erro:
-
-- **Os cantos deslizam sob `StyleChannels.Size`.** Uma caixa cuja transição o nomeia, ou nomeia `All`, agora desliza um
-  canto que uma reconstrução ou um estado mudou, onde antes ele saltava. O canal é a geometria da caixa: largura, altura,
-  limites, cantos e o tamanho de um estado.
-- **Um controle desabilitado não mostra hover.** Uma caixa dentro de um `Pressable` desabilitado não aplica mais o próprio
-  `Hover`. Uma caixa que deva acender sob o ponteiro ali vai em volta do `Pressable`, fora de todos os controles.
-- **Os botões do `MaterialTheme` mudam de forma quando pressionados**, para o degrau pequeno do tema em todo tamanho, e o
-  `MaterialButtons.Elevated` faz o mesmo sob qualquer tema. O ícone inicial de um botão desabilitado é on-surface a 0.38,
-  ao lado de um rótulo em on-surface-variant a 0.38.
-
-O que o compilador nomeia:
-
-- Um realizador do próprio app (`IVisualNodeVisitor<TState, TResult>`) recebe CS0535 até ter `Visit(Control node, …)`. Um
-  realizador que não desenha estados responde `node.Child.Accept(this, state)`.
-- `PhotonRealizer.Realize`, na trilha nativa experimental, recebe mais um parâmetro opcional, `heldControlAt`, no fim. A
-  assinatura sem ele deixa de existir, e uma chamada compila como está escrita, então não há nada a escrever no lugar. Um
-  assembly compilado contra a anterior é compilado de novo.
 
 ### O raster de uma curva é só do realizador
 
@@ -935,77 +1010,6 @@ metadados (`MetaTag`, `NameMetaTag`, `PropertyMetaTag`, `LinkTag`) e as dos asse
 precisava deles: ele recebe a interface da capacidade, uma página declara os seus metadados no `SeoBuilder`, um componente
 declara os seus scripts e estilos no `AssetBuilder`, e `IServerActionRegistry` continua sendo o registro que um app substitui. O `Set` não é mais oferecido em todo
 `Dictionary<string, string>` de um arquivo que importa `eQuantic.UI.Server`: escreva `headers["x"] = "y"`. (#2374)
-
-### As sombras de uma caixa são uma lista só
-
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
-
-`ShadowSpec` tem cinco valores, o deslocamento horizontal primeiro, `BoxStyle.Shadow` e `BoxStyle.InsetHighlight`
-saíram, e `IAppTheme.Elevation` responde uma lista. `PartStyle.Shadows` e `PartDiff.Shadows` declaram as sombras de um
-visual por papel.
-
-```csharp
-// was: new ShadowSpec(4, 12, 0, c)
-new ShadowSpec(0, 4, 12, 0, c)
-
-// was: Shadow = s
-Shadows = [s]
-
-// was: InsetHighlight = c
-Shadows = [new ShadowSpec(0, 1, 0, 0, c) { Inner = true }]
-
-// o Elevation de um tema seu retorna uma lista, e [] para o nível 0
-public IReadOnlyList<ShadowSpec> Elevation(int level) =>
-    level == 0 ? [] : [new ShadowSpec(0, 2 * level, 8 * level, 0, shadow)];
-```
-
-- Um padrão posicional ou `Deconstruct` de um `ShadowSpec` recebe cinco valores.
-- `Shadow = theme.Elevation(2)` é `Elevation = 2`, ou `Shadows = theme.Elevation(2)` onde a caixa já declara uma
-  elevação sua.
-
-O que responde diferente:
-
-- As sombras próprias da caixa são pintadas sobre as da elevação. A web pintava a elevação primeiro.
-- A primeira de uma lista fica por cima nos dois alvos. O Photon punha a última por cima.
-- O Photon não desenha mais a sombra externa sob a caixa, o desfoque é a gaussiana que um navegador desenha, e uma
-  expansão deixa um canto reto reto. Capturas de tela de uma janela nativa mudam.
-- O `MaterialTheme` lança duas sombras por nível, as do Material, onde lançava uma.
-
-### A borda de uma caixa é um valor só
-
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static Border Only(BorderSides sides" src="src/eQuantic.UI.Primitives/Nodes/Border.cs" -->
-
-`BoxStyle.BorderWidth`, `.BorderColor` e `.BorderSides`, `StyleDiff.BorderWidth` e `.BorderColor`, os mesmos dois de
-`PartStyle` e `PartDiff`, e `Pinned.ScrolledBase` saíram. `Border` ocupa o lugar deles, e o de um visual é um
-`ThemeBorder`. O enum `BorderSides` fica, para `Border.Only`.
-
-```csharp
-// was: BorderWidth = 1, BorderColor = c
-Border = new Border(1, c)
-
-// was: BorderWidth = 1, BorderColor = c, BorderSides = BorderSides.Bottom
-Border = Border.Only(BorderSides.Bottom, 1, c)
-
-// era: Hover = new StyleDiff { BorderColor = h }
-Hover = new StyleDiff { Border = new Border(1, h) }      // ou rest.WithColor(h)
-
-// era: o fio de um cabeçalho, sobre Pinned.ScrolledBase
-ScrolledStyle = new StyleDiff { Border = Border.Only(BorderSides.Bottom, 1, c) }
-
-// era: BorderWidth = 2 sobre o contorno de um ButtonTheme (a entrada acima): a cor também é declarada
-Container = new() { Outline = new() { Border = new ThemeBorder(2, ColorRole.BorderStrong) } }
-```
-
-O que responde diferente:
-
-- A borda de um estado substitui a borda inteira e nunca move o conteúdo. A web o movia quando um estado a alargava.
-- A borda de um visual substitui a inteira que está por baixo, então um visual que declarava só a largura ou só a cor
-  declara as duas.
-- No diff de um visual de `Hover`, `Focus` ou `Pressed`, uma borda `ThemeColor.None` tira o contorno.
-- O Photon afina uma borda parcial ao contornar um canto arredondado, como a web, e desenha retos os cantos de uma caixa
-  reta. Capturas de tela de uma janela nativa mudam.
-- O botão contornado do `MaterialTheme` desenha o contorno sobre si: o botão fica 2 dp mais estreito e o rótulo fica
-  onde fica o dos outros botões.
 
 ---
 

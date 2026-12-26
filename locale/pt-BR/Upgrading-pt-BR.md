@@ -17,6 +17,8 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **Uma página nunca nomeia o que o browser não tem:** o build recusa um tipo de um pacote do SDK de que o browser não
+  tem nada, na linha que o nomeia, onde a página era desenhada pelo servidor e parava no browser. (#2552)
 - **Um array retangular funciona numa página:** `int[,]` e toda dimensão acima guardam cada elemento, leem e gravam
   pelos índices e respondem `Length`, `Rank` e `GetLength` como o .NET. (#2651)
 - **Um app Photon compõe os próprios componentes sem `new`**, como um app web, e os dos projetos que ele referencia, então um arquivo que os dois apps partilham lê-se igual em cada um. Uma classe `[FormModel]` também ganha ali o formulário dela ([Num app Photon também](DeclarativeSurface-pt-BR#num-app-photon-também)). (#2744)
@@ -107,6 +109,29 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### Uma página que nomeia um tipo que o browser não tem é recusada
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HasARuntimeTwin" src="src/eQuantic.UI.Compiler" -->
+
+`ApexChart`, `ChartJs` e `LottiePlayer` no código de uma página falham o build com `EQ2004`, e assim todo outro tipo de um
+pacote do SDK que só o servidor tem. Uma página dessas compilava antes, e parava no browser na primeira renderização.
+Desenhe um gráfico com os [gráficos nativos](Charts-pt-BR), e leia ou construa o resto desses pacotes num `[ServerAction]`
+ou num membro `[ServerOnly]`. Os dois wrappers de gráficos e o player voltam às páginas com
+[#2378](https://github.com/eQuantic/equantic-ui/issues/2378) e [#2379](https://github.com/eQuantic/equantic-ui/issues/2379).
+
+- Um tipo do vocabulário que só um host usa também é recusado, com `EQ2010`: `AbsentMotionSensor`, `DeepLinkRelay`,
+  `OpenUrlPolicy`, `SystemSettings`, `SvgDocument`, `VectorPath`, `VectorSegment`, e um teste de tipo de uma base de que o
+  browser não tem classe (`node is FlexNode`). Teste pelo próprio nó, `node is Row or Column`.
+- Uma classe do app sobre um desses tipos é recusada onde diz isso (`class Player : LottiePlayer`). Uma que só o servidor
+  desenha é marcada com `[ServerOnly]`.
+- Um teste de tipo que estreita para um deles também é recusado, `o is LottiePlayer` sobre um `object`, e assim é um para
+  `HtmlNode` ou `RenderContext`, que o browser guarda como objetos simples: qualquer valor passava nele.
+- `ConfigureMetadata`, `ConfigureAssets` e `PrefetchAsync` ficam no servidor por si. Um método do app que recebe um
+  `SeoBuilder` ou um `AssetBuilder` é recusado até ser marcado com `[ServerOnly]`. Um campo que guarda um deles, ou um asset
+  como `static readonly StylesheetAsset Sheet = new("/a.css")`, passa para dentro do método que o lê: um campo não leva marca.
+- `CapabilityScope.Require`, `With` e `Current` são do host, e o código de uma página que nomeia um deles é recusado com
+  `EQ2010`. Uma página pede `context.GetService<T>()`.
 
 ### `Array.Clear` de um valor do tipo `Array` falha o build
 

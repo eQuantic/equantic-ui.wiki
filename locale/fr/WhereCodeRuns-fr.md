@@ -138,6 +138,45 @@ Le message propre de l'exception reste dans le journal du serveur. Hors de l'env
 `Development`, le navigateur apprend seulement que la requête a échoué, donc une pile d'appels
 n'atteint jamais un visiteur.
 
+### Arrêter une action
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="cancellationTokens" src="src/eQuantic.UI.Compiler" -->
+
+Une action qui prend un `CancellationToken` reçoit celui de la requête, comme un contrôleur ou une API minimale. Annulez
+celui que la page passe : l'appel se termine dans le navigateur et le travail s'arrête sur le serveur. Une recherche qui
+interroge à chaque touche arrête la question précédente :
+
+```csharp
+private CancellationTokenSource? _asking;
+
+[ServerAction]
+public Task<List<Customer>> Find(string name, CancellationToken cancellationToken) =>
+    _customers.FindAsync(name, cancellationToken);
+
+private async Task Search(string name)
+{
+    _asking?.Cancel();
+    var asking = _asking = new CancellationTokenSource();
+    try
+    {
+        var found = await Find(name, asking.Token);
+        SetState(() => _found = found);
+    }
+    catch (OperationCanceledException)
+    {
+        // Une recherche plus récente a pris la place de celle-ci.
+    }
+}
+```
+
+- L'`await` lève une `OperationCanceledException`, comme un appel annulé en .NET : attrapez-la avant toute autre
+  exception.
+- Le serveur annule aussi le jeton de l'action quand le visiteur ferme ou recharge la page, ou que le navigateur cesse d'attendre
+  ([Combien de temps le navigateur attend](Security-fr#combien-de-temps-le-navigateur-attend)). Transmettez le jeton à ce que l'action appelle : une requête
+  qui ne le voit jamais va jusqu'au bout.
+- Une action qui se termine ainsi par une `OperationCanceledException` n'est pas journalisée comme un échec, ni celle dont la
+  lecture ou l'écriture sur la connexion fermée lève une `IOException`. Celle qui lève une autre exception l'est.
+
 ### Les services dans une action
 
 Une page est construite sur le serveur à partir des services de la requête, comme l'est un

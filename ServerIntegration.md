@@ -994,6 +994,23 @@ left. A delegate does not cross, and neither does a dependency the browser resol
 below). A property with a body of its own stores nothing, so the browser computes it again from the
 values that did cross.
 
+#### A member has the name its twin has
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+Each member of a value that reaches the browser, in a page's state, in what a Server Action answers or on a topic, crosses
+under the name the browser's code reads it by: the C# name with its first letter in lower case, whatever comes after it.
+
+```csharp
+using System.Text.Json.Serialization;
+
+public sealed record Product(long ID, string SKU, [property: JsonPropertyName("unit_price")] decimal Price);
+```
+
+A `Product` crosses as `{"iD":"1","sKU":"tea","price":"2.5"}`, and its `ID`, its `SKU` and its `Price` answer in the browser
+what they do on the server. `[JsonPropertyName]` names a member in the JSON of an API of your own, which still says
+`unit_price`. A dictionary marked `[JsonExtensionData]` crosses whole, as a member of its own, and comes back a dictionary.
+
 #### What a value computes stays behind
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
@@ -1022,6 +1039,14 @@ publishes are written the same way.
 
 A record that derives from another arrives whole: a `long`, a `decimal`, a date or a record its base declares is read
 back as that type, as the derived record's own members are.
+
+#### A base in a class library
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+A component carries what a base of it loaded wherever that base is declared, in the app or in a class library the app
+references, and the build writes the second beside the bundle, since the library is another assembly
+([What a base of it loads](BuildFlow#what-a-base-of-it-loads)).
 
 #### Every field is public
 
@@ -1102,7 +1127,7 @@ typed `object` is the one place the build cannot see what a value is.
 
 #### An object each side makes stays with it
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/eQuantic.UI.Generators" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/Shared" -->
 
 Some of what a page keeps in a field is no data. The navigator moves the page it stands in, a form's or an editor's
 controller holds what is typed on this side, and a node is what the page builds. The server's says nothing to the

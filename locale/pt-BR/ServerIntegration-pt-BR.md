@@ -1011,6 +1011,24 @@ hidratação é `ACME`, o valor que o prefetch deixou. Um delegate não atravess
 o browser resolve sozinho (veja abaixo). Uma propriedade com corpo próprio não guarda nada, então o
 browser a calcula de novo a partir dos valores que atravessaram.
 
+#### Um membro tem o nome que o seu gêmeo tem
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+Cada membro de um valor que chega ao browser, no estado de uma página, no que uma Server Action responde ou num tópico,
+atravessa sob o nome pelo qual o código do browser o lê: o nome em C# com a primeira letra em minúscula, seja o que for que
+venha depois dela.
+
+```csharp
+using System.Text.Json.Serialization;
+
+public sealed record Product(long ID, string SKU, [property: JsonPropertyName("unit_price")] decimal Price);
+```
+
+Um `Product` atravessa como `{"iD":"1","sKU":"tea","price":"2.5"}`, e o seu `ID`, o seu `SKU` e o seu `Price` respondem no
+browser o que respondem no servidor. `[JsonPropertyName]` dá nome a um membro no JSON de uma API sua, que continua a dizer
+`unit_price`. Um dicionário marcado com `[JsonExtensionData]` atravessa inteiro, como um membro próprio, e volta um dicionário.
+
 #### O que um valor calcula fica para trás
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
@@ -1039,6 +1057,14 @@ publica são escritos do mesmo jeito.
 
 Um record que deriva de outro chega inteiro: um `long`, um `decimal`, uma data ou um record que a base declara é lido de
 volta como esse tipo, como os membros do próprio record derivado.
+
+#### Uma base numa biblioteca de classes
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+Um componente leva o que uma base dele carregou onde quer que essa base esteja declarada, no app ou numa biblioteca de
+classes que o app referencia, e o build escreve a segunda ao lado do bundle, porque a biblioteca é outro assembly
+([O que uma base dela carrega](BuildFlow-pt-BR#o-que-uma-base-dela-carrega)).
 
 #### Todo campo é público
 
@@ -1120,7 +1146,7 @@ fora da página, e o log diz qual membro o guardava e como que serviço está re
 
 #### Um objeto que cada lado cria fica com ele
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/eQuantic.UI.Generators" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/Shared" -->
 
 Parte do que uma página guarda num campo não é dado. O navegador de rotas move a página em que está, o controller de um
 editor ou de um formulário guarda o que se digita deste lado, e um nó é o que a página constrói. O do servidor não diz

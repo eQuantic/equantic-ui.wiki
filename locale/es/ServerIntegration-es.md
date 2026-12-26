@@ -1029,6 +1029,24 @@ el valor que dejó el prefetch. Un delegado no cruza, y tampoco una dependencia 
 resuelve por sí mismo (ver abajo). Una propiedad con un cuerpo propio no guarda nada, así que el
 navegador la computa otra vez desde los valores que sí cruzaron.
 
+#### Un miembro tiene el nombre que tiene su gemelo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+Cada miembro de un valor que llega al navegador, en el estado de una página, en lo que responde una Server Action o en un
+tema, cruza bajo el nombre por el que lo lee el código del navegador: el nombre en C# con la primera letra en minúscula, venga
+lo que venga después.
+
+```csharp
+using System.Text.Json.Serialization;
+
+public sealed record Product(long ID, string SKU, [property: JsonPropertyName("unit_price")] decimal Price);
+```
+
+Un `Product` cruza como `{"iD":"1","sKU":"tea","price":"2.5"}`, y su `ID`, su `SKU` y su `Price` responden en el navegador
+lo que responden en el servidor. `[JsonPropertyName]` da nombre a un miembro en el JSON de una API tuya, que sigue diciendo
+`unit_price`. Un diccionario marcado con `[JsonExtensionData]` cruza entero, como un miembro propio, y vuelve un diccionario.
+
 #### Lo que un valor calcula se queda atrás
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
@@ -1057,6 +1075,14 @@ publica un topic se escriben de la misma manera.
 
 Un record que deriva de otro llega entero: un `long`, un `decimal`, una fecha o un record que declara su base se lee de
 vuelta como ese tipo, igual que los miembros del propio record derivado.
+
+#### Una base en una biblioteca de clases
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+Un componente lleva lo que cargó una base suya esté donde esté declarada, en la app o en una biblioteca de clases que la
+app referencia, y la compilación escribe la segunda junto al bundle, porque la biblioteca es otro ensamblado
+([Lo que carga una base suya](BuildFlow-es#lo-que-carga-una-base-suya)).
 
 #### Todo campo es público
 
@@ -1142,7 +1168,7 @@ valor.
 
 #### Un objeto que cada lado crea se queda en él
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/eQuantic.UI.Generators" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/Shared" -->
 
 Parte de lo que una página guarda en un campo no es un dato. El navegador de rutas mueve la página en la que está, el
 controlador de un editor o de un formulario guarda lo que se escribe en este lado, y un nodo es lo que la página

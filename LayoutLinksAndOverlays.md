@@ -56,7 +56,7 @@ as a CSS transform leaves it in the browser.
 
 ### What a layer lets through
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal const string Layer" src="src/eQuantic.UI.Web" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="internal const string Layer" src="src/eQuantic.UI.Web" -->
 
 A layer of a `Stack` takes the pointer where it draws something, and nowhere else. A press, a hover, a wheel or a dropped file
 beside what it draws reaches what is under it, so controls laid over a page need no box cut to their size:

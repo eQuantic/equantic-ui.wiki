@@ -56,7 +56,7 @@ desenhado, como um transform CSS a deixa no browser.
 
 ### O que uma camada deixa passar
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal const string Layer" src="src/eQuantic.UI.Web" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="internal const string Layer" src="src/eQuantic.UI.Web" -->
 
 Uma camada de um `Stack` recebe o ponteiro onde desenha algo, e em mais nenhum lugar. Um toque, um hover, a roda do mouse ou um
 arquivo solto ao lado do que ela desenha chega ao que está embaixo, então controles sobre uma página não precisam de uma caixa

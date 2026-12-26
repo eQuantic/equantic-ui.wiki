@@ -58,7 +58,7 @@ das Kind gezeichnet wird, so wie ein CSS-Transform es im Browser lässt.
 
 ### Was eine Ebene durchlässt
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal const string Layer" src="src/eQuantic.UI.Web" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="internal const string Layer" src="src/eQuantic.UI.Web" -->
 
 Eine Ebene eines `Stack` nimmt den Zeiger dort an, wo sie etwas zeichnet, und sonst nirgends. Ein Druck, ein Hover, das Mausrad
 oder eine abgelegte Datei neben dem, was sie zeichnet, erreicht, was darunter liegt. Bedienelemente über einer Seite brauchen also

@@ -58,7 +58,7 @@ hijo, igual que un transform de CSS lo deja en el navegador.
 
 ### Lo que una capa deja pasar
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal const string Layer" src="src/eQuantic.UI.Web" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="internal const string Layer" src="src/eQuantic.UI.Web" -->
 
 Una capa de un `Stack` recibe el puntero donde dibuja algo, y en ningún otro sitio. Una pulsación, un hover, la rueda del ratón o
 un archivo soltado al lado de lo que dibuja llega a lo que hay debajo, así que unos controles sobre una página no necesitan una

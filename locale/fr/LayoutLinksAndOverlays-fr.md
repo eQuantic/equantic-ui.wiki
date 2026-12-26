@@ -57,7 +57,7 @@ comme un transform CSS le laisse dans le navigateur.
 
 ### Ce qu'une couche laisse passer
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal const string Layer" src="src/eQuantic.UI.Web" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="internal const string Layer" src="src/eQuantic.UI.Web" -->
 
 Une couche d'un `Stack` reçoit le pointeur là où elle dessine quelque chose, et nulle part ailleurs. Un appui, un survol, la
 molette ou un fichier déposé à côté de ce qu'elle dessine atteint ce qui est dessous, si bien que des contrôles posés sur une page

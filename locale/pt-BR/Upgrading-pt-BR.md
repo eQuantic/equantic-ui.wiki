@@ -13,6 +13,28 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.4
+
+**O que ficou mais simples.**
+- **Controles sobre uma página deixam o resto dela ao alcance:** na web um toque ao lado do que uma camada de um `Stack` desenha
+  chega ao que está embaixo, onde a camada o parava em toda a área do stack, e um toque numa palavra, num ícone ou numa imagem fica
+  neles, onde acionava o botão de trás
+  ([O que uma camada deixa passar](LayoutLinksAndOverlays-pt-BR#o-que-uma-camada-deixa-passar)). (#2865, #2871)
+
+### Uma camada que não desenha nada não para nenhum toque
+
+Na web um `Row` ou um `Column` que não pinta nada, posto sobre uma página só para que ela não seja tocada, agora deixa os toques
+passarem (#2865). Diga para que ele serve:
+
+```csharp
+Listener(cover, behavior: HitTestBehavior.Opaque)    // era: cover, um Column do seu próprio tamanho e sem preenchimento
+```
+
+Uma camada com preenchimento para os toques como antes. Um `Overlay` modal para os toques onde quer que esteja: dentro de um
+`Column` ou de um `Row` que não pinta nada, ele os deixava passar ao lado do que desenha. E o que é desenhado sobre um controle só
+pela aparência, uma imagem ou um canvas, recebe os toques onde é desenhado (#2871): ponha-o dentro do controle, e o toque passa a
+ser do controle.
+
 ## Para 0.3.0-preview.3
 
 **O que ficou mais simples.**
@@ -148,10 +170,6 @@ se valeu a pena atualizar.
   `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
   20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
   `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
-- **Controles sobre uma página deixam o resto dela ao alcance:** na web um toque ao lado do que uma camada de um `Stack` desenha
-  chega ao que está embaixo, onde a camada o parava em toda a área do stack, e um toque numa palavra, num ícone ou numa imagem fica
-  neles, onde acionava o botão de trás
-  ([O que uma camada deixa passar](LayoutLinksAndOverlays-pt-BR#o-que-uma-camada-deixa-passar)). (#2865, #2871)
 - **Um valor responde no browser seja qual for o nome dos seus membros:** `ID`, `SKU` e um membro com `[JsonPropertyName]`
   chegavam do servidor como `undefined`, e o que `[JsonExtensionData]` marca como um texto que nenhum browser conseguia ler
   ([Um membro tem o nome que o seu gêmeo tem](ServerIntegration-pt-BR#um-membro-tem-o-nome-que-o-seu-gêmeo-tem)). (#2988, #2990)
@@ -839,20 +857,6 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
-
-### Uma camada que não desenha nada não para nenhum toque
-
-Na web um `Row` ou um `Column` que não pinta nada, posto sobre uma página só para que ela não seja tocada, agora deixa os toques
-passarem (#2865). Diga para que ele serve:
-
-```csharp
-Listener(cover, behavior: HitTestBehavior.Opaque)    // era: cover, um Column do seu próprio tamanho e sem preenchimento
-```
-
-Uma camada com preenchimento para os toques como antes. Um `Overlay` modal para os toques onde quer que esteja: dentro de um
-`Column` ou de um `Row` que não pinta nada, ele os deixava passar ao lado do que desenha. E o que é desenhado sobre um controle só
-pela aparência, uma imagem ou um canvas, recebe os toques onde é desenhado (#2871): ponha-o dentro do controle, e o toque passa a
-ser do controle.
 
 ### O JSON de uma Server Action dá a um membro o nome do seu gêmeo
 

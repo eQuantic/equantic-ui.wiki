@@ -123,7 +123,7 @@ does while the state is active:
   elevation's shadow, then the custom shadows (the state's replace both of the base's `Shadow` and
   `Shadows`), then the inset highlight. A state that leaves nothing to draw writes a list that draws
   nothing.
-- `Gradient` replaces the base's gradient and keeps the base's glow and grid pattern under it.
+- A `Background` is the box's whole fill: see [A state that sets a fill](#a-state-that-sets-a-fill).
 
 A shadow with no offset, blur or spread draws nothing, so it is left out of the list on both targets.
 Under a `Transition`, both targets glide the opacity, the transform, the colours and every shadow,
@@ -338,9 +338,9 @@ The blend follows the scroll frame by frame on the web and on Photon, with nothi
   both `Scrolled` and `Collapsed` name takes the collapsed blend.
 - **It accepts** the colours (`Background`, `Foreground`, `BorderColor`), `Opacity`, `Transform`,
   `Elevation`, `Shadows` and `BackdropBlur`.
-- **It refuses `Gradient` and `BorderWidth`**, where the `BoxStyle` is written, with an
-  `ArgumentException` naming the member: a gradient does not blend between two looks, and a border's
-  width moves layout where a collapse moves only paint.
+- **It refuses a `Background` that is not one plain colour, and `BorderWidth`**, where the `BoxStyle` is
+  written, with an `ArgumentException` naming the member: a gradient, a pattern or layers do not blend between
+  two looks, and a border's width moves layout where a collapse moves only paint.
 - **The nearest COLLAPSING header decides.** A header that collapses nothing passes the one around it
   through, so the toolbar pinned inside a collapsing bar still follows the bar. (`Scrolled` follows the
   nearest header whatever it collapses.) A box in no collapsing header never shows its `Collapsed` diff.
@@ -644,9 +644,11 @@ not applied.
 
 *Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->
 
-A box paints layers of repeating artwork behind its content: `BoxStyle.Patterns`, a list of `Pattern`. There are
+A box paints layers of repeating artwork behind its content. Each layer is a `Pattern`, which is a brush
+([A box's fill is a brush](#a-boxs-fill-is-a-brush)): it is the box's `Background`, or a layer of it. There are
 three kinds, and the set is closed: `GridPattern` (the hairline grid), `DrawingPattern` (a vector tile) and
-`ImagePattern` (a raster tile). Everything is C#: the artwork is a `Vectors.<Name>` the SDK wrote from your
+`ImagePattern` (a raster tile).
+Everything is C#: the artwork is a `Vectors.<Name>` the SDK wrote from your
 `Assets/*.svg` (see [Icons](Icons)) or an image path you already use with `Image`, and no CSS is involved.
 
 A back office desk wears the brand's pattern, a 675 x 518 vector tile repeated at 330 dp wide, quiet behind the
@@ -656,8 +658,9 @@ sheets:
 // Assets/pattern-tile.svg  ->  Vectors.PatternTile  (675 x 518)
 new BoxStyle
 {
-    Background = cream,                                   // a ColorToken
-    Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }],
+    Background = Brush.Layered(
+        cream,                                            // the colour, painted first
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }),
 }
 ```
 
@@ -692,18 +695,16 @@ rounded corners.
 
 ### Several layers in one box
 
-The list paints in order, the last on top, as a `Stack` orders its children. From the bottom, a box paints its
-background colour, then its patterns, then its glow, then its gradient.
+A tile is one layer of a fill, and `Brush.Layered` paints its layers in the order given, the last on top
+([Several layers in one fill](#several-layers-in-one-fill)).
 
 ```csharp
 new BoxStyle
 {
-    Background = cream,
-    Patterns =
-    [
+    Background = Brush.Layered(
+        cream,
         new ImagePattern("/textures/linen.png", 128),                       // underneath
-        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f },   // on top of the linen
-    ],
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }),  // on top of the linen
 }
 ```
 
@@ -756,7 +757,7 @@ A radial mask fades a tiled field out from a point. The centre is a fraction of 
 ```csharp
 OpacityMask(
     new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]),
-    Box(new BoxStyle { Background = field, Patterns = [azulejo] }))
+    Box(new BoxStyle { Background = Brush.Layered(field, azulejo) }))
 ```
 
 `LinearOpacityGradient(angle, stops)` takes the angle in degrees clockwise from "toward the top": 0 runs bottom to

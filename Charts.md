@@ -95,3 +95,12 @@ new ApexChart<MyData>
 ```
 
 Their scripts are declared through the [Asset System](Assets) and injected where a page uses them; nothing is added by hand. A page that only needs a bar chart should use `BarChart` above: it renders on every target, and it is the one that stays.
+
+### A page that names a wrapper does not build yet
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HasARuntimeTwin" src="src/eQuantic.UI.Compiler" -->
+
+The browser's runtime has nothing of either package. A page that names `ApexChart` or `ChartJs` in its code fails the
+build with `EQ2004` ([Diagnostics](Diagnostics)), naming the line. It used to build: the server drew the page, and it
+stopped in the browser. Draw with the native charts above until the wrappers have their part in the browser
+([#2378](https://github.com/eQuantic/equantic-ui/issues/2378), [#2379](https://github.com/eQuantic/equantic-ui/issues/2379)).

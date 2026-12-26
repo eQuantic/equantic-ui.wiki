@@ -360,12 +360,11 @@ public class PrismAssetProvider : IComponentAssetProvider<CodeBlock>
     public void ConfigureAssets(AssetBuilder assets) =>
         assets.AddScript("https://cdn.example.com/prism.js");
 }
-
-// enregistrement explicite, quand ce n'est pas au scan de le trouver
-options.WithAssetProvider<PrismAssetProvider>();
 ```
 
-Le flux : `ServerRenderingService` parcourt l'arbre rendu en collectant les deux sortes,
+`options.AddAssetProvider<PrismAssetProvider>()` en enregistre un que le scan n'atteint pas.
+
+Le flux : le serveur parcourt l'arbre rendu en collectant les deux sortes,
 `AssetCollection` déduplique par clé (les feuilles de styles d'abord, puis les scripts), et les
 balises atterrissent dans `<head>`. Une page sans aucun composant demandeur d'assets n'en reçoit
 aucun. Voir [Assets](Assets-fr).

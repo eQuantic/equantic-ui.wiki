@@ -40,6 +40,23 @@ portent des délégués C# ; le même gestionnaire tourne sur les deux cibles.
 > La couche web bas niveau (`HtmlElement`, `ClassName`, `DynamicElement`) existe toujours pour les
 > échappatoires propres au web. Voir [Styles](Styling-fr).
 
+### Un composant lit la taille de texte de la personne
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+`context.TypeScale` est la taille de texte de la personne telle que le frame la déclare, un `TypeScale`. `context.TypeScale.Factor` est le facteur dont grandit le texte de corps, 1 au réglage par défaut de la plateforme. Une taille qu'un composant calcule à partir d'un style vient de `TypeStyle.ScaledSize` ou `ScaledLineHeight` à cette valeur, c'est donc la taille à laquelle le texte est dessiné ; multiplier par le facteur ignore le plafond d'un rôle, sa table et la courbe de la plateforme.
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    // The line box the text below is drawn in, at the person's text size.
+    var row = context.Theme.Type(TypeRole.BodyM).ScaledLineHeight(context.TypeScale);
+    return Box(new BoxStyle { Height = row * 3 }, Text(Summary, TypeRole.BodyM, maxLines: 3));
+}
+```
+
+C'est la réponse du système sur Photon, 1 sur le serveur et dans un email, et dans le navigateur 1 pendant qu'une page servie s'hydrate puis la réponse du navigateur, suivie tant que la page est ouverte. Le texte lui-même n'a besoin de rien de cela : il est mis à la taille de la personne sans qu'aucun composant ne lise quoi que ce soit.
+
 ## Un composant peut s'écrire sur une base à vous
 
 La base d'un composant n'a pas à être `StatelessComponent` ou `StatefulComponent` directement. Une

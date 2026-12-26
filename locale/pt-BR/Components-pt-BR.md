@@ -40,6 +40,23 @@ delegates C#; o mesmo handler roda nos dois alvos.
 > A camada web de baixo nível (`HtmlElement`, `ClassName`, `DynamicElement`) continua existindo para
 > as saídas de emergência só-web. Veja [Estilo](Styling-pt-BR).
 
+### Um componente lê o tamanho de texto da pessoa
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+`context.TypeScale` é o tamanho de texto da pessoa como o frame o declara, um `TypeScale`. `context.TypeScale.Factor` é o fator pelo qual o texto de corpo cresce, 1 no padrão da plataforma. Um tamanho que um componente calcula a partir de um estilo vem de `TypeStyle.ScaledSize` ou `ScaledLineHeight` nesse valor, então é o tamanho em que o texto é desenhado; multiplicar pelo fator erra o teto de um papel, a sua tabela e a curva da própria plataforma.
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    // The line box the text below is drawn in, at the person's text size.
+    var row = context.Theme.Type(TypeRole.BodyM).ScaledLineHeight(context.TypeScale);
+    return Box(new BoxStyle { Height = row * 3 }, Text(Summary, TypeRole.BodyM, maxLines: 3));
+}
+```
+
+É a resposta do sistema no Photon, 1 no servidor e num email, e no browser 1 enquanto uma página servida hidrata e depois a resposta do browser, seguida enquanto a página está aberta. O texto em si não precisa de nada disso: ele é posto no tamanho da pessoa sem que componente algum leia nada.
+
 ## Um componente pode ser escrito sobre uma base sua
 
 A base de um componente não precisa ser `StatelessComponent` ou `StatefulComponent` diretamente. Uma

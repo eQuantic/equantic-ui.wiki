@@ -132,7 +132,7 @@ Los documentos de la app del benchmark, servidos en Production (bytes, sin compr
 
 Cada documento lleva la hoja de estilos del shell (15,565 bytes aquí), así que la primera pintura no espera otra
 petición: en el 4G débil del benchmark, una hoja enlazada dejaba la primera pintura de una página en frío cerca del
-doble de tarde. Una app que llama a `UseLinkedShellStylesheet()` ahorra esos bytes en cada página después de la
+doble de tarde. Una app que enciende `LinkedShellStylesheet` ahorra esos bytes en cada página después de la
 primera, que enlaza el archivo desde la caché del navegador, a cambio de una cookie (ver [ServerIntegration](ServerIntegration-es#htmlshelloptions)).
 
 Lo que queda es sobre todo las clases atómicas del markup: una caja nombra una clase por declaración, y

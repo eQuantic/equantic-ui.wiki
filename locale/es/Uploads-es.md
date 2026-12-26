@@ -130,6 +130,18 @@ HttpOnly (`eq-uploads`). Nadie más lo continúa, lee su offset, lo borra o lo r
 página de otro sitio se rechaza, por la misma regla y el mismo `Eq:ServerActions:AllowedOrigins`
 que las Server Actions.
 
+### Quién puede leer la carpeta
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UnixFileMode OwnerOnly" src="src/eQuantic.UI.Server" -->
+
+Solo la cuenta que ejecuta la app. Una máquina Linux tiene una única carpeta temporal para todas sus cuentas, así que sin
+`Folder` el servidor guarda los uploads allí en una carpeta de la cuenta y de la app, cerrada a las demás cuentas. Si una
+carpeta con ese nombre es de otra cuenta, la app se detiene al arrancar y pide un `Folder`.
+
+Un `Folder` que crea el servidor queda cerrado igual. Uno que ya existe conserva los permisos que le diste, así que un
+antivirus que se ejecuta con otra cuenta sigue leyéndolo. Una app que se ejecuta como root debe indicar su `Folder`: root
+escribe en la carpeta de cualquier cuenta, y el servidor no puede saber que no es la suya.
+
 ### Los límites, y el tipo y el nombre de un archivo
 
 *Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->

@@ -13,10 +13,10 @@ Das Designsystem hinter den [Write-once-Komponenten](WriteOnceComponents): eine 
 - **Eine Größe kann dem Fenster folgen** (*seit 0.2.0-preview.61*): `TypeStyle.WithFluidSize(min, percentOfWindow, max)` ist das `clamp(34px, 4.2vw, 54px)` von CSS, eine Überschrift, die mit dem Fenster zwischen einem Boden und einer Decke wächst, statt bei jeder Fensterklasse zu springen. Das Web schreibt den Clamp und eine einheitenlose Zeilenhöhe, Photon löst die Größe aus dem Fenster auf, gegen das es layoutet (`TypeStyle.AtWindow`), und ein Ziel, das kein Fenster kennt (eine E-Mail), setzt die Decke, die `Size` hält. Eine mit `WithSize` angegebene Größe ist wieder eine Größe in dp. Sie ist für einen Absatz oder eine Rolle: ein `TextRun` nimmt aus seiner Überschreibung nur eine Größe, also wird ein fluider Lauf an seiner Decke gesetzt, und ein Lauf, der mit dem Fenster wachsen soll, wächst mit seinem Absatz.
 
   ```csharp
-  var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
+  var display = context.Theme.Type(TypeRole.Display).WithSize(40).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Abstand** (`Space.S1`–`S16`, die Schritte der `Spacing`-Skala des Themes, 4dp-Basis, dem Gap gehörend, ein Margin existiert nicht), **Radius** (`Radius.Xs`–`Full`, von der Engine begrenzt), **Icon-Größen** (eine feste Skala aus 16/20/24/32; eine Konstante außerhalb lässt den Build scheitern, `EQ3106`, und jede andere Größe wirft), **Berührung** (Trefferzusage ≥48dp unter einem Finger, ein Boden von 24dp unter einem Zeiger), **Elevation** (ein analytischer Schatten pro Knoten), **Bewegung** (Dauern, Kurven und Feder).
+- **Abstand** (`Space.S1`–`S16`, die Schritte der `Spacing`-Skala des Themes, 4dp-Basis, dem Gap gehörend, ein Margin existiert nicht), **Radius** (`Radius.Xs`–`Full`, von der Engine begrenzt), **Icon-Größen** (Photons vier, `IconSize`: 16/20/24/32), **Berührung** (Trefferzusage ≥48dp unter einem Finger, ein Boden von 24dp unter einem Zeiger), **Elevation** (ein analytischer Schatten pro Knoten), **Bewegung** (Dauern, Kurven und Feder).
 
 ## Dichte: derselbe Button, 32dp unter einem Daumen und 26dp unter einer Maus
 
@@ -40,9 +40,9 @@ Das Cookie hält eine Darstellungstatsache über das Gerät und geht, wenn der B
 
 *Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
 
-Eine Person sagt ihrem System vier Dinge, die eine App beachten muss, und das Vokabular hält sie als einen einzigen Record, `SystemSettings`: `Mode` (hell oder dunkel), `Contrast` (ein `ContrastLevel`), `ReducedMotion` und `TypeScale` (der Faktor, um den der Fließtext der Plattform wächst, 1 im Standard, nie 0 oder weniger). Jedes Mitglied ist `required`, daher kompiliert eine Shell oder ein Werkzeug nicht, die einen Host bauen und eines auslassen, und einen Standard-Record gibt es nicht. Die Namen sind die des Vokabulars, nie die einer Plattform: `ReducedMotion` ist Bewegung reduzieren auf Apples Systemen, „Animationen entfernen“ auf Android, die Animationseffekte unter Windows und `prefers-reduced-motion` in einem Browser.
+Eine Person sagt ihrem System vier Dinge, die eine App beachten muss, und das Vokabular hält sie als einen einzigen Record, `SystemSettings`: `Mode` (hell oder dunkel), `Contrast` (ein `ContrastLevel`), `ReducedMotion` und `TypeScale` (die Textgröße der Person: der Faktor, um den der Fließtext der Plattform wächst, 1 im Standard, nie 0 oder weniger, und die Größe, die die Plattform selbst einem Text gibt). Jedes Mitglied ist `required`, daher kompiliert eine Shell oder ein Werkzeug nicht, die einen Host bauen und eines auslassen, und einen Standard-Record gibt es nicht. Die Namen sind die des Vokabulars, nie die einer Plattform: `ReducedMotion` ist Bewegung reduzieren auf Apples Systemen, „Animationen entfernen“ auf Android, die Animationseffekte unter Windows und `prefers-reduced-motion` in einem Browser.
 
-Eine App schreibt dafür nichts. Ein Farb-Token löst sich mit Modus und Kontrast auf, wenn der Frame gemalt wird, jede Textrolle wächst um die Textskala bis zu ihrer eigenen Obergrenze (`TypeStyle.MaxScale`), und die Übergänge und Schleifen des SDK selbst ruhen bei weniger Bewegung. Was jede Photon-Shell von ihrer Plattform liest, steht in [Photon](Photon-de#was-eine-photon-app-vom-system-übernimmt).
+Eine App schreibt dafür nichts. Ein Farb-Token löst sich mit Modus und Kontrast auf, wenn der Frame gemalt wird, jede Textrolle wächst so, wie ihr Stil es angibt ([Wie eine Rolle wächst](#wie-eine-rolle-mit-der-textgröße-der-person-wächst)), und die Übergänge und Schleifen des SDK selbst ruhen bei weniger Bewegung. Was jede Photon-Shell von ihrer Plattform liest, steht in [Photon](Photon-de#was-eine-photon-app-vom-system-übernimmt).
 
 ### Eine Komponente bittet um weniger Bewegung
 
@@ -60,6 +60,62 @@ public override VisualNode Build(ComponentContext context)
 Es ist `false` auf dem Server, der die Einstellung der Person nicht kennen kann, die Antwort des Browsers im Web, sobald die Seite hydriert ist, und die des Systems auf Photon. Eine Seite hydriert mit der Bewegung, wie der Server sie geschrieben hat, und stellt sich dann in einem einzigen Render auf die Antwort des Browsers ein, wie bei der Dichte. Ändert sich die Antwort, wird jede Komponente, die sie gelesen hat, neu gebaut (eine stateful hört zuerst `OnDependenciesChanged`), und eine Komponente, die nichts gelesen hat, nicht. Eine Änderung des Kontrasts baut keine Komponente, und eine Änderung des Modus baut nur, was [den Modus zeigt](#eine-komponente-zeigt-den-modus): Eine Farbe ist ein Token, aufgelöst, wenn der Frame gemalt wird.
 
 Das Web fragt den Browser nur einmal: Die Runtime hält eine einzige Abfrage und folgt ihrem Änderungsereignis, sodass jemand, der die Einstellung bei geöffneter Seite einschaltet, sie sofort ruhen sieht.
+
+### Wie eine Rolle mit der Textgröße der Person wächst
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
+
+Ein `TypeStyle` nennt in `Scaling`, wie er wächst, sodass eine Rolle, der Stil eines Komponenten-Slots und ein dort geschriebener Stil, wo er gebraucht wird, jeweils so wachsen, wie ihr Autor es gesagt hat. Es tritt an die Stelle der einzelnen Obergrenze, `TypeStyle.MaxScale`. Es gibt drei Arten und einen vierten Namen für den Fall, der nicht wächst:
+
+| `TypeScaling` | Welche Größe bei der Textgröße der Person gilt |
+|---|---|
+| `Platform` | Die, die die Plattform selbst einem Text dieser Größe gibt, wobei Zeilenbox und Laufweite im Verhältnis des Stils bleiben. Das hat ein Stil, der nichts angibt. |
+| `Linear(growth, ceiling)` | `size × min(ceiling, 1 + growth × (s − 1))`, wobei `s` der Faktor der Textgröße der Person ist, nie unter 0,5 gelesen. Die Zeilenbox wächst mit, die Laufweite bleibt. Ohne Obergrenze gibt es keine. |
+| `Stops(…)` | Eine Größe und eine Zeilenbox bei jedem Faktor einer Tabelle, eine Gerade zwischen zweien und jenseits davon die Werte der Enden. Die Laufweite behält ihr Verhältnis. |
+| `Fixed` | `Linear(0, 1)`: die eigene Größe des Stils bei jeder Textgröße. |
+
+```csharp
+// Grows a third as fast as the text size, and stops at 1.15 times its size.
+var hero = new TypeStyle(34, 40, FontWeight.ExtraBold, -0.4f, TypeScaling.Linear(0.3f, 1.15f));
+Text("R$ 1.240", styleOverride: hero);
+
+// Set at 11dp at every text size.
+var legal = new TypeStyle(11, 14, FontWeight.Regular, 0, TypeScaling.Fixed);
+```
+
+`PhotonTheme` nennt für jede Rolle ein Wachstum und eine Obergrenze: Display 0,3 und 1,15, Heading 0,5 und 1,4, Title und TitleSmall 0,8 und 1,6, BodyL, BodyM, Label, Caption und LabelSmall 1 und 2, Overline 0,6 und 1,4. `MaterialTheme` nennt für jede Rolle `Platform`, da Material seine Schrift in skalierten Pixeln angibt und jede Plattform sie auf ihre Weise wachsen lässt.
+
+**Eine Tabelle von Stufen** ist die Art, wie Apple einen Stil angibt: eine Größe und ein Zeilenabstand bei jeder von zwölf Textgrößen, und der Zeilenabstand ist nicht das Verhältnis der Größe. Das ist Apples Body als Rolle:
+
+```csharp
+public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
+{
+    private static readonly TypeStyle Body = new TypeStyle(17, 22, FontWeight.Regular, 0, TypeScaling.Platform).WithStops(
+        new(14f / 17, 14, 19), new(15f / 17, 15, 20), new(16f / 17, 16, 21), new(1, 17, 22),
+        new(19f / 17, 19, 24), new(21f / 17, 21, 26), new(23f / 17, 23, 29), new(28f / 17, 28, 34),
+        new(33f / 17, 33, 40), new(40f / 17, 40, 48), new(47f / 17, 47, 56), new(53f / 17, 53, 62));
+
+    public TypeStyle Type(TypeRole role) => role == TypeRole.BodyL ? Body : inner.Type(role);
+    // …the rest delegates to inner
+}
+```
+
+`WithStops` nimmt Größe und Zeilenbox des Stils aus der Stufe beim Faktor 1, und eine Tabelle ohne diese Stufe wird abgelehnt. Abgelehnt wird auch eine, deren Faktoren nicht streng steigen oder deren Größen oder Zeilenboxen kleiner werden. Mit `WithSize` ändert man die Größe eines solchen Stils: es skaliert die Tabelle mit der Größe, während `with { Size = … }` die Tabelle lässt, wie sie war. `WithFluidSize` lehnt einen Stil ab, der in Stufen wächst. Ein Wachstum ist höchstens 2, und `TypeStyle.OfSize` nimmt sein `scaling` ohne Standardwert, sodass jeder Aufruf sagt, wie sein Stil wächst. Eine Rolle, die Apples Body sein muss, gibt die Tabelle an: auf einem iPhone in der größten Bedienungshilfen-Größe setzt `Platform` einen Text von 17 auf 48, wo Apples Body 53 ist.
+
+`ScaledSize`, `ScaledLineHeight` und `ScaledTracking` nehmen den `TypeScale` des Frames und sind die eine Auflösung, nach der jedes Ziel Schrift setzt. Sie rechnen in einfacher Genauigkeit und runden auf keine Stufe. Eine Größe, die dem Fenster folgt, wächst an ihren beiden Enden, jedes so, wie das Scaling des Stils eine Größe von so vielen dp wachsen lässt, und die Mitte folgt dem Fenster (`AtWindow(windowWidth, typeScale)`). Photons Textdienste zeichnen die Laufweite noch nicht (#2584).
+
+### Die Seite folgt der Textgröße des Browsers
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeCss" src="src/eQuantic.UI.Web" -->
+
+Das Web schreibt jede Größe, die ein Stil setzt, als Funktion einer einzigen Länge, `var(--eq-rem)`, die das Stylesheet des Themes als `1rem` deklariert: ein Produkt für `Platform`, ein `clamp()` für `Linear` und eine Summe von Rampen für `Stops`. Die Zeilenbox wächst mit, der Browser rechnet ohne Skript, und die App schreibt nichts.
+
+- **Die eigene Schriftgröße des Browsers** bewegt jeden Text, in jedem Browser. Eigenes CSS der App, das die Größe der Wurzel ändert, etwa `html { font-size: 62.5% }`, nimmt jeden Text des SDK mit, lassen Sie die Größe der Wurzel also unverändert.
+- **Die Textgröße des Systems** erreicht die Seite dort, wo der Browser sie anbietet. Das ausgelieferte Dokument trägt `<meta name="text-scale" content="scale">`, das Chrome ab 146 liest. Ein älteres Chrome auf Android ignoriert es.
+- **Safari auf iOS** nimmt die Einheit aus dem Body-Stil des Systems: unter einer Regel, die nur auf iOS gilt, wird der Body in `font: -apple-system-body` gesetzt, und die Wurzel bleibt bei 16px. Auf einem iPhone ist ein Text ohne eigene Größe daher bei der Standard-Textgröße 17px groß, und `em` folgt ihm, während sich `rem` nicht bewegt.
+- **Firefox und Safari auf dem Desktop** bieten keinen Weg, die Textgröße des Systems zu lesen, die Seite folgt also nur der Schriftgröße des Browsers.
+
+Eine Komponente, die Geometrie aus einem Stil berechnet (die Zeile eines Codeblocks), liest die Textgröße im Browser, sobald die Seite hydriert ist: der Server hat die Seite bei 1 gebaut. Eine E-Mail schreibt jede Größe in `px`, da eine Nachricht keine Textgröße zu lesen hat. Ein Layout, das bei großer Textgröße nicht passt, läuft über, bis Zeilen gestapelt werden können (#2479).
 
 ### Eine Komponente zeigt den Modus
 
@@ -288,8 +344,8 @@ Die Formularelemente haben einen Slot pro Familie, gelesen in derselben Reihenfo
 | `Chip` | Chip: Abstand, Beschriftung, Ecke, Füllung, der Umriss eines nicht gewählten Filter-Chips und der Rahmen, wenn er gewählt ist |
 
 Ein Auswahlelement ändert sich nur mit der Dichte, darum sind seine Größen ein `DensityPair` mit einer
-komfortablen und einer kompakten Seite. Die Größe einer Glyphe bleibt bei den Symbolgrößen 16, 20, 24
-und 32. Eine Farbe, die das Element von seiner Variante nimmt, bleibt die der Variante; der Slot hält
+komfortablen und einer kompakten Seite. Auch die Größe einer Glyphe steht im Slot, in dp.
+Eine Farbe, die das Element von seiner Variante nimmt, bleibt die der Variante; der Slot hält
 die, die das Element selbst gewählt hat.
 
 ```csharp
@@ -424,7 +480,7 @@ builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new B
 {
     Container = new()
     {
-        All = new() { Type = TypeStyle.OfSize(13, FontWeight.Bold, 0.1f) },
+        All = new() { Type = TypeStyle.OfSize(13, FontWeight.Bold, 0.1f, TypeScaling.Linear(1, 1.3f)) },
         Outline = new() { BorderWidth = 2 },
         Ghost = new() { Background = ColorRole.SurfaceSubtle },
     },

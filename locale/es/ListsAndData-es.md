@@ -687,6 +687,29 @@ sin calculadora copia el texto de las celdas tal como se escribió. La hoja tamb
 ella escribe las fórmulas con las referencias relativas movidas y las ancladas mantenidas (`#REF!` fuera de la
 cuadrícula), mientras que el texto pegado desde otra aplicación se escribe tal como se tecleó. Véase [Formulas](Formulas-es).
 
+### Insertar, eliminar y copiar al tamaño de Excel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` y `Delete` responden si hicieron algo. Una inserción que empujaría una celda con contenido más allá
+de la última fila o columna de la hoja no cambia nada y responde `false`, como Excel la rechaza, y la aplicación lo dice con
+sus propias palabras:
+
+```csharp
+var sheet = new SheetController(rows: 1_048_576, cols: 16_384);
+var inserted = sheet.Insert(SheetAxis.Cols, at: 0); // false cuando XFD guarda algo
+```
+
+Una eliminación toma las líneas que tiene la hoja, así que una banda que pasa de la última termina en ella. Deshacer
+cualquiera de las dos devuelve las celdas, las líneas y sus tamaños. Una hoja nunca es mayor que la de Excel, 1.048.576
+filas por 16.384 columnas.
+
+Una copia cuesta lo que guarda la selección, sea cual sea el tamaño de la hoja. Una selección que llega a la última fila o
+columna, una columna entera o ⌘A, se escribe en el portapapeles hasta su última celda en uso, como la escribe Excel, y un
+pegado en la misma hoja sigue cubriendo toda la selección y vacía las celdas donde caen las vacías. Una celda vacía se copia
+como una línea vacía, así que pegarla limpia una celda. Un corte se gasta con su primer pegado, también en una hoja sin
+calculadora.
+
 ## Sortable: listas que un puntero pone en orden
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->
@@ -870,8 +893,9 @@ new DataTable(_columns, rows)
 - **Cambiar el ancho de una columna.** Mientras `OnColumnResized` esté definido, cada columna cuya pista es un ancho
   (`GridTrack.Fixed`) tiene un asa en el borde de su encabezado: arrástrala y el ancho sigue al puntero, o enfócala y
   las flechas lo cambian de 16 en 16 dp. Una columna se mantiene entre su `MinWidth` (64 dp) y su `MaxWidth`
-  (1024 dp). Una columna cuyo ancho decide el layout (`Flex`, `Auto`) no tiene asa y ocupa lo que dejan las demás.
-  Un lector de pantalla oye el asa como un separador con su ancho, en la web y en Photon.
+  (1024 dp). Una columna cuyo ancho decide el layout (`Flex`, `Auto`) no tiene asa y ocupa lo que dejan las demás,
+  una flexible al menos su `MinWidth`. Un lector de pantalla oye el asa como un separador con su ancho, en la web y en
+  Photon.
 
 Una tabla que selecciona nombra las casillas de su columna de selección para un lector de pantalla, en la
 cultura de la app: "Seleccionar todas las filas" en la del encabezado, y "Seleccionar la fila 2" en la de una
@@ -887,13 +911,14 @@ Alcance: en Photon un encabezado que no ordena solo se mueve con un puntero, ya 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool cut = true" src="src/eQuantic.UI.Components/DataTable.cs" -->
 
 Una columna mantiene el ancho que se le dio, tengan lo que tengan sus celdas, y una flexible (`GridTrack.Flex`) ocupa lo
-que dejan las demás, hasta nada. Lo que una celda dibuja más allá del borde de su columna se corta ahí, un encabezado
-incluido, en la web y en Photon: ningún texto pasa por encima de la columna siguiente. Un importe más ancho que una
-columna alineada al final se corta por el final, así que sus primeras cifras se siguen viendo.
+que dejan las demás, hasta su `MinWidth`. Lo que una celda dibuja más allá del borde de su columna se corta ahí, un
+encabezado incluido, en la web y en Photon: ningún texto pasa por encima de la columna siguiente. Un importe más ancho
+que una columna alineada al final se corta por el final, así que sus primeras cifras se siguen viendo.
 
 Lo que una celda abre no se corta con ella: un menú, una lista o una ayuda emergente se ve entero sobre las filas, y
-también el anillo de foco de un control. Una casilla de la columna de selección mantiene toda su zona táctil. Un control
-tuyo en una celda se pulsa dentro de su celda.
+también el anillo de foco de un control. Las casillas de la columna de selección mantienen los 48 dp que se le dan a un
+dedo, y la del encabezado 44, donde la termina el borde superior de la tabla. Un control tuyo en una celda se pulsa
+dentro de su celda.
 
 Un nombre se lee mejor terminado en puntos suspensivos que cortado en mitad de una letra. Dale a la celda un texto de una
 línea, que se acorta hasta su columna:
@@ -902,6 +927,27 @@ línea, que se acorta hasta su columna:
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
 
-Alcance: una columna a la que las demás no dejan ancho no muestra nada. Da menos a las columnas fijas, o muestra menos, en
-una ventana estrecha. La [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) hace que una tabla así se desplace
-de lado.
+### Una tabla más ancha que su espacio se desplaza de lado
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeastWidth" src="src/eQuantic.UI.Components/DataTable.cs" -->
+
+Una tabla nunca es más estrecha de lo que necesitan sus columnas: el ancho de cada columna fija, el `MinWidth` de cada una
+de las demás (64 dp si no dices otro), la columna de selección y el borde. En un espacio al menos así de ancho lo ocupa
+entero. En uno más estrecho, el de un teléfono o el de un panel lateral, se desplaza de lado, los encabezados y las filas
+juntos, en la web y en Photon. No escribes nada para ello, salvo el menor ancho al que una columna se lee bien:
+
+```csharp
+new DataTable(
+[
+    new DataColumn("Customer", GridTrack.Flex(), MinWidth: 200),
+    new DataColumn("Date", GridTrack.Fixed(120)),
+    new DataColumn("Amount", GridTrack.Fixed(140), TextAlignment.End),
+], rows)
+```
+
+Un dedo, un trackpad y el teclado la desplazan, y un control más allá del borde aparece cuando Tab llega a él. Lo que la
+tabla muestra cuando no tiene filas (`Empty`) mantiene el ancho del espacio. Una columna flexible que puede encoger hasta
+nada dice `MinWidth: 0`.
+
+Alcance: ninguna columna se queda en su sitio mientras las demás se desplazan, tampoco la de selección. Una `TableView` fija
+columnas ([TableView](TableView-es)).

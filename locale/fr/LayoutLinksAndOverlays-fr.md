@@ -75,6 +75,21 @@ partager la largeur, et le constructeur la refuse avec la raison. Sur une largeu
 dimensionne depuis son propre contenu il n'y a rien à diviser, c'est donc une colonne à son minimum,
 ce que CSS répond là aussi.
 
+### Une colonne flexible qui garde une largeur minimale
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="Flex(float weight = 1, float min = 0)" src="src/eQuantic.UI.Primitives" -->
+
+`GridTrack.Flex(weight, min)` partage ce que les autres colonnes laissent et n'est jamais plus étroite que `min`. Une colonne
+dont la part est moindre prend son minimum, et les autres colonnes flexibles se partagent ce qui reste alors, sur le web et
+sur Photon de la même façon :
+
+```csharp
+Grid([GridTrack.Fixed(240), GridTrack.Flex(1, min: 320)], gap: 16, width: SizeValue.Fill, children: [menu, page])
+```
+
+Sans minimum, une colonne flexible rétrécit jusqu'à rien. Là où les minimums ne tiennent pas, les colonnes dépassent le bord
+de la grille : mettez donc une telle grille dans un `ScrollView`. Une `DataTable` le fait pour vous.
+
 ### Une grille de nombreux carreaux, ou d'une largeur maximale de carreau
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverGrid" src="src/eQuantic.UI.Components" -->

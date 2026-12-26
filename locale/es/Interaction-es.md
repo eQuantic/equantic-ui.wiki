@@ -799,6 +799,14 @@ toque. Un campo de texto, un editor de código y una hoja de cálculo toman la p
 La pantalla `/gestures` del dashboard lo muestra: tarjetas en una lista desplazable que una pulsación larga levanta y
 un arrastre lleva hacia un lado.
 
+### Un enlace también participa
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? the tap of a link became a press of the arena, which is a behaviour and has no name" -->
+
+El toque en un `Link`, y en un tramo de texto que enlaza, compite en la arena como la pulsación de un botón. Un toque
+en un enlace dentro de un detector lo sigue igual, y un gesto que gana no sigue nada, se levante donde se levante el
+puntero. Un control dentro del enlace conserva su propio toque, y uno deshabilitado no lo deja llegar al enlace.
+
 ## Foco: un componente sostiene el teclado
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->

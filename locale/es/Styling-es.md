@@ -861,6 +861,34 @@ paradas se leen con exactitud, texel a texel, así que un escalón duro es tan d
 > no sea un degradado no se ofrecen. El renderizador de correo dibuja el hijo sin máscara, ya que un cliente de correo no
 > tiene máscara.
 
+## El desenfoque de la propia caja
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record BlurredLayer" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` desenfoca lo que dibuja la propia caja: su sombra, su fondo, su borde y sus hijos. El otro es
+`BackdropBlur`, que desenfoca lo que hay detrás. La web y Photon dibujan los mismos píxeles, así que el resplandor de un
+hero, un disco del color de la marca fundido en el fondo, se ve igual en el navegador y en una ventana nativa:
+
+```csharp
+Stack(children: [
+    Positioned(Box(new BoxStyle
+    {
+        Width = 320, Height = 320, CornerRadius = new(160), Background = brand, Opacity = 0.2f, Blur = 64,
+    }), top: -128, end: -128),
+    content,
+])
+```
+
+- **El número es la desviación estándar de una gaussiana en dp**, como en el `filter: blur()` de CSS y en el sigma de
+  `ImageFilter.blur` de Flutter. Lo dibujado se extiende unas tres veces esa distancia.
+- **El resplandor pasa de los límites de la caja** y no participa en el layout. La `Opacity` de la caja lo desvanece, y
+  una superficie alrededor con `Clip = true` lo recorta.
+- **La transformación de la caja lo escala**, con todo lo demás que dibuja la caja.
+- **Se desliza** con una `Transition` que nombra `StyleChannels.Filters`.
+
+> **Límite.** Photon dibuja una desviación de hasta 375 píxeles del dispositivo, y una mayor como esa. Un `BackdropBlur`
+> en una caja dentro de una desenfocada no dibuja nada allí, como dentro de una caja con `Opacity`.
+
 ## Una decoración más allá de su superficie
 
 Un `Positioned` con desplazamientos negativos, o colocado con fracciones que lo llevan más allá del stack, no participa

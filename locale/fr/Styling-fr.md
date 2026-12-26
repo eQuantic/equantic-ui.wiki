@@ -873,6 +873,34 @@ dessine.
 > shader qui n'est pas un dégradé ne sont pas offerts. Le moteur d'e-mail dessine l'enfant sans masque, puisqu'un client
 > de messagerie n'a pas de masque.
 
+## Le flou de la boîte elle-même
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record BlurredLayer" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` floute ce que la boîte dessine elle-même : son ombre, son fond, sa bordure et ses enfants. L'autre est
+`BackdropBlur`, qui floute ce qui est derrière. Le web et Photon dessinent les mêmes pixels : le halo d'un hero, un
+disque à la couleur de la marque fondu dans l'arrière-plan, est le même dans un navigateur et dans une fenêtre native :
+
+```csharp
+Stack(children: [
+    Positioned(Box(new BoxStyle
+    {
+        Width = 320, Height = 320, CornerRadius = new(160), Background = brand, Opacity = 0.2f, Blur = 64,
+    }), top: -128, end: -128),
+    content,
+])
+```
+
+- **Le nombre est l'écart type d'une gaussienne en dp**, comme dans le `filter: blur()` de CSS et le sigma de
+  `ImageFilter.blur` de Flutter. Ce qui est dessiné s'étend à environ trois fois cette distance.
+- **Le halo dépasse les limites de la boîte** et ne participe pas à la mise en page. L'`Opacity` de la boîte l'estompe,
+  et une surface autour avec `Clip = true` le découpe.
+- **La transformation de la boîte le met à l'échelle**, avec tout ce que la boîte dessine.
+- **Il glisse** avec une `Transition` qui nomme `StyleChannels.Filters`.
+
+> **Limite.** Photon dessine un écart type jusqu'à 375 pixels de l'appareil, et un plus grand comme celui-là. Un
+> `BackdropBlur` sur une boîte à l'intérieur d'une boîte floutée n'y dessine rien, comme dans une boîte avec `Opacity`.
+
 ## Une décoration au-delà de sa surface
 
 Un `Positioned` à décalages négatifs, ou placé avec des fractions qui l'emmènent au-delà du stack, ne participe pas à la

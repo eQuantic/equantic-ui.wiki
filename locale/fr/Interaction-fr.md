@@ -202,6 +202,28 @@ La couche énonce aussi son NOM (`Overlay.Label`, puisque le `Dialog` passe son 
 (`Overlay.Alert`), et le focus initial préfère l'action SÛRE : le `Dialog` marque son bouton Ghost
 (`Button.InitialFocus`), si bien qu'un Entrée pressé par réflexe annule au lieu de détruire.
 
+#### Une couche commence là où `Focus` le dit
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+Une couche commence sur le premier contrôle qu'elle contient et qui demande le focus avec `Focus(autofocus: true)`, autour d'un contrôle de n'importe quel type : un `Pressable`, un `Link`, un champ, un composant à vous. Sans aucun, elle commence sur son premier contrôle, et sans contrôle, sur la couche elle-même. `Button.InitialFocus` et `Pressable.InitialFocus` ont disparu, et le `Dialog` enveloppe son bouton Ghost dans le même `Focus` qu'une app écrit. Un champ de texte avec son propre `autofocus: true` garde le clavier qu'il prend, donc une boîte de dialogue avec un champ à remplir commence dans ce champ, pas sur le bouton Ghost.
+
+```csharp
+public class RenameDialog(string name, Action<string> renamed, Action close) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Overlay(label: "Rename the file", child: Column(gap: Space.S3, children:
+        [
+            Button("Close", Variant.Ghost, onPressed: close),
+            Focus(autofocus: true, child: Button("Rename", onPressed: () => renamed(name))),
+        ]));
+}
+```
+
+La demande de l'app passe d'abord. `RequestFocus()` sur un nœud de la couche, appelé dans le handler qui l'ouvre, dit où elle commence. Appelé sur un nœud de la page dans le handler qui la ferme, il dit où va le focus au lieu de revenir à ce qui l'a ouverte. Une demande qui ne trouve où se poser ne change rien.
+
+Une couche qui prend la place d'une autre, l'étape suivante d'un assistant, rend le focus à ce qui a ouvert la première, et une couche ouverte de nouveau commence au début, pas là où elle a été laissée. Les mêmes règles, écrites une fois dans `FocusManager`, tournent sur le web et sur Photon.
+
 ### Les touches propres d'un composant répondent là où est le clavier
 
 *Depuis **0.2.0-preview.59***  <!-- eq:since 0.2.0-preview.59 symbol="bool FocusScoped" src="src/eQuantic.UI.Primitives" -->
@@ -842,6 +864,15 @@ sont pas membres.
 L'écran `/gestures` du dashboard le montre : des cartes dans une liste défilante qu'un appui long soulève et qu'un
 glisser emporte sur le côté.
 
+### Un lien participe aussi
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? the tap of a link became a press of the arena, which is a behaviour and has no name" -->
+
+Le toucher d'un `Link`, et d'un passage de texte qui est un lien, concourt dans l'arène comme l'appui d'un bouton. Un
+toucher sur un lien à l'intérieur d'un détecteur le suit toujours, et un geste qui gagne ne suit rien, où que le
+pointeur se relâche. Un contrôle à l'intérieur du lien garde son propre toucher, et un contrôle désactivé ne le laisse
+pas atteindre le lien.
+
 ## Focus : un composant tient le clavier
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
@@ -1014,5 +1045,4 @@ Quand aucun arrêt de la portée ne se trouve dans ce sens, son `DirectionalTrav
 modale garde le mouvement en elle. L'écran `/focus` du dashboard a un pavé numérique dont les flèches déplacent le
 clavier par direction.
 
-Portée : le focus initial d'une couche et le retour du clavier à sa fermeture comme ceux d'une portée (#1899), et le
-focus propre des surfaces de texte et d'édition (#1900), sont les prochaines tranches.
+Portée : le focus propre des surfaces de texte et d'édition (#1900) est la prochaine tranche.

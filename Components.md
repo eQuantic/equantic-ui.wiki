@@ -37,6 +37,23 @@ delegates; the same handler runs on both targets.
 > The low-level web layer (`HtmlElement`, `ClassName`, `DynamicElement`) still exists for
 > web-only escape hatches. See [Styling](Styling).
 
+### A component reads the person's text size
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+`context.TypeScale` is the person's text size as the frame states it, a `TypeScale`. `context.TypeScale.Factor` is the factor body text grows by, 1 at the platform's default. A size a component computes from a style comes from `TypeStyle.ScaledSize` or `ScaledLineHeight` at that value, so it is the size the text is drawn at; multiplying by the factor misses a role's ceiling, its table and the platform's own curve.
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    // The line box the text below is drawn in, at the person's text size.
+    var row = context.Theme.Type(TypeRole.BodyM).ScaledLineHeight(context.TypeScale);
+    return Box(new BoxStyle { Height = row * 3 }, Text(Summary, TypeRole.BodyM, maxLines: 3));
+}
+```
+
+It is the system's answer on Photon, 1 on the server and in an email, and in the browser 1 while a served page hydrates and then the browser's answer, followed while the page is open. The type itself needs none of this: the text is set at the person's size with no component reading anything.
+
 ## A component may be written over a base of your own
 
 A component's base does not have to be `StatelessComponent` or `StatefulComponent` directly. A base
@@ -202,16 +219,14 @@ component owns the RULE, which is the part every app was about to write again, a
 written twice, because the two widths look like two different screens and are not:
 
 ```csharp
-new ListDetail(
+ListDetail(
     list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
-    onBack: () => SetState(() => _selected = null))
-{
-    ListTitle = "Inbox",
-    Title = _selected is { } open ? Inbox.Items[open].Title : null,
-    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
-        "Choose one on the left and it opens here."),
-}
+    onBack: () => SetState(() => _selected = null),
+    listTitle: () => "Inbox",
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null,
+    placeholder: EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."))
 ```
 
 One field answers both shapes. On a phone `Detail` being null is a PLACE: the list is the screen,
@@ -235,25 +250,43 @@ no target-neutral "focus this subtree" yet).
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
 
 The list's title and the detail's are builders like the panes, `Func<VisualNode?>?`, because each is drawn in both
-shapes. They are arguments after `onBack`, in place of the `ListTitle` and `Title` strings of the call above. A string
-reads through the lambda, and any node of the app's own, a glyph beside the words or a count, is the bar's title and
-the screen's heading:
+shapes. They are arguments after `onBack`. A string reads through the lambda, and any node of the app's own, a glyph
+beside the words or a count, is the bar's title and its heading:
 
 ```csharp
-new ListDetail(
+ListDetail(
     list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
     onBack: () => SetState(() => _selected = null),
     listTitle: () => Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]),
-    title: () => _selected is { } open ? Inbox.Items[open].Title : null)
-{
-    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
-        "Choose one on the left and it opens here."),
-}
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null,
+    placeholder: EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."))
 ```
 
 The detail's builder also runs with nothing chosen, for the wide pane that holds the placeholder, so it answers for
 that too, and a builder that returns nothing draws no bar.
+
+#### One title names the screen
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int headingLevel = 1" src="src/eQuantic.UI.Components" -->
+
+A screen has one level-1 heading, and a wide window shows both titles. The list's is that heading and the detail's is
+one level under it, so a reader who jumps by heading finds "Inbox", and what is open under it. On a phone the one pane on
+screen has the level-1 heading, and so has the detail where the list has no title.
+
+Under a bar of your own that already names the screen, say the level the list-detail starts at. Two bars you place side
+by side take the same argument:
+
+```csharp
+// under AppBar("Mail"): the list's title is a 2 and the open item's a 3
+ListDetail(list, detail, listTitle: () => "Inbox", title: () => open?.Title, headingLevel: 2)
+// over a second pane, beside the bar that names the screen
+AppBar("Message", headingLevel: 2)
+```
+
+`headingLevel` goes from 1 to 6 and throws on anything else. It changes nothing that is drawn. `SliverAppBar` takes it
+too.
 
 ### Overlays
 
@@ -292,14 +325,10 @@ _confirming
 | [`Spreadsheet`](ListsAndData#spreadsheet-the-editable-grid) | An editable grid of cells, with formulas. |
 
 ```csharp
-new ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
-    new ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i))
-    {
-        Leading = new Avatar(_messages[i].From),
-    })
-{
-    Height = SizeValue.Fill,
-}
+ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
+    ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i),
+        leading: Avatar(_messages[i].From)),
+    height: SizeValue.Fill)
 ```
 
 One limit, named because it is a gap and not a choice: a selectable list is still a row of separate
@@ -311,7 +340,7 @@ navigation destination, and not `aria-selected` in a `listbox`, which would need
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
 
-A row is 52, 68 or 88 tall for one, two and three lines (`SubtitleLines = 2` asks for the third, so
+A row is 52, 68 or 88 tall for one, two and three lines (`subtitleLines: 2` asks for the third, so
 a settings subtitle can take a second sentence), and the `List` insets each divider to where the row
 above starts its text, so a hairline never cuts across an icon. It reads that from the slot: an
 `Icon` carries its size and an `Avatar` its tier, and only a slot the app built itself states a

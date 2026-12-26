@@ -299,7 +299,8 @@ l'icône, de sorte qu'un nœud que vous passez se dessine comme une chaîne. Les
 quelconques et la barre ne plafonne rien : la recommandation de Material de trois, puis un menu de débordement, reste
 dans le commentaire de documentation comme recommandation, et le constructeur en accepte une quatrième.
 
-Le titre reste le titre de niveau 1 de l'écran, quoi qu'il contienne : la barre l'enveloppe dans
+Le titre reste le titre de niveau 1 de l'écran, quoi qu'il contienne, sauf si la barre
+[dit un autre niveau](Components-fr#un-titre-nomme-lécran) : la barre l'enveloppe dans
 `MergeSemantics(title, headingLevel: 1)`, si bien que le lecteur entend un titre nommé par ce que dit le titre, et
 aucun texte qu'il contient n'est un titre à lui seul. Un `NavItem` est `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)` :
 ses icônes sont des nœuds, donc le glyphe d'un pack, un avatar ou une image tient dans une destination.

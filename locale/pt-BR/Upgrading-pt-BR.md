@@ -13,6 +13,13 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.4
+
+**O que ficou mais simples.**
+- **Uma seção se desenha nas suas próprias cores:** dentro de `new Theme(value, child)` um texto, um ícone ou um desenho que não nomeia cor recebe o `TextPrimary` da seção, e o anel de foco, um campo, um cursor, uma seleção e as barras de rolagem de uma tabela recebem as cores da seção, onde antes recebiam as do app ([Uma seção com as suas próprias cores](WriteOnceComponents-pt-BR#uma-seção-com-as-suas-próprias-cores)). Uma seção cujo tema declara outro `TextPrimary` muda de aparência sem nenhum erro, e um `Foreground` numa caixa ainda vence sobre ele. (#2310, #2311)
+
+---
+
 ## Para 0.3.0-preview.3
 
 **O que ficou mais simples.**
@@ -78,7 +85,6 @@ se valeu a pena atualizar.
 - **Um quadro do Photon custa o que ele pinta:** cada desenho sombreia só os pixels que o seu comando alcança, onde antes sombreava a superfície inteira, no Metal e no Vulkan. O app não escreve nada para isso. (#2608)
 - **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
-- **Uma seção se desenha nas suas próprias cores:** dentro de `new Theme(value, child)` um texto, um ícone ou um desenho que não nomeia cor recebe o `TextPrimary` da seção, e o anel de foco, um campo, um cursor, uma seleção e as barras de rolagem de uma tabela recebem as cores da seção, onde antes recebiam as do app ([Uma seção com as suas próprias cores](WriteOnceComponents-pt-BR#uma-seção-com-as-suas-próprias-cores)). Uma seção cujo tema declara outro `TextPrimary` muda de aparência sem nenhum erro, e um `Foreground` numa caixa ainda vence sobre ele. (#2310, #2311)
 - **Um botão, um checkbox, um chip, um pressable ou um link é uma chamada:** `Button("Save", onPressed: Save, disabled: !valid)`,
   `Checkbox(any, ToggleAll, "Select all", indeterminate: some)` e `Link("/docs", title, keepsPosition: true)`, onde uma
   tela escrevia um inicializador. (#2143)

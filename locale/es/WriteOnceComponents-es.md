@@ -570,7 +570,7 @@ new Theme(new PricingTheme(context.Theme),
 
 ### Una sección con sus propios colores
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="string ColorScope" src="src/eQuantic.UI.Web" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="string ColorScope" src="src/eQuantic.UI.Web" -->
 
 Un componente dentro de una sección lee los colores de la sección en `context.Theme`. Lo que ningún
 componente nombra también es de la sección, así que una sección oscura de una página clara no necesita

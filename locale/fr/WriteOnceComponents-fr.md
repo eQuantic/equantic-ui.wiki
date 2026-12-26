@@ -574,7 +574,7 @@ new Theme(new PricingTheme(context.Theme),
 
 ### Une section avec ses propres couleurs
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="string ColorScope" src="src/eQuantic.UI.Web" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="string ColorScope" src="src/eQuantic.UI.Web" -->
 
 Un composant dans une section lit les couleurs de la section dans `context.Theme`. Ce qu'aucun composant ne
 nomme est aussi à la section, donc une section sombre d'une page claire n'a besoin que de son thème :

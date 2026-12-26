@@ -577,7 +577,7 @@ new Theme(new PricingTheme(context.Theme),
 
 ### Ein Abschnitt mit eigenen Farben
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="string ColorScope" src="src/eQuantic.UI.Web" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="string ColorScope" src="src/eQuantic.UI.Web" -->
 
 Eine Komponente in einem Abschnitt liest dessen Farben aus `context.Theme`. Was keine Komponente nennt,
 gehört ebenfalls dem Abschnitt, ein dunkler Abschnitt einer hellen Seite braucht also nur sein Theme:

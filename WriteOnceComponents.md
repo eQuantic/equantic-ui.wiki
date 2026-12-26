@@ -559,7 +559,7 @@ new Theme(new PricingTheme(context.Theme),
 
 ### A section with its own colours
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="string ColorScope" src="src/eQuantic.UI.Web" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="string ColorScope" src="src/eQuantic.UI.Web" -->
 
 A component inside a section reads the section's colours from `context.Theme`. What no component names
 is the section's too, so a dark section of a light page needs nothing but its theme:

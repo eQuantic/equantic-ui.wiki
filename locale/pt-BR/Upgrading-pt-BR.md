@@ -139,6 +139,9 @@ se valeu a pena atualizar.
   `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
   20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
   `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
+- **Um valor responde no browser seja qual for o nome dos seus membros:** `ID`, `SKU` e um membro com `[JsonPropertyName]`
+  chegavam do servidor como `undefined`, e o que `[JsonExtensionData]` marca como um texto que nenhum browser conseguia ler
+  ([Um membro tem o nome que o seu gêmeo tem](ServerIntegration-pt-BR#um-membro-tem-o-nome-que-o-seu-gêmeo-tem)). (#2988, #2990)
 - **Uma página interrompe o trabalho que pediu ao servidor:** uma Server Action recebe um `CancellationToken`, como o código .NET
   assíncrono, e cancelar o que a página passa a interrompe no servidor
   ([Interromper uma action](WhereCodeRuns-pt-BR#interromper-uma-action)). Uma action assim respondia a cada chamada com um erro, e uma
@@ -802,6 +805,25 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
+
+### O JSON de uma Server Action dá a um membro o nome do seu gêmeo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+Uma página não precisa de mudança. Um cliente que você escreveu à mão e que chama uma Server Action lê `iD` onde lia `id`, e lê
+e envia um membro pelo nome dele onde usava o de um `[JsonPropertyName]`, que uma action já não conhece. Um membro para o qual o
+modelo não tem propriedade fica de fora, onde um `[JsonExtensionData]` o recolhia: envie-o no dicionário, sob o nome desse membro.
+O JSON seu que você escreve ou lê com `EqJson.Options` também passa a ter esses nomes, letra por letra: `{"Name":"a"}` já não
+preenche `Name`. Dê-lhe opções feitas para ele, `EqJson.Create`, onde o `[JsonPropertyName]` vale e um nome é lido em qualquer
+caixa.
+
+```csharp
+// era: JsonSerializer.Serialize(product, EqJson.Options)
+JsonSerializer.Serialize(product, EqJson.Create(JsonNamingPolicy.CamelCase));
+```
+
+Nessas, as entradas de um dicionário marcado com `[JsonExtensionData]` são escritas entre os membros, como o .NET as escreve,
+onde eram um array que nenhum leitor conseguia ler. (#2988, #2990)
 
 ### Um programa que chama uma action lê os membros que o valor recebeu
 

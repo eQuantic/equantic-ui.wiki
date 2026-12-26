@@ -132,6 +132,9 @@ whether the upgrade was worth taking.
   of a chip and of a stepper at Material's 18dp, where it drew 20
   ([An icon at the size its design states](Icons#an-icon-at-the-size-its-design-states)). A `Vector` written only to escape
   the four sizes can be an `Icon`. (#2571)
+- **A value answers in the browser whatever its members are called:** `ID`, `SKU` and a member with a `[JsonPropertyName]` came
+  from the server as `undefined`, and what `[JsonExtensionData]` marks as text no browser could parse
+  ([A member has the name its twin has](ServerIntegration#a-member-has-the-name-its-twin-has)). (#2988, #2990)
 - **A page stops the work it asked the server for:** a Server Action takes a `CancellationToken`, as asynchronous .NET
   code does, and cancelling the one the page passes stops it on the server
   ([Stopping an action](WhereCodeRuns#stopping-an-action)). Such an action used to answer every call with an error, and an
@@ -784,6 +787,25 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
+
+### A Server Action's JSON names a member as its twin does
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+A page needs no change. A client you wrote by hand that calls a Server Action reads `iD` where it read `id`, and reads and
+sends a member under its own name where it used the one of a `[JsonPropertyName]`, which an action no longer knows. A member the
+model has no property for is left out, where a `[JsonExtensionData]` used to collect it: send it in the dictionary, under that
+member's name. JSON of your own that you write or read with `EqJson.Options` takes those names too, letter for letter:
+`{"Name":"a"}` no longer sets `Name`. Give it options made for it, `EqJson.Create`, where `[JsonPropertyName]` holds and a name is
+read in any case.
+
+```csharp
+// was: JsonSerializer.Serialize(product, EqJson.Options)
+JsonSerializer.Serialize(product, EqJson.Create(JsonNamingPolicy.CamelCase));
+```
+
+In those, the entries of a dictionary marked `[JsonExtensionData]` are written among the members, as .NET writes them, where
+they were an array that no reader could parse. (#2988, #2990)
 
 ### A program that calls an action reads the members the value was given
 

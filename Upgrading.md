@@ -34,6 +34,13 @@ whether the upgrade was worth taking.
   a tooltip opened in a cell still shows whole
   ([What does not fit its column is cut](ListsAndData#what-does-not-fit-its-column-is-cut)). An app writes nothing for it.
   (#2681)
+- **A table is read whole on a phone:** a `DataTable` wider than its room scrolls sideways, headings and rows together, on
+  the web and on Photon, and a flexible column keeps a least width instead of shrinking to nothing
+  ([A table wider than its room scrolls sideways](ListsAndData#a-table-wider-than-its-room-scrolls-sideways)). An app
+  writes nothing for it. (#2722)
+- **A flexible grid column with a least width:** `GridTrack.Flex(1, min: 320)`
+  ([A flexible column that keeps a least width](LayoutLinksAndOverlays#a-flexible-column-that-keeps-a-least-width)).
+  (#2722)
 - **A reader follows the caret through long code:** TalkBack and Narrator are handed a code editor's whole text and read the line, the word or the character the caret moved over wherever it stands ([A reader follows the caret through long code](Photon#a-reader-follows-the-caret-through-long-code)), and on Android a slider, a combobox and a field nobody is editing say their value again beside their name.
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
@@ -550,6 +557,20 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
+
+### A table's flexible column is 64 dp wide at least
+
+`DataColumn.MinWidth` is now the least width of a flexible column too, and it is 64 dp unless you say so. A table whose
+fixed columns took the whole room squeezed that column to nothing, and now scrolls sideways instead. Give the column the
+least width its text reads well at, or let it shrink as it did:
+
+```csharp
+new DataColumn("Customer", GridTrack.Flex(), MinWidth: 200)   // the table scrolls where 200 dp do not fit
+new DataColumn("Note", GridTrack.Flex(), MinWidth: 0)         // shrinks to nothing, as before
+```
+
+A `ScrollView` you put around a table to scroll it sideways is no longer needed. Leaving it changes nothing a person
+sees. (#2722)
 
 ---
 

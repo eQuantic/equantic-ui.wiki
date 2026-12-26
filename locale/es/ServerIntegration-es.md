@@ -12,15 +12,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddUI(options =>
 {
     options.ScanAssembly(typeof(Program).Assembly)
-           .WithSsr()
            .UseTheme(PhotonTheme.Instance)  // Tema de escritura única
            .UseChartJs()               // Gráficos
            .UseApexCharts()            // Gráficos
            .ConfigureHtmlShell(shell =>
            {
-               shell.SetTitle("My App")
-                    .SetHtmlClass("dark")
-                    .AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));
+               shell.Title = "My App";
+               shell.HtmlClass = "dark";
+               shell.AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));
            });
 });
 
@@ -45,7 +44,6 @@ builder.Services.AddUI(options => { ... });
 - `UIOptions` (singleton) - La configuración
 - `IServerActionRegistry` - Escanea ensamblados buscando métodos `[ServerAction]`
 - `IServerActionAuthorizationService` - Autorización para las server actions
-- `IServerRenderingService` - El motor de renderizado de SSR
 - `IAppTheme` - El tema de escritura única seleccionado (`UseTheme(...)`; PhotonTheme por defecto, ver [DesignSystem](DesignSystem-es))
 - `IComponentAssetProvider<T>` - Autoescaneado de los ensamblados (ver [Activos](Assets-es))
 - `IThemeController` - La mano de claro/oscuro durante el SSR (`UseInitialThemeMode(...)`); la propia del navegador toma el relevo en la hidratación
@@ -68,6 +66,45 @@ builder.Services.AddPartnerPages();   // una biblioteca que llama a AddUI(o => o
 
 API de configuración fluida para el framework de UI.
 
+### Cómo se escribe cada opción
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class UISwitches" src="src/eQuantic.UI.Server" -->
+
+La forma de una opción dice lo que es, así que una que aún no conoces está donde la buscarías:
+
+| Lo que dices | Cómo se escribe |
+| --- | --- |
+| encendido o apagado | una propiedad: `options.PoweredByHeader = false` |
+| una función, y cómo se comporta | `Use…`: `options.UseTheme(…)`, `options.UseUploads(…)` |
+| uno más de una lista | `Add…`, o `Allow…` para un permiso: `options.AllowServerActionOrigins(…)` |
+| los ajustes de una cosa | `Configure…`: `options.ConfigureHtmlShell(shell => …)` |
+
+Estos son los interruptores:
+
+| Interruptor | Por defecto | Lo que enciende |
+| --- | --- | --- |
+| `ServerRendering` | `true` | el servidor renderiza cada página antes de enviarla |
+| `HotReload` | sin valor | guardar un archivo reconstruye la página en el navegador; sin valor, está encendido en Development y bajo `dotnet watch` |
+| `PoweredByHeader` | `true` | el encabezado `x-powered-by` |
+| `LinkedShellStylesheet` | `false` | la hoja de estilos es un enlace después de la primera página |
+
+Lo que varía por entorno no necesita código. Cada interruptor se lee de la sección `Eq:UI` de la configuración, así que
+un despliegue lo dice en su `appsettings`, o en una variable de entorno (`Eq__UI__PoweredByHeader=false`):
+
+```json
+"Eq": {
+  "UI": {
+    "PoweredByHeader": false,
+    "LinkedShellStylesheet": true
+  }
+}
+```
+
+Lo que dice `Program.cs` prevalece sobre la configuración. La cookie del tema (`Eq:ThemeCookie`), Google Tag Manager
+([`Eq:Gtm`](Analytics-es#ajustes-por-entorno)) y el optimizador de imágenes
+([`Eq:Images`](Image-es#ajustes-por-entorno)) tienen una sección cada uno, y un valor que un ajuste no puede recibir
+detiene la app al arrancar, con un error que nombra su clave.
+
 ### ScanAssembly
 
 Escanea un ensamblado buscando componentes `[Page]`, métodos `[ServerAction]` e implementaciones de `IComponentAssetProvider<T>`.
@@ -83,16 +120,31 @@ options.ScanAssembly(typeof(Program).Assembly)
        .ScanAssembly(typeof(SharedComponents).Assembly);
 ```
 
-### WithSsr
+### El renderizado en el servidor
 
 *Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
 
-Activa o desactiva el renderizado del lado del servidor globalmente. Por defecto es `true`.
+El servidor renderiza cada página antes de enviarla, así que un visitante y un buscador reciben el texto y el marcado de
+la propia página, y el navegador sigue desde ahí.
+
+#### Dejar una página para el navegador
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool ServerRendering" src="src/eQuantic.UI.Server" -->
+
+Una página, o la app entera, puede quedar para el navegador:
 
 ```csharp
-options.WithSsr();           // Activar (por defecto)
-options.WithSsr(false);      // Desactivar
+[Page("/interactive", ServerRendering = false)]   // esta página
+public class InteractivePage : StatefulComponent { }
 ```
+
+```csharp
+options.ServerRendering = false;                  // todas las páginas
+```
+
+Hasta que su módulo se monta, una página así muestra el marcador de carga del SDK, centrado por la
+hoja de estilos del tema, y responde 200: la página `/500` de la app solo responde por una página
+cuyo renderizado en el servidor falló.
 
 ### UseInitialThemeMode
 
@@ -146,10 +198,19 @@ el `color-scheme` de la página, escribe la cookie, y el selector se construye d
 
 ### La cookie de tema es configurable, incluido apagarla
 
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ConfigureThemeCookie(" src="src/eQuantic.UI.Server" -->
+
 ```csharp
-options.UseThemeCookie(name: "acme-theme", days: 30);   // renombrar / acortar
-options.WithoutThemeCookie();                            // no escribir ninguna
+options.ConfigureThemeCookie(cookie =>
+{
+    cookie.Name = "acme-theme";   // renombrar
+    cookie.Days = 30;             // acortar
+});
+
+options.ConfigureThemeCookie(cookie => cookie.Enabled = false);   // no escribir ninguna
 ```
+
+Los mismos tres, `Enabled`, `Name` y `Days`, se leen de `Eq:ThemeCookie`.
 
 Es UN solo ajuste porque las dos mitades deben coincidir: el controlador del navegador escribe esta
 cookie y el servidor la lee. Configúralos por separado y se separan, momento en el que el servidor lee
@@ -160,33 +221,24 @@ precisamente por eso.
 Vale la pena renombrarla cuando dos apps de eQuantic comparten un dominio y no deberían heredar el
 tema de la otra, o cuando un sitio ya tiene una convención de cookies.
 
-**`WithoutThemeCookie()` y el consentimiento.** Si una cookie de preferencia necesita consentimiento
+**Apagada, y el consentimiento.** Si una cookie de preferencia necesita consentimiento
 bajo el RGPD o la LGPD depende de tu jurisdicción y de tu propia evaluación. El framework no toma esa
 decisión por ti, te da el interruptor. Con él apagado no se escribe nada y el cambio sigue
 funcionando: el modo se aplica a la página que está delante del visitante, simplemente no la
 sobrevive, así que cada visita empieza desde `UseInitialThemeMode` o desde el SO.
 
-Nota la cerca: esto es un interruptor de **tiempo de compilación**. Una app que quiera empezar a
+Nota la cerca: el interruptor es de la **app**, no del visitante. Una app que quiera empezar a
 persistir en el momento en que un visitante acepta un banner necesita su propia mano en la escritura:
 el framework todavía no expone un gancho de consentimiento en tiempo de ejecución.
 
-Páginas individuales pueden quedarse fuera:
+### AddAssetProvider\<T\>
 
-```csharp
-[Page("/interactive", DisableSsr = true)]
-public class InteractivePage : StatefulComponent { }
-```
-
-Hasta que su módulo se monta, una página así muestra el marcador de carga del SDK, centrado por la
-hoja de estilos del tema, y responde 200: la página `/500` de la app solo responde por una página
-cuyo renderizado en el servidor falló.
-
-### WithAssetProvider\<T\>
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AddAssetProvider<" src="src/eQuantic.UI.Server" -->
 
 Registra explícitamente una implementación de `IComponentAssetProvider<T>`. Útil para proveedores de ensamblados externos no cubiertos por `ScanAssembly`.
 
 ```csharp
-options.WithAssetProvider<ChartJsAssetProvider>();
+options.AddAssetProvider<ChartJsAssetProvider>();
 ```
 
 Ver [Activos](Assets-es) para los detalles del sistema de proveedores de activos.
@@ -198,9 +250,23 @@ es del tema (ver [DesignSystem](DesignSystem-es#el-documento-es-del-tema)), y el
 de la app los escriben la plantilla y el SDK por sí solos.
 
 ```csharp
-options.ConfigureHtmlShell(shell => shell
-    .SetTitle("My App")
-    .AddDescription("Qué es la app, para un buscador y para un enlace compartido"));
+options.ConfigureHtmlShell(shell =>
+{
+    shell.Title = "My App";
+    shell.ConfigureMetadata(seo => seo.Description("Qué es la app, para un buscador y para un enlace compartido"));
+});
+```
+
+#### Con los servicios de la app
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="Action<IServiceProvider, HtmlShellOptions" src="src/eQuantic.UI.Server" -->
+
+El shell se configura cuando los servicios de la app ya existen. Lo que solo un servicio sabe se lee de ellos, que llegan
+primero:
+
+```csharp
+options.ConfigureHtmlShell((services, shell) =>
+    shell.Title = services.GetRequiredService<IOptions<Brand>>().Value.Name);
 ```
 
 ### UseLayout: un marco alrededor de cada página
@@ -250,9 +316,14 @@ Program.cs lo menciona. El valor es el nombre y nada más (una versión en un en
 un regalo para los escáneres de vulnerabilidades), y nunca sobrescribe un `x-powered-by` que algo más
 ya haya puesto.
 
+#### Apagarlo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool PoweredByHeader" src="src/eQuantic.UI.Server" -->
+
+Una app cuya lista de endurecimiento marca cualquier `x-powered-by` lo apaga, aquí o en `Eq:UI`:
+
 ```csharp
-// Para la app cuya lista de endurecimiento marca cualquier x-powered-by:
-options.WithoutPoweredByHeader();
+options.PoweredByHeader = false;
 ```
 
 ### UseContentSecurityPolicy
@@ -335,20 +406,13 @@ La regla se cumple haga lo que haga la app con la compresión de ASP.NET Core: `
 de `AddUI`, `ResponseCompressionOptions.MimeTypes` ampliado, o un proveedor propio, nunca comprime la respuesta de un visitante con sesión.
 Lee la petición, nunca su esquema, así que es la misma detrás de un proxy que termina el TLS.
 
-### Propiedades
-
-| Propiedad          | Tipo               | Por defecto | Descripción                                        |
-| ------------------ | ------------------ | ------- | ------------------------------------------------------- |
-| `EnableSsr`        | `bool`             | `true`  | Interruptor global de SSR                               |
-| `HtmlShell`        | `HtmlShellOptions` | -       | Configuración de la plantilla de HTML                   |
-
 ## HtmlShellOptions
 
-| Método | Descripción |
+| Miembro | Descripción |
 | --- | --- |
-| `SetTitle(string)` | El `<title>` de la página |
-| `SetHtmlClass(string)` | Clase en el elemento `<html>` |
-| `AddDescription(string)` | El `<meta name="description">` predeterminado; el de una página lo reemplaza |
+| `Title` | El `<title>` de la página |
+| `HtmlClass` | Clase en el elemento `<html>` |
+| `ConfigureMetadata(seo => …)` | Lo que cada página dice de sí misma mientras no diga otra cosa, la descripción incluida |
 | `AddStyles(string)` | CSS propio de la app, después de la hoja de estilos del tema (escape hatch) |
 | `AddHeadTag(HtmlTag)` | Un elemento del head, como dato |
 
@@ -400,11 +464,7 @@ documento, así que cada página la lleva y pinta sin esperar nada.
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
 
 Una app cuyos visitantes abren muchos documentos puede, en cambio, enlazar la hoja en cada página
-después de la primera:
-
-```csharp
-builder.Services.AddUI(options => options.UseLinkedShellStylesheet());
-```
+después de la primera.
 
 La primera página que abre un navegador sigue llevando la hoja. Leída esa página, descarga el archivo
 de la hoja, `/_equantic/shell/<hash>.css`, sin esperarlo, y guarda una cookie `eq-shell` que lo
@@ -418,6 +478,16 @@ compra y lo que cuesta:
   (`UseCookiePolicy`) sin consentimiento dado, no se escribe nada y cada página lleva la hoja;
 - el documento varía según esa cookie, así que una CDN que guarda documentos en caché tiene que
   variarlos según ella.
+
+#### Encenderlo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool LinkedShellStylesheet" src="src/eQuantic.UI.Server" -->
+
+Es un interruptor, aquí o en `Eq:UI`:
+
+```csharp
+builder.Services.AddUI(options => options.LinkedShellStylesheet = true);
+```
 
 ## MapPage: una ruta declarada al lado de cualquier otro endpoint
 
@@ -517,7 +587,7 @@ public async Task<List<Todo>> LoadTodos()
 
 #### Validación antes de que la acción se ejecute
 
-Antes de que la acción se ejecute, el endpoint valida cada argumento que deserializó con las DataAnnotations de .NET: los atributos del propio parámetro, cada atributo e `IValidatableObject` de un modelo y, de forma recursiva, cada propiedad que guarda un modelo y cada elemento de una colección. Un modelo es un tipo de los assemblies de los que una acción puede recibir uno (los assemblies escaneados y `UIOptions.AllowedDeserializationAssemblies`), y un ciclo en el grafo termina el recorrido.
+Antes de que la acción se ejecute, el endpoint valida cada argumento que deserializó con las DataAnnotations de .NET: los atributos del propio parámetro, cada atributo e `IValidatableObject` de un modelo y, de forma recursiva, cada propiedad que guarda un modelo y cada elemento de una colección. Un modelo es un tipo de los assemblies de los que una acción puede recibir uno (los assemblies escaneados y [los que la app nombra](#un-tipo-de-otro-ensamblado)), y un ciclo en el grafo termina el recorrido.
 
 ```csharp
 public sealed class Patient
@@ -564,6 +634,17 @@ catch (ServerValidationException refusal)
 }
 ```
 
+#### Un tipo de otro ensamblado
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AllowServerActionTypesFrom(" src="src/eQuantic.UI.Server" -->
+
+Una acción recibe los tipos de los ensamblados que la app escanea. El ensamblado de cualquier otro tipo que una acción
+reciba se nombra:
+
+```csharp
+options.AllowServerActionTypesFrom(typeof(OrderLine).Assembly);
+```
+
 ### MapUI
 
 Mapea el enrutamiento SPA: toda ruta `[Page]` obtiene un endpoint, y un camino de reserva sirve el
@@ -595,7 +676,7 @@ renderiza con ese estado:
   ```
 
   Una página enrutada en `"/500"` se registra del mismo modo: en producción, cuando el SSR de la
-  página pedida falla, esa página se renderiza con estado 500. Una página marcada `DisableSsr` no ha
+  página pedida falla, esa página se renderiza con estado 500. Una página dejada para el navegador no ha
   fallado, y nunca se responde con ella.
 
 - **Una incorporada con estilo, si no.** El runtime pinta una página de no encontrado mínima y
@@ -1266,11 +1347,13 @@ propio de una página lo sobrescribe **por clave**, así que los dos nunca apare
 
 ```csharp
 builder.Services.AddUI(options => options
-    .ConfigureHtmlShell(shell => shell
-        .SetTitle("Acme")
-        .ConfigureMetadata(seo => seo
+    .ConfigureHtmlShell(shell =>
+    {
+        shell.Title = "Acme";
+        shell.ConfigureMetadata(seo => seo
             .Image("https://acme.test/og-default.png", "Acme")
-            .Twitter("card", "summary_large_image"))));
+            .Twitter("card", "summary_large_image"));
+    }));
 ```
 
 Una página entonces vuelve a declarar solo lo que difiere, y el tipo de tarjeta y la imagen de reserva

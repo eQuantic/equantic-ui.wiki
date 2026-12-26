@@ -558,7 +558,7 @@ Richtung fließt, ist auf der falschen Seite davon.
 
 ## Die Füllung einer Box ist ein Brush
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Background`, `StyleDiff.Background` und das `Background` einer `Row` oder `Column` nehmen einen `Brush`:
 womit die Box gefüllt wird, eine Farbe, ein Verlauf, sich wiederholende Grafik oder mehrere davon übereinander. Ein

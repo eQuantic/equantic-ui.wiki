@@ -517,7 +517,7 @@ on the wrong side of it.
 
 ## A box's fill is a brush
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Background`, `StyleDiff.Background` and the `Background` of a `Row` or a `Column` take a `Brush`: what
 the box is filled with, a colour, a gradient, repeating artwork, or several of these over one another. A

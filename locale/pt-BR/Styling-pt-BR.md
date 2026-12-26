@@ -540,7 +540,7 @@ lado está do lado errado dele.
 
 ## O preenchimento de uma caixa é um pincel
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Background`, `StyleDiff.Background` e o `Background` de um `Row` ou de um `Column` recebem um `Brush`:
 aquilo com que a caixa é preenchida, uma cor, um gradiente, uma arte que se repete ou vários destes uns sobre os

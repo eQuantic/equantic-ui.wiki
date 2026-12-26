@@ -547,7 +547,7 @@ lado está en el lado equivocado de él.
 
 ## El relleno de una caja es un pincel
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Background`, `StyleDiff.Background` y el `Background` de un `Row` o un `Column` reciben un `Brush`:
 aquello con lo que se rellena la caja, un color, un degradado, un arte que se repite o varios de estos unos sobre

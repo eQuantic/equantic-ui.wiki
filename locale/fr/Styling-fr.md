@@ -554,7 +554,7 @@ est du mauvais côté de lui.
 
 ## Le remplissage d'une boîte est un pinceau
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Background`, `StyleDiff.Background` et le `Background` d'un `Row` ou d'un `Column` prennent un `Brush` :
 ce dont la boîte est remplie, une couleur, un dégradé, un motif répété, ou plusieurs de ceux-ci les uns sur les

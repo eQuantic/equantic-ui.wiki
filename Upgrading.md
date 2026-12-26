@@ -13,6 +13,79 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.4
+
+**What got simpler.**
+- **A box's fill is one value:** `Background` takes a `Brush`, a colour, a gradient of any number of stops along an angle, toward a side or a corner or between two points, a pattern, or several of these in layers, drawn alike on the web and on Photon ([A box's fill is a brush](Styling#a-boxs-fill-is-a-brush)). `Background = theme.Surface` stays as it is written. (#2528)
+
+### A box's fill is a `Brush`
+
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Gradient`, `Glow` and `Patterns` and `StyleDiff.Gradient` are gone, and `Background` on `BoxStyle`,
+`StyleDiff` and a `Row` or a `Column` is a `Brush?` where it was a `ColorToken?`. A colour written there compiles
+unchanged. `LinearGradient` and `RadialGradient` are kinds of `Brush`, classes built from stops.
+
+```csharp
+// Several members of a fill: one brush, in the order they were painted
+// was: Background = cream, Patterns = [tile],
+//      Glow = new RadialGradient(glow, clear, 0.5f, 0, 400, 300),
+//      Gradient = new LinearGradient(top, bottom, GradientDirection.ToBottom)
+Background = Brush.Layered(
+    cream,
+    tile,
+    Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), glow, clear),
+    Brush.Linear(GradientDirection.ToBottom, top, bottom))
+
+// One member alone needs no Layered
+Background = tile                                                    // was Patterns = [tile]
+
+// A gradient and its middle stop
+// was: new LinearGradient(a, b)
+Brush.Linear(GradientDirection.ToRight, a, b)
+// was: new LinearGradient(a, b, direction) { Via = via, ViaPosition = 0.3f }
+Brush.Linear(direction, a, new GradientStop(via, 0.3f), b)
+
+// A state's gradient, with the layers of the base it keeps
+Hover = new StyleDiff { Background = Brush.Layered(cream, tile, sheen) }   // was Gradient = sheen
+
+// A text's gradient
+Text("Aurora", gradient: Brush.Linear(GradientDirection.ToRight, a, b))
+
+// Reading a fill back
+if (style.Background is SolidBrush { Color: var colour }) { /* … */ }  // was ColorToken? colour = style.Background
+var grid = style.Background switch
+{
+    GridPattern g => g,
+    LayeredBrush layered => layered.Layers.OfType<GridPattern>().FirstOrDefault(),
+    _ => null,
+};                                                                     // was style.Patterns?.OfType<GridPattern>()
+
+// A mask's radii
+gradient.Extent.RadiiOn(gradient.Center, box)                          // was gradient.Radii(box)
+```
+
+- `LinearGradient`'s `From`, `To` and `Via` are `Stops`, `Direction` is `Line.Direction`, and `ViaPosition` is the
+  middle stop's offset. `RadialGradient`'s `From` and `To` are `Stops`, `CenterX` and `CenterY` are `Center`, and
+  `RadiusX` and `RadiusY` are `Extent`.
+- `Text.Gradient` and the `Text` factory's `gradient:` take a `Gradient`, linear or radial.
+- `IPatternVisitor`, `PatternKind`, `Pattern.PatternKind` and `Pattern.Accept` are `IBrushVisitor`, `BrushKind` and
+  `Brush.Accept`, with a method for each of the seven kinds. `Pattern.Area` and `Pattern.ClipTo` are members of
+  `Brush`, and code that reads them compiles unchanged.
+- `TokenCss.Gradient` and `TokenCss.Glow` are gone: a fill set on `BoxStyle.Background` is written by the realizer.
+- `RadialOpacityGradient.Radii(box)` is `Extent.RadiiOn(Center, box)`.
+
+What answers differently:
+
+- A state that sets a `Background` replaces the box's whole fill. A hover of a colour over a gradient or a pattern
+  shows the colour alone, and a state that keeps a layer of the base writes it again.
+- A gradient is laid on the border box, so under a border it no longer starts again on the web.
+- Photon draws a gradient's middle stop, which only the web drew.
+- An email draws a gradient, as its mean colour with the gradient over it.
+- On the web, a box that can show a gradient, a pattern or layers applies a change of fill at once.
+
+See [A box's fill is a brush](Styling#a-boxs-fill-is-a-brush).
+
 ## To 0.3.0-preview.3
 
 **What got simpler.**
@@ -70,7 +143,6 @@ whether the upgrade was worth taking.
   announces, where VoiceOver, TalkBack and Narrator now hear that state too ([Testing](Testing#whether-a-button-is-on)). (#2624)
 - **A Photon frame costs what it paints:** each draw shades only the pixels its command can reach, where it shaded the whole surface, on Metal and on Vulkan alike. An app writes nothing for it. (#2608)
 - **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
-- **A box's fill is one value:** `Background` takes a `Brush`, a colour, a gradient of any number of stops along an angle, toward a side or a corner or between two points, a pattern, or several of these in layers, drawn alike on the web and on Photon ([A box's fill is a brush](Styling#a-boxs-fill-is-a-brush)). `Background = theme.Surface` stays as it is written. (#2528)
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
 - **A button, a checkbox, a chip, a pressable or a link is one call:** `Button("Save", onPressed: Save, disabled: !valid)`,
   `Checkbox(any, ToggleAll, "Select all", indeterminate: some)` and `Link("/docs", title, keepsPosition: true)`, where a
@@ -670,74 +742,6 @@ An app on `MaterialTheme` sees these changes on screen:
 - A button is never narrower than 58dp, where it was 64.
 
 See [A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes).
-
-### A box's fill is a `Brush`
-
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
-
-`BoxStyle.Gradient`, `Glow` and `Patterns` and `StyleDiff.Gradient` are gone, and `Background` on `BoxStyle`,
-`StyleDiff` and a `Row` or a `Column` is a `Brush?` where it was a `ColorToken?`. A colour written there compiles
-unchanged. `LinearGradient` and `RadialGradient` are kinds of `Brush`, classes built from stops.
-
-```csharp
-// Several members of a fill: one brush, in the order they were painted
-// was: Background = cream, Patterns = [tile],
-//      Glow = new RadialGradient(glow, clear, 0.5f, 0, 400, 300),
-//      Gradient = new LinearGradient(top, bottom, GradientDirection.ToBottom)
-Background = Brush.Layered(
-    cream,
-    tile,
-    Brush.Radial(new Point(0.5f, 0), RadialExtent.Dp(400, 300), glow, clear),
-    Brush.Linear(GradientDirection.ToBottom, top, bottom))
-
-// One member alone needs no Layered
-Background = tile                                                    // was Patterns = [tile]
-
-// A gradient and its middle stop
-// was: new LinearGradient(a, b)
-Brush.Linear(GradientDirection.ToRight, a, b)
-// was: new LinearGradient(a, b, direction) { Via = via, ViaPosition = 0.3f }
-Brush.Linear(direction, a, new GradientStop(via, 0.3f), b)
-
-// A state's gradient, with the layers of the base it keeps
-Hover = new StyleDiff { Background = Brush.Layered(cream, tile, sheen) }   // was Gradient = sheen
-
-// A text's gradient
-Text("Aurora", gradient: Brush.Linear(GradientDirection.ToRight, a, b))
-
-// Reading a fill back
-if (style.Background is SolidBrush { Color: var colour }) { /* … */ }  // was ColorToken? colour = style.Background
-var grid = style.Background switch
-{
-    GridPattern g => g,
-    LayeredBrush layered => layered.Layers.OfType<GridPattern>().FirstOrDefault(),
-    _ => null,
-};                                                                     // was style.Patterns?.OfType<GridPattern>()
-
-// A mask's radii
-gradient.Extent.RadiiOn(gradient.Center, box)                          // was gradient.Radii(box)
-```
-
-- `LinearGradient`'s `From`, `To` and `Via` are `Stops`, `Direction` is `Line.Direction`, and `ViaPosition` is the
-  middle stop's offset. `RadialGradient`'s `From` and `To` are `Stops`, `CenterX` and `CenterY` are `Center`, and
-  `RadiusX` and `RadiusY` are `Extent`.
-- `Text.Gradient` and the `Text` factory's `gradient:` take a `Gradient`, linear or radial.
-- `IPatternVisitor`, `PatternKind`, `Pattern.PatternKind` and `Pattern.Accept` are `IBrushVisitor`, `BrushKind` and
-  `Brush.Accept`, with a method for each of the seven kinds. `Pattern.Area` and `Pattern.ClipTo` are members of
-  `Brush`, and code that reads them compiles unchanged.
-- `TokenCss.Gradient` and `TokenCss.Glow` are gone: a fill set on `BoxStyle.Background` is written by the realizer.
-- `RadialOpacityGradient.Radii(box)` is `Extent.RadiiOn(Center, box)`.
-
-What answers differently:
-
-- A state that sets a `Background` replaces the box's whole fill. A hover of a colour over a gradient or a pattern
-  shows the colour alone, and a state that keeps a layer of the base writes it again.
-- A gradient is laid on the border box, so under a border it no longer starts again on the web.
-- Photon draws a gradient's middle stop, which only the web drew.
-- An email draws a gradient, as its mean colour with the gradient over it.
-- On the web, a box that can show a gradient, a pattern or layers applies a change of fill at once.
-
-See [A box's fill is a brush](Styling#a-boxs-fill-is-a-brush).
 
 ### `GradientSink.Add` answers the id a gradient is declared under
 

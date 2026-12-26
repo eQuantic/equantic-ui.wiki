@@ -873,6 +873,14 @@ capability's interface, a page states its metadata on `SeoBuilder`, a component 
 `AssetBuilder`, and `IServerActionRegistry` is still the registry an app replaces. `Set` is no longer offered on every `Dictionary<string, string>` of a file that imports
 `eQuantic.UI.Server`: write `headers["x"] = "y"`. (#2374)
 
+### A file whose name a catalog cannot hold has no member
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class WrittenPath" src="src/eQuantic.UI.Native.Build" -->
+
+A file under `Assets`, or a font the app ships, whose name holds a control character, a line or paragraph separator
+(U+2028, U+2029) or, on macOS and Linux, a backslash has no member in `Vectors` or `Fonts`. The build names the file
+on one line. Rename the file, and its member is back under the new name (#3036).
+
 ---
 
 ### `ServerActionDescriptor.ParameterTypes` is gone

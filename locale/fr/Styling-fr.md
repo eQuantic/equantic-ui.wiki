@@ -134,8 +134,7 @@ Ce que fait chaque membre pendant que l'état est actif :
   de l'état remplacent celles de la boîte, et les ombres de l'élévation demeurent
   ([Les ombres d'une boîte](#les-ombres-dune-boîte)). Un état qui ne laisse rien à dessiner écrit une liste qui ne
   dessine rien.
-- `Gradient` remplace le dégradé de la base et garde la lueur et le motif de grille de la base en
-  dessous.
+- Un `Background` est tout le remplissage de la boîte : voir [Un état qui fixe un remplissage](#un-état-qui-fixe-un-remplissage).
 
 Une ombre sans décalage, flou ni étalement ne dessine rien, elle est donc laissée hors de la liste sur
 les deux cibles. Sous une `Transition`, les deux cibles font glisser l'opacité, le transform, les
@@ -388,11 +387,10 @@ Le fondu suit le défilement image par image sur le web et sur Photon, sans rien
   `Pressed`, membre par membre. Une barre qui gagne une ombre en se réduisant s'éclaire toujours sous le pointeur.
 - **Il part de la valeur propre de la boîte** pour chaque membre qu'il nomme, pas de la valeur défilée. Un membre
   que `Scrolled` et `Collapsed` nomment prend le fondu de la réduction.
-- **Il accepte** les couleurs (`Background`, `Foreground` et celles d'un `Border`), `Opacity`, `Transform`,
-  `Elevation`, `Shadows` et `BackdropBlur`.
-- **Il refuse `Gradient`, et une bordure d'une autre forme que celle de la boîte**, là où le `BoxStyle` est écrit, avec
-  une `ArgumentException` qui nomme le membre : un dégradé ne se fond pas entre deux apparences, et la largeur d'une
-  bordure déplace la disposition là où une réduction ne déplace que la peinture.
+- **Il refuse un `Background` qui n'est pas une couleur unie, et une bordure d'une autre forme que celle de la
+  boîte**, là où le `BoxStyle` est écrit, avec une `ArgumentException` qui nomme le membre : un dégradé, un motif ou
+  des couches ne se fondent pas entre deux apparences, et la largeur d'une bordure déplace la disposition là où une
+  réduction ne déplace que la peinture.
 - **L'en-tête qui se réduit LE PLUS PROCHE décide.** Un en-tête qui ne réduit rien laisse passer celui qui
   l'entoure, donc la toolbar épinglée dans une barre qui se réduit suit toujours la barre. (`Scrolled` suit
   l'en-tête le plus proche, quoi qu'il réduise.) Une boîte dans aucun en-tête qui se réduit ne montre jamais son
@@ -781,9 +779,11 @@ un motif n'écrit rien. Les zones ne sont pas appliquées.
 
 *Depuis **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->
 
-Une boîte peint des couches de motifs répétés derrière son contenu : `BoxStyle.Patterns`, une liste de `Pattern`.
-Il y a trois sortes, et l'ensemble est fermé : `GridPattern` (la grille de traits fins), `DrawingPattern` (une tuile
-vectorielle) et `ImagePattern` (une tuile raster). Tout est en C# : le motif est un `Vectors.<Nom>` que le SDK a
+Une boîte peint des couches de motifs répétés derrière son contenu. Chaque couche est un `Pattern`, qui est un
+pinceau ([Le remplissage d'une boîte est un pinceau](#le-remplissage-dune-boîte-est-un-pinceau)) : c'est le
+`Background` de la boîte, ou une de ses couches. Il y a trois sortes, et l'ensemble est fermé : `GridPattern` (la
+grille de traits fins), `DrawingPattern` (une tuile vectorielle) et `ImagePattern` (une tuile raster).
+Tout est en C# : le motif est un `Vectors.<Nom>` que le SDK a
 écrit à partir de vos `Assets/*.svg` (voir [Icons](Icons-fr)) ou un chemin d'image que vous utilisez déjà avec
 `Image`, et aucun CSS n'intervient.
 
@@ -794,8 +794,9 @@ large, discrète derrière les feuilles :
 // Assets/pattern-tile.svg  ->  Vectors.PatternTile  (675 x 518)
 new BoxStyle
 {
-    Background = cream,                                   // un ColorToken
-    Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }],
+    Background = Brush.Layered(
+        cream,                                            // la couleur, peinte en premier
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }),
 }
 ```
 
@@ -830,18 +831,16 @@ placée dans la zone de padding et découpée aux coins arrondis.
 
 ### Plusieurs couches dans une boîte
 
-La liste peint dans l'ordre, la dernière au-dessus, comme un `Stack` ordonne ses enfants. De bas en haut, une boîte
-peint sa couleur de fond, puis ses motifs, puis sa lueur (`Glow`), puis son dégradé.
+Une tuile est une couche d'un remplissage, et `Brush.Layered` peint ses couches dans l'ordre donné, la dernière
+au-dessus ([Plusieurs couches dans un remplissage](#plusieurs-couches-dans-un-remplissage)).
 
 ```csharp
 new BoxStyle
 {
-    Background = cream,
-    Patterns =
-    [
+    Background = Brush.Layered(
+        cream,
         new ImagePattern("/textures/linen.png", 128),                       // dessous
-        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f },   // par-dessus le lin
-    ],
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }),  // par-dessus le lin
 }
 ```
 
@@ -895,7 +894,7 @@ la règle que suivent `Pattern.Anchor` et `Image.FocalPoint` :
 ```csharp
 OpacityMask(
     new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]),
-    Box(new BoxStyle { Background = field, Patterns = [azulejo] }))
+    Box(new BoxStyle { Background = Brush.Layered(field, azulejo) }))
 ```
 
 `LinearOpacityGradient(angle, stops)` prend l'angle en degrés dans le sens horaire depuis « vers le haut » : 0 va du bas

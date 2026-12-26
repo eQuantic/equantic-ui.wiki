@@ -127,7 +127,7 @@ membro faz enquanto o estado está ativo:
 - `Elevation` e `Shadows` mudam a sua parte de UMA lista de sombras, e o resto da lista fica: os `Shadows` do estado
   substituem os da caixa, e as sombras da elevação ficam ([As sombras de uma caixa](#as-sombras-de-uma-caixa)). Um estado
   que não deixa nada para desenhar escreve uma lista que não desenha nada.
-- `Gradient` substitui o gradiente da base e mantém por baixo o brilho e o padrão de grade dela.
+- Um `Background` é o preenchimento inteiro da caixa: veja [Um estado que define um preenchimento](#um-estado-que-define-um-preenchimento).
 
 Uma sombra sem deslocamento, desfoque nem expansão não desenha nada, então fica fora da lista nos dois
 alvos. Sob um `Transition`, os dois alvos deslizam a opacidade, o transform, as cores e todas as
@@ -378,9 +378,9 @@ A mistura acompanha a rolagem frame a frame na web e no Photon, sem reconstruir 
   que `Scrolled` e `Collapsed` nomeiam fica com a mistura do recolhimento.
 - **Ela aceita** as cores (`Background`, `Foreground` e as de uma `Border`), `Opacity`, `Transform`, `Elevation`,
   `Shadows` e `BackdropBlur`.
-- **Ela recusa `Gradient` e uma borda de forma diferente da borda da caixa**, onde o `BoxStyle` é escrito, com uma
-  `ArgumentException` que nomeia o membro: um gradiente não se mistura entre dois visuais, e a largura de uma borda
-  move o layout onde um recolhimento move só a pintura.
+- **Ela recusa um `Background` que não seja uma cor simples, e uma borda de forma diferente da borda da caixa**,
+  onde o `BoxStyle` é escrito, com uma `ArgumentException` que nomeia o membro: um gradiente, um padrão ou camadas
+  não se misturam entre dois visuais, e a largura de uma borda move o layout onde um recolhimento move só a pintura.
 - **O cabeçalho que se recolhe MAIS PRÓXIMO decide.** Um cabeçalho que não recolhe nada repassa o que está em
   volta dele, então a toolbar fixada dentro de uma barra que se recolhe ainda acompanha a barra. (`Scrolled`
   acompanha o cabeçalho mais próximo, recolha ele o que recolher.) Uma caixa em nenhum cabeçalho que se recolhe
@@ -761,9 +761,11 @@ escreve nada. As áreas não são aplicadas.
 
 *Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->
 
-Uma caixa pinta camadas de arte repetida atrás do conteúdo: `BoxStyle.Patterns`, uma lista de `Pattern`. São três
-tipos, e o conjunto é fechado: `GridPattern` (a grade de linhas finas), `DrawingPattern` (um ladrilho vetorial) e
-`ImagePattern` (um ladrilho raster). Tudo é C#: a arte é um `Vectors.<Nome>` que o SDK escreveu a partir dos seus
+Uma caixa pinta camadas de arte repetida atrás do conteúdo. Cada camada é um `Pattern`, que é um pincel
+([O preenchimento de uma caixa é um pincel](#o-preenchimento-de-uma-caixa-é-um-pincel)): ele é o `Background` da
+caixa, ou uma camada dele. São três tipos, e o conjunto é fechado: `GridPattern` (a grade de linhas finas),
+`DrawingPattern` (um ladrilho vetorial) e `ImagePattern` (um ladrilho raster).
+Tudo é C#: a arte é um `Vectors.<Nome>` que o SDK escreveu a partir dos seus
 `Assets/*.svg` (veja [Icons](Icons-pt-BR)) ou um caminho de imagem que você já usa com `Image`, e nenhum CSS entra.
 
 A mesa de um back office veste o padrão da marca, um ladrilho vetorial de 675 x 518 repetido a 330 dp de largura,
@@ -773,8 +775,9 @@ discreto atrás das folhas:
 // Assets/pattern-tile.svg  ->  Vectors.PatternTile  (675 x 518)
 new BoxStyle
 {
-    Background = cream,                                   // um ColorToken
-    Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }],
+    Background = Brush.Layered(
+        cream,                                            // a cor, pintada primeiro
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }),
 }
 ```
 
@@ -809,18 +812,16 @@ padding e recortada nos cantos arredondados.
 
 ### Várias camadas numa caixa
 
-A lista pinta em ordem, a última por cima, como um `Stack` ordena seus filhos. De baixo para cima, a caixa pinta a
-cor de fundo, depois os padrões, depois o brilho (`Glow`), depois o gradiente.
+Um ladrilho é uma camada de um preenchimento, e `Brush.Layered` pinta as camadas na ordem dada, a última por
+cima ([Várias camadas em um preenchimento](#várias-camadas-em-um-preenchimento)).
 
 ```csharp
 new BoxStyle
 {
-    Background = cream,
-    Patterns =
-    [
+    Background = Brush.Layered(
+        cream,
         new ImagePattern("/textures/linen.png", 128),                       // por baixo
-        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f },   // por cima do linho
-    ],
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }),  // por cima do linho
 }
 ```
 
@@ -874,7 +875,7 @@ regra que `Pattern.Anchor` e `Image.FocalPoint` seguem:
 ```csharp
 OpacityMask(
     new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]),
-    Box(new BoxStyle { Background = field, Patterns = [azulejo] }))
+    Box(new BoxStyle { Background = Brush.Layered(field, azulejo) }))
 ```
 
 `LinearOpacityGradient(angle, stops)` recebe o ângulo em graus no sentido horário a partir de "para o topo": 0 vai de

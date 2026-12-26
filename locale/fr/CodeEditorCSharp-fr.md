@@ -111,6 +111,43 @@ Un type dont le fichier n'importe pas l'espace de noms n'est pas proposé. Son `
 entrée écrit sur sa propre ligne. Son nom, tapé en entier, reste comme il est tapé. Une méthode à redéfinir est proposée quels que soient ses types, et s'écrit sans le
 `using`.
 
+## Ce qu'il dit du code
+
+Le même fichier répond aux autres questions de l'éditeur. Donnez-le à chaque paramètre dont vous voulez la réponse :
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    var file = _project.File("Script.cs");
+    return new CodeEditor(_code, "csharp")
+    {
+        Height = SizeValue.Fill,
+        OnChanged = code => _code = code,
+        Completions = [file],
+        HoverProviders = [file],
+        SignatureProviders = [file],
+        DefinitionProviders = [file],
+        ReferenceProviders = [file],
+        SymbolProviders = [file],
+        FoldProviders = [file],
+        OnOpenRequested = place => Open(place.Document, place.Range),
+    };
+}
+```
+
+- **La carte sur un nom** dit sa signature, celle de la surcharge que l'appel utilise, et sa documentation.
+- **Le panneau sur un appel** liste ce qui peut y être appelé et marque l'argument en cours d'écriture. Un argument
+  donné par son nom marque ce paramètre, où qu'il soit.
+- **Aller à la définition, au type et aux implémentations** traverse les fichiers du projet. Un endroit dans un autre
+  fichier arrive à `OnOpenRequested` avec le nom sous lequel le projet le connaît. Le type d'un `List<Circle>` est
+  `Circle`, et un type partiel a autant d'endroits que de parties. Un membre d'un assembly n'a pas de texte où aller.
+- **Les références** sont celles de tout le projet, la déclaration parmi elles.
+- **Aller au symbole** liste les types, leurs membres et les fonctions locales, chacun avec son type et ses paramètres.
+- **Un corps se replie sur la ligne qui le nomme**, la ligne de son accolade fermante comprise. Les lignes `using`, les
+  commentaires, les régions et les cas d'un `switch` se replient aussi.
+
+Les symboles et les replis viennent du texte seul : un fichier qui ne compile pas a les deux.
+
 ## Où il tourne
 
 Dans une application de bureau sur [Photon](Photon-fr), dans le processus de l'application. Aucune requête n'en sort, et

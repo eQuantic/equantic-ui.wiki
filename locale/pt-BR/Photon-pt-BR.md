@@ -381,6 +381,27 @@ do build — `Info.plist` a partir do projeto (`ApplicationTitle`, `Version`, o 
 alimenta os telefones, o manifesto de capacidades lido do assembly — e assina ad hoc sob esse
 identificador. Desligue com `<EqMacAppBundle>false</EqMacAppBundle>`.
 
+### Um id só em toda plataforma
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
+
+`EqBundleId` é o id do app onde quer que ele saia: o bundle identifier do Mac e do iPhone, e o package do Android.
+
+```xml
+<PropertyGroup>
+  <EqBundleId>com.acme.wallet</EqBundleId>
+</PropertyGroup>
+```
+
+O nome do próprio .NET para ele, `ApplicationId`, recebe o mesmo valor, e um app que declara só esse também tem o mesmo id
+em todo lugar. Dois ids diferentes param o build ([`EQ4014`](Diagnostics-pt-BR)). Um app que sai com outro id numa
+plataforma dá ao `EqBundleId` uma `Condition` sobre o `TargetFramework`.
+
+Um app que não declara nenhum é `com.equantic.` e o nome do seu assembly nas letras que os dois sistemas aceitam: letras
+minúsculas, dígitos e pontos, então `My_App` é `com.equantic.myapp`. Um build para um telefone ou um Mac que não é Debug
+avisa disso ([`EQ4015`](Diagnostics-pt-BR)): defina o seu antes de o app chegar a uma loja ou a um cliente, pois depois
+disso um id não muda mais.
+
 ### Assinar um app que dá para publicar
 
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class PhotonEntitlementAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -543,7 +564,7 @@ O build lê esse `if`, então o manifesto de cada sistema recebe as linhas que r
 ao telefone, nem o do telefone ao Mac. Ele lê `!`, `&&`, `||` e `else`, e não um `return` acima da chamada.
 
 Três chaves vêm do arquivo do projeto e ficam de fora quando declaradas pelo nome: `CFBundleIdentifier`
-(`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) e `CFBundleExecutable` (`AssemblyName`). Uma linha
+(`EqBundleId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) e `CFBundleExecutable` (`AssemblyName`). Uma linha
 que declara pelo nome uma delas, ou uma chave que só um Mac lê, é um aviso no build de um iPhone
 ([`EQ3009`](Diagnostics-pt-BR)), que a mesma guarda resolve.
 

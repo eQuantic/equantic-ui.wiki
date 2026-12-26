@@ -88,6 +88,11 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **A list a page hands a component that loads is one list in the browser too:** what a component with a server
+  prefetch adds to the list its page handed it is in the page's list, as it was already in a component that loads
+  nothing, and two components that show the same loaded list each hold their own
+  ([Whose list it is](ServerIntegration#whose-list-it-is)). Code that added the item to the
+  page's list again, in a callback, adds it twice now: take that line out. (#2942, #2943)
 - **A value brings what it was given, and computes the rest:** a page's state, a Server Action's answer and a topic's
   payload leave out the members a record or a struct of the app's own computes, so a list of a thousand rows with a
   `Total` no longer writes a thousand totals into the page

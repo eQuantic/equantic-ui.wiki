@@ -71,6 +71,9 @@ whether the upgrade was worth taking.
 - **A Photon frame costs what it paints:** each draw shades only the pixels its command can reach, where it shaded the whole surface, on Metal and on Vulkan alike. An app writes nothing for it. (#2608)
 - **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
+- **A button, a checkbox, a chip, a pressable or a link is one call:** `Button("Save", onPressed: Save, disabled: !valid)`,
+  `Checkbox(any, ToggleAll, "Select all", indeterminate: some)` and `Link("/docs", title, keepsPosition: true)`, where a
+  screen wrote an initializer. (#2143)
 - **A scaled drawing keeps every row:** an `Icon`, a `Vector`, a `Drawing` and a field's text are rasterized on the device pixels they are drawn on, where a scale around them, or a box of a fractional size, repeated or lost a row and every edge stepped on the same line. On a Mac and an iPhone a field's words also rise by up to a point, to the line a `Text`'s stand on. An app writes nothing for it. (#2430)
 - **A box's own blur is drawn on every target:** `BoxStyle.Blur` was drawn in a browser alone, and a native window showed the same box sharp. Photon draws it now, to the radius the browser draws ([A box's own blur](Styling#a-boxs-own-blur)). An app writes nothing for it. (#2914)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
@@ -93,6 +96,11 @@ whether the upgrade was worth taking.
   page, so a row that scrolls, a box that clips and a raised card no longer cut or cover it
   ([An open panel stands where it has room](LayoutLinksAndOverlays#an-open-panel-stands-where-it-has-room)). An app writes
   nothing for it, and a list that has to be short says so with `MaxHeight`. (#2696, #2738, #2806)
+- **A list a page hands a component that loads is one list in the browser too:** what a component with a server
+  prefetch adds to the list its page handed it is in the page's list, as it was already in a component that loads
+  nothing, and two components that show the same loaded list each hold their own
+  ([Whose list it is](ServerIntegration#whose-list-it-is)). Code that added the item to the
+  page's list again, in a callback, adds it twice now: take that line out. (#2942, #2943)
 - **A value brings what it was given, and computes the rest:** a page's state, a Server Action's answer and a topic's
   payload leave out the members a record or a struct of the app's own computes, so a list of a thousand rows with a
   `Total` no longer writes a thousand totals into the page
@@ -655,6 +663,29 @@ gradient. (#1947)
 var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
 
+### A button's, a toggle's, a pressable's and a link's knobs are arguments
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool keepsPosition = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Button("Save", onPressed: Save, disabled: !valid, loading: saving)      // was: new Button("Save", onPressed: Save) { Disabled = !valid, Loading = saving }
+IconButton(Icon(Icons.Heart), "Like", onPressed: Like, selected: liked)  // was: new IconButton(…) { Selected = liked }
+Checkbox(any, ToggleAll, "Select all", indeterminate: some)              // was: new Checkbox(any, ToggleAll, "Select all") { Indeterminate = some }
+Chip("Paid", ChipKind.Tag, variant: Variant.Success)                     // was: new Chip("Paid", ChipKind.Tag) { Variant = Variant.Success }
+SegmentedControl(ranges, range, Pick, stretch: false, size: SizeVariant.Small)
+// was: new SegmentedControl(ranges, range, Pick) { Stretch = false, Size = SizeVariant.Small }
+Pressable(row, Open, label: "Open", canRequestFocus: false)              // was: new Pressable(row, Open) { Label = "Open", CanRequestFocus = false }
+Link("/docs/Storage", title, keepsPosition: true)                        // was: new Link("/docs/Storage", title) { KeepsPosition = true }
+```
+
+`Button`'s `Disabled`, `Expand` and `Loading`, `IconButton`'s `Disabled` and `Selected`, `Checkbox`'s
+`Disabled`, `Label`, `Error` and `Indeterminate`, `Chip.Variant`, `SegmentedControl`'s `Stretch`, `Size` and `Disabled`,
+`Pressable`'s eight knobs (`Label`, `Selected`, `Disabled`, `Expanded`, `Role`, `CanRequestFocus`,
+`Mixed` and `TreePlace`) and `Link`'s four (`Label`, `Current`, `OpensBeside` and `KeepsPosition`) are read-only. Each
+constructor takes them as optional parameters after the ones it had, and its factory mirrors them, so a positional call
+compiles unchanged. `Pressable.OnPressed` and `Link.Destination`, already constructor parameters, are read-only too.
+An initializer that set one no longer compiles (CS0200): pass it by name instead. (#2143)
+
 ### A curve's raster is the realizer's alone
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct CurvePixels" src="src/eQuantic.UI.Native.Components" -->
@@ -854,6 +885,14 @@ class `ServerActionRegistry`, `ThemeCookie`, `CultureRouteMap` and its constrain
 capability's interface, a page states its metadata on `SeoBuilder`, a component states its scripts and styles on
 `AssetBuilder`, and `IServerActionRegistry` is still the registry an app replaces. `Set` is no longer offered on every `Dictionary<string, string>` of a file that imports
 `eQuantic.UI.Server`: write `headers["x"] = "y"`. (#2374)
+
+### A file whose name a catalog cannot hold has no member
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class WrittenPath" src="src/eQuantic.UI.Native.Build" -->
+
+A file under `Assets`, or a font the app ships, whose name holds a control character, a line or paragraph separator
+(U+2028, U+2029) or, on macOS and Linux, a backslash has no member in `Vectors` or `Fonts`. The build names the file
+on one line. Rename the file, and its member is back under the new name (#3036).
 
 ---
 

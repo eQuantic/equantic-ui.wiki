@@ -33,10 +33,9 @@ Benutzeroberfläche, Layout und Styling eingeschlossen, und dieselbe Klasse rend
 - Nach den gespiegelten Parametern darf eine Factory einen optionalen **semantischen Schwanz**
   nehmen: Parameter, die je einer öffentlichen *init-only*-Eigenschaft des Knotens entsprechen
   (gleicher Name, gleicher Typ) und über einen Objektinitialisierer angewandt werden. So sagt ein
-  deklarativer Bildschirm, was Konstruktoren absichtlich nicht mitführen: `Pressable(child,
-  onPressed, label:, selected:, disabled:, expanded:)` und `Link(destination, child, label:, current:)`. Die Maschinerie für Komposita (`Role`, `Mixed`) bleibt
-  absichtlich nur im Initialisierer: Sie gehört den Komponenten, die diese Muster besitzen.
-- Eine Einstellung wandert aus dem Schwanz in den **Konstruktor**, den die Fabrik dann spiegelt (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` nimmt so jede Einstellung eines Textfelds, und ein Initialisierer, der eine setzt, kompiliert nicht mehr.
+  deklarativer Bildschirm, was Konstruktoren absichtlich nicht mitführen:
+  `Slider(value, onChanged, min:, max:, step:, label:)` und `LiveRegion(child, urgency:, label:)`.
+- Eine Einstellung wandert aus dem Schwanz in den **Konstruktor**, den die Fabrik dann spiegelt (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` nimmt so jede Einstellung eines Textfelds, und `Pressable(child, onPressed, label:, selected:, disabled:, expanded:, role:, canRequestFocus:, mixed:, treePlace:)` und `Link(destination, child, label:, current:, opensBeside:, keepsPosition:)` nehmen jede ihrer eigenen. Ein Initialisierer, der eine setzt, kompiliert nicht mehr.
 - Container-Knoten nehmen einen abschließenden **`children`**-Parameter, geschrieben als
   Collection-Ausdruck.
 - **Es gibt keine Überladungen.** Die Oberfläche transpiliert zu einem JavaScript-Zwilling, und

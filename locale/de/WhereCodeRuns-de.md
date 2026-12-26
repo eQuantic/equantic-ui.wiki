@@ -138,6 +138,44 @@ Die eigene Meldung der Ausnahme bleibt im Protokoll des Servers. Außerhalb der 
 `Development` erfährt der Browser nur, dass die Anfrage fehlgeschlagen ist, sodass ein Stacktrace nie
 einen Besucher erreicht.
 
+### Eine Action anhalten
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="cancellationTokens" src="src/eQuantic.UI.Compiler" -->
+
+Eine Action, die ein `CancellationToken` nimmt, bekommt das der Anfrage, wie ein Controller oder eine Minimal API. Brechen
+Sie das ab, das die Seite übergibt, endet der Aufruf im Browser und die Arbeit auf dem Server hält an. Eine Suche, die
+bei jedem Tastendruck fragt, hält die Frage davor an:
+
+```csharp
+private CancellationTokenSource? _asking;
+
+[ServerAction]
+public Task<List<Customer>> Find(string name, CancellationToken cancellationToken) =>
+    _customers.FindAsync(name, cancellationToken);
+
+private async Task Search(string name)
+{
+    _asking?.Cancel();
+    var asking = _asking = new CancellationTokenSource();
+    try
+    {
+        var found = await Find(name, asking.Token);
+        SetState(() => _found = found);
+    }
+    catch (OperationCanceledException)
+    {
+        // Eine neuere Suche ist an die Stelle dieser getreten.
+    }
+}
+```
+
+- Das `await` wirft eine `OperationCanceledException`, wie ein abgebrochener Aufruf in .NET. Fangen Sie sie also vor jeder
+  anderen Ausnahme ab.
+- Der Server bricht das Token der Action auch ab, wenn der Besucher die Seite verlässt oder der Browser nicht länger
+  wartet ([Wie lange der Browser wartet](Security-de#wie-lange-der-browser-wartet)). Reichen Sie das Token an das weiter, was die Action aufruft:
+  Eine Abfrage, die es nie sieht, läuft bis zum Ende.
+- Eine Action, die so anhält, wird nicht als Fehler protokolliert.
+
 ### Dienste in einer Action
 
 Eine Seite wird auf dem Server aus den Diensten der Anfrage gebaut, so wie ein Controller. Ein

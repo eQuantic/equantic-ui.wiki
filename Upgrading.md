@@ -71,6 +71,12 @@ whether the upgrade was worth taking.
   of a chip and of a stepper at Material's 18dp, where it drew 20
   ([An icon at the size its design states](Icons#an-icon-at-the-size-its-design-states)). A `Vector` written only to escape
   the four sizes can be an `Icon`. (#2571)
+- **A page stops the work it asked the server for:** a Server Action takes a `CancellationToken`, as asynchronous .NET
+  code does, and cancelling the one the page passes stops it on the server
+  ([Stopping an action](WhereCodeRuns#stopping-an-action)). Such an action used to answer every call with an error, and an
+  overload without the token written for that can go. (#3013)
+- **An action's optional parameter keeps its default:** `Find("tea")` over `Find(string word, int page = 1)` sends 1, where
+  it sent null. (#3015)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

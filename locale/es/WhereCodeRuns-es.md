@@ -137,6 +137,44 @@ El mensaje propio de la excepción se queda en el log del servidor. Fuera del en
 al navegador solo se le dice que la petición falló, así que una traza de pila nunca llega a un
 visitante.
 
+### Detener una acción
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="cancellationTokens" src="src/eQuantic.UI.Compiler" -->
+
+Una acción que recibe un `CancellationToken` obtiene el de la petición, igual que un controlador o una API mínima. Cancela
+el que pasa la página, y la llamada termina en el navegador y el trabajo se detiene en el servidor. Una búsqueda que
+pregunta en cada tecla detiene la pregunta anterior:
+
+```csharp
+private CancellationTokenSource? _asking;
+
+[ServerAction]
+public Task<List<Customer>> Find(string name, CancellationToken cancellationToken) =>
+    _customers.FindAsync(name, cancellationToken);
+
+private async Task Search(string name)
+{
+    _asking?.Cancel();
+    var asking = _asking = new CancellationTokenSource();
+    try
+    {
+        var found = await Find(name, asking.Token);
+        SetState(() => _found = found);
+    }
+    catch (OperationCanceledException)
+    {
+        // Una búsqueda más nueva ocupó el lugar de esta.
+    }
+}
+```
+
+- El `await` lanza una `OperationCanceledException`, como una llamada cancelada en .NET, así que captúrala antes que
+  cualquier otra excepción.
+- El servidor también cancela el token de la acción cuando el visitante sale de la página o el navegador deja de esperar
+  ([Cuánto espera el navegador](Security-es#cuánto-espera-el-navegador)). Pasa el token a lo que la acción llama: una consulta que nunca lo ve
+  corre hasta el final.
+- Una acción que se detiene así no se registra como un fallo.
+
 ### Servicios en una acción
 
 Una página se construye en el servidor con los servicios de la petición, igual que un controlador.

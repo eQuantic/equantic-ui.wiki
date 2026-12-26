@@ -81,6 +81,12 @@ se valeu a pena atualizar.
 - **O desfoque da própria caixa é desenhado em todos os alvos:** `BoxStyle.Blur` só era desenhado no navegador, e uma janela nativa mostrava a mesma caixa nítida. O Photon agora o desenha, com o raio que o navegador desenha ([O desfoque da própria caixa](Styling-pt-BR#o-desfoque-da-própria-caixa)). Um app não escreve nada para isso. (#2914)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
   construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
+- **Um `ref` e um `out` são a variável de quem chama no navegador:** um construtor, uma lambda, um delegate e uma extensão
+  sobre `ref` a escrevem como um método escreve, na hora e por todos os nomes que ela tem
+  ([Recursos suportados](SupportedFeatures-pt-BR)). Um `in` também lê essa variável, e não mais o valor que ela tinha
+  quando a chamada foi feita. O app não escreve nada para isso. Uma chamada agora para o build (EQ2008), onde respondia
+  outro valor que o do .NET: o método de uma struct que recebe a variável de que essa struct é membro,
+  `box.Cell.Both(ref box)`. Entregue uma variável local e atribua de volta. (#2652, #2960)
 - **Um teste desenha o que a página carregou depois de um toque também:** `ComponentTester` guarda os dados do servidor de
   uma página nos quadros seguintes, pela regra que o navegador segue, onde um componente sem estado voltava aos seus
   valores padrão. Um teste que afirmava esses valores padrão depois de um toque agora lê os dados

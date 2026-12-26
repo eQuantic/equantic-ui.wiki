@@ -150,6 +150,22 @@ méritent d'être énoncées :
 - **Les pièces jointes et l'acheminement ne sont pas les nôtres.** La sortie est du HTML plus du
   texte ; envoyer est le travail de l'application (MailKit, SES, ce qu'elle utilise déjà).
 
+### Une image se mesure en pixels
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="private static (float Width, float Height) EmailBox" src="src/eQuantic.UI.Email" -->
+
+Un e-mail écrit `width` et `height` d'une image en pixels, en attributs et en style en ligne. Un côté que
+l'image omet se déduit de l'autre et de son aspect, arrondi au pixel entier, et `ImageFit.Contain` laisse
+toujours la hauteur au client.
+
+```csharp
+var logo = new ImageSource("https://example.com/logo.png", 264, 70);
+Image(logo, width: 132, label: "Example")   // width="132" height="35"
+```
+
+Une image dont la largeur ou la hauteur est `SizeValue.Fill` ou `SizeValue.WindowMinus` est refusée avec une
+`NotSupportedException` : donnez-lui une largeur en dp.
+
 ## Comment c'est testé
 
 Les deux mêmes filets que le reste du framework utilise :

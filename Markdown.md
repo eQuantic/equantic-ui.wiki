@@ -78,8 +78,8 @@ comes from the documentation site that proved it in production; the site keeps i
 
 - **Emphasis is asterisk-only**: `_underscores_` stay literal; prose about code is full of
   `identifiers_with_underscores`.
-- **Images read as their alt text linking to the source**: an `Image` node is an explicitly
-  sized slot by spec, and markdown carries no dimensions to size one with.
+- **Images read as their alt text linking to the source**: an `Image` node's box is known before its
+  file is read, and a Markdown address is known only when the code runs and states no size.
 - **Raw HTML never passes through**: an injection surface on web, meaningless on Photon.
 - **Fenced code only**: no four-space indent blocks; GitHub-alert callouts (`> [!NOTE]`) are an
   app-level dialect for now. A ` ```mermaid ` fence is the exception that renders: see [Mermaid](Mermaid).

@@ -143,6 +143,22 @@ The slice went through five review rounds (32 findings) and the survivors are ru
 - **Attachments and delivery are not ours.** The output is HTML plus text; sending is the app's job
   (MailKit, SES, whatever it already uses).
 
+### An image is sized in pixels
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="private static (float Width, float Height) EmailBox" src="src/eQuantic.UI.Email" -->
+
+An email writes an image's `width` and `height` in pixels, as attributes and as inline style. A side the image
+leaves out is derived from the other and its aspect, rounded to a whole pixel, and `ImageFit.Contain` still
+leaves the height to the client.
+
+```csharp
+var logo = new ImageSource("https://example.com/logo.png", 264, 70);
+Image(logo, width: 132, label: "Example")   // width="132" height="35"
+```
+
+An image whose width or height is `SizeValue.Fill` or `SizeValue.WindowMinus` is refused with a
+`NotSupportedException`: give it a width in dp.
+
 ## How it is tested
 
 The same two nets the rest of the framework uses:

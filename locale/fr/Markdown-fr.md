@@ -83,9 +83,8 @@ site garde son propre dialecte (les encarts issus de citations à tête en gras,
 
 - **L'emphase se fait à l'astérisque seulement** : `_les tirets bas_` restent littéraux ; la prose
   sur du code est pleine d'`identifiants_avec_tirets_bas`.
-- **Les images se lisent comme leur texte alt pointant vers la source** : un nœud `Image` est par
-  spécification un emplacement explicitement dimensionné, et le markdown ne porte aucune dimension
-  pour en dimensionner un.
+- **Les images se lisent comme leur texte alt pointant vers la source** : la boîte d'un nœud `Image` est
+  connue avant la lecture du fichier, et une adresse en markdown n'est connue qu'à l'exécution et ne déclare aucune taille.
 - **Le HTML brut ne passe jamais** : une surface d'injection sur le web, dénuée de sens sur Photon.
 - **Du code clôturé seulement** : pas de blocs indentés de quatre espaces ; les encarts d'alerte de
   GitHub (`> [!NOTE]`) sont pour l'instant un dialecte au niveau de l'application. Une clôture

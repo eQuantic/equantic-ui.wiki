@@ -149,6 +149,22 @@ declarar:
 - **Los adjuntos y la entrega no son nuestros.** La salida es HTML más texto; enviar es trabajo de la
   aplicación (MailKit, SES, lo que ya use).
 
+### Una imagen se mide en píxeles
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="private static (float Width, float Height) EmailBox" src="src/eQuantic.UI.Email" -->
+
+Un correo escribe `width` y `height` de una imagen en píxeles, como atributos y como estilo en línea. Un lado que
+la imagen omite se deriva del otro y de su aspecto, redondeado a un píxel entero, e `ImageFit.Contain` sigue
+dejando el alto al cliente.
+
+```csharp
+var logo = new ImageSource("https://example.com/logo.png", 264, 70);
+Image(logo, width: 132, label: "Example")   // width="132" height="35"
+```
+
+Una imagen cuyo ancho o alto es `SizeValue.Fill` o `SizeValue.WindowMinus` se rechaza con una
+`NotSupportedException`: dale un ancho en dp.
+
 ## Cómo se prueba
 
 Las mismas dos redes que usa el resto del framework:

@@ -81,9 +81,8 @@ behält ihren eigenen Dialekt (Hinweiskästen aus fett angeführten Zitaten, die
 
 - **Betonung geht nur mit Sternchen**: `_Unterstriche_` bleiben wörtlich; Prosa über Code ist voll
   von `Bezeichnern_mit_Unterstrichen`.
-- **Bilder lesen sich als ihr Alt-Text, der auf die Quelle verlinkt**: Ein `Image`-Knoten ist laut
-  Spezifikation ein ausdrücklich dimensionierter Platz, und Markdown trägt keine Maße, mit denen man
-  einen dimensionieren könnte.
+- **Bilder lesen sich als ihr Alt-Text, der auf die Quelle verlinkt**: Die Box eines `Image`-Knotens steht
+  fest, bevor die Datei gelesen ist, und eine Markdown-Adresse ist erst zur Laufzeit bekannt und gibt keine Größe an.
 - **Rohes HTML kommt nie durch**: eine Injektionsfläche im Web, bedeutungslos auf Photon.
 - **Nur eingezäunter Code**: keine Blöcke mit vier Leerzeichen Einzug; die Alert-Hinweiskästen von
   GitHub (`> [!NOTE]`) sind vorläufig ein Dialekt auf Anwendungsebene. Ein ` ```mermaid `-Zaun ist

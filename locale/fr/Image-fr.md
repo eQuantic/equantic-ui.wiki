@@ -35,6 +35,74 @@ Image("/brand/wordmark.svg", 180, 40,
     cornerRadius: new CornerRadii(8))
 ```
 
+## Dimensionnée par le layout
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public sealed record ImageSource" src="src/eQuantic.UI.Primitives" -->
+
+`width` et `height` sont chacun un `SizeValue` : un nombre de dp, `SizeValue.Fill`, la fenêtre moins un retrait
+(`SizeValue.WindowMinus`), ou omis. `source` est un `ImageSource`, qui tient l'emplacement de l'image et, quand
+on la connaît, la taille que son fichier déclare. Une `string` se convertit toujours en une source sans taille,
+si bien qu'à partir de cette release les lignes `source`, `width` et `height` du tableau ci-dessus se lisent
+avec ces types.
+
+```csharp
+Image(Images.Hero, SizeValue.Fill, aspectRatio: 4f / 5)   // la largeur de la colonne en 4:5, la photographie la couvrant
+Image(Images.BrandLogo, height: 28, label: "Acme")        // la largeur découle de l'aspect du fichier
+Image(photoUrl, SizeValue.Fill, aspectRatio: 4f / 3)      // une adresse connue seulement à l'exécution
+```
+
+La boîte découle des deux tailles et d'un aspect, la largeur sur la hauteur, et jamais du fichier décodé.
+L'aspect est `aspectRatio` quand vous le déclarez, et celui de la source sinon.
+
+| Ce que vous donnez | La boîte |
+| --- | --- |
+| Les deux tailles | Celles-là. `fit`, `focalPoint` et `zoom` y dessinent l'image. |
+| Une taille | L'autre est cette taille divisée, ou multipliée, par l'aspect. |
+| Aucune | La taille de la source elle-même, en dp. |
+
+Un `Fill` sur un axe que le parent ne borne pas se déduit comme un axe omis, et vaut 0 quand aucun aspect
+n'est connu. `image.HeightAt(width)` et `image.WidthAt(height)` répondent l'autre côté, et l'`imageSource`
+d'`Avatar` prend lui aussi un `ImageSource`.
+
+Une `string` ne déclare aucune taille : donnez les deux tailles, ou une et un `aspectRatio`, ou une source qui
+déclare la sienne, un membre d'[`Images`](#le-catalogue-images) ou `new ImageSource(location, width, height)`.
+Une boîte qui a besoin d'un aspect ou d'une taille que personne ne déclare est refusée là où l'image est
+construite, avec une `ArgumentException` qui nomme la source, sur le serveur comme dans le navigateur. Quand
+la source est une constante `string`, la compilation le dit d'abord ([`EQ3109`](Diagnostics-fr)).
+
+La boîte est mise en page avant l'arrivée du fichier, si bien que la page ne bouge pas quand il arrive. Un cas
+bouge encore : une largeur qui remplit dans un parent qui tire sa largeur de son contenu, comme une ligne
+ajustée au contenu dans une colonne ajustée au contenu. Dans un navigateur, elle reste à 0 jusqu'à l'arrivée
+du fichier.
+
+Toute image est un bloc. Une image de taille fixe la garde sur une ligne ou une colonne qui déborde, et une
+image qui remplit rend de la place. Un `darkSource` se dessine dans la boîte de l'illustration claire : quand
+un côté se déduit des fichiers et que les deux formes diffèrent, l'image est refusée, et déclarer
+`aspectRatio` ou les deux tailles règle la question.
+
+## Le catalogue Images
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static class ImageCatalog" src="src/eQuantic.UI.Native.Build" -->
+
+La compilation d'une application web (`eQuantic.UI.Sdk`) lit l'en-tête de chaque PNG, JPEG, GIF, WebP, AVIF
+et SVG sous `wwwroot` et écrit une classe, `Images`, avec un `ImageSource` par fichier : l'adresse à laquelle
+il est servi et la taille qu'il déclare, tournée comme un navigateur la montre. Un écran nomme un membre sans
+écrire de `using` :
+
+```csharp
+Image(Images.Hero, SizeValue.Fill)   // wwwroot/images/hero.jpg
+```
+
+Un membre porte le nom du chemin du fichier sous `wwwroot`, sans son extension, et un premier dossier nommé
+`images` est omis : `images/hero.jpg` est `Images.Hero`, `brand/logo-dark.svg` est `Images.BrandLogoDark`.
+De deux fichiers qui prendraient le même nom, le second n'a pas de membre, et la compilation le dit.
+
+Un fichier dont la compilation ne peut pas lire la taille n'a pas de membre et produit un avertissement
+([`EQ4014`](Diagnostics-fr)). Une image supprimée emporte son membre, si bien qu'un écran qui la nomme encore
+ne compile plus. Le catalogue est dans l'espace de noms racine de l'application, et `EqImagesNamespace` et
+`EqImagesFile` le déplacent. Le SDK de Photon n'écrit pas de catalogue : une application native déclare la
+taille avec `new ImageSource(location, width, height)`.
+
 ## Fit
 
 | `ImageFit` | Ce qu'il fait |

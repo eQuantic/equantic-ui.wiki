@@ -79,8 +79,8 @@ mantém o dialeto dele (callouts a partir de citações que abrem em negrito, ma
 
 - **Ênfase só com asterisco**: `_underscores_` ficam literais; prosa sobre código é cheia de
   `identificadores_com_underscore`.
-- **Imagens são lidas como o texto alternativo, linkando para a fonte**: um nó `Image` é um slot
-  explicitamente dimensionado por spec, e o markdown não carrega dimensões para dimensioná-lo.
+- **Imagens são lidas como o texto alternativo, linkando para a fonte**: a caixa de um nó `Image` é
+  conhecida antes de o arquivo ser lido, e um endereço de markdown só se conhece quando o código roda e não declara tamanho.
 - **HTML cru nunca passa**: superfície de injeção no web, sem sentido no Photon.
 - **Só fences**: sem blocos por indentação de quatro espaços; callouts no estilo GitHub
   (`> [!NOTE]`) são um dialeto de aplicação por enquanto. Uma fence ` ```mermaid ` é a exceção que

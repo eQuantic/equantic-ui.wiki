@@ -34,6 +34,69 @@ Image("/brand/wordmark.svg", 180, 40,
     cornerRadius: new CornerRadii(8))
 ```
 
+## Sized by layout
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public sealed record ImageSource" src="src/eQuantic.UI.Primitives" -->
+
+`width` and `height` are each a `SizeValue`: a number of dp, `SizeValue.Fill`, the window less an inset
+(`SizeValue.WindowMinus`), or left out. `source` is an `ImageSource`, which holds where the picture is and,
+when it is known, the size its file states. A `string` still converts to one that states no size, so this
+release reads the `source`, `width` and `height` rows of the table above as these types.
+
+```csharp
+Image(Images.Hero, SizeValue.Fill, aspectRatio: 4f / 5)   // the column's width at 4:5, the photograph covering it
+Image(Images.BrandLogo, height: 28, label: "Acme")        // the width follows from the file's own aspect
+Image(photoUrl, SizeValue.Fill, aspectRatio: 4f / 3)      // an address known only when the code runs
+```
+
+The box follows from the two sizes and an aspect, its width over its height, and never from the decoded file.
+The aspect is `aspectRatio` when you declare it, and the source's own otherwise.
+
+| What you give | The box |
+| --- | --- |
+| Both sizes | Those. `fit`, `focalPoint` and `zoom` draw the picture in it. |
+| One size | The other is that size over, or times, the aspect. |
+| Neither | The source's own size, in dp. |
+
+A `Fill` on an axis its parent does not bound is derived as an axis left out is, and is 0 where no aspect is
+known. `image.HeightAt(width)` and `image.WidthAt(height)` answer the other side, and `Avatar`'s `imageSource`
+takes an `ImageSource` too.
+
+A `string` states no size, so give it both sizes, or one and an `aspectRatio`, or use a source that states its
+size: a member of [`Images`](#the-images-catalog), or `new ImageSource(location, width, height)`. A box that
+needs an aspect or a size nobody states is refused where the image is built, with an `ArgumentException` that
+names the source, on the server and in the browser alike. Where the source is a string constant, the build
+says it first ([`EQ3109`](Diagnostics)).
+
+The box is laid out before the file arrives, so the page does not move when it does. One case still does: a
+width that fills inside a parent that takes its width from its content, such as a hugging row inside a hugging
+column. In a browser it stands at 0 until the file arrives.
+
+Every image is a block. One of a fixed size keeps it on a row or a column that overflows, and one that fills
+gives room back. A `darkSource` is drawn in the light artwork's box: where a side is derived from the files
+and the two shapes differ, the image is refused, and declaring `aspectRatio` or both sizes settles it.
+
+## The Images catalog
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static class ImageCatalog" src="src/eQuantic.UI.Native.Build" -->
+
+The build of a web app (`eQuantic.UI.Sdk`) reads the header of every PNG, JPEG, GIF, WebP, AVIF and SVG under
+`wwwroot` and writes a class, `Images`, with one `ImageSource` per file: the address it is served at and the
+size it states, turned as a browser shows it. A screen names a member and writes no `using`:
+
+```csharp
+Image(Images.Hero, SizeValue.Fill)   // wwwroot/images/hero.jpg
+```
+
+A member is named after the file's path under `wwwroot`, without its extension, and a first folder named
+`images` is left out: `images/hero.jpg` is `Images.Hero`, `brand/logo-dark.svg` is `Images.BrandLogoDark`.
+Of two files that would take one name, the second gets none, and the build says so.
+
+A file whose size the build cannot read gets no member and a warning ([`EQ4014`](Diagnostics)). A picture you
+delete takes its member with it, so a screen that still names it fails to compile. The catalog is in the
+app's root namespace, and `EqImagesNamespace` and `EqImagesFile` move it. The Photon SDK writes no catalog:
+a native app states a size with `new ImageSource(location, width, height)`.
+
 ## Fit
 
 | `ImageFit` | What it does |

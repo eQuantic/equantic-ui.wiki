@@ -35,6 +35,73 @@ Image("/brand/wordmark.svg", 180, 40,
     cornerRadius: new CornerRadii(8))
 ```
 
+## Vom Layout bemessen
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public sealed record ImageSource" src="src/eQuantic.UI.Primitives" -->
+
+`width` und `height` sind je ein `SizeValue`: eine Zahl in dp, `SizeValue.Fill`, das Fenster abzüglich eines
+Einzugs (`SizeValue.WindowMinus`) oder weggelassen. `source` ist eine `ImageSource`: wo das Bild liegt und,
+wenn bekannt, die Größe, die seine Datei angibt. Ein `string` wird weiterhin in eine ohne Größe umgewandelt,
+also gelten ab diesem Release für die Zeilen `source`, `width` und `height` der Tabelle oben diese Typen.
+
+```csharp
+Image(Images.Hero, SizeValue.Fill, aspectRatio: 4f / 5)   // die Breite der Spalte in 4:5, die Fotografie füllt sie
+Image(Images.BrandLogo, height: 28, label: "Acme")        // die Breite folgt aus dem Seitenverhältnis der Datei
+Image(photoUrl, SizeValue.Fill, aspectRatio: 4f / 3)      // eine Adresse, die erst zur Laufzeit bekannt ist
+```
+
+Die Box folgt aus den beiden Größen und einem Seitenverhältnis, Breite durch Höhe, und nie aus der dekodierten
+Datei. Das Verhältnis ist `aspectRatio`, wenn du es angibst, sonst das der Quelle.
+
+| Was du angibst | Die Box |
+| --- | --- |
+| Beide Größen | Genau diese. `fit`, `focalPoint` und `zoom` zeichnen das Bild darin. |
+| Eine Größe | Die andere ist diese Größe geteilt durch oder mal das Verhältnis. |
+| Keine | Die eigene Größe der Quelle, in dp. |
+
+Ein `Fill` auf einer Achse, die das Elternelement nicht begrenzt, wird wie eine weggelassene Achse abgeleitet
+und ist 0, wo kein Verhältnis bekannt ist. `image.HeightAt(width)` und `image.WidthAt(height)` liefern die
+andere Seite, und `imageSource` von `Avatar` nimmt ebenfalls eine `ImageSource`.
+
+Ein `string` gibt keine Größe an. Gib also beide Größen an, oder eine und ein `aspectRatio`, oder eine Quelle,
+die ihre Größe kennt: ein Mitglied von [`Images`](#der-katalog-images) oder
+`new ImageSource(location, width, height)`. Eine Box, die ein Verhältnis oder eine Größe braucht, die niemand
+angibt, wird beim Bauen des Bildes mit einer `ArgumentException` abgelehnt, die die Quelle nennt, auf dem
+Server wie im Browser. Ist die Quelle eine `string`-Konstante, sagt es schon der Build
+([`EQ3109`](Diagnostics-de)).
+
+Die Box steht im Layout, bevor die Datei ankommt, also bewegt sich die Seite dann nicht. Ein Fall bewegt sich
+noch: eine füllende Breite in einem Elternelement, das seine Breite aus dem Inhalt nimmt, etwa eine
+inhaltsbreite Zeile in einer inhaltsbreiten Spalte. Im Browser steht sie bei 0, bis die Datei ankommt.
+
+Jedes Bild ist ein Block. Eines mit fester Größe behält sie in einer überlaufenden Zeile oder Spalte, und ein
+füllendes gibt Platz zurück. Ein `darkSource` wird in der Box der hellen Grafik gezeichnet: Wird eine Seite aus
+den Dateien abgeleitet und weichen die beiden Formen ab, wird das Bild abgelehnt. `aspectRatio` oder beide
+Größen anzugeben, klärt das.
+
+## Der Katalog Images
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static class ImageCatalog" src="src/eQuantic.UI.Native.Build" -->
+
+Der Build einer Web-App (`eQuantic.UI.Sdk`) liest den Header jeder PNG-, JPEG-, GIF-, WebP-, AVIF- und
+SVG-Datei unter `wwwroot` und schreibt eine Klasse `Images` mit einer `ImageSource` je Datei: die Adresse,
+unter der sie ausgeliefert wird, und die Größe, die sie angibt, so gedreht, wie ein Browser sie zeigt. Ein
+Bildschirm nennt ein Mitglied und schreibt kein `using`:
+
+```csharp
+Image(Images.Hero, SizeValue.Fill)   // wwwroot/images/hero.jpg
+```
+
+Ein Mitglied heißt nach dem Pfad der Datei unter `wwwroot`, ohne Endung, und ein erster Ordner namens `images`
+entfällt: `images/hero.jpg` ist `Images.Hero`, `brand/logo-dark.svg` ist `Images.BrandLogoDark`. Von zwei
+Dateien, die denselben Namen bekämen, erhält die zweite kein Mitglied, und der Build sagt es.
+
+Eine Datei, deren Größe der Build nicht lesen kann, erhält kein Mitglied und eine Warnung
+([`EQ4014`](Diagnostics-de)). Ein gelöschtes Bild nimmt sein Mitglied mit, sodass ein Bildschirm, der es noch
+nennt, nicht mehr kompiliert. Der Katalog liegt im Wurzel-Namespace der App, und `EqImagesNamespace` und
+`EqImagesFile` verschieben ihn. Das Photon-SDK schreibt keinen Katalog: Eine native App gibt die Größe mit
+`new ImageSource(location, width, height)` an.
+
 ## Fit
 
 | `ImageFit` | Was es tut |

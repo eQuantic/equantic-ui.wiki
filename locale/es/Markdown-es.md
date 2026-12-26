@@ -81,9 +81,8 @@ versión `eq:`) como transformaciones sobre estos bloques.
 
 - **El énfasis es solo con asterisco**: `_los guiones bajos_` se quedan literales; la prosa sobre
   código está llena de `identificadores_con_guiones_bajos`.
-- **Las imágenes se leen como su texto alt enlazando a la fuente**: un nodo `Image` es por
-  especificación una ranura de tamaño explícito, y markdown no lleva dimensiones con las que
-  dimensionar una.
+- **Las imágenes se leen como su texto alt enlazando a la fuente**: la caja de un nodo `Image` se
+  conoce antes de leer el archivo, y una dirección de markdown solo se conoce al ejecutar y no declara tamaño.
 - **El HTML en crudo nunca pasa**: una superficie de inyección en la web, sin sentido en Photon.
 - **Solo código con cerca**: no hay bloques con indentación de cuatro espacios; los callouts de
   alerta de GitHub (`> [!NOTE]`) son por ahora un dialecto a nivel de aplicación. Una cerca

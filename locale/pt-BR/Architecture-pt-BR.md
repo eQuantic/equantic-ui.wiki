@@ -355,12 +355,11 @@ public class PrismAssetProvider : IComponentAssetProvider<CodeBlock>
     public void ConfigureAssets(AssetBuilder assets) =>
         assets.AddScript("https://cdn.example.com/prism.js");
 }
-
-// registo explícito, quando não deve ser a varredura a encontrá-lo
-options.WithAssetProvider<PrismAssetProvider>();
 ```
 
-O fluxo: o `ServerRenderingService` percorre a árvore renderizada a recolher os dois tipos, o
+`options.AddAssetProvider<PrismAssetProvider>()` registra um que a varredura não alcança.
+
+O fluxo: o servidor percorre a árvore renderizada a recolher os dois tipos, o
 `AssetCollection` deduplica por chave (folhas de estilo primeiro, depois scripts), e as tags aterram
 no `<head>`. Uma página sem componentes que precisem de assets não recebe nenhuma. Veja
 [Assets](Assets-pt-BR).

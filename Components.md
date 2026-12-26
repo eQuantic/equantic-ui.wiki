@@ -131,7 +131,7 @@ Column(gap: Space.S4, children:
     new TextInput(_email, v => SetState(() => _email = v), title: "Work email", kind: TextEntryKind.Email),
     new Select(["Personal", "Business"], _account, i => SetState(() => _account = i), title: "Account"),
     new Checkbox(_accepted, () => SetState(() => _accepted = !_accepted), title: "I accept the terms"),
-    new Button("Create account", onPressed: CreateAccount) { Disabled = !_accepted },
+    Button("Create account", onPressed: CreateAccount, disabled: !_accepted),
 ])
 ```
 

@@ -679,8 +679,7 @@ En un compuesto que mantiene el foco en su única parada y nombra su elemento ac
 tecla de menú y Shift+F10 llegan al objetivo que rodea ese elemento: un `ContextTarget` por fila da a cada fila de un
 árbol su propio menú.
 
-Alcance: la acción "mostrar menú" de un lector de pantalla aún no se ofrece, y un panel no se voltea en el borde de
-la ventana.
+Alcance: la acción "mostrar menú" de un lector de pantalla aún no se ofrece.
 
 ## Listener: el puntero en bruto sobre cualquier subárbol
 

@@ -900,7 +900,7 @@ new DataTable(_columns, rows)
 Una tabla que selecciona nombra las casillas de su columna de selección para un lector de pantalla, en la
 cultura de la app: "Seleccionar todas las filas" en la del encabezado, y "Seleccionar la fila 2" en la de una
 fila, por su lugar entre las filas. No dibujan palabras al lado, así que se nombran como cualquier `Checkbox`
-que no dibuja ninguna, por su `Label`: `new Checkbox(value, onChanged) { Label = "Acepto los términos" }`.
+que no dibuja ninguna, por su `label`: `Checkbox(value, onChanged, label: "Acepto los términos")`.
 *Desde 0.3.0-preview.2*.
 
 Alcance: en Photon un encabezado que no ordena solo se mueve con un puntero, ya que no tiene control propio
@@ -926,10 +926,6 @@ línea, que se acorta hasta su columna:
 ```csharp
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
-
-Alcance: en la web, un menú abierto dentro de una caja tuya con una transformación, un desenfoque o un desenfoque de
-fondo, en una celda, todavía se corta en el borde de la celda, y una caja con `Elevation` que viene después de la tabla
-se dibuja sobre un menú que llega hasta ella ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
 
 ### Una tabla más ancha que su espacio se desplaza de lado
 

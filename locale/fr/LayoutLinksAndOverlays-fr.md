@@ -149,7 +149,7 @@ Sur le web, tout cela ne rapporte quelque chose que grâce à deux choses :
 *Depuis **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-new Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+Link("/docs/Storage", Text("Storage"), keepsPosition: true)
 ```
 
 Une navigation commence la nouvelle page en haut, ce qui est juste pour un lien qui vous emmène
@@ -211,6 +211,27 @@ adresse sans protocole (`//`) ou une URL `http`, `https`, `mailto` ou `tel`. Tou
 apporter. Le schéma est lu comme le navigateur le lit, majuscules et caractères qu'il ignore compris.
 Sur Photon, un lien pressé remet sa destination au `NavigationRequested` de l'app, et un
 `IUrlLauncher` n'ouvre que ce que permet l'`OpenUrlPolicy` de l'app.
+
+## Un panneau ouvert se place où il a de la place
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
+
+Un menu, la liste d'un select, un popover, le panneau d'un sélecteur, une liste de suggestions et une infobulle s'ouvrent
+à côté du contrôle auquel ils appartiennent, et le SDK place chacun là où la fenêtre a de la place pour lui, dans le
+navigateur et sur Photon. Il n'y a rien à déclarer :
+
+- Il s'ouvre du côté que nomme son `placement` quand il y tient, et de l'autre côté du contrôle quand il ne tient que là.
+  Une liste sous un champ proche du bas de la fenêtre s'ouvre au-dessus du champ.
+- Celui qui ne tient d'aucun côté prend le côté qui a le plus de place, à la hauteur de cette place. Il garde sa bordure
+  et ses coins et fait défiler ce qu'il contient : la dernière option reste donc accessible et le contrôle reste visible.
+- Un menu ou une liste ouverte montre l'option où se trouve le clavier, à l'ouverture et au fil des flèches.
+- Rien de la page ne le coupe ni ne le recouvre : ouvert dans une rangée qui défile, dans une cellule, dans une boîte avec
+  `Clip` ou à côté d'une boîte surélevée, il est dessiné entier au-dessus de la page.
+- Il suit son contrôle quand la page défile, part avec lui quand le contrôle sort de la vue, et reste à 8 dp des bords de la
+  fenêtre.
+
+Le `placement` est donc le côté que prend un panneau quand il y a de la place des deux côtés. Une liste qui doit être
+plus courte que sa place le dit dans sa propre boîte, avec `MaxHeight`.
 
 ## Montrer un overlay que rien n'a ouvert
 

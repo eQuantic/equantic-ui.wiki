@@ -13,6 +13,12 @@ From 0.2.0-preview.49 on, an entry is the summary the release was published with
 shipped without notes, so their entries list what was committed between one tag and the next: what
 is new, what changed a contract, what was fixed.
 
+## 0.3.0-preview.3
+
+*December 26, 2026* · [What to change](Upgrading#to-030-preview3) · [Full notes](https://github.com/eQuantic/equantic-ui/releases/tag/v0.3.0-preview.3)
+
+Text grows the way each design language states it: a role names its own growth, and the web follows the browser's text size. A component reads the mode the app draws in from its context, so a light and dark switch is right on every target. Buttons, toggles, links, lists, trees and a pressable take every knob as an argument, and a button's kinds are the theme's to state. The code editor completes C# from its project, explains it, leads to where it is written, and finds by pattern and replaces. A sheet computes 113 functions, named in the page's language. A table wider than its room scrolls sideways, an open panel stands over the page, and one set of rules says where a layer starts and where the focus goes back. A page can stop the work it asked the server for, what it holds beside its data comes back as objects of their own classes, and a type the browser does not have fails the build where a page names it. The app's options follow one rule, and a deployment sets them in its configuration. A page downloads only the capabilities and the surfaces it uses, and a Photon frame shades only the pixels it paints.
+
 ## 0.3.0-preview.2
 
 *December 22, 2026* · [What to change](Upgrading#to-030-preview2) · [Full notes](https://github.com/eQuantic/equantic-ui/releases/tag/v0.3.0-preview.2)

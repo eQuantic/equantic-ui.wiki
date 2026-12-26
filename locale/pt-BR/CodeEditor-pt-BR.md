@@ -219,7 +219,7 @@ O `⌘F` (Ctrl+F) abre uma barra sobre o canto superior direito, sobre e não ac
 quando você abre a busca perdeu a linha que você estava olhando. Todo resultado é lavado e o ATUAL é
 contornado, porque um "próximo resultado" que move algo invisível não te disse nada.
 
-Uma IDE com a própria interface de busca pula tudo isso e define `Search` / `SearchMatchCase`
+Uma IDE com a própria interface de busca pula tudo isso e define `Search`
 diretamente: os resultados dela são marcados enquanto a barra do próprio editor está fechada ou com o
 campo vazio.
 
@@ -235,6 +235,64 @@ campo vazio.
 - **O Escape fecha a barra** onde quer que o teclado esteja, na barra ou no código, e devolve o teclado
   ao código.
 - O botão de fechar é nomeado no idioma da interface (`SdkStrings.CloseFind`).
+
+### Buscar por padrão, e substituir
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+
+Três opções ficam ao lado do campo, como no VS Code: diferenciar maiúsculas, palavra inteira e expressão
+regular. Uma palavra inteira é um resultado que não corta palavra em nenhuma das pontas, em texto simples e
+num padrão. O `⌥⌘F` (Ctrl+H) abre a barra com um campo de substituição embaixo do primeiro, e a seta antes
+do campo também.
+
+| | Apple | Padrão |
+|---|---|---|
+| buscar, e buscar com o campo de substituição | `⌘F`, `⌥⌘F` | Ctrl+F, Ctrl+H |
+| o próximo resultado, e o anterior | `⌘G` `⇧⌘G`, F3 `⇧`F3 | F3, Shift+F3 |
+| maiúsculas, palavra inteira, expressão regular | `⌥⌘C`, `⌥⌘W`, `⌥⌘R` | Alt+C, Alt+W, Alt+R |
+| substituir um, substituir todos | `⇧⌘1`, `⌥⌘`Enter | Ctrl+Shift+1, Ctrl+Alt+Enter |
+| selecionar todos, um cursor em cada | `⌥`Enter | Alt+Enter |
+| no campo de busca | Enter o próximo, `⇧`Enter o anterior | igual |
+| no campo de substituição | Enter substitui um, `⌘`Enter todos | Enter substitui um |
+
+- **A busca começa pela seleção**, quando ela está numa linha só, escapada quando a expressão regular está
+  ligada. A busca dura mais que a barra: o F3 continua pelos resultados com a barra fechada.
+- **Um padrão é o `Regex` do .NET em todos os alvos.** Ele roda sobre cada linha sozinha, então `^` e `$` são
+  as pontas de uma linha, a menos que possa casar uma quebra de linha, como `\n` ou `\W` podem: aí um
+  resultado pode atravessar linhas. Um padrão que não pode ser buscado diz o motivo embaixo do campo e não
+  marca nada. Numa página, uma referência a um grupo (`\1`) é um desses casos até você ligar as maiúsculas,
+  porque um browser a compara por outra regra.
+- **Substituir escreve sobre o resultado que você vê.** O primeiro toque o seleciona, o seguinte escreve
+  sobre ele e avança. Substituir todos é um passo só de desfazer. Com a expressão regular ligada, a
+  substituição lê as do .NET (`$1`, `${nome}`, `$&`, `$$`) e `\n`, `\t` e `\\`. Em texto simples ela é
+  escrita como está.
+- **A barra diz onde você está**, `3 de 12` ou que não há resultados, no idioma da interface, e um leitor de
+  tela ouve a mudança. Um editor somente leitura busca e não oferece substituição.
+
+`CodeEditorController.Find` é a sessão que a barra desenha, então um app a conduz sem tecla nenhuma:
+
+```csharp
+var editor = new CodeEditorController(text, CodeLanguages.CSharp);
+
+editor.Find.Search = new CodeSearch(@"(\w+)\.Name", MatchCase: true, IsRegex: true);
+editor.Find.Replacement = "Name($1)";
+editor.Find.Next();         // seleciona o primeiro resultado depois do cursor
+editor.Find.Replace();      // escreve sobre ele e seleciona o próximo
+editor.Find.ReplaceAll();   // todos os que restam, num passo só de desfazer
+```
+
+O editor na tela mostra cada um deles, e `OnChanged` e `OnSelectionChanged` são avisados como por uma tecla. As
+teclas que abrem a barra só respondem onde ela é desenhada: nos lados de um `CodeDiff` e numa célula em edição
+elas seguem para a busca do próprio navegador. Se você desenha uma barra sua sobre um controller, diga isso com
+`editor.Find.HasBar = true`.
+
+Os comandos dela rodam de um menu como qualquer outro (`Execute(CodeCommand.FindReplace)`), e uma tecla sua
+para um deles responde no código e na barra. Um `CodeSearch` é também o que `FindAll`, `FindNext` e o
+`Search` do editor recebem, para uma IDE com a própria interface de busca:
+
+```csharp
+new CodeEditor(source, "csharp") { Search = new CodeSearch("total", WholeWord: true) }
+```
 
 ### Chaves e colchetes
 
@@ -562,7 +620,6 @@ editor.AddNextOccurrence();       // ⌘D: a palavra, depois a próxima ocorrên
 editor.InsertSnippet(CodeSnippet.Parse("Log($1);$0"));  // Tab percorre as paradas dele
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
-editor.FindNext("needle");
 editor.MatchingBracket(editor.Caret);
 editor.Apply(range, "renamed");   // um refactor: desfaz como qualquer coisa digitada
 ```
@@ -1154,6 +1211,50 @@ o seu rótulo, encontrado no da assinatura, onde o LSP também aceita os offsets
 adaptador transforma no texto que eles cobrem; e as sobrecargas são percorridas com as teclas, sem
 setas desenhadas no painel para clicar.
 
+### Um parâmetro que diz onde está
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public int? Start { get; init; }" src="src/eQuantic.UI.Code" -->
+
+Um rótulo procurado no da assinatura pode ser encontrado cedo demais: na assinatura abaixo, `int A` está na tupla que o
+método devolve antes de estar entre os parâmetros. Um provedor que sabe o lugar o diz em `Start`, a coluna do parâmetro
+no rótulo da assinatura, como fazem os offsets do LSP:
+
+```csharp
+var signature = new CodeSignature("(int A, int B) Size(int A, int B)")
+{
+    Parameters = [new CodeSignatureParameter("int A") { Start = 20 }, new CodeSignatureParameter("int B") { Start = 27 }],
+};
+```
+
+Um `Start` onde o rótulo não está não marca nada, e um parâmetro sem ele é procurado como antes.
+
+### Uma classe para a lista e o painel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SignatureTriggerCharacters" src="src/eQuantic.UI.Code" -->
+
+Uma classe pode responder por uma linguagem, e cada contrato tem os seus próprios caracteres: os `TriggerCharacters` de um
+provedor abrem a lista de completar, e os seus `SignatureTriggerCharacters` (`(` por padrão) e `SignatureRetriggerCharacters`
+(`,` por padrão) abrem o painel e voltam a consultá-lo.
+
+```csharp
+public sealed class ScriptLanguage : ICodeCompletionProvider, ICodeSignatureProvider
+{
+    public IReadOnlyList<char> TriggerCharacters => ['.', ':'];                // opens the list
+
+    public IReadOnlyList<char> SignatureTriggerCharacters => ['(', '['];       // opens the panel
+
+    public Task<CodeCompletionList> CompleteAsync(CodeDocument document, CodePosition position,
+        CodeCompletionContext context, CancellationToken cancellation) =>
+        Task.FromResult(new CodeCompletionList([new CodeCompletionItem("total", CodeCompletionKind.Variable)]));
+
+    public Task<CodeSignatureHelp?> SignatureHelpAsync(CodeDocument document, CodePosition position,
+        CodeSignatureContext context, CancellationToken cancellation) =>
+        Task.FromResult<CodeSignatureHelp?>(null);
+}
+```
+
+A mesma classe vai em `Completions` e em `SignatureProviders`, na web e no Photon.
+
 ## Ir para uma linha, um símbolo, e voltar
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->
@@ -1371,11 +1472,12 @@ padrão do VS Code, já que o vocabulário não tem um hover que alcance os filh
 | Ir para uma linha e um símbolo, e a lista de saltos (`CodeGoTo`, `CodeJumpList`) | ✅ desde 0.2.0-preview.66 |
 | Definições e referências: F12, ⌘F12, ⇧F12, ⌘ e um clique, F4 (`CodeDefinitions`) | ✅ desde 0.2.0-preview.66 |
 | Dobrar o código: as setas, o `⋯`, sete teclas, uma dobra que nunca esconde aquilo em que se trabalha (`CodeFolding`) | ✅ desde 0.2.0-preview.66 |
+| Buscar por padrão, palavra inteira e maiúsculas, e substituir um ou todos (`CodeFind`, `CodeSearch`) | ✅ desde 0.3.0-preview.3 |
 
 O modelo, a superfície e os comportamentos de acabamento estão cobertos em
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`), e a tabela de larguras nos dois lados em `CellWidthOracleTests`. Todo
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`), e a tabela de larguras nos dois lados em `CellWidthOracleTests`. Todo
 comportamento acima é afirmado lá, que também é o melhor lugar para ler o que o editor promete.
 
 ## Relacionado

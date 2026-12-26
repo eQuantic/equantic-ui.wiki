@@ -229,7 +229,7 @@ springt, wenn du die Suche öffnest, hat die Zeile verloren, die du angesehen ha
 gewaschen und der AKTUELLE ist umrandet, denn ein „nächster Treffer“, der etwas Unsichtbares bewegt,
 hat dir nichts gesagt.
 
-Eine IDE mit eigener Suchoberfläche überspringt all das und setzt `Search` / `SearchMatchCase` direkt:
+Eine IDE mit eigener Suchoberfläche überspringt all das und setzt `Search` direkt:
 ihre Treffer werden markiert, während die eigene Leiste des Editors geschlossen oder ihr Feld leer
 ist.
 
@@ -245,6 +245,64 @@ ist.
 - **Escape schließt die Leiste**, wo auch die Tastatur ist, in der Leiste oder im Code, und gibt die
   Tastatur dem Code zurück.
 - Der Schließknopf ist in der Sprache der Oberfläche benannt (`SdkStrings.CloseFind`).
+
+### Suchen nach Muster, und ersetzen
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+
+Drei Optionen stehen neben dem Feld, wie in VS Code: Groß- und Kleinschreibung, ganzes Wort und regulärer
+Ausdruck. Ein ganzes Wort ist ein Treffer, der an keinem Ende ein Wort zerschneidet, im einfachen Text wie in
+einem Muster. `⌥⌘F` (Strg+H) öffnet die Leiste mit einem Ersetzungsfeld unter dem ersten, und der Pfeil vor dem
+Feld tut es auch.
+
+| | Apple | Standard |
+|---|---|---|
+| suchen, und suchen mit dem Ersetzungsfeld | `⌘F`, `⌥⌘F` | Strg+F, Strg+H |
+| der nächste Treffer, und der vorige | `⌘G` `⇧⌘G`, F3 `⇧`F3 | F3, Umschalt+F3 |
+| Schreibung, ganzes Wort, regulärer Ausdruck | `⌥⌘C`, `⌥⌘W`, `⌥⌘R` | Alt+C, Alt+W, Alt+R |
+| einen ersetzen, alle ersetzen | `⇧⌘1`, `⌥⌘`Enter | Strg+Umschalt+1, Strg+Alt+Enter |
+| alle auswählen, ein Caret auf jedem | `⌥`Enter | Alt+Enter |
+| im Suchfeld | Enter der nächste, `⇧`Enter der vorige | ebenso |
+| im Ersetzungsfeld | Enter ersetzt einen, `⌘`Enter alle | Enter ersetzt einen |
+
+- **Die Suche geht von der Auswahl aus**, wenn sie auf einer Zeile liegt, maskiert, wenn der reguläre Ausdruck an
+  ist. Die Suche überdauert die Leiste: F3 geht bei geschlossener Leiste weiter durch die Treffer.
+- **Ein Muster ist .NETs `Regex` auf jedem Ziel.** Es läuft über jede Zeile für sich, also sind `^` und `$` die
+  Enden einer Zeile, es sei denn, es kann einen Zeilenumbruch treffen, wie `\n` oder `\W` es können: Dann darf
+  ein Treffer über Zeilen gehen. Ein Muster, das sich nicht suchen lässt, sagt unter dem Feld warum und markiert
+  nichts. In einer Seite gehört ein Rückverweis (`\1`) dazu, bis die Schreibung beachtet wird, weil ein Browser
+  ihn nach einer anderen Regel vergleicht.
+- **Ersetzen schreibt über den Treffer, den du siehst.** Der erste Druck wählt ihn aus, der nächste schreibt
+  darüber und geht weiter. Alle zu ersetzen ist ein einziger Schritt zum Rückgängigmachen. Mit dem regulären
+  Ausdruck liest die Ersetzung .NETs Ersetzungen (`$1`, `${name}`, `$&`, `$$`) und `\n`, `\t` und `\\`. Im
+  einfachen Text wird sie geschrieben, wie sie ist.
+- **Die Leiste sagt, wo du bist**, `3 von 12` oder dass es keine Ergebnisse gibt, in der Sprache der Oberfläche,
+  und ein Screenreader hört die Änderung. Ein schreibgeschützter Editor sucht und bietet kein Ersetzen an.
+
+`CodeEditorController.Find` ist die Sitzung, die die Leiste zeichnet, also steuert eine App sie ganz ohne Taste:
+
+```csharp
+var editor = new CodeEditorController(text, CodeLanguages.CSharp);
+
+editor.Find.Search = new CodeSearch(@"(\w+)\.Name", MatchCase: true, IsRegex: true);
+editor.Find.Replacement = "Name($1)";
+editor.Find.Next();         // wählt den ersten Treffer nach dem Caret aus
+editor.Find.Replace();      // schreibt darüber und wählt den nächsten aus
+editor.Find.ReplaceAll();   // alle übrigen, in einem Schritt zum Rückgängigmachen
+```
+
+Der Editor auf dem Bildschirm zeigt jeden davon, und `OnChanged` und `OnSelectionChanged` erfahren es wie bei
+einer Taste. Die Tasten, die die Leiste öffnen, antworten nur, wo sie gezeichnet wird: in den Seiten eines
+`CodeDiff` und in einer Zelle in Bearbeitung gehen sie an die Suche des Browsers weiter. Wer eine eigene Leiste
+über einem Controller zeichnet, sagt es mit `editor.Find.HasBar = true`.
+
+Ihre Befehle laufen aus einem Menü wie jeder andere (`Execute(CodeCommand.FindReplace)`), und eine eigene Taste
+für einen davon antwortet im Code und in der Leiste. Ein `CodeSearch` ist auch das, was `FindAll`, `FindNext` und
+das `Search` des Editors nehmen, für eine IDE mit eigener Suchoberfläche:
+
+```csharp
+new CodeEditor(source, "csharp") { Search = new CodeSearch("total", WholeWord: true) }
+```
 
 ### Klammern
 
@@ -588,7 +646,6 @@ editor.AddNextOccurrence();       // ⌘D: das Wort, dann sein nächstes Vorkomm
 editor.InsertSnippet(CodeSnippet.Parse("Log($1);$0"));  // Tab geht seine Tabstopps durch
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
-editor.FindNext("needle");
 editor.MatchingBracket(editor.Caret);
 editor.Apply(range, "renamed");   // ein Refactor: macht sich rückgängig wie alles Getippte
 ```
@@ -1206,6 +1263,50 @@ Parameter ist seine Bezeichnung, gefunden in der der Signatur, wo LSP auch die V
 Bezeichnung erlaubt, die ein Adapter in den Text umsetzt, den sie abdecken; und die Überladungen
 werden mit den Tasten durchgegangen, ohne Pfeile im Feld, die man drücken könnte.
 
+### Ein Parameter, der sagt, wo er steht
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public int? Start { get; init; }" src="src/eQuantic.UI.Code" -->
+
+Eine Bezeichnung, die in der der Signatur gesucht wird, kann zu früh gefunden werden: in der Signatur unten steht `int A`
+im Tupel, das die Methode zurückgibt, bevor es unter ihren Parametern steht. Ein Anbieter, der die Stelle kennt, nennt
+sie in `Start`, der Spalte des Parameters in der Bezeichnung der Signatur, wie es die Versätze von LSP tun:
+
+```csharp
+var signature = new CodeSignature("(int A, int B) Size(int A, int B)")
+{
+    Parameters = [new CodeSignatureParameter("int A") { Start = 20 }, new CodeSignatureParameter("int B") { Start = 27 }],
+};
+```
+
+Ein `Start`, an dem die Bezeichnung nicht steht, markiert nichts, und ein Parameter ohne `Start` wird gesucht wie bisher.
+
+### Eine Klasse für die Liste und das Feld
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SignatureTriggerCharacters" src="src/eQuantic.UI.Code" -->
+
+Eine Klasse kann für eine Sprache antworten, und jeder Vertrag hat seine eigenen Zeichen: die `TriggerCharacters` eines
+Anbieters öffnen die Vervollständigungsliste, und seine `SignatureTriggerCharacters` (`(` als Vorgabe) und
+`SignatureRetriggerCharacters` (`,` als Vorgabe) öffnen das Feld und fragen es erneut.
+
+```csharp
+public sealed class ScriptLanguage : ICodeCompletionProvider, ICodeSignatureProvider
+{
+    public IReadOnlyList<char> TriggerCharacters => ['.', ':'];                // opens the list
+
+    public IReadOnlyList<char> SignatureTriggerCharacters => ['(', '['];       // opens the panel
+
+    public Task<CodeCompletionList> CompleteAsync(CodeDocument document, CodePosition position,
+        CodeCompletionContext context, CancellationToken cancellation) =>
+        Task.FromResult(new CodeCompletionList([new CodeCompletionItem("total", CodeCompletionKind.Variable)]));
+
+    public Task<CodeSignatureHelp?> SignatureHelpAsync(CodeDocument document, CodePosition position,
+        CodeSignatureContext context, CancellationToken cancellation) =>
+        Task.FromResult<CodeSignatureHelp?>(null);
+}
+```
+
+Dieselbe Klasse kommt in `Completions` und in `SignatureProviders`, im Web und auf Photon.
+
 ## Zu einer Zeile, zu einem Symbol, und zurück
 
 *Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->
@@ -1434,11 +1535,12 @@ hat, das die Kinder einer Spalte erreicht.
 | Zu einer Zeile und einem Symbol gehen, und die Sprungliste (`CodeGoTo`, `CodeJumpList`) | ✅ seit 0.2.0-preview.66 |
 | Definitionen und Verweise: F12, ⌘F12, ⇧F12, ⌘ und ein Klick, F4 (`CodeDefinitions`) | ✅ seit 0.2.0-preview.66 |
 | Code falten: die Pfeile, das `⋯`, sieben Tasten, eine Faltung, die nie verbirgt, woran gearbeitet wird (`CodeFolding`) | ✅ seit 0.2.0-preview.66 |
+| Suchen nach Muster, ganzem Wort und Schreibung, und einen oder alle ersetzen (`CodeFind`, `CodeSearch`) | ✅ seit 0.3.0-preview.3 |
 
 Das Modell, die Oberfläche und die abschließenden Verhalten sind in
 `eQuantic.UI.Native.Engine.Tests` abgedeckt (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`), und die Breitentabelle auf beiden Seiten in `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`), und die Breitentabelle auf beiden Seiten in `CellWidthOracleTests`.
 Jedes Verhalten von oben wird dort behauptet, und das ist auch der beste Ort, um zu lesen, was der
 Editor verspricht.
 

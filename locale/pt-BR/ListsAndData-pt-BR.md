@@ -881,7 +881,7 @@ new DataTable(_columns, rows)
 Uma tabela que seleciona nomeia as caixas de seleção da sua coluna de seleção para um leitor de tela, na cultura
 do app: "Selecionar todas as linhas" na do cabeçalho, e "Selecionar a linha 2" na de uma linha, pela sua posição
 entre as linhas. Elas não desenham palavras ao lado, então são nomeadas como qualquer `Checkbox` que não desenha
-nenhuma, pelo seu `Label`: `new Checkbox(value, onChanged) { Label = "Aceito os termos" }`.
+nenhuma, pelo seu `label`: `Checkbox(value, onChanged, label: "Aceito os termos")`.
 *Desde 0.3.0-preview.2*.
 
 Escopo: no Photon um título que não ordena só é movido por um ponteiro, já que não tem controle próprio
@@ -906,10 +906,6 @@ encurta até a sua coluna:
 ```csharp
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
-
-Escopo: na web, um menu aberto dentro de uma caixa sua com um transform, um desfoque ou um desfoque de fundo, numa
-célula, ainda é cortado na borda da célula, e uma caixa com `Elevation` que vem depois da tabela é desenhada por cima de
-um menu que chega até ela ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
 
 ### Uma tabela mais larga do que o seu espaço rola de lado
 

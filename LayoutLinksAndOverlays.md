@@ -142,7 +142,7 @@ On the web, two things make any of it report at all:
 *Since **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-new Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+Link("/docs/Storage", Text("Storage"), keepsPosition: true)
 ```
 
 A navigation starts the new page at its top, which is right for a link that takes you somewhere
@@ -202,6 +202,27 @@ and it leads nowhere. A `javascript:` destination is the reason, since a browser
 is followed, and a reader's Markdown can carry one. The scheme is read as the browser reads it, letter case and
 the characters it ignores included. On Photon a pressed link hands its destination to the app's
 `NavigationRequested`, and an `IUrlLauncher` opens only what the app's `OpenUrlPolicy` allows.
+
+## An open panel stands where it has room
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
+
+A menu, a select's list, a popover, a picker's panel, a completion list and a hint open beside the control they belong
+to, and the SDK puts each one where the window has room for it, in the browser and on Photon. There is nothing to
+declare:
+
+- It opens on the side its placement names when it fits there, and on the other side of the control when it fits only
+  there. A list under a field near the foot of the window opens over the field.
+- One that fits on neither side takes the side with more room and is as tall as that room. It keeps its border and its
+  corners and scrolls what it holds, so its last option is always reached and the control stays in sight.
+- An open menu or list shows the option the keyboard is on, when it opens and as the arrows move.
+- Nothing of the page cuts it or covers it: opened in a row that scrolls, in a cell, in a box with `Clip` or beside a raised
+  one, it is drawn whole over the page.
+- It follows its control when the page scrolls, leaves with it when the control scrolls out of sight, and stays 8 dp away
+  from the window's edges.
+
+`placement` is therefore the side a panel takes when both have room. A list that should be shorter than its room says
+so in its own box, with `MaxHeight`.
 
 ## Showing an overlay that nothing opened
 

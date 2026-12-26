@@ -13,6 +13,16 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.4
+
+**What got simpler.**
+- **The code editor shows where a name stands, and renames it:** the places of the name at the caret are washed once it
+  rests, and F2 renames it with what your language service answers, as one undo step, on the web and on Photon
+  ([Code Editor](CodeEditor#where-a-name-stands-and-renaming-it)). An app that draws a `CodeEditor` gets the washes
+  from the text with nothing written, and turns them off with `HighlightOccurrences = false`. (#1121)
+
+---
+
 ## To 0.3.0-preview.3
 
 **What got simpler.**
@@ -21,10 +31,6 @@ whether the upgrade was worth taking.
   expression in .NET's syntax, ⌥⌘F (Ctrl+H) opens it with a replace field, and replacing every match is one undo step,
   on the web and on Photon ([Code Editor](CodeEditor#find-by-pattern-and-replace)). An app that draws a `CodeEditor`
   writes nothing for it. (#1120)
-- **The code editor shows where a name stands, and renames it:** the places of the name at the caret are washed once it
-  rests, and F2 renames it with what your language service answers, as one undo step, on the web and on Photon
-  ([Code Editor](CodeEditor#where-a-name-stands-and-renaming-it)). An app that draws a `CodeEditor` gets the washes
-  from the text with nothing written, and turns them off with `HighlightOccurrences = false`. (#1121)
 - **Text follows the person's size as each design language states it:** a role says how it grows (`TypeScaling`: the platform's own curve, a growth with a ceiling, or a table of sizes), and the web follows the browser's text size with no script ([How a role grows](DesignSystem#how-a-role-grows-with-the-persons-text-size)). An app that states no style of its own writes nothing. (#343)
 - **A press stands where you put it on the web:** a `Pressable` inside a `Positioned` is at the offset you gave, at every
   edge, and a `Box` around one is as tall as what the press holds, as on Photon. (#2763)

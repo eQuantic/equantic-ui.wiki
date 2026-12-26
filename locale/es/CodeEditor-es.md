@@ -1402,7 +1402,7 @@ clic); y un historial entre documentos, que es de un IDE que guarda varios.
 
 ## Dónde está un nombre, y cómo renombrarlo
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeRename" src="src/eQuantic.UI.Code" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class CodeRename" src="src/eQuantic.UI.Code" -->
 
 Deja el caret quieto en un nombre y todos los demás lugares en los que está en el documento quedan resaltados, los
 que lo escriben en un color distinto de los que lo leen. `F2` lo renombra: se abre un campo debajo del nombre, con
@@ -1564,7 +1564,7 @@ hijos de una columna.
 | Definiciones y referencias: F12, ⌘F12, ⇧F12, ⌘ y un clic, F4 (`CodeDefinitions`) | ✅ desde 0.2.0-preview.66 |
 | Plegar el código: las flechas, el `⋯`, siete teclas, un pliegue que nunca esconde aquello en que se trabaja (`CodeFolding`) | ✅ desde 0.2.0-preview.66 |
 | Buscar por patrón, palabra completa y mayúsculas, y reemplazar una o todas (`CodeFind`, `CodeSearch`) | ✅ desde 0.3.0-preview.3 |
-| Dónde está un nombre, y cómo renombrarlo: los resaltados, F2 (`CodeOccurrences`, `CodeRename`) | ✅ desde 0.3.0-preview.3 |
+| Dónde está un nombre, y cómo renombrarlo: los resaltados, F2 (`CodeOccurrences`, `CodeRename`) | ✅ desde 0.3.0-preview.4 |
 
 El modelo, la superficie y los comportamientos de acabado están cubiertos en
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,

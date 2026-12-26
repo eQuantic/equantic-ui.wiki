@@ -1439,7 +1439,7 @@ hält.
 
 ## Wo ein Name steht, und wie er umbenannt wird
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class CodeRename" src="src/eQuantic.UI.Code" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class CodeRename" src="src/eQuantic.UI.Code" -->
 
 Bleibt das Caret auf einem Namen stehen, werden alle anderen Stellen, an denen er im Dokument steht, hinterlegt, die
 schreibenden in einer anderen Farbe als die lesenden. `F2` benennt ihn um: Unter dem Namen öffnet sich ein Feld, in
@@ -1603,7 +1603,7 @@ hat, das die Kinder einer Spalte erreicht.
 | Definitionen und Verweise: F12, ⌘F12, ⇧F12, ⌘ und ein Klick, F4 (`CodeDefinitions`) | ✅ seit 0.2.0-preview.66 |
 | Code falten: die Pfeile, das `⋯`, sieben Tasten, eine Faltung, die nie verbirgt, woran gearbeitet wird (`CodeFolding`) | ✅ seit 0.2.0-preview.66 |
 | Suchen nach Muster, ganzem Wort und Schreibung, und einen oder alle ersetzen (`CodeFind`, `CodeSearch`) | ✅ seit 0.3.0-preview.3 |
-| Wo ein Name steht, und wie er umbenannt wird: die Hinterlegung, F2 (`CodeOccurrences`, `CodeRename`) | ✅ seit 0.3.0-preview.3 |
+| Wo ein Name steht, und wie er umbenannt wird: die Hinterlegung, F2 (`CodeOccurrences`, `CodeRename`) | ✅ seit 0.3.0-preview.4 |
 
 Das Modell, die Oberfläche und die abschließenden Verhalten sind in
 `eQuantic.UI.Native.Engine.Tests` abgedeckt (`CodeModelTests`, `CodeEditorControllerTests`,

@@ -13,6 +13,16 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.4
+
+**O que ficou mais simples.**
+- **O editor de código mostra onde um nome está, e o renomeia:** os lugares do nome no cursor ficam destacados quando
+  ele para, e F2 o renomeia com o que o seu serviço de linguagem responde, num passo só de desfazer, na web e no Photon
+  ([Editor de código](CodeEditor-pt-BR#onde-um-nome-está-e-como-renomeá-lo)). Um app que desenha um `CodeEditor` recebe
+  os destaques do texto sem escrever nada, e os desliga com `HighlightOccurrences = false`. (#1121)
+
+---
+
 ## Para 0.3.0-preview.3
 
 **O que ficou mais simples.**
@@ -21,10 +31,6 @@ se valeu a pena atualizar.
   e uma expressão regular na sintaxe do .NET, o ⌥⌘F (Ctrl+H) a abre com um campo de substituição, e substituir todos é
   um passo só de desfazer, na web e no Photon ([Editor de código](CodeEditor-pt-BR#buscar-por-padrão-e-substituir)). Um
   app que desenha um `CodeEditor` não escreve nada para isso. (#1120)
-- **O editor de código mostra onde um nome está, e o renomeia:** os lugares do nome no cursor ficam destacados quando
-  ele para, e F2 o renomeia com o que o seu serviço de linguagem responde, num passo só de desfazer, na web e no Photon
-  ([Editor de código](CodeEditor-pt-BR#onde-um-nome-está-e-como-renomeá-lo)). Um app que desenha um `CodeEditor` recebe
-  os destaques do texto sem escrever nada, e os desliga com `HighlightOccurrences = false`. (#1121)
 - **O texto segue o tamanho da pessoa como cada linguagem de design declara:** um papel diz como cresce (`TypeScaling`: a curva da própria plataforma, um crescimento com teto ou uma tabela de tamanhos), e a web segue o tamanho de texto do browser sem script ([Como um papel cresce](DesignSystem-pt-BR#como-um-papel-cresce-com-o-tamanho-de-texto-da-pessoa)). Um app sem estilos próprios não escreve nada. (#343)
 - **Um toque fica onde você o põe na web:** um `Pressable` dentro de um `Positioned` está no deslocamento que você deu, em
   cada borda, e um `Box` em volta de um tem a altura do que o toque contém, como no Photon. (#2763)

@@ -177,7 +177,7 @@ En la web, que algo de esto reporte depende de dos cosas:
 *Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-new Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+Link("/docs/Storage", Text("Storage"), keepsPosition: true)
 ```
 
 Una navegación empieza la página nueva en su parte de arriba, lo que está bien para un enlace que te
@@ -239,6 +239,27 @@ navegador ejecuta cuando se sigue el enlace y que el Markdown de un lector puede
 lee como lo lee el navegador, con mayúsculas y los caracteres que ignora. En Photon, un enlace pulsado
 entrega su destino al `NavigationRequested` de la app, y un `IUrlLauncher` solo abre lo que permite
 la `OpenUrlPolicy` de la app.
+
+## Un panel abierto se coloca donde hay sitio
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
+
+Un menú, la lista de un select, un popover, el panel de un selector, una lista de sugerencias y un consejo se abren junto
+al control al que pertenecen, y el SDK pone cada uno donde la ventana tiene sitio para él, en el navegador y en Photon.
+No hay nada que declarar:
+
+- Se abre del lado que nombra su `placement` cuando cabe ahí, y del otro lado del control cuando solo cabe allí. Una lista
+  bajo un campo cerca del pie de la ventana se abre sobre el campo.
+- El que no cabe en ninguno de los dos lados toma el que tiene más sitio, con la altura de ese sitio. Conserva el borde y
+  las esquinas y desplaza lo que contiene, así que siempre se llega a la última opción y el control sigue a la vista.
+- Un menú o una lista abierta muestra la opción en la que está el teclado, al abrirse y según avanzan las flechas.
+- Nada de la página lo corta ni lo cubre: abierto en una fila que se desplaza, en una celda, en una caja con `Clip` o junto
+  a una elevada, se dibuja entero sobre la página.
+- Sigue a su control cuando la página se desplaza, se va con él cuando el control sale de la vista, y se queda a 8 dp de los
+  bordes de la ventana.
+
+El `placement` es, por tanto, el lado que toma un panel cuando hay sitio en los dos. Una lista que deba ser más baja que
+su sitio lo dice en su propia caja, con `MaxHeight`.
 
 ## Mostrar un overlay que nada abrió
 

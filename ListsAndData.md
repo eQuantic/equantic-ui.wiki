@@ -869,8 +869,8 @@ new DataTable(_columns, rows)
 
 A table that selects names the checkboxes of its selection column for a reader, in the app's culture: "Select
 all rows" on the header's, and "Select row 2" on a row's, by its place among the rows. They draw no words beside
-them, so they are named as any `Checkbox` that draws none is, by its `Label`: `new Checkbox(value, onChanged) {
-Label = "Accept the terms" }`. *Since 0.3.0-preview.2*.
+them, so they are named as any `Checkbox` that draws none is, by its `label`:
+`Checkbox(value, onChanged, label: "Accept the terms")`. *Since 0.3.0-preview.2*.
 
 Scope: on Photon a heading that does not sort is moved by a pointer only, since it has no control of its own
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
@@ -894,10 +894,6 @@ shortens to its column:
 ```csharp
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
-
-Scope: on the web a menu opened inside a box of your own with a transform, a blur or a backdrop blur, in a cell, is
-still cut at the cell's edge, and a box with an `Elevation` that comes after the table is drawn over a menu that reaches
-it ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
 
 ### A table wider than its room scrolls sideways
 

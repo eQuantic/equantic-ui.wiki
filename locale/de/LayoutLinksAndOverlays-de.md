@@ -180,7 +180,7 @@ Im Web sorgen zwei Dinge dafür, dass irgendetwas davon überhaupt etwas meldet:
 *Seit **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-new Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+Link("/docs/Storage", Text("Storage"), keepsPosition: true)
 ```
 
 Eine Navigation beginnt die neue Seite oben, was für einen Link richtig ist, der Sie woandershin
@@ -243,6 +243,29 @@ Lesers mitbringen kann. Das Schema wird gelesen, wie der Browser es liest, mit G
 ignoriert. Auf Photon übergibt ein gedrückter Link sein Ziel an das
 `NavigationRequested` der App, und ein `IUrlLauncher` öffnet nur, was die `OpenUrlPolicy` der App
 erlaubt.
+
+## Ein offenes Panel steht, wo Platz ist
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
+
+Ein Menü, die Liste eines Selects, ein Popover, das Panel eines Pickers, eine Vorschlagsliste und ein Hinweis öffnen neben
+dem Bedienelement, zu dem sie gehören, und das SDK stellt jedes dorthin, wo das Fenster Platz dafür hat, im Browser und
+auf Photon. Es gibt nichts zu deklarieren:
+
+- Es öffnet auf der Seite, die sein `placement` nennt, wenn es dort passt, und auf der anderen Seite des Bedienelements,
+  wenn es nur dort passt. Eine Liste unter einem Feld nahe am unteren Fensterrand öffnet über dem Feld.
+- Passt es auf keine der beiden Seiten, nimmt es die mit mehr Platz und ist so hoch wie dieser Platz. Es behält Rahmen
+  und Ecken und scrollt seinen Inhalt. Die letzte Option ist also immer erreichbar, und das Bedienelement bleibt zu
+  sehen.
+- Ein offenes Menü oder eine offene Liste zeigt die Option, auf der die Tastatur steht, beim Öffnen und mit jeder
+  Pfeiltaste.
+- Nichts von der Seite schneidet oder verdeckt es: in einer scrollenden Zeile, in einer Zelle, in einer Box mit `Clip` oder
+  neben einer erhöhten Box geöffnet, wird es ganz über der Seite gezeichnet.
+- Es folgt seinem Bedienelement, wenn die Seite scrollt, geht mit ihm, wenn das Bedienelement aus der Sicht scrollt, und
+  bleibt 8 dp von den Fensterrändern entfernt.
+
+`placement` ist also die Seite, die ein Panel nimmt, wenn auf beiden Platz ist. Eine Liste, die niedriger als ihr Platz
+sein soll, sagt das in ihrer eigenen Box, mit `MaxHeight`.
 
 ## Ein Overlay zeigen, das nichts geöffnet hat
 

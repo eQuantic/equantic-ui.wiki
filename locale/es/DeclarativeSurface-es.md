@@ -32,11 +32,9 @@ layout y estilos incluidos, y la misma clase se renderiza en la web y de forma n
 - Después de los parámetros reflejados, una factory puede tomar una **cola semántica** opcional:
   parámetros que corresponden cada uno a una propiedad pública *init-only* del nodo (mismo nombre,
   mismo tipo) y que se aplican con un inicializador de objeto. Así es como una pantalla declarativa
-  declara lo que los constructores deliberadamente no llevan: `Pressable(child, onPressed, label:,
-  selected:, disabled:, expanded:)` y `Link(destination, child, label:, current:)`. La
-  maquinaria de composición (`Role`, `Mixed`) se queda solo en el
-  inicializador a propósito: pertenece a los componentes dueños de esos patrones.
-- Un ajuste pasa de la cola al **constructor**, que la fábrica refleja entonces (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` recibe así cada ajuste de un campo de texto, y un inicializador que fije uno ya no compila.
+  declara lo que los constructores deliberadamente no llevan:
+  `Slider(value, onChanged, min:, max:, step:, label:)` y `LiveRegion(child, urgency:, label:)`.
+- Un ajuste pasa de la cola al **constructor**, que la fábrica refleja entonces (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` recibe así cada ajuste de un campo de texto, y `Pressable(child, onPressed, label:, selected:, disabled:, expanded:, role:, canRequestFocus:, mixed:, treePlace:)` y `Link(destination, child, label:, current:, opensBeside:, keepsPosition:)` reciben cada uno de los suyos. Un inicializador que fije uno ya no compila.
 - Los nodos contenedores toman un parámetro **`children`** final, escrito como una expresión de
   colección.
 - **No hay sobrecargas.** La superficie se transpila a un gemelo en JavaScript, y los métodos de JS

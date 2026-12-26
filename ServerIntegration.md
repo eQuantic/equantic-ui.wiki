@@ -920,6 +920,38 @@ public sealed class StockList : StatefulComponent
 - **A component that leaves and comes back** with the same key and arguments shows what the server
   loaded for it.
 
+#### Whose list it is
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ownCopy" src="src/eQuantic.UI.Runtime" -->
+
+A list, a dictionary or a record a component holds has one owner in the browser, as it has in .NET:
+
+```csharp
+public sealed class Crate(List<string> packed, Action onPacked) : StatefulComponent, IServerPrefetch
+{
+    private string _destination = "";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _destination = await services.GetRequiredService<IStock>().DestinationAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Button($"Pack nuts for {_destination}", onPressed: () =>
+        {
+            packed.Add("Nuts");
+            onPacked();
+        });
+}
+```
+
+- **What the page hands a component is the page's own object.** `packed` above is the list the page made,
+  so what the component adds to it is in the page's list too, and `onPacked` lets the page build again.
+- **What the server loaded is the component's own.** Each instance that takes it gets a new one, so a line
+  crossed off in one is still there in the next one that shows the same data.
+- **A prefetch that writes into an argument gives the component an object of its own.** The component shows
+  what the prefetch made of it, and the page's stays as the page made it, because the browser never runs a
+  prefetch. Load into a field of the component, and the argument stays shared.
+
 #### What crosses, and under which name
 
 *Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -962,6 +994,23 @@ left. A delegate does not cross, and neither does a dependency the browser resol
 below). A property with a body of its own stores nothing, so the browser computes it again from the
 values that did cross.
 
+#### A member has the name its twin has
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+Each member of a value that reaches the browser, in a page's state, in what a Server Action answers or on a topic, crosses
+under the name the browser's code reads it by: the C# name with its first letter in lower case, whatever comes after it.
+
+```csharp
+using System.Text.Json.Serialization;
+
+public sealed record Product(long ID, string SKU, [property: JsonPropertyName("unit_price")] decimal Price);
+```
+
+A `Product` crosses as `{"iD":"1","sKU":"tea","price":"2.5"}`, and its `ID`, its `SKU` and its `Price` answer in the browser
+what they do on the server. `[JsonPropertyName]` names a member in the JSON of an API of your own, which still says
+`unit_price`. A dictionary marked `[JsonExtensionData]` crosses whole, as a member of its own, and comes back a dictionary.
+
 #### What a value computes stays behind
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
@@ -990,6 +1039,14 @@ publishes are written the same way.
 
 A record that derives from another arrives whole: a `long`, a `decimal`, a date or a record its base declares is read
 back as that type, as the derived record's own members are.
+
+#### A base in a class library
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+A component carries what a base of it loaded wherever that base is declared, in the app or in a class library the app
+references, and the build writes the second beside the bundle, since the library is another assembly
+([What a base of it loads](BuildFlow#what-a-base-of-it-loads)).
 
 #### Every field is public
 
@@ -1070,7 +1127,7 @@ typed `object` is the one place the build cannot see what a value is.
 
 #### An object each side makes stays with it
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/eQuantic.UI.Generators" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/Shared" -->
 
 Some of what a page keeps in a field is no data. The navigator moves the page it stands in, a form's or an editor's
 controller holds what is typed on this side, and a node is what the page builds. The server's says nothing to the

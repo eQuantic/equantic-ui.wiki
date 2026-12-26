@@ -922,8 +922,8 @@ ist, die der Aufrufer jeder Fähigkeit ohnehin behandeln muss.
 
 WOHER aufgelöst wird, ist Sache des Hosts: SSR nutzt den Container der ANFRAGE (eine
 Scoped-Registrierung funktioniert also, und die eigenen Registrierungen einer Seite gewinnen), der
-Browser nutzt, was der Boot registriert hat, eine Photon-Anwendung nutzt den der Shell. Die
-Komponente stellt überall dieselbe Frage.
+Browser nutzt seine eigene Fassung, die eine Seite nur herunterlädt, wenn sie danach fragt, und eine
+Photon-Anwendung nutzt die der Shell. Die Komponente stellt überall dieselbe Frage.
 
 ## Wo es keinen Kontext gibt
 

@@ -71,13 +71,25 @@ whether the upgrade was worth taking.
 - **A Photon frame costs what it paints:** each draw shades only the pixels its command can reach, where it shaded the whole surface, on Metal and on Vulkan alike. An app writes nothing for it. (#2608)
 - **A button's kinds are the theme's to state:** `ButtonTheme.Container` holds the whole look of each variant, at rest, hovered, focused, pressed and disabled, with colours that name the theme's roles, and `MaterialTheme` draws Material's filled, tonal, outlined, text and elevated buttons ([A part's whole look](DesignSystem#a-parts-whole-look-and-a-buttons-recipes)). (#2568)
 - **A class draws one declaration:** a value that comes from data, an image's address above all, no longer draws with another style's rule or lends it its own, on the server and in the browser alike ([A class draws one declaration](Styling#a-class-draws-one-declaration)). An app writes nothing for it. (#1947)
+- **A button, a checkbox, a chip, a pressable or a link is one call:** `Button("Save", onPressed: Save, disabled: !valid)`,
+  `Checkbox(any, ToggleAll, "Select all", indeterminate: some)` and `Link("/docs", title, keepsPosition: true)`, where a
+  screen wrote an initializer. (#2143)
 - **A scaled drawing keeps every row:** an `Icon`, a `Vector`, a `Drawing` and a field's text are rasterized on the device pixels they are drawn on, where a scale around them, or a box of a fractional size, repeated or lost a row and every edge stepped on the same line. On a Mac and an iPhone a field's words also rise by up to a point, to the line a `Text`'s stand on. An app writes nothing for it. (#2430)
 - **A box's own blur is drawn on every target:** `BoxStyle.Blur` was drawn in a browser alone, and a native window showed the same box sharp. Photon draws it now, to the radius the browser draws ([A box's own blur](Styling#a-boxs-own-blur)). An app writes nothing for it. (#2914)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
   starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
+- **A `ref` and an `out` are the caller's variable in the browser:** a constructor, a lambda, a delegate and an extension
+  over `ref` write it as a method does, at once and by every name it has
+  ([Supported features](SupportedFeatures)). An `in` reads that variable too, and no longer the value it had when the call
+  was made. An app writes nothing for either. One call stops the build now (EQ2008), where it answered another value than
+  .NET: a struct's method handed the variable that struct is a member of, `box.Cell.Both(ref box)`. Hand it a local and
+  assign it back. (#2652, #2960)
 - **A test draws what the page loaded after a tap too:** `ComponentTester` keeps a page's server data through the frames
   that follow, by the rule the browser follows, where a stateless component went back to its defaults. A test that
   asserted those defaults after a tap now reads the data ([Testing](Testing#a-tap-changes-the-page)). (#2726)
+- **What a class library's base loads reaches the browser:** a component of the app may derive from a class of a library
+  that loads on the server, or place one, where the browser drew the base's defaults over what the server had drawn, and
+  the build said nothing ([What a base of it loads](BuildFlow#what-a-base-of-it-loads)). An app writes nothing for it. (#2958)
 - **A picture drawn with no window has the window's layout:** `--Eq:Photon:ScreenshotPath` leaves the room a desktop window
   leaves for its controls, so a toolbar under `WindowChrome.Unified` stands in the picture where it stands in the
   window. (#2733)
@@ -88,6 +100,16 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **A menu, a list or a hint is whole wherever it opens:** it takes the side of its control where the window has room, and
+  scrolls what it holds where neither side has enough, on the web and on Photon. On the web it is drawn over the whole
+  page, so a row that scrolls, a box that clips and a raised card no longer cut or cover it
+  ([An open panel stands where it has room](LayoutLinksAndOverlays#an-open-panel-stands-where-it-has-room)). An app writes
+  nothing for it, and a list that has to be short says so with `MaxHeight`. (#2696, #2738, #2806)
+- **A list a page hands a component that loads is one list in the browser too:** what a component with a server
+  prefetch adds to the list its page handed it is in the page's list, as it was already in a component that loads
+  nothing, and two components that show the same loaded list each hold their own
+  ([Whose list it is](ServerIntegration#whose-list-it-is)). Code that added the item to the
+  page's list again, in a callback, adds it twice now: take that line out. (#2942, #2943)
 - **A value brings what it was given, and computes the rest:** a page's state, a Server Action's answer and a topic's
   payload leave out the members a record or a struct of the app's own computes, so a list of a thousand rows with a
   `Total` no longer writes a thousand totals into the page
@@ -101,6 +123,9 @@ whether the upgrade was worth taking.
 - **A code editor completes C# from its project:** the package `eQuantic.UI.Code.CSharp` puts Roslyn behind a `CodeEditor`,
   with the types of the project's other files, signatures and documentation, in an app published trimmed or in a single
   file too ([C# in the Code Editor](CodeEditorCSharp)). (#2933)
+- **The same file explains the code and leads to where it is written:** handed to the editor's other parameters, a
+  `CSharpFile` answers its hover, signature help, definitions, references, symbols and folds, across the project's files
+  ([What it says about the code](CodeEditorCSharp#what-it-says-about-the-code)). (#2934)
 - **An option you have not met is where you would look for it:** in `AddUI` a switch is a property, a feature is `Use…`, a
   list is `Add…` or `Allow…`, and the settings of one thing are `Configure…`, with one way to say each
   ([How each option is written](ServerIntegration#how-each-option-is-written)). (#2367)
@@ -116,6 +141,9 @@ whether the upgrade was worth taking.
   what is under it, where the layer stopped it over the whole stack, and a press on a word, an icon or a picture stays on it, where
   it ran the button behind
   ([What a layer lets through](LayoutLinksAndOverlays#what-a-layer-lets-through)). (#2865, #2871)
+- **A value answers in the browser whatever its members are called:** `ID`, `SKU` and a member with a `[JsonPropertyName]` came
+  from the server as `undefined`, and what `[JsonExtensionData]` marks as text no browser could parse
+  ([A member has the name its twin has](ServerIntegration#a-member-has-the-name-its-twin-has)). (#2988, #2990)
 - **A page stops the work it asked the server for:** a Server Action takes a `CancellationToken`, as asynchronous .NET
   code does, and cancelling the one the page passes stops it on the server
   ([Stopping an action](WhereCodeRuns#stopping-an-action)). Such an action used to answer every call with an error, and an
@@ -438,8 +466,7 @@ can build fails with EQ2116. Mark the helper `[ServerOnly]`, or read the service
 
 A mark or a picture an app placed past its cell's edge, over the next column, is no longer drawn there. Put it in the
 column it covers, or give its own column the width. A control's touch target ends with its cell too. A box of your own with
-`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. One with a
-transform, a blur or a backdrop blur, on it or on a box between it and the menu, still does (#2806). (#2681)
+`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. (#2681)
 
 ### A model behind a `CodeSurface` answers its whole text
 
@@ -503,7 +530,7 @@ need it. (#878)
 
 ### A page fills in no object of the browser's on the server
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/eQuantic.UI.Generators" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/Shared" -->
 
 A page with a `PrefetchAsync` that keeps a node, the navigator, a form's or an editor's controller, or another such object
 of the SDK in a field no longer sends it with its data: the browser starts with the one its own code makes. Where
@@ -519,6 +546,23 @@ if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // 
 The server runs `Build` before the prefetch as well, with `_name` still null. A record of the app's own that is always
 given one, `record Entry(string Title, VisualNode Icon)`, stays behind too. Keep the data in a record that is given no
 node, and draw the node in `Build`. (#2771)
+
+### A base in a class library is held to the app's rules
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+What a library's component carries is read as the app's is now, so a build may name, in the library's own file, what it
+left unsaid: a server value it cannot follow ([`EQ2114`](Diagnostics)), or an object each side makes for itself that
+`PrefetchAsync` fills in ([`EQ2117`](Diagnostics)). It names a line of the app's page where the page loses a server value
+that a member of the library's answered. The change is the one the app's own page takes.
+
+A component or a record that derives from a type of a package with no source fails the build with
+[`EQ2004`](Diagnostics), and so does the browser's code where it names any other class that does. The module named a base
+nothing wrote, and the page stopped as it loaded: reference the project the base is written in, or use the class on the
+server alone, which builds as it did.
+
+A deployment that copies chosen files of `wwwroot/_equantic` takes `hydration.json` with the modules. `dotnet publish`
+does. (#2958)
 
 ### A prefetch loads no object that keeps from the browser what it reads (EQ2021)
 
@@ -655,6 +699,29 @@ gradient. (#1947)
 var id = gradients.Add(paint);   // was: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
 
+### A button's, a toggle's, a pressable's and a link's knobs are arguments
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool keepsPosition = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Button("Save", onPressed: Save, disabled: !valid, loading: saving)      // was: new Button("Save", onPressed: Save) { Disabled = !valid, Loading = saving }
+IconButton(Icon(Icons.Heart), "Like", onPressed: Like, selected: liked)  // was: new IconButton(…) { Selected = liked }
+Checkbox(any, ToggleAll, "Select all", indeterminate: some)              // was: new Checkbox(any, ToggleAll, "Select all") { Indeterminate = some }
+Chip("Paid", ChipKind.Tag, variant: Variant.Success)                     // was: new Chip("Paid", ChipKind.Tag) { Variant = Variant.Success }
+SegmentedControl(ranges, range, Pick, stretch: false, size: SizeVariant.Small)
+// was: new SegmentedControl(ranges, range, Pick) { Stretch = false, Size = SizeVariant.Small }
+Pressable(row, Open, label: "Open", canRequestFocus: false)              // was: new Pressable(row, Open) { Label = "Open", CanRequestFocus = false }
+Link("/docs/Storage", title, keepsPosition: true)                        // was: new Link("/docs/Storage", title) { KeepsPosition = true }
+```
+
+`Button`'s `Disabled`, `Expand` and `Loading`, `IconButton`'s `Disabled` and `Selected`, `Checkbox`'s
+`Disabled`, `Label`, `Error` and `Indeterminate`, `Chip.Variant`, `SegmentedControl`'s `Stretch`, `Size` and `Disabled`,
+`Pressable`'s eight knobs (`Label`, `Selected`, `Disabled`, `Expanded`, `Role`, `CanRequestFocus`,
+`Mixed` and `TreePlace`) and `Link`'s four (`Label`, `Current`, `OpensBeside` and `KeepsPosition`) are read-only. Each
+constructor takes them as optional parameters after the ones it had, and its factory mirrors them, so a positional call
+compiles unchanged. `Pressable.OnPressed` and `Link.Destination`, already constructor parameters, are read-only too.
+An initializer that set one no longer compiles (CS0200): pass it by name instead. (#2143)
+
 ### A curve's raster is the realizer's alone
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct CurvePixels" src="src/eQuantic.UI.Native.Components" -->
@@ -742,6 +809,25 @@ A layer with a fill stops them as before. A modal `Overlay` stops them wherever 
 paints nothing used to let them through beside what it draws. And what is drawn over a control only for its looks, a picture or a
 canvas, takes the presses where it is drawn (#2871): put it inside the control, whose press it then is.
 
+### A Server Action's JSON names a member as its twin does
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+A page needs no change. A client you wrote by hand that calls a Server Action reads `iD` where it read `id`, and reads and
+sends a member under its own name where it used the one of a `[JsonPropertyName]`, which an action no longer knows. A member the
+model has no property for is left out, where a `[JsonExtensionData]` used to collect it: send it in the dictionary, under that
+member's name. JSON of your own that you write or read with `EqJson.Options` takes those names too, letter for letter:
+`{"Name":"a"}` no longer sets `Name`. Give it options made for it, `EqJson.Create`, where `[JsonPropertyName]` holds and a name is
+read in any case.
+
+```csharp
+// was: JsonSerializer.Serialize(product, EqJson.Options)
+JsonSerializer.Serialize(product, EqJson.Create(JsonNamingPolicy.CamelCase));
+```
+
+In those, the entries of a dictionary marked `[JsonExtensionData]` are written among the members, as .NET writes them, where
+they were an array that no reader could parse. (#2988, #2990)
+
 ### A program that calls an action reads the members the value was given
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
@@ -802,6 +888,27 @@ Enter does the same in a list a space opened (`' '` in `TriggerCharacters`): it 
 typed. Tab accepts the first entry as before.
 
 Mark the entry to be taken there `Preselect = true`. An entry a key or the pointer moved to is accepted too.
+
+### A signature provider's characters carry its name
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SignatureTriggerCharacters" src="src/eQuantic.UI.Code" -->
+
+`ICodeSignatureProvider.TriggerCharacters` and `RetriggerCharacters` are `SignatureTriggerCharacters` and
+`SignatureRetriggerCharacters`. A completion provider has a `TriggerCharacters` too, so a class that answered both gave one
+list to the two: with `['.']` its signatures no longer opened on `(`, and in a page the way to tell them apart did not build.
+
+```csharp
+// Before
+public IReadOnlyList<char> TriggerCharacters => ['(', '['];
+public IReadOnlyList<char> RetriggerCharacters => [',', ')'];
+
+// After
+public IReadOnlyList<char> SignatureTriggerCharacters => ['(', '['];
+public IReadOnlyList<char> SignatureRetriggerCharacters => [',', ')'];
+```
+
+A class that implements both and declares only `TriggerCharacters` still compiles. Its signatures now open on `(`, the
+contract's own, so give them their characters if they need others. (#3016)
 
 ### An app's options follow one rule
 
@@ -867,6 +974,14 @@ class `ServerActionRegistry`, `ThemeCookie`, `CultureRouteMap` and its constrain
 capability's interface, a page states its metadata on `SeoBuilder`, a component states its scripts and styles on
 `AssetBuilder`, and `IServerActionRegistry` is still the registry an app replaces. `Set` is no longer offered on every `Dictionary<string, string>` of a file that imports
 `eQuantic.UI.Server`: write `headers["x"] = "y"`. (#2374)
+
+### A file whose name a catalog cannot hold has no member
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class WrittenPath" src="src/eQuantic.UI.Native.Build" -->
+
+A file under `Assets`, or a font the app ships, whose name holds a control character, a line or paragraph separator
+(U+2028, U+2029) or, on macOS and Linux, a backslash has no member in `Vectors` or `Fonts`. The build names the file
+on one line. Rename the file, and its member is back under the new name (#3036).
 
 ---
 

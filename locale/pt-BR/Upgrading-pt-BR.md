@@ -74,14 +74,27 @@ se valeu a pena atualizar.
 - **Um quadro do Photon custa o que ele pinta:** cada desenho sombreia só os pixels que o seu comando alcança, onde antes sombreava a superfície inteira, no Metal e no Vulkan. O app não escreve nada para isso. (#2608)
 - **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
+- **Um botão, um checkbox, um chip, um pressable ou um link é uma chamada:** `Button("Save", onPressed: Save, disabled: !valid)`,
+  `Checkbox(any, ToggleAll, "Select all", indeterminate: some)` e `Link("/docs", title, keepsPosition: true)`, onde uma
+  tela escrevia um inicializador. (#2143)
 - **Um desenho em escala mantém todas as linhas:** um `Icon`, um `Vector`, um `Drawing` e o texto de um campo são rasterizados nos pixels do dispositivo em que são desenhados, onde uma escala em volta deles, ou uma caixa de tamanho fracionário, repetia ou perdia uma linha e toda borda dava um degrau na mesma altura. Num Mac e num iPhone as palavras de um campo também sobem até um ponto, para a linha em que ficam as de um `Text`. Um app não escreve nada para isso. (#2430)
 - **O desfoque da própria caixa é desenhado em todos os alvos:** `BoxStyle.Blur` só era desenhado no navegador, e uma janela nativa mostrava a mesma caixa nítida. O Photon agora o desenha, com o raio que o navegador desenha ([O desfoque da própria caixa](Styling-pt-BR#o-desfoque-da-própria-caixa)). Um app não escreve nada para isso. (#2914)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
   construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
+- **Um `ref` e um `out` são a variável de quem chama no navegador:** um construtor, uma lambda, um delegate e uma extensão
+  sobre `ref` a escrevem como um método escreve, na hora e por todos os nomes que ela tem
+  ([Recursos suportados](SupportedFeatures-pt-BR)). Um `in` também lê essa variável, e não mais o valor que ela tinha
+  quando a chamada foi feita. O app não escreve nada para isso. Uma chamada agora para o build (EQ2008), onde respondia
+  outro valor que o do .NET: o método de uma struct que recebe a variável de que essa struct é membro,
+  `box.Cell.Both(ref box)`. Entregue uma variável local e atribua de volta. (#2652, #2960)
 - **Um teste desenha o que a página carregou depois de um toque também:** `ComponentTester` guarda os dados do servidor de
   uma página nos quadros seguintes, pela regra que o navegador segue, onde um componente sem estado voltava aos seus
   valores padrão. Um teste que afirmava esses valores padrão depois de um toque agora lê os dados
   ([Testing](Testing-pt-BR#um-toque-muda-a-página)). (#2726)
+- **O que a base de uma biblioteca de classes carrega chega ao navegador:** um componente do app pode derivar de uma classe
+  de uma biblioteca que carrega no servidor, ou colocar um, onde o navegador desenhava os valores padrão da base por cima
+  do que o servidor tinha desenhado, e o build não dizia nada
+  ([O que uma base dela carrega](BuildFlow-pt-BR#o-que-uma-base-dela-carrega)). O app não escreve nada para isso. (#2958)
 - **Uma imagem desenhada sem janela tem o layout da janela:** `--Eq:Photon:ScreenshotPath` deixa o espaço que uma janela
   de desktop deixa para os seus controles, então uma barra sob `WindowChrome.Unified` fica na imagem onde fica na
   janela. (#2733)
@@ -92,6 +105,16 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **Um menu, uma lista ou uma dica aparece inteira onde quer que abra:** fica do lado do controle em que a janela tem
+  espaço, e rola o que contém onde nenhum dos lados tem o bastante, na web e no Photon. Na web é desenhada sobre a página
+  inteira, então uma linha que rola, uma caixa que corta e um cartão elevado já não a cortam nem a cobrem
+  ([Um painel aberto fica onde há espaço](LayoutLinksAndOverlays-pt-BR#um-painel-aberto-fica-onde-há-espaço)). Um app não
+  escreve nada para isso, e uma lista que precisa ser baixa diz isso com `MaxHeight`. (#2696, #2738, #2806)
+- **Uma lista que a página entrega a um componente que carrega é uma só também no browser:** o que um componente com
+  prefetch no servidor acrescenta à lista que a página lhe entregou está na lista da página, como já estava em um
+  componente que não carrega nada, e dois componentes que mostram a mesma lista carregada guardam cada um a sua
+  ([De quem é a lista](ServerIntegration-pt-BR#de-quem-é-a-lista)). O código que acrescentava o item de novo
+  à lista da página, em um callback, agora o acrescenta duas vezes: tire essa linha. (#2942, #2943)
 - **Um valor traz o que recebeu, e calcula o resto:** o estado de uma página, a resposta de uma Server Action e a carga de
   um tópico deixam de fora os membros que um record ou um struct do próprio app calcula, então uma lista de mil linhas com
   um `Total` não escreve mais mil totais na página
@@ -106,6 +129,9 @@ se valeu a pena atualizar.
 - **Um editor de código completa C# a partir do seu projeto:** o pacote `eQuantic.UI.Code.CSharp` põe o Roslyn por trás de
   um `CodeEditor`, com os tipos dos outros arquivos do projeto, assinaturas e documentação, também num app publicado com
   trimming ou em um único arquivo ([C# no editor](CodeEditorCSharp-pt-BR)). (#2933)
+- **O mesmo arquivo explica o código e leva a onde ele está escrito:** entregue aos outros parâmetros do editor, um
+  `CSharpFile` responde o cartão, a ajuda de assinatura, as definições, as referências, os símbolos e as dobras, por todos
+  os arquivos do projeto ([O que ele diz do código](CodeEditorCSharp-pt-BR#o-que-ele-diz-do-código)). (#2934)
 - **Uma opção que você não conhece está onde você a procuraria:** no `AddUI` um interruptor é uma propriedade, um recurso é
   `Use…`, uma lista é `Add…` ou `Allow…`, e as configurações de uma coisa são `Configure…`, com um jeito só de dizer cada
   uma ([Como cada opção se escreve](ServerIntegration-pt-BR#como-cada-opção-se-escreve)). (#2367)
@@ -122,6 +148,9 @@ se valeu a pena atualizar.
   chega ao que está embaixo, onde a camada o parava em toda a área do stack, e um toque numa palavra, num ícone ou numa imagem fica
   neles, onde acionava o botão de trás
   ([O que uma camada deixa passar](LayoutLinksAndOverlays-pt-BR#o-que-uma-camada-deixa-passar)). (#2865, #2871)
+- **Um valor responde no browser seja qual for o nome dos seus membros:** `ID`, `SKU` e um membro com `[JsonPropertyName]`
+  chegavam do servidor como `undefined`, e o que `[JsonExtensionData]` marca como um texto que nenhum browser conseguia ler
+  ([Um membro tem o nome que o seu gêmeo tem](ServerIntegration-pt-BR#um-membro-tem-o-nome-que-o-seu-gêmeo-tem)). (#2988, #2990)
 - **Uma página interrompe o trabalho que pediu ao servidor:** uma Server Action recebe um `CancellationToken`, como o código .NET
   assíncrono, e cancelar o que a página passa a interrompe no servidor
   ([Interromper uma action](WhereCodeRuns-pt-BR#interromper-uma-action)). Uma action assim respondia a cada chamada com um erro, e uma
@@ -448,8 +477,7 @@ serviço em `PrefetchAsync` ou numa `[ServerAction]`.
 Uma marca ou uma imagem que um app punha para além da borda da célula, por cima da coluna seguinte, já não é desenhada ali.
 Ponha-a na coluna que ela cobre, ou dê a largura à própria coluna. A área de toque de um controle também acaba com a sua
 célula. Uma caixa sua com `Clip = true` já não corta, na web, um menu ou uma dica abertos dentro dela, como nunca cortou no
-Photon. Com um transform, um desfoque ou um desfoque de fundo, nela ou numa caixa entre ela e o menu, ainda corta (#2806).
-(#2681)
+Photon. (#2681)
 
 ### Um modelo por trás de uma `CodeSurface` responde o seu texto inteiro
 
@@ -514,7 +542,7 @@ precisam dela. (#878)
 
 ### Uma página não preenche no servidor um objeto do navegador
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/eQuantic.UI.Generators" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/Shared" -->
 
 Uma página com `PrefetchAsync` que guarda num campo um nó, o navegador de rotas, o controller de um formulário ou de um
 editor, ou outro objeto assim do SDK, deixa de enviá-lo com os seus dados: o navegador começa com o que o seu próprio
@@ -531,6 +559,24 @@ if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // 
 O servidor também executa o `Build` antes do prefetch, com `_name` ainda nulo. Um record do próprio app que sempre recebe
 um, `record Entry(string Title, VisualNode Icon)`, também fica para trás. Guarde os dados num record que não recebe nó, e
 desenhe o nó no `Build`. (#2771)
+
+### Uma base numa biblioteca de classes segue as regras do app
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+O que o componente de uma biblioteca leva agora é lido como o do app, então um build pode apontar, no arquivo da própria
+biblioteca, o que antes calava: um valor do servidor que ele não consegue seguir ([`EQ2114`](Diagnostics-pt-BR)), ou um
+objeto que cada lado cria para si e que o `PrefetchAsync` preenche ([`EQ2117`](Diagnostics-pt-BR)). O erro aponta uma linha
+da página do app onde ela perde um valor do servidor que um membro da biblioteca respondeu. A mudança é a mesma que uma
+página do app pede.
+
+Um componente ou um record que deriva de um tipo de um pacote sem código-fonte falha o build com
+[`EQ2004`](Diagnostics-pt-BR), e o código do navegador também, onde nomeia qualquer outra classe que deriva de um. O módulo
+citava uma base que nada escreveu, e a página parava ao carregar: referencie o projeto em que a base está escrita, ou use a
+classe só no servidor, onde ela compila como antes.
+
+Uma implantação que copia arquivos escolhidos de `wwwroot/_equantic` leva o `hydration.json` com os módulos. O
+`dotnet publish` já leva. (#2958)
 
 ### Um prefetch não carrega um objeto que esconde do navegador o que ele lê (EQ2021)
 
@@ -668,6 +714,30 @@ sempre um único gradiente. (#1947)
 var id = gradients.Add(paint);   // antes: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
 
+### Os ajustes de um botão, de uma alternância, de um pressable e de um link são argumentos
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool keepsPosition = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Button("Save", onPressed: Save, disabled: !valid, loading: saving)      // era: new Button("Save", onPressed: Save) { Disabled = !valid, Loading = saving }
+IconButton(Icon(Icons.Heart), "Like", onPressed: Like, selected: liked)  // era: new IconButton(…) { Selected = liked }
+Checkbox(any, ToggleAll, "Select all", indeterminate: some)              // era: new Checkbox(any, ToggleAll, "Select all") { Indeterminate = some }
+Chip("Paid", ChipKind.Tag, variant: Variant.Success)                     // era: new Chip("Paid", ChipKind.Tag) { Variant = Variant.Success }
+SegmentedControl(ranges, range, Pick, stretch: false, size: SizeVariant.Small)
+// era: new SegmentedControl(ranges, range, Pick) { Stretch = false, Size = SizeVariant.Small }
+Pressable(row, Open, label: "Open", canRequestFocus: false)              // era: new Pressable(row, Open) { Label = "Open", CanRequestFocus = false }
+Link("/docs/Storage", title, keepsPosition: true)                        // era: new Link("/docs/Storage", title) { KeepsPosition = true }
+```
+
+`Disabled`, `Expand` e `Loading` de `Button`, `Disabled` e `Selected` de `IconButton`, `Disabled`,
+`Label`, `Error` e `Indeterminate` de `Checkbox`, `Chip.Variant`, `Stretch`, `Size` e `Disabled` de `SegmentedControl`,
+os oito ajustes de `Pressable` (`Label`, `Selected`, `Disabled`, `Expanded`, `Role`, `CanRequestFocus`,
+`Mixed` e `TreePlace`) e os quatro de `Link` (`Label`, `Current`, `OpensBeside` e `KeepsPosition`) são somente leitura.
+Cada construtor os recebe como parâmetros opcionais depois dos que já tinha, e a sua fábrica os espelha, então uma
+chamada posicional compila sem mudança. `Pressable.OnPressed` e `Link.Destination`, que já eram parâmetros do
+construtor, também são somente leitura. Um inicializador que definia um deles não compila mais (CS0200): passe-o pelo
+nome. (#2143)
+
 ### O raster de uma curva é só do realizador
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct CurvePixels" src="src/eQuantic.UI.Native.Components" -->
@@ -758,6 +828,25 @@ Uma camada com preenchimento para os toques como antes. Um `Overlay` modal para 
 pela aparência, uma imagem ou um canvas, recebe os toques onde é desenhado (#2871): ponha-o dentro do controle, e o toque passa a
 ser do controle.
 
+### O JSON de uma Server Action dá a um membro o nome do seu gêmeo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+Uma página não precisa de mudança. Um cliente que você escreveu à mão e que chama uma Server Action lê `iD` onde lia `id`, e lê
+e envia um membro pelo nome dele onde usava o de um `[JsonPropertyName]`, que uma action já não conhece. Um membro para o qual o
+modelo não tem propriedade fica de fora, onde um `[JsonExtensionData]` o recolhia: envie-o no dicionário, sob o nome desse membro.
+O JSON seu que você escreve ou lê com `EqJson.Options` também passa a ter esses nomes, letra por letra: `{"Name":"a"}` já não
+preenche `Name`. Dê-lhe opções feitas para ele, `EqJson.Create`, onde o `[JsonPropertyName]` vale e um nome é lido em qualquer
+caixa.
+
+```csharp
+// era: JsonSerializer.Serialize(product, EqJson.Options)
+JsonSerializer.Serialize(product, EqJson.Create(JsonNamingPolicy.CamelCase));
+```
+
+Nessas, as entradas de um dicionário marcado com `[JsonExtensionData]` são escritas entre os membros, como o .NET as escreve,
+onde eram um array que nenhum leitor conseguia ler. (#2988, #2990)
+
 ### Um programa que chama uma action lê os membros que o valor recebeu
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
@@ -819,6 +908,28 @@ Enter faz o mesmo numa lista que um espaço abriu (`' '` em `TriggerCharacters`)
 da palavra foi digitada. Tab aceita a primeira entrada como antes.
 
 Marque com `Preselect = true` a entrada que deve ser aceita ali. Uma entrada a que uma tecla ou o ponteiro foi é aceita também.
+
+### Os caracteres de um provedor de assinaturas levam o nome dele
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SignatureTriggerCharacters" src="src/eQuantic.UI.Code" -->
+
+`ICodeSignatureProvider.TriggerCharacters` e `RetriggerCharacters` são agora `SignatureTriggerCharacters` e
+`SignatureRetriggerCharacters`. Um provedor de completar também tem um `TriggerCharacters`, então uma classe que respondia aos
+dois dava uma lista só para ambos: com `['.']` as assinaturas deixavam de abrir em `(`, e numa página a forma de as separar
+não compilava.
+
+```csharp
+// Before
+public IReadOnlyList<char> TriggerCharacters => ['(', '['];
+public IReadOnlyList<char> RetriggerCharacters => [',', ')'];
+
+// After
+public IReadOnlyList<char> SignatureTriggerCharacters => ['(', '['];
+public IReadOnlyList<char> SignatureRetriggerCharacters => [',', ')'];
+```
+
+Uma classe que implementa os dois e declara só `TriggerCharacters` continua a compilar. As assinaturas dela agora abrem em
+`(`, o do próprio contrato, então declare os caracteres delas se precisarem de outros. (#3016)
 
 ### As opções de um app seguem uma regra
 
@@ -884,6 +995,14 @@ metadados (`MetaTag`, `NameMetaTag`, `PropertyMetaTag`, `LinkTag`) e as dos asse
 precisava deles: ele recebe a interface da capacidade, uma página declara os seus metadados no `SeoBuilder`, um componente
 declara os seus scripts e estilos no `AssetBuilder`, e `IServerActionRegistry` continua sendo o registro que um app substitui. O `Set` não é mais oferecido em todo
 `Dictionary<string, string>` de um arquivo que importa `eQuantic.UI.Server`: escreva `headers["x"] = "y"`. (#2374)
+
+### Um arquivo cujo nome um catálogo não consegue guardar não tem membro
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class WrittenPath" src="src/eQuantic.UI.Native.Build" -->
+
+Um arquivo em `Assets`, ou uma fonte que o app leva, cujo nome tem um caractere de controle, um separador de linha ou
+de parágrafo (U+2028, U+2029) ou, no macOS e no Linux, uma barra invertida não tem membro em `Vectors` nem em `Fonts`.
+O build nomeia o arquivo numa linha. Renomeie o arquivo, e o membro volta com o nome novo (#3036).
 
 ---
 

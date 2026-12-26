@@ -1253,6 +1253,26 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `OpenGraph(string, string)` | OG-Eigenschaft          |
 | `Twitter(string, string)`   | Eigenschaft der Twitter-Karte |
 
+#### Was nur der Server aufruft, bleibt auf dem Server
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ServerContract" src="src/Shared/ServerContract.cs" -->
+
+`ConfigureMetadata`, `ConfigureAssets` und `PrefetchAsync` brauchen keine Markierung: Die Schnittstelle sagt, dass nur der
+Server sie aufruft, also bekommt der Browser nichts von ihrem Code. Eine eigene Methode, die den Builder entgegennimmt, sagt
+es mit `[ServerOnly]`:
+
+```csharp
+public class BlogPost(Post post) : StatelessComponent, IHandleMetadata
+{
+    public void ConfigureMetadata(SeoBuilder seo) => Share(seo.Title(post.Title));
+
+    [ServerOnly]
+    private static void Share(SeoBuilder seo) => seo.Twitter("card", "summary_large_image");
+}
+```
+
+Eine eigene Schnittstelle sagt dasselbe von jedem, der sie implementiert: Markiere ihre Methode mit `[ServerOnly]`.
+
 #### App-weite Vorgaben, und eine Seite, die sie überschreibt
 
 Die Shell sagt, was jede Seite sagen soll, sofern sie nicht anderes sagt; das eigene

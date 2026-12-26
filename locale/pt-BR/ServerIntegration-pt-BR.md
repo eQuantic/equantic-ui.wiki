@@ -1207,6 +1207,25 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `OpenGraph(string, string)` | Propriedade OG          |
 | `Twitter(string, string)`   | Propriedade de card do Twitter |
 
+#### O que só o servidor chama fica no servidor
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ServerContract" src="src/Shared/ServerContract.cs" -->
+
+`ConfigureMetadata`, `ConfigureAssets` e `PrefetchAsync` não precisam de marca nenhuma: a interface diz que só o servidor os
+chama, então o browser não recebe nada do código deles. Um método seu que recebe o builder diz isso com `[ServerOnly]`:
+
+```csharp
+public class BlogPost(Post post) : StatelessComponent, IHandleMetadata
+{
+    public void ConfigureMetadata(SeoBuilder seo) => Share(seo.Title(post.Title));
+
+    [ServerOnly]
+    private static void Share(SeoBuilder seo) => seo.Twitter("card", "summary_large_image");
+}
+```
+
+Uma interface sua diz o mesmo de quem a implementa: marque o método dela com `[ServerOnly]`.
+
 #### Padrões para o app inteiro, e uma página sobrepondo-os
 
 O shell declara o que toda página deve dizer a menos que ela diga o contrário; o `ConfigureMetadata` da

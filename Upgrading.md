@@ -229,7 +229,7 @@ MarkupHost.Structural(theme, TypeScale.Proportional(1.3f))           // was (the
 new VisualNodeComponent(node, theme, TypeScale.Proportional(1.3f))   // was (node, theme, 1.3f)
 ```
 
-In a host built by hand, the platform's default is `TypeScale.None`, so `TypeScale = 1` of the settings above is `TypeScale = TypeScale.None`. `PhotonTester`'s `typeScale:` argument is still a number; its `TypeScale` property is a `TypeScale`. A text service of the native track takes a `TypeScale` in `Measure` and `Rasterize`.
+In a host built by hand, the platform's default is `TypeScale.None`, so `TypeScale = 1` of the settings above is `TypeScale = TypeScale.None`. `PhotonTester`'s `typeScale:` argument is still a number; its `TypeScale` property is a `TypeScale`. A text service of the native track takes a `TypeScale` in `Measure` and `Rasterize`. A realizer of your own hands `EffectiveTypeStyle.Resolve` of a `TextRun` the paragraph's style twice: as the window made it, and as it was before (CS7036).
 
 **What answers differently.** Web text now grows with the browser's font size, and with the system's on Chrome from 146 and on Safari on iOS. `TypeStyle.OfSize` stopped at 1.3 when a call said nothing, and now takes its `scaling` with no default: write `TypeScaling.Linear(1, 1.3f)` to keep it. `MaterialTheme`'s roles have no ceiling. `PhotonTheme`'s roles grow by the handoff's pair, so a Display now grows 0.3 of the factor up to 1.15. No size is rounded to half a dp. On iOS the body takes Apple's Body style, so text with no size of its own is 17px there. A layout that cannot fit at a large text size overflows until #2479.
 
@@ -340,6 +340,8 @@ Focus(autofocus: true, child: Button("Rename", onPressed: rename))
 - **What an app sees change with no error:** on Photon a layer that closes while the focus is on a control outside it
   leaves the focus there, as the web already did. A dialog that opens as another closes, a wizard's next step, gives the
   focus back to what opened the first. A `Dialog` drawn in the flow (`InFlow`) takes no focus.
+- A host of your own hands `FocusManager.Attach` every open layer of the frame, a `ModalLayer` each, where it handed the
+  one modal scope and its position (CS1739, CS1503).
 
 ### A calculator of your own computes a step in `Recalculate`
 
@@ -983,6 +985,11 @@ class `ServerActionRegistry`, `ThemeCookie`, `CultureRouteMap` and its constrain
 capability's interface, a page states its metadata on `SeoBuilder`, a component states its scripts and styles on
 `AssetBuilder`, and `IServerActionRegistry` is still the registry an app replaces. `Set` is no longer offered on every `Dictionary<string, string>` of a file that imports
 `eQuantic.UI.Server`: write `headers["x"] = "y"`. (#2374)
+
+What the server read back from the options is its own too, and a line that read one no longer compiles:
+`AlternateCultures`, `AlternateUrl`, `Compression`, `CultureRoutes` and `DeclaredRoutes` of the options,
+`DefaultMetadata` and `Styles` of the shell, and `UIExtensions.BuildId`. An app still states them where it did, with
+`UseAlternateLinks`, `ConfigureCompression`, `UseCultureRoutes` and the shell's `ConfigureMetadata`.
 
 ### A file whose name a catalog cannot hold has no member
 

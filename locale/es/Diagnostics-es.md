@@ -234,7 +234,7 @@ El contrato de localización, comprobado en la máquina de compilación y no cua
 | `EQ2100` | Sobre **esta llamada**: la plantilla debe ser un formato compuesto válido cuyos especificadores estén dentro del subconjunto soportado, y la llamada debe pasar cada hueco que declara. | Corrige el número de argumentos, o quita el especificador fuera del subconjunto (la alineación como `{0,10}` está fuera de v1). |
 | `EQ2101` | Sobre las **traducciones**: el resx de cada cultura se sujeta al neutral, que es el contrato de aridad. | Corrige la plantilla de la cultura: un `{n}` perdido o de más rompe la compilación, no la página. |
 
-## EQ2102–EQ2107, EQ2112, EQ2114: la frontera cliente/servidor
+## EQ2102–EQ2107, EQ2112, EQ2114, EQ2117: la frontera cliente/servidor
 
 El código de cliente buscó una API que solo existe en un servidor, o un valor que solo el servidor
 tiene. El puente es `[ServerAction]`.
@@ -258,6 +258,7 @@ puede lanzar y capturar una `IOException`.
 | `EQ2107` | Generación de IL en tiempo de ejecución (`System.Reflection.Emit`). |
 | `EQ2112` | Acceso al sistema de archivos (`System.IO`). |
 | `EQ2114` | Una página usa un valor que le dio el contenedor del servidor (un parámetro de constructor de un tipo de clase, o un miembro donde la página guarda uno) de un modo que la compilación no puede seguir: un método llamado sobre él, el valor pasado donde la compilación no tiene fuente, convertido a texto, comparado, enumerado, guardado en una colección, leído por un miembro que un tipo de .NET declara sobre un valor que no cruza entero (el `Count` de una lista o de un conjunto de objetos, el `Value` de un par), leído por un tipo cuyo miembro de ese nombre el propio tipo del valor oculta (`new`), o leído mientras la página se construye. Tal valor cruza al navegador solo como lo que el navegador lee de él, así que un uso que la compilación no puede ver dibujaría otra cosa allí. Lo reporta el generador de código fuente, así que se ve en el editor. Decide en el servidor, en `PrefetchAsync` o en un miembro `[ServerOnly]`, y guarda el resultado en un campo; o llama a un `[ServerAction]` cuando el estado del navegador es una entrada. |
+| `EQ2117` | Una página rellena, en el servidor, un objeto que cada lado crea para sí: un nodo, el navegador de rutas, el controlador de un formulario o de un editor, u otro objeto del SDK guardado en un campo. No cruza con lo que la página cargó, y el navegador empieza con el suyo, así que lo que un `PrefetchAsync` o un miembro `[ServerOnly]` escribe en él lo dibujaría el servidor y desaparecería en el navegador. Lo informa el generador de código, así que aparece en el editor. Guarda lo que se cargó en un campo propio, que cruza, y úsalo en `Build`. Una lista o un objeto que guarda cuenta como parte de él, como en `_editor.KeyBindings.Add(…)`. Una lectura se acepta, y un método del SDK cuenta como lectura cuando no recibe nada y su respuesta se usa, ya que `Insert(text)` responde si insertó (*Desde 0.3.0-preview.3*, [Integración con el servidor](ServerIntegration-es#un-objeto-que-cada-lado-crea-se-queda-en-él)). |
 
 `EQ2114` llegó en 0.2.0-preview.60. Un servicio que el contenedor entrega a una página no cruza entero
 (ver [Integración con el servidor](ServerIntegration)).
@@ -310,7 +311,7 @@ Un componente que recibe un servicio propio de la app por su constructor lo reci
 ## EQ3101–EQ3108: los generadores de código fuente y sus analizadores
 
 La superficie de fábrica generada y los modelos de formulario, y lo que los analizadores de los
-generadores leen en cada compilación y en el editor mientras se escribe. EQ3106 y EQ3107 vienen de los
+generadores leen en cada compilación y en el editor mientras se escribe. Vienen de los
 dos SDK: una app de Photon los encuentra igual que una app web.
 
 | Código | Significado |
@@ -320,7 +321,7 @@ dos SDK: una app de Photon los encuentra igual que una app web.
 | `EQ3103` | Una propiedad de modelo de formulario tiene un tipo que ningún cuadro de texto puede contener. |
 | `EQ3104` | Un atributo de validación no tiene regla en la que convertirse. |
 | `EQ3105` | Un `[Compare]` nombra una propiedad que este formulario no tiene. |
-| `EQ3106` | Una constante pasada a un parámetro fuera de los valores que admite, tal como el parámetro los declara con el `[AllowedValues]` del propio .NET: un `Icon` de 22 dp, cuyo tamaño es uno de 16, 20, 24 y 32 (`IconSize`). El nodo la rechaza al construirse, en el servidor y en el navegador por igual, así que sin esta comprobación la página fallaría donde nada en la compilación mira. Un parámetro de la propia app marcado con `[AllowedValues]` se lee igual. Un valor que solo se conoce cuando el código se ejecuta queda a cargo de la comprobación del propio parámetro. |
+| `EQ3106` | Una constante pasada a un parámetro fuera de los valores que admite, tal como el parámetro los declara con el `[AllowedValues]` del propio .NET: `Tile(span: 3)`, donde el componente de la app toma `[AllowedValues(1, 2)] int span`. La fábrica que el SDK escribe para el componente lleva la marca, así que la llamada se lee ahí como en el constructor. Un valor que solo se conoce cuando el código se ejecuta queda a cargo de la comprobación del propio parámetro. |
 | `EQ3107` | *(advertencia)* Un accesor de resx leído una sola vez, en un static: `static readonly string Title = Strings.Title;`, el inicializador de una propiedad static o un constructor static. El accesor responde en la cultura del momento en que se lee, y un static lo inicializa quien llega primero: en el servidor, cada petición posterior recibe el texto de esa, y en el navegador un cambio de idioma lo deja atrás. Léelo donde se muestra, en un getter (`static string Title => Strings.Title;`) o en un método. |
 | `EQ3108` | Un valor de tema sin forma en el cable: un tipo entregado a `ThemeValues.Of`, puesto sobre un tema con `ThemeValues.With` o `theme.With(values: …)`, o leído con `Value<T>()` o `Get<T>()`, que tiene un miembro público que el servidor no puede escribir en la página y el navegador no puede revivir: un delegate, un nodo, un componente o un servicio (una clase que no es record), un `object`, una interfaz, un tipo abstracto o un tipo de la plataforma como `DateTime`. O el propio tipo es uno de esos, o un tipo de valor. El mensaje nombra el miembro por su ruta desde el record (`Nested.Pick`). El servidor escribe en la página todo record que un tema lleva, así que un record así fallaba donde se servía la página, tras un build que no decía nada (#2464). Se reporta en ambos SDK: Photon nunca escribe un tema en un cable, y un record escrito para un destino funciona en el otro. Un record entregado como `object` es uno que solo la ejecución conoce, y queda para la comprobación del propio servidor. Declare el record como dato: tokens, estilos de texto, familias, distancias, insets, sombras, movimiento, números, flags, cadenas, enums, y listas y records de ellos. |
 

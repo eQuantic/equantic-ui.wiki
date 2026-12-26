@@ -234,7 +234,7 @@ no target-neutral "focus this subtree" yet).
 
 The list's title and the detail's are builders like the panes, `Func<VisualNode?>?`, because each is drawn in both
 shapes. They are arguments after `onBack`. A string reads through the lambda, and any node of the app's own, a glyph
-beside the words or a count, is the bar's title and the screen's heading:
+beside the words or a count, is the bar's title and its heading:
 
 ```csharp
 ListDetail(
@@ -249,6 +249,27 @@ ListDetail(
 
 The detail's builder also runs with nothing chosen, for the wide pane that holds the placeholder, so it answers for
 that too, and a builder that returns nothing draws no bar.
+
+#### One title names the screen
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int headingLevel = 1" src="src/eQuantic.UI.Components" -->
+
+A screen has one level-1 heading, and a wide window shows both titles. The list's is that heading and the detail's is
+one level under it, so a reader who jumps by heading finds "Inbox", and what is open under it. On a phone the one pane on
+screen has the level-1 heading, and so has the detail where the list has no title.
+
+Under a bar of your own that already names the screen, say the level the list-detail starts at. Two bars you place side
+by side take the same argument:
+
+```csharp
+// under AppBar("Mail"): the list's title is a 2 and the open item's a 3
+ListDetail(list, detail, listTitle: () => "Inbox", title: () => open?.Title, headingLevel: 2)
+// over a second pane, beside the bar that names the screen
+AppBar("Message", headingLevel: 2)
+```
+
+`headingLevel` goes from 1 to 6 and throws on anything else. It changes nothing that is drawn. `SliverAppBar` takes it
+too.
 
 ### Overlays
 

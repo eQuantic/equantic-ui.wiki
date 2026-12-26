@@ -230,7 +230,7 @@ The localization contract, checked on the build machine rather than when a visit
 | `EQ2100` | About **this call**: the template must be a valid composite format whose specifiers are inside the supported subset, and the call must pass every hole it declares. | Fix the argument count, or drop the out-of-subset specifier (alignment such as `{0,10}` is outside v1). |
 | `EQ2101` | About the **translations**: every culture's resx is held against the neutral one, which is the arity contract. | Fix the culture's template — a dropped or extra `{n}` fails the build, not the page. |
 
-## EQ2102–EQ2107, EQ2112, EQ2114 — the client/server boundary
+## EQ2102–EQ2107, EQ2112, EQ2114, EQ2117 — the client/server boundary
 
 Client code reached for an API that only exists on a server, or for a value only the server has. The
 bridge is `[ServerAction]`.
@@ -253,6 +253,7 @@ the browser builds and tests by name, so a page may throw and catch an `IOExcept
 | `EQ2107` | Runtime IL generation (`System.Reflection.Emit`). |
 | `EQ2112` | File-system access (`System.IO`). |
 | `EQ2114` | A page uses a value the server's container gave it (a constructor parameter of a class type, or a member the page keeps one in) in a way the build cannot follow: a method called on it, the value passed where the build has no source, converted to text, compared, enumerated, stored in a collection, read through a member a .NET type declares on a value that does not cross whole (the `Count` of a list or a set of objects, a pair's `Value`), read through a type whose member of that name the value's own type hides (`new`), or read while the page is constructed. Such a value crosses to the browser as only what the browser reads of it, so a use the build cannot see would draw something else there. Reported by the source generator, so it shows in the editor. Decide on the server, in `PrefetchAsync` or a `[ServerOnly]` member, and keep the result in a field; or call a `[ServerAction]` when the browser's state is an input. |
+| `EQ2117` | A page fills in, on the server, an object each side makes for itself: a node, the navigator, a form's or an editor's controller, or another object of the SDK kept in a field. It does not cross with what the page loaded, and the browser starts with its own, so what `PrefetchAsync` or a `[ServerOnly]` member writes into it would be drawn by the server and be gone in the browser. Reported by the source generator, so it shows in the editor. Keep what was loaded in a field of its own, which crosses, and use it in `Build`. A list or an object it keeps counts as part of it, as in `_editor.KeyBindings.Add(…)`. A read is accepted, and a method of the SDK's counts as one when it takes nothing and its answer is used, since `Insert(text)` answers whether it did (*Since 0.3.0-preview.3*, [Server Integration](ServerIntegration#an-object-each-side-makes-stays-with-it)). |
 
 `EQ2114` arrived in 0.2.0-preview.60. A service the container hands a page does not cross whole (see
 [Server Integration](ServerIntegration)).
@@ -305,7 +306,7 @@ A component that takes an app's own service through its constructor gets it in t
 ## EQ3101–EQ3108 — the source generators and their analyzers
 
 The generated factory surface and form models, and what the generators' analyzers read in every
-build and in the editor as it is typed. EQ3106 and EQ3107 come from both SDKs: a Photon app meets
+build and in the editor as it is typed. They come from both SDKs: a Photon app meets
 them as a web app does.
 
 | Code | Meaning |
@@ -315,7 +316,7 @@ them as a web app does.
 | `EQ3103` | A form model property has a type no text box can hold. |
 | `EQ3104` | A validation attribute has no rule to become. |
 | `EQ3105` | A `[Compare]` names a property this form does not have. |
-| `EQ3106` | A constant handed to a parameter outside the values it allows, as the parameter declares them with .NET's own `[AllowedValues]`: an `Icon` of 22 dp, whose size is one of 16, 20, 24 and 32 (`IconSize`). The node refuses it when it is built, on the server and in the browser alike, so without this check the page would break where nothing in the build looks. An app's own parameter marked `[AllowedValues]` is read the same way. A value known only when the code runs is left to the parameter's own check. |
+| `EQ3106` | A constant handed to a parameter outside the values it allows, as the parameter declares them with .NET's own `[AllowedValues]`: `Tile(span: 3)`, where the app's component takes `[AllowedValues(1, 2)] int span`. The factory the SDK writes for the component carries the mark, so the call is read there as it is on the constructor. A value known only when the code runs is left to the parameter's own check. |
 | `EQ3107` | *(warning)* A resx accessor read once, into a static: `static readonly string Title = Strings.Title;`, a static property's initializer, or a static constructor. The accessor answers in the culture of the moment it is read, and a static is initialized by whoever reaches it first: on the server every later request gets that request's text, and in the browser a change of language leaves it behind. Read it where it is shown, in a getter (`static string Title => Strings.Title;`) or a method. |
 | `EQ3108` | A theme's value with no form on the wire: a type handed to `ThemeValues.Of`, laid over a theme with `ThemeValues.With` or `theme.With(values: …)`, or read with `Value<T>()` or `Get<T>()`, that has a public member the server cannot write into the page and the browser cannot revive: a delegate, a node, a component or a service (a class that is not a record), an `object`, an interface, an abstract type, or a type of the platform such as a `DateTime`. Or the type itself is one of those, or a value type. The message names the member, by its path from the record (`Nested.Pick`). The server writes every record a theme carries into the page, so such a record failed where the page was served, after a build that said nothing (#2464). Reported on both SDKs: Photon never writes a theme to a wire, and a record written for one target works on the other. A record handed as an `object` is one only the run knows, and is left to the server's own check. Declare the record as data: tokens, type styles, families, distances, insets, shadows, motion, numbers, flags, strings, enums, and lists and records of them. |
 

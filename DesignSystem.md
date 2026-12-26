@@ -16,7 +16,7 @@ The design system behind the [write-once components](WriteOnceComponents): a com
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Spacing** (`Space.S1`–`S16`, the steps of the theme's `Spacing` scale, 4dp base, gap-owned, no margin exists), **radius** (`Radius.Xs`–`Full`, engine-clamped), **icon sizes** (a fixed scale of 16/20/24/32; a constant off it fails the build, `EQ3106`, and any other size throws), **touch** (≥48dp hit contract under a finger, a 24dp floor under a pointer), **elevation** (one analytic shadow per node), **motion** (durations + curves + spring).
+- **Spacing** (`Space.S1`–`S16`, the steps of the theme's `Spacing` scale, 4dp base, gap-owned, no margin exists), **radius** (`Radius.Xs`–`Full`, engine-clamped), **icon sizes** (Photon's four, `IconSize`: 16/20/24/32), **touch** (≥48dp hit contract under a finger, a 24dp floor under a pointer), **elevation** (one analytic shadow per node), **motion** (durations + curves + spring).
 
 ## Density: the same button, 32dp under a thumb and 26dp under a mouse
 
@@ -279,7 +279,7 @@ The form controls have a slot per family, read in the same order:
 | `Chip` | Chip: its padding, gap, label, corner, fill, the unselected filter chip's outline and the selected border |
 
 A selection control varies by density alone, so its sizes are a `DensityPair` with a comfortable and
-a compact side. A glyph's size stays on the icon sizes 16, 20, 24 and 32. A colour a control takes from
+a compact side. A glyph's size is the slot's too, in dp. A colour a control takes from
 its variant stays the variant's; a slot holds the ones the control chose itself.
 
 ```csharp

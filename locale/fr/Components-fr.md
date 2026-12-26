@@ -244,7 +244,7 @@ cible).
 
 Le titre de la liste et celui du détail sont des builders comme les volets, `Func<VisualNode?>?`, parce que chacun est
 dessiné dans les deux formes. Ce sont des arguments après `onBack`. Une chaîne se lit à travers la lambda, et tout nœud de l'application elle-même, un glyphe à côté des
-mots ou un compteur, est le titre de la barre et l'en-tête de l'écran :
+mots ou un compteur, est le titre de la barre et son en-tête :
 
 ```csharp
 ListDetail(
@@ -259,6 +259,28 @@ ListDetail(
 
 Le builder du détail s'exécute aussi quand rien n'est choisi, pour le volet large qui montre le placeholder, il répond
 donc aussi de ce cas, et un builder qui ne renvoie rien ne dessine aucune barre.
+
+#### Un titre nomme l'écran
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int headingLevel = 1" src="src/eQuantic.UI.Components" -->
+
+Un écran a un seul titre de niveau 1, et une fenêtre large montre les deux barres. Le titre de la liste est au niveau 1
+et celui du détail un niveau en dessous, si bien qu'un lecteur qui saute de titre en titre trouve « Inbox » et, dessous,
+ce qui est ouvert. Sur un téléphone, le seul volet à l'écran a le titre de niveau 1, et le détail l'a aussi quand la
+liste n'a pas de titre.
+
+Sous une barre à vous qui nomme déjà l'écran, dites le niveau auquel la liste avec détail commence. Deux barres placées
+côte à côte prennent le même argument :
+
+```csharp
+// sous AppBar("Mail") : le titre de la liste est un 2 et celui de l'élément ouvert un 3
+ListDetail(list, detail, listTitle: () => "Inbox", title: () => open?.Title, headingLevel: 2)
+// au-dessus d'un second volet, à côté de la barre qui nomme l'écran
+AppBar("Message", headingLevel: 2)
+```
+
+`headingLevel` va de 1 à 6 et lève une exception pour tout autre nombre. Il ne change rien à ce qui est dessiné.
+`SliverAppBar` le prend aussi.
 
 ### Overlays
 

@@ -234,6 +234,48 @@ vino de un paquete no recibe ninguna: el navegador no tiene un módulo de él qu
 app y una biblioteca declaran un componente con el mismo nombre, el de la app conserva la factory, y
 EQ3102 nombra al otro. La superficie se queda en el namespace de tu app.
 
+### También en una app de Photon
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+```csharp
+// Screens/HomeScreen.cs de una app de Photon: el StatTile de arriba, sin using, sin new
+Row(gap: Space.S3, children: [
+    StatTile("Count", $"{_count}"),
+    StatTile("Doubled", $"{_count * 2}"),
+])
+```
+
+Una app construida con `eQuantic.UI.Sdk.Native` recibe sus factories con las mismas reglas: las de sus propios
+componentes y las de los públicos de los proyectos que referencia. Así, un archivo que compilan una app web y una
+app de Photon se lee igual en las dos. Una clase `[FormModel]` también recibe su formulario, como cuenta
+[Formularios](Forms-es). El interruptor de abajo deja fuera las factories, y los formularios se quedan.
+
+### Un miembro `required` se asigna con `new`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AFactoryCanCall" src="src/Shared" -->
+
+```csharp
+public sealed class Invoice : StatelessComponent
+{
+    public required string Number { get; init; }
+    public override VisualNode Build(ComponentContext context) => Text(Number);
+}
+
+public static class Orders
+{
+    public static VisualNode First() => new Invoice { Number = "2026-041" };
+}
+```
+
+Un componente con un miembro `required` no recibe factory, ni en una app web ni en una de Photon: la factory toma los
+parámetros del constructor, y ese miembro le toca a quien llama, en el inicializador. Convierte el miembro en un parámetro
+del constructor para tener la factory, o haz que [el constructor que la factory refleja](#qué-constructor-se-refleja) lo
+asigne y lo diga con `[SetsRequiredMembers]`.
+
+Un constructor que recibe un `ref` o un `out` también deja su componente sin factory, y un componente así también se
+compone con `new`.
+
 ### Qué constructor se refleja
 
 El **más ancho**, la misma regla que aplica el transpilador cuando colapsa las sobrecargas de

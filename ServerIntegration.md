@@ -1023,6 +1023,14 @@ publishes are written the same way.
 A record that derives from another arrives whole: a `long`, a `decimal`, a date or a record its base declares is read
 back as that type, as the derived record's own members are.
 
+#### A base in a class library
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+A component carries what a base of it loaded wherever that base is declared, in the app or in a class library the app
+references, and the build writes the second beside the bundle, since the library is another assembly
+([What a base of it loads](BuildFlow#what-a-base-of-it-loads)).
+
 #### Every field is public
 
 *Since **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->
@@ -1102,7 +1110,7 @@ typed `object` is the one place the build cannot see what a value is.
 
 #### An object each side makes stays with it
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/eQuantic.UI.Generators" -->
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/Shared" -->
 
 Some of what a page keeps in a field is no data. The navigator moves the page it stands in, a form's or an editor's
 controller holds what is typed on this side, and a node is what the page builds. The server's says nothing to the

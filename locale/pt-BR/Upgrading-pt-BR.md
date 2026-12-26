@@ -17,6 +17,11 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **Um toque fica onde você o põe na web:** um `Pressable` dentro de um `Positioned` está no deslocamento que você deu, em
+  cada borda, e um `Box` em volta de um tem a altura do que o toque contém, como no Photon. (#2763)
+- **Um cartão é agarrado por qualquer parte dele:** na web, um `Sortable`, um `DragItem`, um `Draggable` ou um reconhecedor do
+  próprio app segue um mouse que começa numa imagem ou num link. Antes o navegador tomava esse toque para um arrasto
+  dele. (#2757)
 - **Uma página nunca nomeia o que o browser não tem:** o build recusa um tipo de um pacote do SDK de que o browser não
   tem nada, na linha que o nomeia, onde a página era desenhada pelo servidor e parava no browser. (#2552)
 - **Um array retangular funciona numa página:** `int[,]` e toda dimensão acima guardam cada elemento, leem e gravam
@@ -128,6 +133,19 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### Uma caixa em volta de um toque perde até 4 px na web
+
+Lá, um `Pressable` ficava numa linha de texto, então um `Box` sem altura em volta de um tinha a altura dessa linha, até 4 px a
+mais que o toque (#2763). Agora tem a altura do toque, que é o que o Photon desenha. Um app que empurrava um toque de volta para
+o lugar, com um deslocamento menor ou uma margem abaixo de zero, tira esse ajuste.
+
+Na marcação que um app escreve à mão com `HtmlElement`, um toque ao lado de um texto ou de outro toque fica numa linha só sua.
+Um `Row` em volta deles os põe lado a lado:
+
+```csharp
+Row(gap: Space.S2, children: [ Pressable(first, OpenFirst), Pressable(second, OpenSecond) ])
+```
 
 ### Uma página que nomeia um tipo que o browser não tem é recusada
 

@@ -1153,6 +1153,61 @@ was eine Methode der Seite zurückgibt, nicht dem, was Sie in eine eigene Liste 
 herauslesen, keiner lokalen Variablen, die auch ein anderes Objekt erhält, keiner Methode, der Sie die Seite selbst geben,
 und keiner Methode, die auch der Code des Browsers aufruft: Sie füllt dort das eigene Objekt des Browsers.
 
+#### Eine eigene Klasse kommt zurück, wie sie war
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ClassTwin" src="src/eQuantic.UI.Compiler" -->
+
+Eine eigene Klasse in einem Feld sind Daten, und was der Browser dort hält, ist ein Objekt dieser Klasse. Das Objekt,
+das der Code der Seite erzeugt hat, bleibt und erhält, was die Klasse zeigt. Wo das Feld leer beginnt, wird eines über
+den Konstruktor der Klasse erzeugt, wie System.Text.Json es tut. In beiden Fällen hat es seine Methoden, und eine Liste
+hinter einer schreibgeschützten Eigenschaft kommt zurück in die Liste, sodass zu dem, was der Server geladen hat,
+hinzukommt, was die Seite hinzufügt:
+
+```csharp
+public sealed class Basket
+{
+    private readonly List<string> _lines = new();
+    public IReadOnlyList<string> Lines => _lines;
+    public void Add(string line) => _lines.Add(line);
+}
+
+[Page("/basket")]
+public sealed class BasketPage : StatefulComponent, IServerPrefetch
+{
+    private Basket? _basket;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _basket = await services.GetRequiredService<IBaskets>().OfTodayAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Column(children: [
+        Text($"{_basket?.Lines.Count ?? 0} Artikel"),
+        Button("Milch hinzufügen", onPressed: () => SetState(() => _basket?.Add("Milch"))),
+    ]);
+}
+```
+
+Was eine Klasse für sich behält, wird nicht gesendet: ein Zähler, den keine öffentliche Eigenschaft beantwortet, ein
+Listener, ein Parameter, den nur ihre Methoden lesen. Das Objekt des Browsers hat, was sein eigener Konstruktor ihm
+gegeben hat. Wo `PrefetchAsync` so etwas geändert hat und der Code des Browsers es liest, schlägt der Build mit
+[`EQ2021`](Diagnostics-de) an dieser Zeile fehl und nennt das Feld und die Methode, die es liest. Zeigen Sie es mit
+einer öffentlichen Eigenschaft, oder behalten Sie das Geladene in einem Feld, und erzeugen Sie das Objekt daraus in
+`Build`. Eine Entität mit einer privaten Versionsnummer für ihr Repository baut auf einer Seite, die zeichnet, was die
+Entität zeigt. Eine Server Action, die mit einem eigenen Objekt antwortet, folgt derselben Regel. Wo `PrefetchAsync` die
+Seite selbst an Code übergibt, den der Build nicht lesen kann, das `loader.Fill(this)` eines Pakets, ist `EQ2021` eine
+Warnung an dem Member, den er geändert haben kann.
+
+Ein Objekt, das das Prefetch dort erzeugt, wo es zugewiesen wird, `_counter = new Counter { Title = "a" }`, ist auf beiden
+Seiten so, wie sein Konstruktor es lässt; ein Zähler, den nur ein Klick erhöht, baut also. Ein Setter, der das Objekt
+markiert und nicht nur seinen Wert behält, mit `_dirty = true`, ist `EQ2021`, wo der Browser die Markierung liest, denn über
+diesen Setter gibt der Browser dem Objekt seinen Wert. Ein Member, den `[JsonIgnore(Condition = …)]` weglässt, weil er null
+oder der Standardwert ist, wird trotzdem übertragen, sonst behielte das Objekt des Browsers, was sein Konstruktor ihm gab.
+
+Nichts Gesendetes sagt, von welcher Klasse ein Objekt ist. Ein Member, der als eigenes Interface deklariert ist, beginnt
+im Browser so, wie der Code der Seite ihn lässt, und einer, den das Prefetch füllt und der Browser liest, ist ebenfalls
+`EQ2021`, ebenso einer, der als Klasse deklariert ist, von der andere ableiten, wo davon abhängt, was der Browser tut.
+Deklarieren Sie die Klasse.
+
 #### Ein Service, den eine Komponente über ein Interface erhält
 
 Eine Komponente, die einen eigenen Service der App über ihren Konstruktor als Interface erhält, bekommt

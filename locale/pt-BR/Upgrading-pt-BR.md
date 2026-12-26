@@ -58,6 +58,9 @@ se valeu a pena atualizar.
 - **Uma página guarda o seu navegador de rotas, ou o controller de um editor, num campo:** um objeto que cada lado cria
   para si fica com o lado que o criou, onde atravessava com o que a página carregou e impedia a página de começar
   ([Um objeto que cada lado cria fica com ele](ServerIntegration-pt-BR#um-objeto-que-cada-lado-cria-fica-com-ele)). (#2771)
+- **Uma classe sua numa página que carrega dados:** o objeto do navegador mantém os métodos e o que o construtor lhe deu, com
+  as listas que guarda, e recebe o que o servidor carregou, onde o primeiro método que lia uma delas lançava
+  ([Uma classe sua volta como era](ServerIntegration-pt-BR#uma-classe-sua-volta-como-era)). (#2922)
 - **Um app de iPhone que tem um Info.plist próprio fica com os dois lados de uma lista:** os esquemas a que ele responde, os
   que ele consulta e o que o aparelho precisa ter são os do arquivo e os que o app declara em C#, que antes tomavam o lugar
   dos do arquivo ([Photon](Photon-pt-BR#um-app-de-iphone-que-tem-um-infoplist-próprio)). (#2658)
@@ -467,6 +470,34 @@ if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // 
 O servidor também executa o `Build` antes do prefetch, com `_name` ainda nulo. Um record do próprio app que sempre recebe
 um, `record Entry(string Title, VisualNode Icon)`, também fica para trás. Guarde os dados num record que não recebe nó, e
 desenhe o nó no `Build`. (#2771)
+
+### Um prefetch não carrega um objeto que esconde do navegador o que ele lê (EQ2021)
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class HeldObjects" src="src/eQuantic.UI.Compiler" -->
+
+Erro de compilação `EQ2021`, na linha do `PrefetchAsync` que dá à página um objeto seu cuja classe guarda algo que nenhuma
+propriedade pública mostra, onde o código que o navegador executa o lê. Uma página assim desenhava o certo a partir do
+servidor e o perdia, ou lançava, quando o navegador assumia. Uma propriedade pública que o mostre basta:
+
+```csharp
+public sealed class Basket
+{
+    private int _seen;
+    public int Seen => _seen;                        // novo: o que Said() lê agora atravessa
+    public void See() => _seen++;
+    public string Said() => $"visto {_seen} vezes";
+}
+```
+
+Onde a classe deve guardá-lo para si, carregue num campo aquilo de que ela é feita, e faça o objeto no `Build`. Um campo
+do tipo de uma interface sua que o prefetch preenche, e o navegador lê, também é recusado: declare a classe. Uma Server
+Action que responde com um objeto assim também é: responda com um record do que a página precisa, e faça o objeto a
+partir dele no navegador.
+
+Um nulo ou um valor padrão que o `[JsonIgnore(Condition = …)]` omitia dos dados de uma página, ou da resposta de uma Server
+Action, agora é enviado, e o objeto do navegador o recebe. Para omitir um membro sempre, use só `[JsonIgnore]`. O mesmo vale para o
+JSON que a sua própria API escreve com `EqJson.Configure` ou `EqJson.Create`, que também deixa de levar o que um valor do SDK
+calcula a partir dos próprios membros, `Rect.Right`, por exemplo. (#2922)
 
 ### Uma capacidade que o build não consegue ler falha o build
 

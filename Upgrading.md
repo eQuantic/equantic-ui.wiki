@@ -17,6 +17,7 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **Text follows the person's size as each design language states it:** a role says how it grows (`TypeScaling`: the platform's own curve, a growth with a ceiling, or a table of sizes), and the web follows the browser's text size with no script ([How a role grows](DesignSystem#how-a-role-grows-with-the-persons-text-size)). An app that states no style of its own writes nothing. (#343)
 - **A press stands where you put it on the web:** a `Pressable` inside a `Positioned` is at the offset you gave, at every
   edge, and a `Box` around one is as tall as what the press holds, as on Photon. (#2763)
 - **A card is grabbed by any part of it:** on the web a `Sortable`, a `DragItem`, a `Draggable` or a recognizer of the app's
@@ -84,6 +85,13 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **A value brings what it was given, and computes the rest:** a page's state, a Server Action's answer and a topic's
+  payload leave out the members a record or a struct of the app's own computes, so a list of a thousand rows with a
+  `Total` no longer writes a thousand totals into the page
+  ([What a value computes stays behind](ServerIntegration#what-a-value-computes-stays-behind)). An app writes nothing for
+  it. (#2357)
+- **A derived record arrives whole:** a `long`, a `decimal`, a date or a record declared on its base reached the browser as
+  the text the server had written, so adding to it joined two texts. (#2980)
 - **A sheet of Excel's size loses no cell and copies at once:** `SheetController.Insert` answers `false` where it would push
   a cell off the last row or column, as Excel refuses it, and a copy of the whole sheet costs what the sheet holds, not what
   it spans ([the sheet's commands](ListsAndData#inserting-deleting-and-copying-at-excels-size)). (#2268, #2269)
@@ -131,6 +139,37 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### A type style states how it grows, and the type scale is a value
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
+
+`TypeStyle.MaxScale` is gone, and `context.TypeScale` and `SystemSettings.TypeScale` are a `TypeScale`, no longer a number. You meet CS0117, CS1061 or CS1739 for `MaxScale`, CS7036 for a `TypeStyle.OfSize` that states no `scaling`, and CS1503, CS0029 or CS0019 where a number stands for a type scale.
+
+```csharp
+new TypeStyle(13, 18, FontWeight.SemiBold, 0, TypeScaling.Linear(1, 1.3f))   // was …, 0, 1.3f)
+TypeStyle.OfSize(13, FontWeight.SemiBold, tracking: 0, scaling: TypeScaling.Linear(1, 1.3f)) // was maxScale: 1.3f, or left out
+style.Scaling.Ceiling                                  // was style.MaxScale; a float?, null for none
+
+context.TypeScale.Factor * x                           // was context.TypeScale * x
+style.ScaledSize(context.TypeScale)                    // the size the text is drawn at
+style.ScaledSize(TypeScale.Proportional(1.3f))         // was style.ScaledSize(1.3f)
+style.AtWindow(width, TypeScale.None)                  // was style.AtWindow(width)
+
+new SystemSettings { …, TypeScale = TypeScale.Proportional(1.3f) }   // was TypeScale = 1.3f
+new ComponentContext(theme, TypeScale.Proportional(1.3f))            // was (theme, 1.3f)
+new MarkupHost(theme, TypeScale.Proportional(1.3f))                  // was (theme, 1.3f)
+WebRealizer.Lower(node, theme, TypeScale.Proportional(1.3f))         // was (node, theme, 1.3f)
+MarkupHost.ForPage(theme, TypeScale.Proportional(1.3f))              // was (theme, 1.3f)
+MarkupHost.Structural(theme, TypeScale.Proportional(1.3f))           // was (theme, 1.3f)
+new VisualNodeComponent(node, theme, TypeScale.Proportional(1.3f))   // was (node, theme, 1.3f)
+```
+
+In a host built by hand, the platform's default is `TypeScale.None`, so `TypeScale = 1` of the settings above is `TypeScale = TypeScale.None`. `PhotonTester`'s `typeScale:` argument is still a number; its `TypeScale` property is a `TypeScale`. A text service of the native track takes a `TypeScale` in `Measure` and `Rasterize`.
+
+**What answers differently.** Web text now grows with the browser's font size, and with the system's on Chrome from 146 and on Safari on iOS. `TypeStyle.OfSize` stopped at 1.3 when a call said nothing, and now takes its `scaling` with no default: write `TypeScaling.Linear(1, 1.3f)` to keep it. `MaterialTheme`'s roles have no ceiling. `PhotonTheme`'s roles grow by the handoff's pair, so a Display now grows 0.3 of the factor up to 1.15. No size is rounded to half a dp. On iOS the body takes Apple's Body style, so text with no size of its own is 17px there. A layout that cannot fit at a large text size overflows until #2479.
+
+**Leave the root's font size alone.** The web writes type in `rem`, so an app whose own CSS sets `html { font-size: 62.5% }`, or any size other than the browser's, has all of the SDK's text follow it (every browser but Safari on iOS, which takes the unit from the body). Remove that rule, and size the app's own hand-written CSS in `rem` of the browser's size.
 
 ### A box around a press loses up to 4 px on the web
 
@@ -570,7 +609,7 @@ Container = new()
 Container = new() { Link = new() { Padding = EdgeInsets.Symmetric(12, 0) } }
 
 // LabelWeight = weight, LabelTracking = tracking (the label's size is the ladder's)
-Container = new() { All = new() { Type = TypeStyle.OfSize(13, weight, tracking) } }
+Container = new() { All = new() { Type = TypeStyle.OfSize(13, weight, tracking, TypeScaling.Linear(1, 1.3f)) } }
 ```
 
 An app that set none of the six writes nothing. Under `PhotonTheme`, or a theme of its own that answers no `Button`
@@ -675,6 +714,14 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
+
+### A program that calls an action reads the members the value was given
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
+
+Nothing changes in a page. A program of your own that calls a Server Action or reads a topic's stream over HTTP no longer
+finds the computed members of the app's records in the JSON. Answer it from an endpoint of its own with `app.MapGet`, which
+writes every public property. (#2357)
 
 ### Uploads are kept in a new folder when the app names none
 

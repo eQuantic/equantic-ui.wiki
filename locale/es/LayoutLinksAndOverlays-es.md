@@ -104,6 +104,20 @@ repartir el ancho, y el constructor la rechaza con la razón. En un ancho que la
 desde su propio contenido no hay nada que dividir, así que es una columna en su mínimo, que es lo que
 responde CSS ahí.
 
+### Una columna flexible que mantiene un ancho mínimo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="Flex(float weight = 1, float min = 0)" src="src/eQuantic.UI.Primitives" -->
+
+`GridTrack.Flex(weight, min)` reparte lo que dejan las demás columnas y nunca es más estrecha que `min`. Una columna cuya
+parte es menor ocupa su mínimo, y las demás flexibles se reparten lo que queda entonces, en la web y en Photon por igual:
+
+```csharp
+Grid([GridTrack.Fixed(240), GridTrack.Flex(1, min: 320)], gap: 16, width: SizeValue.Fill, children: [menu, page])
+```
+
+Sin un mínimo, una columna flexible encoge hasta nada. Donde los mínimos no caben, las columnas pasan del borde de la
+cuadrícula, así que pon una cuadrícula así en un `ScrollView`. Una `DataTable` lo hace por ti.
+
 ### Una cuadrícula de muchas baldosas, o con un ancho máximo de baldosa
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverGrid" src="src/eQuantic.UI.Components" -->

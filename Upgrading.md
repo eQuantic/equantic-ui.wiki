@@ -17,6 +17,12 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **A press stands where you put it on the web:** a `Pressable` inside a `Positioned` is at the offset you gave, at every
+  edge, and a `Box` around one is as tall as what the press holds, as on Photon. (#2763)
+- **A card is grabbed by any part of it:** on the web a `Sortable`, a `DragItem`, a `Draggable` or a recognizer of the app's
+  own follows a mouse that starts on a picture or a link. The browser used to take that press for a drag of its own. (#2757)
+- **A page never names what the browser does not have:** the build refuses a type of an SDK package the browser has
+  nothing of, at the line that names it, where the page was drawn by the server and stopped in the browser. (#2552)
 - **A rectangular array works in a page:** `int[,]` and every higher rank hold each element, read and write it by its
   indexes and answer `Length`, `Rank` and `GetLength` as .NET does. (#2651)
 - **A Photon app composes its own components without `new`**, as a web app does, and those of the projects it references, so a file both apps share reads the same in each. A `[FormModel]` class gets its form there too ([In a Photon app too](DeclarativeSurface#in-a-photon-app-too)). (#2744)
@@ -34,10 +40,19 @@ whether the upgrade was worth taking.
   a tooltip opened in a cell still shows whole
   ([What does not fit its column is cut](ListsAndData#what-does-not-fit-its-column-is-cut)). An app writes nothing for it.
   (#2681)
+- **A table is read whole on a phone:** a `DataTable` wider than its room scrolls sideways, headings and rows together, on
+  the web and on Photon, and a flexible column keeps a least width instead of shrinking to nothing
+  ([A table wider than its room scrolls sideways](ListsAndData#a-table-wider-than-its-room-scrolls-sideways)). An app
+  writes nothing for it. (#2722)
+- **A flexible grid column with a least width:** `GridTrack.Flex(1, min: 320)`
+  ([A flexible column that keeps a least width](LayoutLinksAndOverlays#a-flexible-column-that-keeps-a-least-width)).
+  (#2722)
 - **A reader follows the caret through long code:** TalkBack and Narrator are handed a code editor's whole text and read the line, the word or the character the caret moved over wherever it stands ([A reader follows the caret through long code](Photon#a-reader-follows-the-caret-through-long-code)), and on Android a slider, a combobox and a field nobody is editing say their value again beside their name.
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
   states one only a Mac reads ([Photon](Photon#what-an-iphone-reads-of-it)). (#878)
+- **A native app states its id once:** `EqBundleId` reaches the Mac, the iPhone and Android, and an app that states none
+  builds on each of them ([One id on every platform](Photon#one-id-on-every-platform)). (#2798)
 - **A page keeps its navigator, or an editor's controller, in a field:** an object each side makes for itself stays with
   the side that made it, where it crossed with what the page loaded and stopped the page from starting
   ([An object each side makes stays with it](ServerIntegration#an-object-each-side-makes-stays-with-it)). (#2771)
@@ -66,6 +81,18 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **A sheet of Excel's size loses no cell and copies at once:** `SheetController.Insert` answers `false` where it would push
+  a cell off the last row or column, as Excel refuses it, and a copy of the whole sheet costs what the sheet holds, not what
+  it spans ([the sheet's commands](ListsAndData#inserting-deleting-and-copying-at-excels-size)). (#2268, #2269)
+- **A code editor completes C# from its project:** the package `eQuantic.UI.Code.CSharp` puts Roslyn behind a `CodeEditor`,
+  with the types of the project's other files, signatures and documentation, in an app published trimmed or in a single
+  file too ([C# in the Code Editor](CodeEditorCSharp)). (#2933)
+- **An option you have not met is where you would look for it:** in `AddUI` a switch is a property, a feature is `Use…`, a
+  list is `Add…` or `Allow…`, and the settings of one thing are `Configure…`, with one way to say each
+  ([How each option is written](ServerIntegration#how-each-option-is-written)). (#2367)
+- **A deployment is configured, not built:** the switches, the theme's cookie, a Tag Manager container's environment and the
+  image optimizer are read from `Eq:UI`, `Eq:ThemeCookie`, `Eq:Gtm` and `Eq:Images`, so staging and production run the
+  same build, and a value a setting cannot take stops the app at start with the name of its key. (#2367)
 - **An icon is drawn at the size its design states:** `Icon(Icons.Search, 18)` draws 18dp on every target, where any size
   but 16, 20, 24 and 32 failed the build or threw, and so does a `Spinner`. `MaterialTheme` draws the icons of a button,
   of a chip and of a stepper at Material's 18dp, where it drew 20
@@ -75,6 +102,9 @@ whether the upgrade was worth taking.
   what is under it, where the layer stopped it over the whole stack, and a press on a word, an icon or a picture stays on it, where
   it ran the button behind
   ([What a layer lets through](LayoutLinksAndOverlays#what-a-layer-lets-through)). (#2865, #2871)
+- **What people upload is closed to other accounts:** the folder the server keeps it in is readable by the account that
+  runs the app alone, where every account of a Linux machine could read it, and two accounts can run apps that take
+  uploads on one machine ([Who can read the folder](Uploads#who-can-read-the-folder)). (#3009)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -102,6 +132,42 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### A box around a press loses up to 4 px on the web
+
+A `Pressable` was laid on a line of text there, so a `Box` with no height around one was as tall as that line, up to 4 px more
+than the press (#2763). It is as tall as the press now, which is what Photon draws. An app that nudged a press back to its place,
+an offset made smaller or a margin below zero, takes the nudge out.
+
+In markup an app writes by hand with `HtmlElement`, a press beside a text or beside another press stands on a line of its own.
+A `Row` around them puts them side by side:
+
+```csharp
+Row(gap: Space.S2, children: [ Pressable(first, OpenFirst), Pressable(second, OpenSecond) ])
+```
+
+### A page that names a type the browser does not have is refused
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HasARuntimeTwin" src="src/eQuantic.UI.Compiler" -->
+
+`ApexChart`, `ChartJs` and `LottiePlayer` in a page's code fail the build with `EQ2004`, and so does every other type of
+an SDK package that only the server has. Such a page built before, and it stopped in the browser at its first render.
+Draw a chart with the [native charts](Charts), and read or build anything else of those packages in a `[ServerAction]`
+or a `[ServerOnly]` member. The two chart wrappers and the player come back to pages with
+[#2378](https://github.com/eQuantic/equantic-ui/issues/2378) and [#2379](https://github.com/eQuantic/equantic-ui/issues/2379).
+
+- A type of the vocabulary that only a host uses is refused too, with `EQ2010`: `AbsentMotionSensor`, `DeepLinkRelay`,
+  `OpenUrlPolicy`, `SystemSettings`, `SvgDocument`, `VectorPath`, `VectorSegment`, and a type test of a base the browser
+  has no class of (`node is FlexNode`). Test for the node itself, `node is Row or Column`.
+- A class of the app's over one of those types is refused where it says so (`class Player : LottiePlayer`). One that only the
+  server draws is marked `[ServerOnly]`.
+- A type test that narrows to one is refused too, `o is LottiePlayer` over an `object`, and so is one to `HtmlNode` or
+  `RenderContext`, which the browser holds as plain objects: any value passed it.
+- `ConfigureMetadata`, `ConfigureAssets` and `PrefetchAsync` stay on the server by themselves. A method of the app's that
+  takes a `SeoBuilder` or an `AssetBuilder` is refused until it is marked `[ServerOnly]`. A field that holds one, or an asset
+  such as `static readonly StylesheetAsset Sheet = new("/a.css")`, moves into the method that reads it: a field takes no mark.
+- `CapabilityScope.Require`, `With` and `Current` are the host's, and a page's code that names one is refused with `EQ2010`. A
+  page asks `context.GetService<T>()`.
 
 ### `Array.Clear` of a value typed `Array` fails the build
 
@@ -355,6 +421,25 @@ The build now reads that guard for every fact on `builder.Bundle`, URL schemes i
 `if (OperatingSystem.IsIOS())` was in the Mac's Info.plist as well, and no longer is: take it out of the `if` when both
 need it. (#878)
 
+### A native app has one id
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
+
+- **`EqBundleId` and `ApplicationId` with different values**, one that differs in the case of a letter included, stop the
+  build with [`EQ4014`](Diagnostics). Keep the one your app has in its
+  store. An app that is known by one id on the Mac and by another on a phone states `EqBundleId` alone, once for each, the
+  phone's with a `Condition`: `Condition="$(TargetFramework.Contains('-ios'))"`, or `'-android'`. The
+  Mac's has none and comes first.
+- **An app that stated only `ApplicationId`** now has that id on the Mac too, where it had the default. If the Mac's app was
+  given to anyone under the default, state both ids as above, the default being the Mac's.
+- **An app that states none** may have another default. Android's was the assembly's name (`Gate` was the package
+  `Gate.Gate`) and is `com.equantic.gate`. The Mac's keeps small letters, digits and dots alone, so `com.equantic.my_app` is
+  now `com.equantic.myapp`, and so for a `-`, a space or a letter with an accent, and a part that starts with a digit or is
+  a word of Java has `app` before it. Set `EqBundleId` to the old one if the app was given to anyone: under another id it is
+  another app, with none of the settings, the keychain items and the permissions of the first.
+- **A build that is not Debug, for a phone or a Mac, warns when the app states no id** ([`EQ4015`](Diagnostics)). Set
+  `EqBundleId`. A build started with `-warnaserror` stops until then.
+
 ### A page fills in no object of the browser's on the server
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/eQuantic.UI.Generators" -->
@@ -567,6 +652,124 @@ Listener(cover, behavior: HitTestBehavior.Opaque)    // was: cover, a Column of 
 A layer with a fill stops them as before. A modal `Overlay` stops them wherever it stands: one in a `Column` or a `Row` that
 paints nothing used to let them through beside what it draws. And what is drawn over a control only for its looks, a picture or a
 canvas, takes the presses where it is drawn (#2871): put it inside the control, whose press it then is.
+
+### Uploads are kept in a new folder when the app names none
+
+An app without `Eq:Uploads:Folder` starts with an empty folder after the upgrade, so a file that was half sent, or that no
+Server Action had received yet, is sent again. Nothing reads the old folder any more or removes what expired in it: delete
+`equantic-uploads` in the system's temporary folder (#3009).
+
+A folder you name is created closed to other accounts. If another account has to read it, create it with its permissions
+before the app starts.
+
+### A table's flexible column is 64 dp wide at least
+
+`DataColumn.MinWidth` is now the least width of a flexible column too, and it is 64 dp unless you say so. A table whose
+fixed columns took the whole room squeezed that column to nothing, and now scrolls sideways instead. Give the column the
+least width its text reads well at, or let it shrink as it did:
+
+```csharp
+new DataColumn("Customer", GridTrack.Flex(), MinWidth: 200)   // the table scrolls where 200 dp do not fit
+new DataColumn("Note", GridTrack.Flex(), MinWidth: 0)         // shrinks to nothing, as before
+```
+
+A `ScrollView` you put around a table to scroll it sideways is no longer needed. Leaving it changes nothing a person
+sees. (#2722)
+
+### An insert or a delete of a sheet answers whether it did anything
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` and `SheetController.Delete` answer a `bool`, and a call that ignores it compiles as it did. An
+insert that would push a cell off the sheet's last row or column used to write it over another cell, and changes nothing
+now, so an app that inserts for a person reads the answer:
+
+```csharp
+if (!sheet.Insert(SheetAxis.Rows, at: 0)) ShowNotice(); // was: sheet.Insert(SheetAxis.Rows, at: 0);
+```
+
+**What an app sees change with no error:** a copy of an empty cell puts an empty line on the clipboard, where it put
+nothing, and a cut in a sheet with no calculator is spent by its first paste, as it was in one with a calculator
+([the sheet's commands](ListsAndData#inserting-deleting-and-copying-at-excels-size)). (#2268, #2269)
+
+### A commit character waits for a word that is short for its entry
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+A provider of the app's own whose entries carry `CommitCharacters` sees one of them typed alone where it used to accept
+whatever the list selected: with no word typed, after one character alone, and after a word that does not begin the entry
+or its parts ([what a commit character accepts](CodeEditor#what-a-commit-character-accepts)). A word typed whole also ranks
+above every longer entry, for `CodeFuzzyMatch` everywhere. Nothing fails to compile (#2933).
+
+Enter does the same in a list a space opened (`' '` in `TriggerCharacters`): it ends the line while no letter of the word is
+typed. Tab accepts the first entry as before.
+
+Mark the entry to be taken there `Preselect = true`. An entry a key or the pointer moved to is accepted too.
+
+### An app's options follow one rule
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class UISwitches" src="src/eQuantic.UI.Server" -->
+
+Three settings had two ways to be said, and turning something off had five. Each has one now, and the compiler names every
+line to change, with CS1061 or CS0117 (#2367):
+
+| was | write |
+| --- | --- |
+| `options.WithSsr(false)`, `options.EnableSsr = false` | `options.ServerRendering = false` |
+| `[Page("/x", DisableSsr = true)]` | `[Page("/x", ServerRendering = false)]` |
+| `options.WithoutPoweredByHeader()`, `options.DisablePoweredByHeader = true` | `options.PoweredByHeader = false` |
+| `options.UseLinkedShellStylesheet()` | `options.LinkedShellStylesheet = true` |
+| `options.UseThemeCookie("acme-theme", 30)` | `options.ConfigureThemeCookie(cookie => { cookie.Name = "acme-theme"; cookie.Days = 30; })` |
+| `options.WithoutThemeCookie()` | `options.ConfigureThemeCookie(cookie => cookie.Enabled = false)` |
+| `options.WithAssetProvider<T>()` | `options.AddAssetProvider<T>()` |
+| `options.AllowedDeserializationAssemblies.Add(assembly)` | `options.AllowServerActionTypesFrom(assembly)` |
+| `options.HtmlShell.…` | `options.ConfigureHtmlShell(shell => shell.…)` |
+| `options.ContentSecurity.…` | `options.ConfigureContentSecurityPolicy(csp => csp.…)` |
+| `shell.SetTitle("Acme")`, `shell.SetHtmlClass("dark")` | `shell.Title = "Acme"`, `shell.HtmlClass = "dark"` |
+| `shell.AddDescription("…")` | `shell.ConfigureMetadata(seo => seo.Description("…"))` |
+| `shell.AddScript(new Uri("https://…"))`, `AddStylesheet`, `AddPreconnect` | the same, with the address: `shell.AddScript("https://…")`, or a file of the app's from its root, `"/js/app.js"` |
+| `gtm.WithoutConsent()` | `gtm.RequireConsent = false` |
+| `gtm.WithConsentGrants(grants)` | `gtm.ConsentGrants = grants` |
+| `gtm.WithDataLayerName("eqData")` | `gtm.DataLayerName = "eqData"` |
+| `gtm.WithoutSpaPageViews()` | `gtm.TrackSpaPageViews = false` |
+| `gtm.WithEnvironment(auth, preview)` | `gtm.EnvironmentAuth = auth; gtm.EnvironmentPreview = preview;` |
+
+A property does not chain, so a shell written as one chain opens a block:
+
+```csharp
+.ConfigureHtmlShell(shell =>
+{
+    shell.Title = "Acme";
+    shell.ConfigureMetadata(seo => seo.Description("What the app is"));
+    shell.AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));
+})
+```
+
+The lambda handed to `ConfigureHtmlShell` runs once the app's services exist, where it ran inside `AddUI`. A line after
+`AddUI` that read what the lambda had set reads it too early now.
+
+### The image cache leaves the project's folder
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ImageOptimizationOptionsValidator" src="src/eQuantic.UI.Images" -->
+
+The optimized copies were kept in `obj/eQuantic/image-cache`, a folder a published app does not have. With no
+`CacheDirectory` they go to a folder of the app's own under the system's temporary folder, which the server names in its
+log, so the first request of each size is optimized once more after the upgrade. An app whose machine empties that folder
+between deployments names one of its own, in code or in `Eq:Images:CacheDirectory`. `ImageOptimizationOptions.Validate()`
+and `AllowedWidths` are gone: the options are checked as the app starts. (#2367)
+
+### The server's own types are its own
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal class ServerRenderingService" src="src/eQuantic.UI.Server" -->
+
+`HtmlTemplateEngine`, `TemplateContext`, `HotReloadService`, `ServerRenderingService` with its interface and its result, the
+capabilities a render hands a page (`SsrConsent`, `SsrThemeController`, `SsrCultureController`, `SsrUiDispatcher`), the
+class `ServerActionRegistry`, `ThemeCookie`, `CultureRouteMap` and its constraint, the metadata's tags (`MetaTag`,
+`NameMetaTag`, `PropertyMetaTag`, `LinkTag`) and the assets' (`ScriptAsset`, `InlineScriptAsset`, `StylesheetAsset`,
+`InlineStyleAsset`) are internal, and code that names one meets CS0122. Nothing an app writes needed them: it takes the
+capability's interface, a page states its metadata on `SeoBuilder`, a component states its scripts and styles on
+`AssetBuilder`, and `IServerActionRegistry` is still the registry an app replaces. `Set` is no longer offered on every `Dictionary<string, string>` of a file that imports
+`eQuantic.UI.Server`: write `headers["x"] = "y"`. (#2374)
 
 ---
 

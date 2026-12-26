@@ -104,6 +104,21 @@ Breite zu teilen, und der Konstruktor verweigert sie mit dem Grund. Auf einer Br
 aus seinem eigenen Inhalt bemisst, gibt es nichts zu teilen, es ist also eine Spalte an ihrem
 Minimum, was CSS dort auch antwortet.
 
+### Eine flexible Spalte mit einer Mindestbreite
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="Flex(float weight = 1, float min = 0)" src="src/eQuantic.UI.Primitives" -->
+
+`GridTrack.Flex(weight, min)` teilt sich, was die anderen Spalten lassen, und ist nie schmaler als `min`. Eine Spalte, deren
+Anteil kleiner ist, nimmt ihr Minimum, und die anderen flexiblen teilen sich, was dann übrig bleibt, im Web und auf Photon
+gleich:
+
+```csharp
+Grid([GridTrack.Fixed(240), GridTrack.Flex(1, min: 320)], gap: 16, width: SizeValue.Fill, children: [menu, page])
+```
+
+Ohne Minimum schrumpft eine flexible Spalte bis auf nichts. Wo die Minima nicht passen, laufen die Spalten über den Rand des
+Gitters hinaus, stellen Sie ein solches Gitter also in ein `ScrollView`. Eine `DataTable` tut das für Sie.
+
 ### Ein Raster aus vielen Kacheln oder mit einer Höchstbreite der Kachel
 
 *Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverGrid" src="src/eQuantic.UI.Components" -->

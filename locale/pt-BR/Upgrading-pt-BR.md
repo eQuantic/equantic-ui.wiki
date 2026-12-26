@@ -559,12 +559,15 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
 
-### Um caractere de commit espera por uma palavra, ou por uma entrada que alguém pediu
+### Um caractere de commit espera por uma palavra que abrevia a sua entrada
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
 
-Um provedor do próprio app cujas entradas têm `CommitCharacters` vê um deles ser digitado sozinho enquanto nenhuma letra da
-palavra foi digitada, onde antes ele aceitava a primeira entrada da lista. Nada deixa de compilar (#2933).
+Um provedor do próprio app cujas entradas têm `CommitCharacters` vê um deles ser digitado sozinho onde antes ele aceitava o
+que a lista tivesse selecionado: sem nenhuma palavra digitada, depois de um caractere só, e depois de uma palavra que não
+começa a entrada nem as suas partes ([o que um caractere de commit aceita](CodeEditor-pt-BR#o-que-um-caractere-de-commit-aceita)).
+Uma palavra digitada inteira também fica acima de toda entrada mais longa, em todo uso de `CodeFuzzyMatch`. Nada deixa de
+compilar (#2933).
 
 Enter faz o mesmo numa lista que um espaço abriu (`' '` em `TriggerCharacters`): ele termina a linha enquanto nenhuma letra
 da palavra foi digitada. Tab aceita a primeira entrada como antes.

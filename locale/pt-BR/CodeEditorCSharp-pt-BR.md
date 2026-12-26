@@ -99,13 +99,13 @@ tipos têm a sua documentação. Com ele vêm os símbolos que um build define p
 - **Uma entrada que é mais do que um nome escreve tudo.** `override ToS` oferece `ToString()`, e aceitá-la escreve o
   método inteiro no lugar da palavra-chave, com a indentação do arquivo e o cursor no corpo dele, como um só
   passo de desfazer. Um `await` digitado depois de uma chamada vai para antes dela.
-- **Um caractere digitado em seguida aceita a entrada**, como no Visual Studio: `Console.` aceita `Console` e segue. Sem
-  nenhuma letra da palavra digitada, ele aceita só a entrada esperada ou aquela a que uma tecla ou o ponteiro foi, então
-  `items[start..]` fica escrito como foi digitado. Onde a palavra pode ser um nome novo, o parâmetro de uma lambda,
-  nenhum caractere aceita.
+- **Um caractere digitado em seguida aceita a entrada que a palavra abrevia**, como no Visual Studio: `Cons.` aceita
+  `Console` e segue. Qualquer outra palavra fica como foi digitada, e também `items[start..]`, um descarte e um nome ainda
+  não declarado. Sem nenhuma letra digitada, é aceita a entrada esperada, e aquela a que uma tecla ou o ponteiro foi. Onde
+  a palavra pode ser um nome novo, o parâmetro de uma lambda, nenhum caractere aceita.
 
 Um tipo cujo namespace o arquivo não importa não é oferecido. O `using` dele iria para o topo do arquivo, e uma entrada
-escreve na sua própria linha. Um método a sobrescrever é oferecido quaisquer que sejam os seus tipos, e é escrito sem o
+escreve na sua própria linha. O nome dele, digitado inteiro, fica como foi digitado. Um método a sobrescrever é oferecido quaisquer que sejam os seus tipos, e é escrito sem o
 `using`.
 
 ## Onde ele roda

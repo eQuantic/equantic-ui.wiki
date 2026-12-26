@@ -777,14 +777,19 @@ Rückgängig-Schritt. Die Liste schließt, wenn das Caret das Wort verlässt (ei
 seinem Anfang, eine Auswahl, ein Zeichen, das ein Wort beendet), wenn der Editor die Tastatur verliert
 und wenn sein Dokument ersetzt wird.
 
-### Ein Bestätigungszeichen, bevor ein Wort getippt ist
+### Was ein Bestätigungszeichen annimmt
 
 *Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
 
-Eine Liste, die ein Zeichen öffnet, wählt ihren ersten Eintrag aus, nach dem noch niemand gefragt hat. Bevor also ein
-Buchstabe des Worts getippt ist, wird ein Bestätigungszeichen nur getippt, und `items[start..]` bleibt der Bereich, als der
-es geschrieben ist. Es nimmt den Eintrag an, den sein Anbieter mit `Preselect` markiert, und den, zu dem eine Taste oder
-der Zeiger ging, wie es das tut, sobald ein Wort getippt ist.
+Ein Zeichen wird für den Text getippt, und die Liste hat davon vielleicht nichts: ein Name, der noch zu deklarieren ist, ein
+Typ, den niemand importiert hat. Ein Bestätigungszeichen nimmt also einen Eintrag an, nach dem jemand gefragt hat, den sein
+Anbieter mit `Preselect` markiert oder zu dem eine Taste oder der Zeiger ging, oder den Eintrag, für den das getippte Wort
+kurz steht. Ein Wort aus zwei oder mehr Zeichen steht kurz für einen Eintrag, den es beginnt, und geht Zeichen für Zeichen
+weiter oder am Anfang eines anderen Teils: `Cons` steht für `Console` und `bc` für `BarChart`, und `Detail` nicht für
+`DefaultHandler`. Ein Wort mit einem Großbuchstaben gilt so, wie es geschrieben ist, also steht `Named` nicht für `named`.
+
+Überall sonst wird das Zeichen nur getippt: `items[start..]` bleibt der Bereich, als der es geschrieben ist, und
+`_ = Save()` die verworfene Zuweisung. Tab und Enter nehmen an, was ausgewählt ist.
 
 ### Enter nach einem Leerzeichen
 
@@ -827,6 +832,14 @@ den besten Treffern wird ein Eintrag ausgewählt, den ein Anbieter mit `Preselec
 Anbieter, die einen Eintrag anbieten (eine Beschriftung, ein eingefügter Text), listen ihn einmal, als
 die Kopie des ersten Anbieters, die zum Wort passt. Ein Eintrag, der ein Snippet einfügt, ist ein anderer
 als einer, der Text einfügt: das `for` der Sprache und ein Snippet namens `for` erscheinen beide.
+
+### Ein ganz getipptes Wort
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="CodeFuzzyMatch Whole(" src="src/eQuantic.UI.Code" -->
+
+Ein ganz getipptes Wort steht über jedem längeren Eintrag, in dem sich seine Zeichen finden, gleich welche Teile sie
+beginnen, also wird `if` vor `IFormattable` ausgewählt. Von zwei Einträgen, die sich nur in Groß- und Kleinschreibung
+unterscheiden, kommt der in der getippten Schreibweise zuerst.
 
 ### Einen Anbieter schreiben
 

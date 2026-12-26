@@ -763,14 +763,19 @@ d'annulation. La liste se ferme quand le caret quitte le mot (une autre ligne, a
 sélection, un caractère qui termine un mot), quand l'éditeur perd le clavier et quand son document est
 remplacé.
 
-### Un caractère de validation avant qu'un mot soit tapé
+### Ce qu'un caractère de validation accepte
 
 *Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
 
-Une liste ouverte par un caractère sélectionne sa première entrée, que personne n'a encore demandée. Donc, avant qu'une
-lettre du mot soit tapée, un caractère de validation est tapé seul, et `items[start..]` reste la plage qu'il écrit. Il
-accepte l'entrée que son fournisseur marque `Preselect`, et celle où une touche ou le pointeur est allé, comme il
-le fait une fois un mot tapé.
+Un caractère est tapé pour le texte, et la liste peut n'en avoir rien : un nom pas encore déclaré, un type que personne n'a
+importé. Un caractère de validation accepte donc une entrée que quelqu'un a demandée, celle que son fournisseur marque
+`Preselect` ou celle où une touche ou le pointeur est allé, ou bien l'entrée que le mot tapé abrège. Un mot de deux
+caractères ou plus abrège une entrée qu'il commence, en continuant caractère par caractère ou au début d'une autre partie :
+`Cons` abrège `Console` et `bc` abrège `BarChart`, et `Detail` n'abrège pas `DefaultHandler`. Un mot avec une majuscule se
+lit dans sa propre casse, donc `Named` n'abrège pas `named`.
+
+Partout ailleurs le caractère est tapé seul : `items[start..]` reste la plage qu'il écrit, et `_ = Save()` le rejet. Tab et
+Entrée acceptent ce qui est sélectionné.
 
 ### Entrée après une espace
 
@@ -813,6 +818,14 @@ correspondances, une entrée qu'un fournisseur marque `Preselect` est sélection
 qui offrent une entrée (un libellé, un texte inséré) la listent une fois, comme la copie du premier
 fournisseur qui correspond au mot. Une entrée qui insère un snippet est une autre entrée que celle qui
 insère du texte : le `for` du langage et un snippet nommé `for` apparaissent tous les deux.
+
+### Un mot tapé en entier
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="CodeFuzzyMatch Whole(" src="src/eQuantic.UI.Code" -->
+
+Un mot tapé en entier passe devant toute entrée plus longue où ses caractères se trouvent, quelles que soient les parties
+qu'ils commencent, donc `if` est sélectionné avant `IFormattable`. De deux entrées qui ne diffèrent que par la casse, celle
+dans la casse tapée vient en premier.
 
 ### Écrire un fournisseur
 

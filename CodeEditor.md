@@ -729,13 +729,18 @@ the caret does not. It leaves the caret after the text, and is one undo step. Th
 list closes when the caret leaves the word (another line, before its start, a selection, a character
 that ends a word), when the editor loses the keyboard and when its document is replaced.
 
-### A commit character before a word is typed
+### What a commit character accepts
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
 
-A list opened by a character selects its first entry, which nobody asked for yet. So before a letter of the word is
-typed a commit character is typed alone, and `items[start..]` stays the range it is written as. It accepts the entry
-its provider marks `Preselect`, and the one a key or the pointer moved to, as it does once a word is typed.
+A character is typed for the text, and the list may have nothing of it: a name yet to be declared, a type nobody imported.
+So a commit character accepts an entry somebody asked for, which its provider marks `Preselect` or a key or the pointer
+moved to, or the entry the word typed is short for. A word of two characters or more is short for an entry it begins, going
+on character by character or at the start of another part: `Cons` is for `Console` and `bc` for `BarChart`, and `Detail` is
+not for `DefaultHandler`. A word with a capital is read in its own case, so `Named` is not for `named`.
+
+Anywhere else the character is typed alone: `items[start..]` stays the range it is written as, and `_ = Save()` the
+discard. Tab and Enter accept whatever is selected.
 
 ### Enter after a space
 
@@ -776,6 +781,13 @@ Among the best matches, an entry a provider marks `Preselect` is selected. Two p
 entry (one label, one inserted text) list it once, as the first provider's copy that matches the
 word. An entry that inserts a snippet is another entry than one that inserts text, so a language's `for`
 and a snippet named `for` are both listed.
+
+### A word typed whole
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="CodeFuzzyMatch Whole(" src="src/eQuantic.UI.Code" -->
+
+A word typed whole ranks above every longer entry its characters are found in, whatever parts they start, so `if` is
+selected before `IFormattable`. Of two entries that differ in case alone, the one in the case typed is first.
 
 ### Writing a provider
 

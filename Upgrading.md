@@ -549,12 +549,14 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
 
-### A commit character waits for a word, or for an entry somebody asked for
+### A commit character waits for a word that is short for its entry
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
 
-A provider of the app's own whose entries carry `CommitCharacters` sees one of them typed alone while no letter of the
-word is typed, where it used to accept the list's first entry. Nothing fails to compile (#2933).
+A provider of the app's own whose entries carry `CommitCharacters` sees one of them typed alone where it used to accept
+whatever the list selected: with no word typed, after one character alone, and after a word that does not begin the entry
+or its parts ([what a commit character accepts](CodeEditor#what-a-commit-character-accepts)). A word typed whole also ranks
+above every longer entry, for `CodeFuzzyMatch` everywhere. Nothing fails to compile (#2933).
 
 Enter does the same in a list a space opened (`' '` in `TriggerCharacters`): it ends the line while no letter of the word is
 typed. Tab accepts the first entry as before.

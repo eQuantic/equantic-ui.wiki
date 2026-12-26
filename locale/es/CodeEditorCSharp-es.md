@@ -101,13 +101,13 @@ cuyos tipos tienen su documentación. Con él vienen los símbolos que una compi
 - **Una entrada que es más que un nombre lo escribe todo.** `override ToS` ofrece `ToString()`, y aceptarla escribe el
   método entero en lugar de la palabra clave, con la sangría del archivo y el cursor en su cuerpo, como un solo
   paso de deshacer. Un `await` tecleado tras una llamada va delante de ella.
-- **Un carácter tecleado a continuación acepta la entrada**, como en Visual Studio: `Console.` acepta `Console` y sigue.
-  Sin ninguna letra de la palabra tecleada, acepta solo la entrada esperada o aquella a la que fue una tecla o el puntero, así
-  que `items[start..]` queda escrito como se tecleó. Donde la palabra puede ser un nombre nuevo, el parámetro de una
-  lambda, ningún carácter acepta.
+- **Un carácter tecleado a continuación acepta la entrada que la palabra abrevia**, como en Visual Studio: `Cons.` acepta
+  `Console` y sigue. Cualquier otra palabra queda como se tecleó, y también `items[start..]`, un descarte y un nombre aún
+  sin declarar. Sin ninguna letra tecleada, se acepta la entrada esperada, y aquella a la que fue una tecla o el puntero.
+  Donde la palabra puede ser un nombre nuevo, el parámetro de una lambda, ningún carácter acepta.
 
 Un tipo cuyo espacio de nombres el archivo no importa no se ofrece. Su `using` iría al principio del archivo, y una entrada
-escribe en su propia línea. Un método que redefinir se ofrece sean cuales sean sus tipos, y se escribe sin el `using`.
+escribe en su propia línea. Su nombre, tecleado entero, queda como se tecleó. Un método que redefinir se ofrece sean cuales sean sus tipos, y se escribe sin el `using`.
 
 ## Dónde corre
 

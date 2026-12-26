@@ -739,14 +739,19 @@ movimento do cursor não. Deixa o cursor depois do texto, e é um passo de desfa
 seleção, um caractere que termina uma palavra), quando o editor perde o teclado e quando o seu
 documento é trocado.
 
-### Um caractere de commit antes de uma palavra digitada
+### O que um caractere de commit aceita
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
 
-Uma lista aberta por um caractere seleciona a sua primeira entrada, que ninguém pediu ainda. Então, antes de uma letra da
-palavra ser digitada, um caractere de commit é digitado sozinho, e `items[start..]` continua o intervalo que foi escrito.
-Ele aceita a entrada que o provedor marca com `Preselect` e aquela a que uma tecla ou o ponteiro foi, como faz
-depois que uma palavra é digitada.
+Um caractere é digitado para o texto, e a lista pode não ter nada dele: um nome ainda por declarar, um tipo que ninguém
+importou. Então um caractere de commit aceita uma entrada que alguém pediu, a que o provedor marca com `Preselect` ou
+aquela a que uma tecla ou o ponteiro foi, ou a entrada que a palavra digitada abrevia. Uma palavra de dois caracteres ou
+mais abrevia uma entrada que ela começa, seguindo caractere por caractere ou no início de outra parte: `Cons` abrevia
+`Console` e `bc` abrevia `BarChart`, e `Detail` não abrevia `DefaultHandler`. Uma palavra com maiúscula é lida como foi
+escrita, então `Named` não abrevia `named`.
+
+Em qualquer outro lugar o caractere é digitado sozinho: `items[start..]` continua o intervalo que foi escrito, e
+`_ = Save()` o descarte. Tab e Enter aceitam o que estiver selecionado.
 
 ### Enter depois de um espaço
 
@@ -789,6 +794,14 @@ marca com `Preselect` é a selecionada. Dois provedores que oferecem a mesma ent
 texto inserido) a listam uma vez, como a cópia do primeiro provedor que casa com a palavra. Uma entrada
 que insere um snippet é outra entrada que não a que insere texto, então o `for` da linguagem e um
 snippet chamado `for` aparecem os dois.
+
+### Uma palavra digitada inteira
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="CodeFuzzyMatch Whole(" src="src/eQuantic.UI.Code" -->
+
+Uma palavra digitada inteira fica acima de toda entrada mais longa em que os seus caracteres são achados, quaisquer que
+sejam as partes que eles começam, então `if` é selecionado antes de `IFormattable`. De duas entradas que só diferem nas
+maiúsculas, a que está como foi digitada vem primeiro.
 
 ### Escrevendo um provedor
 

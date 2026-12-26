@@ -204,6 +204,27 @@ como o navegador o lê, com maiúsculas e os caracteres que ele ignora. No Photo
 seu destino ao `NavigationRequested` do app, e um `IUrlLauncher` só abre o que a `OpenUrlPolicy` do
 app permite.
 
+## Um painel aberto fica onde há espaço
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
+
+Um menu, a lista de um select, um popover, o painel de um seletor, uma lista de sugestões e uma dica abrem ao lado do
+controle a que pertencem, e o SDK põe cada um onde a janela tem espaço para ele, no navegador e no Photon. Não há nada a
+declarar:
+
+- Ele abre do lado que o seu `placement` nomeia quando cabe ali, e do outro lado do controle quando só cabe lá. Uma lista
+  sob um campo perto do rodapé da janela abre sobre o campo.
+- O que não cabe em nenhum dos lados fica com o lado de mais espaço, na altura desse espaço. Mantém a borda e os cantos e
+  rola o que contém, então a última opção sempre é alcançada e o controle continua à vista.
+- Um menu ou uma lista aberta mostra a opção em que o teclado está, ao abrir e conforme as setas andam.
+- Nada da página o corta nem o cobre: aberto em uma linha que rola, em uma célula, em uma caixa com `Clip` ou ao lado de uma
+  elevada, ele é desenhado inteiro sobre a página.
+- Ele acompanha o controle quando a página rola, sai com ele quando o controle sai de vista, e fica a 8 dp das bordas da
+  janela.
+
+O `placement` é, portanto, o lado que um painel toma quando há espaço nos dois. Uma lista que deva ser mais baixa que o
+seu espaço diz isso na própria caixa, com `MaxHeight`.
+
 ## Mostrar um overlay que nada abriu
 
 *Desde **0.2.0-preview.16***  <!-- eq:since 0.2.0-preview.16 symbol="class InFlow" -->

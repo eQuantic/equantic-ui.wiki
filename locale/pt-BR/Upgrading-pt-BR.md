@@ -236,7 +236,7 @@ MarkupHost.Structural(theme, TypeScale.Proportional(1.3f))           // was (the
 new VisualNodeComponent(node, theme, TypeScale.Proportional(1.3f))   // was (node, theme, 1.3f)
 ```
 
-Num host montado à mão, o padrão da plataforma é `TypeScale.None`, então o `TypeScale = 1` das configurações acima é `TypeScale = TypeScale.None`. O argumento `typeScale:` do `PhotonTester` continua um número; a sua propriedade `TypeScale` é um `TypeScale`. Um serviço de texto da trilha nativa recebe um `TypeScale` em `Measure` e `Rasterize`.
+Num host montado à mão, o padrão da plataforma é `TypeScale.None`, então o `TypeScale = 1` das configurações acima é `TypeScale = TypeScale.None`. O argumento `typeScale:` do `PhotonTester` continua um número; a sua propriedade `TypeScale` é um `TypeScale`. Um serviço de texto da trilha nativa recebe um `TypeScale` em `Measure` e `Rasterize`. Um realizer seu entrega ao `EffectiveTypeStyle.Resolve` de um `TextRun` o estilo do parágrafo duas vezes: como a janela o deixou, e como era antes (CS7036).
 
 **O que responde diferente.** O texto na web agora cresce com o tamanho de fonte do browser, e com o do sistema no Chrome a partir do 146 e no Safari do iOS. `TypeStyle.OfSize` parava em 1,3 quando a chamada não dizia nada, e agora recebe o `scaling` sem valor padrão: escreva `TypeScaling.Linear(1, 1.3f)` para manter isso. Os papéis do `MaterialTheme` não têm teto. Os papéis do `PhotonTheme` crescem pelo par do handoff, então um Display agora cresce 0,3 do fator até 1,15. Nenhum tamanho é arredondado a meio dp. No iOS o body assume o estilo Body da Apple, então um texto sem tamanho próprio tem 17px lá. Um layout que não cabe num tamanho de texto grande transborda até o #2479.
 
@@ -349,6 +349,8 @@ Focus(autofocus: true, child: Button("Rename", onPressed: rename))
 - **O que muda para o app sem erro nenhum:** no Photon, uma camada que fecha com o foco em um controle fora dela deixa o
   foco ali, como a web já fazia. Um diálogo que abre quando outro fecha, o passo seguinte de um assistente, devolve o
   foco a quem abriu o primeiro. Um `Dialog` desenhado no fluxo (`InFlow`) não toma foco nenhum.
+- Um host seu entrega ao `FocusManager.Attach` todas as camadas abertas do quadro, um `ModalLayer` cada, onde entregava o
+  único escopo modal e a sua posição (CS1739, CS1503).
 
 ### Um calculador seu computa um passo em `Recalculate`
 
@@ -1003,6 +1005,11 @@ metadados (`MetaTag`, `NameMetaTag`, `PropertyMetaTag`, `LinkTag`) e as dos asse
 precisava deles: ele recebe a interface da capacidade, uma página declara os seus metadados no `SeoBuilder`, um componente
 declara os seus scripts e estilos no `AssetBuilder`, e `IServerActionRegistry` continua sendo o registro que um app substitui. O `Set` não é mais oferecido em todo
 `Dictionary<string, string>` de um arquivo que importa `eQuantic.UI.Server`: escreva `headers["x"] = "y"`. (#2374)
+
+O que o servidor lia de volta das opções também é dele, e uma linha que lia um destes membros não compila mais:
+`AlternateCultures`, `AlternateUrl`, `Compression`, `CultureRoutes` e `DeclaredRoutes` das opções, `DefaultMetadata` e
+`Styles` do shell, e `UIExtensions.BuildId`. Um app continua a declará-los onde declarava, com `UseAlternateLinks`,
+`ConfigureCompression`, `UseCultureRoutes` e o `ConfigureMetadata` do shell.
 
 ### Um arquivo cujo nome um catálogo não consegue guardar não tem membro
 

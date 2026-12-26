@@ -133,8 +133,7 @@ sentidos. Lo que hace cada miembro mientras el estado está activo:
   del estado reemplazan los de la caja, y las sombras de la elevación se quedan
   ([Las sombras de una caja](#las-sombras-de-una-caja)). Un estado que no deja nada que dibujar escribe una lista que no
   dibuja nada.
-- `Gradient` reemplaza el degradado de la base y conserva el resplandor y el patrón de rejilla de la
-  base por debajo.
+- Un `Background` es el relleno entero de la caja: mira [Un estado que fija un relleno](#un-estado-que-fija-un-relleno).
 
 Una sombra sin desplazamiento, desenfoque ni expansión no dibuja nada, así que se deja fuera de la
 lista en los dos destinos. Bajo una `Transition`, los dos destinos deslizan la opacidad, el
@@ -375,9 +374,9 @@ La mezcla sigue el desplazamiento fotograma a fotograma en la web y en Photon, s
   que nombran `Scrolled` y `Collapsed` se queda con la mezcla de la contracción.
 - **Acepta** los colores (`Background`, `Foreground`, `BorderColor`), `Opacity`, `Transform`, `Elevation`,
   `Shadows` y `BackdropBlur`.
-- **Rechaza `Gradient` y `BorderWidth`**, donde se escribe el `BoxStyle`, con una `ArgumentException` que nombra
-  el miembro: un degradado no se mezcla entre dos aspectos, y el ancho de un borde mueve el layout donde una
-  contracción solo mueve la pintura.
+- **Rechaza un `Background` que no sea un color liso, y `BorderWidth`**, donde se escribe el `BoxStyle`, con
+  una `ArgumentException` que nombra el miembro: un degradado, un patrón o varias capas no se mezclan entre dos
+  aspectos, y el ancho de un borde mueve el layout donde una contracción solo mueve la pintura.
 - **Decide la cabecera que se contrae MÁS CERCANA.** Una cabecera que no contrae nada deja pasar la que la
   rodea, así que la toolbar fijada dentro de una barra que se contrae sigue a la barra. (`Scrolled` sigue a la
   cabecera más cercana, contraiga lo que contraiga.) Una caja que no está en ninguna cabecera que se contraiga
@@ -740,9 +739,11 @@ Las áreas no se aplican.
 
 *Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->
 
-Una caja pinta capas de arte repetido detrás de su contenido: `BoxStyle.Patterns`, una lista de `Pattern`. Son tres
-tipos, y el conjunto es cerrado: `GridPattern` (la rejilla de líneas finas), `DrawingPattern` (una baldosa vectorial)
-e `ImagePattern` (una baldosa raster). Todo es C#: el arte es un `Vectors.<Nombre>` que el SDK escribió a partir de
+Una caja pinta capas de arte repetido detrás de su contenido. Cada capa es un `Pattern`, que es un pincel
+([El relleno de una caja es un pincel](#el-relleno-de-una-caja-es-un-pincel)): es el `Background` de la caja, o una
+capa de él. Son tres tipos, y el conjunto es cerrado: `GridPattern` (la rejilla de líneas finas), `DrawingPattern`
+(una baldosa vectorial) e `ImagePattern` (una baldosa raster).
+Todo es C#: el arte es un `Vectors.<Nombre>` que el SDK escribió a partir de
 tus `Assets/*.svg` (mira [Icons](Icons-es)) o una ruta de imagen que ya usas con `Image`, y no interviene ningún CSS.
 
 El escritorio de un back office viste el patrón de la marca, una baldosa vectorial de 675 x 518 repetida a 330 dp
@@ -752,8 +753,9 @@ de ancho, discreta detrás de las hojas:
 // Assets/pattern-tile.svg  ->  Vectors.PatternTile  (675 x 518)
 new BoxStyle
 {
-    Background = cream,                                   // un ColorToken
-    Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }],
+    Background = Brush.Layered(
+        cream,                                            // el color, pintado primero
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }),
 }
 ```
 
@@ -788,18 +790,16 @@ de padding y se recorta en las esquinas redondeadas.
 
 ### Varias capas en una caja
 
-La lista pinta en orden, la última encima, como un `Stack` ordena a sus hijos. De abajo arriba, la caja pinta el
-color de fondo, luego los patrones, luego el resplandor (`Glow`), luego el degradado.
+Una baldosa es una capa de un relleno, y `Brush.Layered` pinta sus capas en el orden dado, la última encima
+([Varias capas en un relleno](#varias-capas-en-un-relleno)).
 
 ```csharp
 new BoxStyle
 {
-    Background = cream,
-    Patterns =
-    [
+    Background = Brush.Layered(
+        cream,
         new ImagePattern("/textures/linen.png", 128),                       // debajo
-        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f },   // encima del lino
-    ],
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }),  // encima del lino
 }
 ```
 
@@ -853,7 +853,7 @@ regla que siguen `Pattern.Anchor` e `Image.FocalPoint`:
 ```csharp
 OpacityMask(
     new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]),
-    Box(new BoxStyle { Background = field, Patterns = [azulejo] }))
+    Box(new BoxStyle { Background = Brush.Layered(field, azulejo) }))
 ```
 
 `LinearOpacityGradient(angle, stops)` toma el ángulo en grados en sentido horario desde "hacia arriba": 0 va de abajo a

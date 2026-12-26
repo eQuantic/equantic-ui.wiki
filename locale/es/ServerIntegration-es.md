@@ -996,6 +996,35 @@ el valor que dejó el prefetch. Un delegado no cruza, y tampoco una dependencia 
 resuelve por sí mismo (ver abajo). Una propiedad con un cuerpo propio no guarda nada, así que el
 navegador la computa otra vez desde los valores que sí cruzaron.
 
+#### Lo que un valor calcula se queda atrás
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
+
+Un record o un struct de la propia app cruza con los miembros que recibió, y sin los que calcula. El navegador reconstruye
+el valor en el mismo tipo, cuya propiedad los calcula otra vez:
+
+```csharp
+public record OrderLine(string Name, int Quantity, decimal Price)
+{
+    public decimal Total => Quantity * Price;
+}
+```
+
+Una página que guarda una `List<OrderLine>` escribe el nombre, la cantidad y el precio de cada línea en su HTML, y ningún
+total: `line.Total` responde en el navegador lo que responde en el servidor. Lo que responde una Server Action y lo que
+publica un topic se escriben de la misma manera.
+
+- **Lo que el valor recibió siempre cruza:** un parámetro posicional, una propiedad con `set` o `init`, una que el tipo
+  fija al construirse (`public int Made { get; } = 7;`) y una cuyos accesores comparten un `field`.
+- **En cualquier otro lugar, todo miembro cruza:** un valor guardado como `object`, uno dentro de
+  una clase, uno de un tipo que trae un paquete y uno que un componente genérico declara con su propio parámetro de tipo (la
+  `List<T>` de un `Feed<T>`).
+- **Un programa tuyo que llama a una Server Action, o lee el flujo de un topic, no recibe los miembros calculados.** Dale un
+  endpoint propio con `app.MapGet`, que escribe toda propiedad pública como lo hace ASP.NET Core.
+
+Un record que deriva de otro llega entero: un `long`, un `decimal`, una fecha o un record que declara su base se lee de
+vuelta como ese tipo, igual que los miembros del propio record derivado.
+
 #### Todo campo es público
 
 *Desde **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->

@@ -128,7 +128,7 @@ The benchmark app's documents, served in Production (bytes, uncompressed):
 
 Every document carries the shell's stylesheet (15,565 bytes here), so the first paint waits for no other
 request: on the benchmark's weak 4G a linked sheet made a cold page's first paint about twice as late. An app
-that calls `UseLinkedShellStylesheet()` saves those bytes on every page after the first, which links the file from
+that sets `LinkedShellStylesheet` saves those bytes on every page after the first, which links the file from
 the browser's cache, at the cost of a cookie (see [ServerIntegration](ServerIntegration#htmlshelloptions)).
 
 What is left is mostly the markup's atomic classes: a box names one class per declaration, and on `/grid` that is

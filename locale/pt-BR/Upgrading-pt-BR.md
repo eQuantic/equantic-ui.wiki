@@ -90,11 +90,21 @@ se valeu a pena atualizar.
 - **Um editor de código completa C# a partir do seu projeto:** o pacote `eQuantic.UI.Code.CSharp` põe o Roslyn por trás de
   um `CodeEditor`, com os tipos dos outros arquivos do projeto, assinaturas e documentação, também num app publicado com
   trimming ou em um único arquivo ([C# no editor](CodeEditorCSharp-pt-BR)). (#2933)
+- **Uma opção que você não conhece está onde você a procuraria:** no `AddUI` um interruptor é uma propriedade, um recurso é
+  `Use…`, uma lista é `Add…` ou `Allow…`, e as configurações de uma coisa são `Configure…`, com um jeito só de dizer cada
+  uma ([Como cada opção se escreve](ServerIntegration-pt-BR#como-cada-opção-se-escreve)). (#2367)
+- **Uma implantação se configura, não se compila:** os interruptores, o cookie do tema, o ambiente de um contêiner do Tag
+  Manager e o otimizador de imagens são lidos de `Eq:UI`, `Eq:ThemeCookie`, `Eq:Gtm` e `Eq:Images`, então staging e
+  produção rodam o mesmo build, e um valor que uma configuração não pode receber para o app na partida com o nome da
+  chave. (#2367)
 - **Um ícone é desenhado no tamanho que o seu design declara:** `Icon(Icons.Search, 18)` desenha 18dp em todos os alvos,
   onde qualquer tamanho que não fosse 16, 20, 24 ou 32 falhava o build ou lançava, e um `Spinner` também. O
   `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
   20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
   `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
+- **O que as pessoas enviam fica fechado para outras contas:** só a conta que roda o app lê a pasta em que o servidor
+  guarda os uploads, onde qualquer conta de uma máquina Linux conseguia ler, e duas contas podem rodar apps que recebem
+  uploads na mesma máquina ([Quem consegue ler a pasta](Uploads-pt-BR#quem-consegue-ler-a-pasta)). (#3009)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -642,6 +652,15 @@ Uma capacidade registrada por uma factory ou uma instância de uma classe sua, o
 própria classe, `AddSingleton<IConsent, ShopConsent>()`, uma vez. Uma classe que já compilava para os dois lados não precisa de nada,
 e passa a responder onde respondia a do navegador. (#2967)
 
+### Os uploads ficam numa pasta nova quando o app não declara nenhuma
+
+Um app sem `Eq:Uploads:Folder` começa com a pasta vazia depois da atualização, então um arquivo enviado pela metade, ou que
+nenhuma Server Action tinha recebido, é enviado de novo. Nada mais lê a pasta antiga nem remove o que expirou nela: apague
+`equantic-uploads` na pasta temporária do sistema (#3009).
+
+Uma pasta que você declara é criada fechada para outras contas. Se outra conta precisa lê-la, crie-a com as permissões
+antes de o app iniciar.
+
 ### Uma coluna flexível de uma tabela tem pelo menos 64 dp
 
 `DataColumn.MinWidth` passa a ser também a menor largura de uma coluna flexível, e é de 64 dp a menos que você diga outra.
@@ -686,6 +705,71 @@ Enter faz o mesmo numa lista que um espaço abriu (`' '` em `TriggerCharacters`)
 da palavra foi digitada. Tab aceita a primeira entrada como antes.
 
 Marque com `Preselect = true` a entrada que deve ser aceita ali. Uma entrada a que uma tecla ou o ponteiro foi é aceita também.
+
+### As opções de um app seguem uma regra
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class UISwitches" src="src/eQuantic.UI.Server" -->
+
+Três configurações tinham dois jeitos de ser ditas, e desligar algo tinha cinco. Cada uma tem um agora, e o compilador
+nomeia cada linha a mudar, com CS1061 ou CS0117 (#2367):
+
+| era | escreva |
+| --- | --- |
+| `options.WithSsr(false)`, `options.EnableSsr = false` | `options.ServerRendering = false` |
+| `[Page("/x", DisableSsr = true)]` | `[Page("/x", ServerRendering = false)]` |
+| `options.WithoutPoweredByHeader()`, `options.DisablePoweredByHeader = true` | `options.PoweredByHeader = false` |
+| `options.UseLinkedShellStylesheet()` | `options.LinkedShellStylesheet = true` |
+| `options.UseThemeCookie("acme-theme", 30)` | `options.ConfigureThemeCookie(cookie => { cookie.Name = "acme-theme"; cookie.Days = 30; })` |
+| `options.WithoutThemeCookie()` | `options.ConfigureThemeCookie(cookie => cookie.Enabled = false)` |
+| `options.WithAssetProvider<T>()` | `options.AddAssetProvider<T>()` |
+| `options.AllowedDeserializationAssemblies.Add(assembly)` | `options.AllowServerActionTypesFrom(assembly)` |
+| `options.HtmlShell.…` | `options.ConfigureHtmlShell(shell => shell.…)` |
+| `options.ContentSecurity.…` | `options.ConfigureContentSecurityPolicy(csp => csp.…)` |
+| `shell.SetTitle("Acme")`, `shell.SetHtmlClass("dark")` | `shell.Title = "Acme"`, `shell.HtmlClass = "dark"` |
+| `shell.AddDescription("…")` | `shell.ConfigureMetadata(seo => seo.Description("…"))` |
+| `shell.AddScript(new Uri("https://…"))`, `AddStylesheet`, `AddPreconnect` | os mesmos, com o endereço: `shell.AddScript("https://…")`, ou um arquivo do app a partir da raiz, `"/js/app.js"` |
+| `gtm.WithoutConsent()` | `gtm.RequireConsent = false` |
+| `gtm.WithConsentGrants(grants)` | `gtm.ConsentGrants = grants` |
+| `gtm.WithDataLayerName("eqData")` | `gtm.DataLayerName = "eqData"` |
+| `gtm.WithoutSpaPageViews()` | `gtm.TrackSpaPageViews = false` |
+| `gtm.WithEnvironment(auth, preview)` | `gtm.EnvironmentAuth = auth; gtm.EnvironmentPreview = preview;` |
+
+Uma propriedade não encadeia, então um shell escrito como uma corrente só abre um bloco:
+
+```csharp
+.ConfigureHtmlShell(shell =>
+{
+    shell.Title = "Acme";
+    shell.ConfigureMetadata(seo => seo.Description("O que o app é"));
+    shell.AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));
+})
+```
+
+A lambda entregue ao `ConfigureHtmlShell` roda quando os serviços do app já existem, e antes rodava dentro do `AddUI`. Uma
+linha depois do `AddUI` que lia o que a lambda tinha posto agora lê cedo demais.
+
+### O cache de imagens sai da pasta do projeto
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ImageOptimizationOptionsValidator" src="src/eQuantic.UI.Images" -->
+
+As cópias otimizadas ficavam em `obj/eQuantic/image-cache`, uma pasta que um app publicado não tem. Sem `CacheDirectory`
+elas vão para uma pasta do próprio app sob a pasta temporária do sistema, que o servidor nomeia no log, então o primeiro
+pedido de cada tamanho é otimizado mais uma vez depois da atualização. Um app cuja máquina esvazia essa pasta entre
+implantações nomeia uma própria, no código ou em `Eq:Images:CacheDirectory`. O `ImageOptimizationOptions.Validate()` e o
+`AllowedWidths` saíram: as opções são conferidas na partida do app. (#2367)
+
+### Os tipos do servidor são dele
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="internal class ServerRenderingService" src="src/eQuantic.UI.Server" -->
+
+`HtmlTemplateEngine`, `TemplateContext`, `HotReloadService`, `ServerRenderingService` com a sua interface e o seu resultado,
+as capacidades que uma renderização entrega a uma página (`SsrConsent`, `SsrThemeController`, `SsrCultureController`,
+`SsrUiDispatcher`), a classe `ServerActionRegistry`, `ThemeCookie`, `CultureRouteMap` e a sua constraint, as tags dos
+metadados (`MetaTag`, `NameMetaTag`, `PropertyMetaTag`, `LinkTag`) e as dos assets (`ScriptAsset`, `InlineScriptAsset`,
+`StylesheetAsset`, `InlineStyleAsset`) são internos, e código que nomeia um deles encontra CS0122. Nada que um app escreve
+precisava deles: ele recebe a interface da capacidade, uma página declara os seus metadados no `SeoBuilder`, um componente
+declara os seus scripts e estilos no `AssetBuilder`, e `IServerActionRegistry` continua sendo o registro que um app substitui. O `Set` não é mais oferecido em todo
+`Dictionary<string, string>` de um arquivo que importa `eQuantic.UI.Server`: escreva `headers["x"] = "y"`. (#2374)
 
 ---
 

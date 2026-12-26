@@ -80,15 +80,38 @@ GTM para varios contenedores, aplicada al arrancar).
 ## Opciones
 
 ```csharp
-.UseGtm("GTM-XXXXXXX", gtm => gtm
-    .WithDataLayerName("eqData")          // cuando otro script ya es dueño de `dataLayer`
-    .WithoutSpaPageViews()                // el contenedor usa el trigger de historial de GA4
-    .WithEnvironment("auth…", "env-9")    // entornos de GTM (gtm_auth / gtm_preview)
-    .WithoutConsent())                    // carga el contenedor sin preguntar antes (el consentimiento es el predeterminado)
+.UseGtm("GTM-XXXXXXX", gtm =>
+{
+    gtm.DataLayerName = "eqData";         // cuando otro script ya es dueño de `dataLayer`
+    gtm.TrackSpaPageViews = false;        // el contenedor usa el trigger de historial de GA4
+    gtm.EnvironmentAuth = "auth…";        // entornos de GTM (gtm_auth / gtm_preview)
+    gtm.EnvironmentPreview = "env-9";
+    gtm.RequireConsent = false;           // carga el contenedor sin preguntar antes (el consentimiento es el predeterminado)
+})
 ```
 
-Activa `WithoutSpaPageViews()` cuando el contenedor rastrea los cambios de historial él mismo, o la
+Apaga `TrackSpaPageViews` cuando el contenedor rastrea los cambios de historial él mismo, o la
 misma navegación se cuenta dos veces.
+
+### Ajustes por entorno
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class GtmOptionsValidator" src="src/eQuantic.UI.Gtm" -->
+
+Cada ajuste se lee también de la configuración, así que un despliegue de staging carga su propio entorno de GTM con la
+misma compilación:
+
+```json
+"Eq": {
+  "Gtm": {
+    "EnvironmentAuth": "auth…",
+    "EnvironmentPreview": "env-9"
+  }
+}
+```
+
+`Eq:Gtm` habla de todos los contenedores, y `Eq:Gtm:Containers:GTM-XXXXXXX` de ese. Lo que dice `UseGtm` prevalece sobre
+ambos. La mitad de un entorno, un data layer sin nombre, o un entorno dicho de dos contenedores detiene la app al
+arrancar, con un error que nombra el ajuste.
 
 ## Consentimiento (GDPR / LGPD)
 
@@ -128,13 +151,13 @@ Pinned(CookieConsent("/privacy"))
 Activado por defecto: un `UseGtm` simple espera la respuesta, con todas las señales en `denied` hasta
 entonces, así que la tarjeta y una página de política detrás del enlace van con él, porque una tarjeta de
 consentimiento sin una política detrás es una promesa que el sitio no puede cumplir. Una app a cuyos
-visitantes no cubre ninguna regla de consentimiento lo dice con `gtm.WithoutConsent()`.
+visitantes no cubre ninguna regla de consentimiento lo dice con `gtm.RequireConsent = false`.
 
 En HTTPS la respuesta se guarda en `__Host-eq-consent`, una cookie que solo el host de la propia
 página puede escribir; una página servida en HTTP, como en desarrollo, la guarda en `eq-consent`. Un
 rechazo después de una aceptación devuelve todas las señales de Consent Mode a `denied` en la página.
 Una aceptación activa solo `analytics_storage`; una app cuya tarjeta pide publicidad también nombra esas
-señales: `gtm.WithConsentGrants(GtmConsentSignals.All)`.
+señales: `gtm.ConsentGrants = GtmConsentSignals.All`.
 
 ### Los textos de la tarjeta son nodos
 

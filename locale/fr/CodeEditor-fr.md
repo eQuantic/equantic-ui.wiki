@@ -769,6 +769,50 @@ d'annulation. La liste se ferme quand le caret quitte le mot (une autre ligne, a
 sélection, un caractère qui termine un mot), quand l'éditeur perd le clavier et quand son document est
 remplacé.
 
+### Ce qu'un caractère de validation accepte
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+Un caractère est tapé pour le texte, et la liste peut n'en avoir rien : un nom pas encore déclaré, un type que personne n'a
+importé. Un caractère de validation accepte donc une entrée que quelqu'un a demandée, celle que son fournisseur marque
+`Preselect` ou celle où une touche ou le pointeur est allé, ou bien l'entrée que le mot tapé abrège. Un mot de deux
+caractères ou plus abrège une entrée qu'il commence, en continuant caractère par caractère ou au début d'une autre partie :
+`Cons` abrège `Console` et `bc` abrège `BarChart`, et `Detail` n'abrège pas `DefaultHandler`. Un mot avec une majuscule se
+lit dans sa propre casse, donc `Named` n'abrège pas `named`.
+
+Partout ailleurs le caractère est tapé seul : `items[start..]` reste la plage qu'il écrit, et `_ = Save()` le rejet. Tab et
+Entrée acceptent ce qui est sélectionné.
+
+### Entrée après une espace
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_openedBySpace" src="src/eQuantic.UI.Code" -->
+
+Un fournisseur peut ouvrir sa liste après une espace, avec les membres d'un initialiseur d'objet par exemple. Une espace
+est aussi l'endroit où l'on coupe une ligne, donc dans une telle liste Entrée termine la ligne tant qu'aucune lettre du mot
+n'est tapée. Tab accepte l'entrée aussitôt, et Entrée accepte celle marquée `Preselect` et celle où une touche ou le
+pointeur est allé.
+
+### Une entrée dont le texte vient avec son resolve
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->
+
+Ce qu'une entrée écrit peut coûter trop cher pour être calculé pour chaque entrée d'une liste : une méthode entière pour
+chaque nom qu'une classe peut redéfinir. Un tel élément dit `WrittenOnceResolved`, et `ResolveAsync`, appelé quand l'entrée
+est sélectionnée, répond avec son `InsertText` ou son `Snippet`.
+
+```csharp
+new CodeCompletionItem("ToString()", CodeCompletionKind.Method)
+{
+    FilterText = "ToString",
+    WrittenOnceResolved = true,
+}
+```
+
+Entrée avant cette réponse l'attend, et écrit l'entrée quand elle arrive. Continuer à taper, sélectionner une autre entrée
+ou fermer la liste abandonne l'attente, et un caractère n'accepte jamais l'entrée avant qu'elle soit résolue. L'édition
+vient après le retour de la touche, donc `Completion.AcceptedLate` est levé pour une vue à vous. `CodeEditor` l'entend, et
+son `OnChanged` est appelé comme après toute édition.
+
 ### Le classement
 
 `CodeFuzzyMatch` est le filtre, et il est public pour tout ce qui d'autre réduit pendant qu'une
@@ -780,6 +824,14 @@ correspondances, une entrée qu'un fournisseur marque `Preselect` est sélection
 qui offrent une entrée (un libellé, un texte inséré) la listent une fois, comme la copie du premier
 fournisseur qui correspond au mot. Une entrée qui insère un snippet est une autre entrée que celle qui
 insère du texte : le `for` du langage et un snippet nommé `for` apparaissent tous les deux.
+
+### Un mot tapé en entier
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="CodeFuzzyMatch Whole(" src="src/eQuantic.UI.Code" -->
+
+Un mot tapé en entier passe devant toute entrée plus longue où ses caractères se trouvent, quelles que soient les parties
+qu'ils commencent, donc `if` est sélectionné avant `IFormattable`. De deux entrées qui ne diffèrent que par la casse, celle
+dans la casse tapée vient en premier.
 
 ### Écrire un fournisseur
 

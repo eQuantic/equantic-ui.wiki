@@ -260,6 +260,18 @@ Baum verlässt, wird losgelassen, wie der eines Browsers. Jede Position trägt e
 ihrem Einhängen an und solange sie lebt (`Element.Id`), und über diese Id benennen
 `PhotonHost.FocusedId` und die Accessibility-Brücken einen Knoten.
 
+## Die Textgröße der Person ist ein Wert
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+Der Host legt aus und zeichnet bei einem einzigen `TypeScale`, den seine `SystemSettings` tragen. `LayoutContext`, `ITextMeasurer.Measure`, `ITextRasterizer.Rasterize` und der Schlüssel des Raster-Caches nehmen ihn, wo sie eine Zahl nahmen, sodass kein Aufruf einen Text bemessen und die Funktion der Plattform vergessen kann: sie steckt in dem Wert, den der Aufruf ohnehin übergibt.
+
+- `TypeStyle.ScaledSize`, `ScaledLineHeight` und `ScaledTracking` sind die eine Auflösung. Ein Textdienst ruft sie auf und hält keine eigene Regel.
+- Eine Größe, die dem Fenster folgt, wird zuerst aufgelöst, durch `TypeStyle.AtWindow(windowWidth, typeScale)`, das einen Stil mit dem Scaling `Fixed` liefert, sodass der Dienst ihn nicht ein zweites Mal wachsen lässt.
+- Ein Run wird nach dem Scaling seines Absatzes bemessen.
+- Keine Größe wird auf eine Stufe gerundet: es gibt keinen Glyphen-Atlas nach Größen zu begrenzen, und eine Stufe von einem halben dp würde Androids 18,8 als 19 zeichnen.
+- Zwei Textskalen sind gleich, wenn Faktor und Funktion es sind, also hält eine Shell ihre Funktion in einem Feld, und eine Lesung, die nichts ändert, verlangt keinen Frame.
+
 ## Shader: EINE normative Slang-Quelle
 
 `Sdf.slang` (eine Transliteration von `Sdf.cs`) kompiliert offline über die festgenagelte

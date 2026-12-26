@@ -127,6 +127,18 @@ HttpOnly (`eq-uploads`). Ninguém mais o continua, lê o seu offset, o apaga ou 
 página de outro site é recusada, pela mesma regra e pelo mesmo `Eq:ServerActions:AllowedOrigins`
 das Server Actions.
 
+### Quem consegue ler a pasta
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UnixFileMode OwnerOnly" src="src/eQuantic.UI.Server" -->
+
+Só a conta que roda o app. Uma máquina Linux tem uma única pasta temporária para todas as contas, então sem `Folder` o
+servidor guarda os uploads numa pasta da conta e do app ali dentro, fechada para as outras contas. Se uma pasta com esse
+nome for de outra conta, o app para ao iniciar e pede um `Folder`.
+
+Um `Folder` que o servidor cria fica fechado do mesmo jeito. Um que já existe mantém as permissões que você deu, então um
+antivírus que roda em outra conta continua lendo a pasta. Um app que roda como root deve declarar o seu `Folder`: o root
+escreve na pasta de qualquer conta, e o servidor não tem como saber que ela não é sua.
+
 ### Os limites, e o tipo e o nome de um arquivo
 
 *Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->

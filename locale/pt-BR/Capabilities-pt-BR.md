@@ -868,8 +868,8 @@ O `context.GetService<T>()` responde nulo quando o alvo não tem a capacidade, q
 quem chama qualquer capacidade tem que tratar de qualquer forma.
 
 De ONDE ele resolve é assunto do host: o SSR usa o container da REQUISIÇÃO (então um registro scoped
-funciona e os registros da própria página vencem), o browser usa o que o boot registrou, um app
-Photon usa o do shell. O componente faz a mesma pergunta em todo lugar.
+funciona e os registros da própria página vencem), o browser usa o seu, que uma página só baixa
+quando pede um, e um app Photon usa o do shell. O componente faz a mesma pergunta em todo lugar.
 
 ## Onde não há contexto
 

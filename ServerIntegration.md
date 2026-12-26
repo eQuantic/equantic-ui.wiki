@@ -994,6 +994,23 @@ left. A delegate does not cross, and neither does a dependency the browser resol
 below). A property with a body of its own stores nothing, so the browser computes it again from the
 values that did cross.
 
+#### A member has the name its twin has
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+Each member of a value that reaches the browser, in a page's state, in what a Server Action answers or on a topic, crosses
+under the name the browser's code reads it by: the C# name with its first letter in lower case, whatever comes after it.
+
+```csharp
+using System.Text.Json.Serialization;
+
+public sealed record Product(long ID, string SKU, [property: JsonPropertyName("unit_price")] decimal Price);
+```
+
+A `Product` crosses as `{"iD":"1","sKU":"tea","price":"2.5"}`, and its `ID`, its `SKU` and its `Price` answer in the browser
+what they do on the server. `[JsonPropertyName]` names a member in the JSON of an API of your own, which still says
+`unit_price`. A dictionary marked `[JsonExtensionData]` crosses whole, as a member of its own, and comes back a dictionary.
+
 #### What a value computes stays behind
 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->

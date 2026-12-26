@@ -1046,6 +1046,25 @@ Wert, den der Prefetch hinterlassen hat. Ein Delegat geht nicht hinüber, und ei
 Browser selbst auflöst, auch nicht (siehe unten). Eine Eigenschaft mit eigenem Körper speichert nichts,
 also berechnet der Browser sie erneut aus den Werten, die hinübergingen.
 
+#### Ein Member heißt wie sein Zwilling
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+Jeder Member eines Wertes, der den Browser erreicht, im Zustand einer Seite, in der Antwort einer Server Action oder auf einem
+Topic, geht unter dem Namen hinüber, unter dem der Code des Browsers ihn liest: der C#-Name mit kleinem ersten Buchstaben, was
+auch immer danach kommt.
+
+```csharp
+using System.Text.Json.Serialization;
+
+public sealed record Product(long ID, string SKU, [property: JsonPropertyName("unit_price")] decimal Price);
+```
+
+Ein `Product` geht als `{"iD":"1","sKU":"tea","price":"2.5"}` hinüber, und sein `ID`, sein `SKU` und sein `Price` antworten im
+Browser, was sie auf dem Server antworten. `[JsonPropertyName]` benennt einen Member im JSON einer eigenen API, die weiterhin
+`unit_price` sagt. Ein mit `[JsonExtensionData]` markiertes Dictionary geht ganz hinüber, als eigener Member, und kommt als
+Dictionary zurück.
+
 #### Was ein Wert berechnet, bleibt zurück
 
 *Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->

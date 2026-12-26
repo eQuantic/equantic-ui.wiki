@@ -907,10 +907,6 @@ encurta até a sua coluna:
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
 
-Escopo: na web, um menu aberto dentro de uma caixa sua com um transform, um desfoque ou um desfoque de fundo, numa
-célula, ainda é cortado na borda da célula, e uma caixa com `Elevation` que vem depois da tabela é desenhada por cima de
-um menu que chega até ela ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
-
 ### Uma tabela mais larga do que o seu espaço rola de lado
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeastWidth" src="src/eQuantic.UI.Components/DataTable.cs" -->

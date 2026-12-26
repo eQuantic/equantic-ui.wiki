@@ -670,7 +670,7 @@ request's point opens any panel there.
 In a composite that keeps the focus on its one stop and names its active item (a tree, a grid), the menu key and
 Shift+F10 reach the target around that item: a `ContextTarget` per row gives every row of a tree its own menu.
 
-Scope: a reader's own "show menu" action is not offered yet, and a panel does not flip at the viewport's edge.
+Scope: a reader's own "show menu" action is not offered yet.
 
 ## Listener: the raw pointer over any subtree
 

@@ -78,6 +78,10 @@ se valeu a pena atualizar.
 - **O desfoque da própria caixa é desenhado em todos os alvos:** `BoxStyle.Blur` só era desenhado no navegador, e uma janela nativa mostrava a mesma caixa nítida. O Photon agora o desenha, com o raio que o navegador desenha ([O desfoque da própria caixa](Styling-pt-BR#o-desfoque-da-própria-caixa)). Um app não escreve nada para isso. (#2914)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
   construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
+- **Um teste desenha o que a página carregou depois de um toque também:** `ComponentTester` guarda os dados do servidor de
+  uma página nos quadros seguintes, pela regra que o navegador segue, onde um componente sem estado voltava aos seus
+  valores padrão. Um teste que afirmava esses valores padrão depois de um toque agora lê os dados
+  ([Testing](Testing-pt-BR#um-toque-muda-a-página)). (#2726)
 - **Uma imagem desenhada sem janela tem o layout da janela:** `--Eq:Photon:ScreenshotPath` deixa o espaço que uma janela
   de desktop deixa para os seus controles, então uma barra sob `WindowChrome.Unified` fica na imagem onde fica na
   janela. (#2733)
@@ -117,6 +121,13 @@ se valeu a pena atualizar.
 - **Um valor responde no browser seja qual for o nome dos seus membros:** `ID`, `SKU` e um membro com `[JsonPropertyName]`
   chegavam do servidor como `undefined`, e o que `[JsonExtensionData]` marca como um texto que nenhum browser conseguia ler
   ([Um membro tem o nome que o seu gêmeo tem](ServerIntegration-pt-BR#um-membro-tem-o-nome-que-o-seu-gêmeo-tem)). (#2988, #2990)
+- **Uma página interrompe o trabalho que pediu ao servidor:** uma Server Action recebe um `CancellationToken`, como o código .NET
+  assíncrono, e cancelar o que a página passa a interrompe no servidor
+  ([Interromper uma action](WhereCodeRuns-pt-BR#interromper-uma-action)). Uma action assim respondia a cada chamada com um erro, e uma
+  sobrecarga sem o token escrita por causa disso pode sair. (#3013)
+- **O parâmetro opcional de uma action mantém o seu padrão:** `Find("tea")` sobre `Find(string word, int page = 1)` envia 1,
+  onde enviava null. Uma requisição escrita à mão envia cada argumento que não tem um padrão: sem um deles a resposta é
+  400, onde a action rodava com null. (#3015)
 - **O que as pessoas enviam fica fechado para outras contas:** só a conta que roda o app lê a pasta em que o servidor
   guarda os uploads, onde qualquer conta de uma máquina Linux conseguia ler, e duas contas podem rodar apps que recebem
   uploads na mesma máquina ([Quem consegue ler a pasta](Uploads-pt-BR#quem-consegue-ler-a-pasta)). (#3009)
@@ -879,6 +890,16 @@ declara os seus scripts e estilos no `AssetBuilder`, e `IServerActionRegistry` c
 `Dictionary<string, string>` de um arquivo que importa `eQuantic.UI.Server`: escreva `headers["x"] = "y"`. (#2374)
 
 ---
+
+### `ServerActionDescriptor.ParameterTypes` foi embora
+
+Um app que registra uma Server Action por conta própria, com `IServerActionRegistry.RegisterAction`, tira a linha que o
+definia. O endpoint lê os parâmetros de `Method`, com os seus padrões e o seu token de cancelamento, e o código que lia os
+tipos faz o mesmo (#3013):
+
+```csharp
+var types = descriptor.Method.GetParameters().Select(parameter => parameter.ParameterType);   // era: descriptor.ParameterTypes
+```
 
 ## Para 0.3.0-preview.2
 

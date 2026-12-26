@@ -88,7 +88,7 @@ Currently, the compiler supports a wide range of C# constructs:
 - **Modern Patterns**: Full support for Recursive, Property, Positional, Relational, and Logical patterns (C# 9.0 - 12.0)
 - **Resource Management**: Support for `using` statements and `using var` declarations
 - **Exceptions**: Full support for `try-catch-finally` and `throw` statements (Exception → Error)
-- **Indexes and Ranges**: Support for index-from-end operator (`array[^1]` → `array[array.length - 1]`), its receiver evaluated once whatever writes it (`Get()[^1] += 5` calls `Get` once) and its offset one value, as C# evaluates them. An `out` or `ref` target from the end is taken in its place among the arguments, after the ones written before it (*Since 0.3.0-preview.3*)
+- **Indexes and Ranges**: Support for index-from-end operator (`array[^1]` → `array[array.length - 1]`), its receiver evaluated once whatever writes it (`Get()[^1] += 5` calls `Get` once) and its offset one value, as C# evaluates them (*Since 0.2.0-preview.66*). An `out` or `ref` target from the end is taken in its turn, after what is written before it (*Since 0.3.0-preview.3*)
 - **String Methods**: Instance methods (`Split`, `Replace`, `StartsWith`, `EndsWith`, `Contains`, `Substring`, `IndexOf`, `LastIndexOf`, `PadLeft`, `PadRight`, `Trim`, `TrimStart`, `TrimEnd`, `ToUpper`, `ToLower`, `ToUpperInvariant`, `ToLowerInvariant`, `Insert`, `Remove`, `ToCharArray`) and static methods (`IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Join`, `Concat`, `Compare`, `Equals`, `Format`). A method given a `StringComparison` answers by it, through the runtime, and a search by a culture comparison fails the build (EQ1004): the browser has no culture-aware search (*Since 0.2.0-preview.60*)
 - **Number Methods**: `Parse` and `TryParse` on every numeric type (`int`, `uint`, `long`, `ulong`, `short`, `ushort`, `byte`, `sbyte`, `float`, `double`, `decimal`), read by the runtime with .NET's grammar
 - **List Methods**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`. `AddRange` and `InsertRange` take a range of any size, one element at a time, past the cap an engine sets on a call's arguments (about 124,000 in V8), and refuse a null collection and an index outside the list as .NET does (*Since 0.2.0-preview.66*). `Insert`, `RemoveAt`, `RemoveRange` and `GetRange` take each argument in its parameter's place, a named one included, and refuse a position outside the list with .NET's exception in its words (*Since 0.2.0-preview.66*)
@@ -104,8 +104,8 @@ Currently, the compiler supports a wide range of C# constructs:
   - `Array.LastIndexOf(array, value)` → `$eq.collections.arrayLastIndexOf(array, value)` - Find last index of value, compared alike (*Since 0.2.0-preview.61*)
   - `Array.Exists(array, predicate)` → `array.some(predicate)` - Check if any element matches
   - `Array.TrueForAll(array, predicate)` → `array.every(predicate)` - Check if all elements match
-  - `Array.Clear(array)` → `array.splice(0)` - Clear all elements
-  - `Array.Resize(ref array, size)` → `array.length = size` - Resize array
+  - `Array.Clear(array)` → `$eq.collections.arrayClear(array, () => 0)` - Each element, or each of a range (`Array.Clear(array, index, length)`), its type's default, the array as long as it was (*Since 0.3.0-preview.3*)
+  - `Array.Resize(ref array, size)` → `array = $eq.collections.arrayResize(size, array, () => 0)` - Another array of the new size for the variable, the one it held as it was (*Since 0.3.0-preview.3*)
 - **Enum Methods**: an enum has no object of its own in the browser, so the statics of `Enum` call the
   runtime's enum functions, `$eq.enums`, with the enum's shape written at the call: its names, the
   camelCase names the browser holds, its values and whether it is a `[Flags]` enum (*Since 0.2.0-preview.60*)
@@ -257,6 +257,25 @@ let next = ($o => (caret = $o.caret, $o.$))(document.replace(range, text));
 
 `out` leaves the JS parameter list (it is not passed IN); `ref` stays, because it is read before it
 is written. `out _` assigns nothing.
+
+#### The place an argument names is taken once
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class TakenArguments" src="src/eQuantic.UI.Compiler" -->
+
+C# takes the place a `ref` or an `out` argument names where the argument is written, and reads and writes that one place
+whatever the method does to the names it was written with. So the call holds the receiver and the position before it
+runs, with whatever is written before them that would notice, and nothing is evaluated twice:
+
+```csharp
+Step(ref Line[N]);          // Step moves N: the element N named before the call is written
+Add(Next(), ref Line[N]);   // Next moves N: the element N names after it is
+```
+```js
+($n0 = [this.line, this.n], ($o => ($n0[0][$n0[1]] = $o.cell, $o.$))(this.step($n0[0][$n0[1]])));
+```
+
+A place nothing can move, `Swap(ref cells[i], ref cells[j])` over locals no lambda, query or other argument writes, is
+named again after the call, as above. (#2672)
 
 #### An SDK method's outs, and a record's `Deconstruct`
 
@@ -528,6 +547,23 @@ the class the first time it is used (`$eq.statics(Cache, 'int')`), and the class
 on it, read their statics through `this`. The twin declares no type parameters, which TypeScript refuses a
 static member to read, and names them `any`. A type argument known only at run time (`Cache<U>` in generic
 code) names no closed type, and is refused (EQ2018). *Since 0.2.0-preview.73*.
+
+### A static is one, whichever class names it
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class StaticsAClassHides" src="src/eQuantic.UI.Compiler" -->
+
+C# finds a base class's static through a derived one's name, and there is one: over `class Kid : Bag`,
+`Kid.Count++` adds to `Bag.Count`. So a class or a record that can be derived from holds its statics in
+`$slots`, each an accessor pair a derived twin inherits to write as well as to read, whenever C# can write
+one of them through another name: a field that is not `readonly`, a property with a setter or with a
+store its accessors guard, a field-like event. The initialisers may all be constants. A sealed or a static
+class, a struct, and a static only the initialisation writes keep their plain fields.
+
+A static the derived class declares again with `new` is its own, and its store is on that class from the
+start. Every JavaScript class has a `name` and a `length` already, so a base's static called `Name` or
+`Length` is handed on by the twin of each class that derives from it. A generic class that is not static
+has one twin for all its closed types, whose statics .NET keeps apart, so a write through a derived
+class's name stays on that class.
 
 ### What a type ANNOTATION may name
 

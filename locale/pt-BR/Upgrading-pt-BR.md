@@ -73,6 +73,11 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **Um ícone é desenhado no tamanho que o seu design declara:** `Icon(Icons.Search, 18)` desenha 18dp em todos os alvos,
+  onde qualquer tamanho que não fosse 16, 20, 24 ou 32 falhava o build ou lançava, e um `Spinner` também. O
+  `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
+  20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
+  `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

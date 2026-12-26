@@ -561,8 +561,9 @@ Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles
 A page needs no change. A client you wrote by hand that calls a Server Action reads `iD` where it read `id`, and reads and
 sends a member under its own name where it used the one of a `[JsonPropertyName]`, which an action no longer knows. A member the
 model has no property for is left out, where a `[JsonExtensionData]` used to collect it: send it in the dictionary, under that
-member's name. JSON of your own that you write or read with `EqJson.Options` takes those names too. Give it options made for it,
-where `[JsonPropertyName]` holds.
+member's name. JSON of your own that you write or read with `EqJson.Options` takes those names too, letter for letter:
+`{"Name":"a"}` no longer sets `Name`. Give it options made for it, `EqJson.Create`, where `[JsonPropertyName]` holds and a name is
+read in any case.
 
 ```csharp
 // was: JsonSerializer.Serialize(product, EqJson.Options)

@@ -207,9 +207,9 @@ CustomScrollView(slivers:
 
 **A section header pins under the bar** with no argument of yours. Each sliver is handed the `Overlap` of the pinned headers before it, and a header pins at it: in the example the family's header stops under the app bar's toolbar, not behind it.
 
-**`SliverAppBar(title, leading, actions, flexibleSpace, expandedHeight, pinned, style)`** is an app bar that collapses. It occupies `expandedHeight`, or its toolbar's height when that is greater, and collapses to the toolbar. The toolbar, the leading slot and the actions, stays at the top of the view while the bar collapses, and leaves with the bar's end when the bar is not pinned. The toolbar's height, the bar's fill, its elevation once collapsed and the title's look are the theme's navigation slot, as an `AppBar`'s are, with `style` laid over it. Pinned, the bar stays once collapsed; not pinned, it scrolls away.
+**`SliverAppBar(title, leading, actions, flexibleSpace, expandedHeight, pinned, style, headingLevel)`** is an app bar that collapses. It occupies `expandedHeight`, or its toolbar's height when that is greater, and collapses to the toolbar. The toolbar, the leading slot and the actions, stays at the top of the view while the bar collapses, and leaves with the bar's end when the bar is not pinned. The toolbar's height, the bar's fill, its elevation once collapsed and the title's look are the theme's navigation slot, as an `AppBar`'s are, with `style` laid over it. Pinned, the bar stays once collapsed; not pinned, it scrolls away.
 
-The bar has ONE title, `title`, and it is the screen's one level-1 heading at every stage of the collapse. With a flexible space, it is drawn at the bottom start of the expanded bar, `expandedTitleScale` times its size, and shrinks into the toolbar as the bar collapses. Without one it stays in the toolbar. The toolbar is a pinned header nested in the bar's, so it stays at the top by layout and not by a look: its buttons are where they are drawn for a pointer and for a screen reader alike.
+The bar has ONE title, `title`, and it is one heading at every stage of the collapse, the screen's level 1 unless `headingLevel` says another. With a flexible space, it is drawn at the bottom start of the expanded bar, `expandedTitleScale` times its size, and shrinks into the toolbar as the bar collapses. Without one it stays in the toolbar. The toolbar is a pinned header nested in the bar's, so it stays at the top by layout and not by a look: its buttons are where they are drawn for a pointer and for a screen reader alike.
 
 **`FlexibleSpaceBar(background, collapseMode, expandedTitleScale)`** says what fills the bar behind the toolbar and how that moves. The background fades as the bar collapses, and `collapseMode` is how it travels meanwhile:
 
@@ -622,6 +622,38 @@ wrap a line at the view's edge until wrapping rows come. Controller, editing and
 component suites drive the grid through the host; the transpiled twin runs the same moves under
 vitest, plus web-surface specs with real DOM events.
 
+### A calculator of your own computes a step
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`Evaluate` and `Dependents` are one member now, `Recalculate(step)`. The document calls it once a step, and the calculator
+hands each value over with `step.Hold(cell, value)`: for the cells the step wrote with no value yet (`step.Written`,
+`step.Owed(cell)`), and for every cell whose value follows one of those, each after the cells it reads. `step.Now` is the
+step's moment. What it replaced, side by side, is on
+[Upgrading](Upgrading#a-calculator-of-your-own-computes-a-step-in-recalculate).
+
+### A date or a time in the shapes Excel reads
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+A cell, a criterion and a function that takes a text read a date or a time as Excel does, in the culture's order, with its
+months' names and its words for the morning and the afternoon:
+
+| typed in `en-US` | holds |
+|---|---|
+| `1/31/2024`, `2024-01-31`, `31 Jan 2024`, `January 31, 2024` | 31 January 2024 |
+| `1/31/29`, `1/31/30` | 31 January 2029, 31 January 1930 |
+| `Jan 2024`, `1/2024` | 1 January 2024 |
+| `1:30 PM`, `13:30` | half past one in the afternoon |
+| `25:00`, `0:90` | twenty-five hours, an hour and a half |
+| `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | the text typed: no comma, no space, a day of the week |
+
+What the page's culture writes is read back in it, with its own characters, marks and clock: `2024年1月31日` in Japanese,
+`31.1.2024 13.30` in Finnish. A code that is no date, `A10-12`, is text.
+
+A month and one number are a year where the culture writes a day before its month and a month before its year, `jan/24` in
+`pt-BR`, and a day in any other, `Jan 24` in `en-US`. A date typed without a year is of the current year on the clock of the machine.
+
 ### Copying a formula
 
 *Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
@@ -630,6 +662,27 @@ A copy puts on the clipboard what the copied cells show: a cell holding `=A1` wi
 with no calculator copies the cells' text as typed. The sheet also remembers what it copied, so a paste inside the sheet writes
 the formulas with their relative references moved and the anchored ones held (`#REF!` off the grid), while text pasted
 from another application is written as typed. See [Formulas](Formulas#references-that-follow-the-grid).
+
+### Inserting, deleting and copying at Excel's size
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` and `Delete` answer whether they did anything. An insert that would push a cell that holds
+something off the sheet's last row or column changes nothing and answers `false`, as Excel refuses it, and the app says so
+in its own words:
+
+```csharp
+var sheet = new SheetController(rows: 1_048_576, cols: 16_384);
+var inserted = sheet.Insert(SheetAxis.Cols, at: 0); // false where XFD holds something
+```
+
+A delete takes the lines the sheet has, so a band that reaches past the last one ends there. The undo of either gives back
+the cells, the lines and their sizes. A sheet is never larger than Excel's 1,048,576 rows by 16,384 columns.
+
+A copy costs what the selection holds, whatever the sheet's size. A selection that reaches the sheet's last row or column,
+a whole column or ⌘A, is written to the clipboard as far as its last cell in use, as Excel writes it, and a paste in the
+same sheet still covers the whole selection, emptying what its empty cells land on. An empty cell copies as an empty
+line, so pasting it clears a cell. A cut is spent by its first paste, on a sheet with no calculator too.
 
 ## Sortable: lists a pointer puts in order
 
@@ -811,8 +864,8 @@ new DataTable(_columns, rows)
 - **Resizing a column.** While `OnColumnResized` is set, every column whose track is a width (`GridTrack.Fixed`)
   has a handle at its heading's edge: drag it and the width follows the pointer, or focus it and the arrows step
   it by 16 dp. A column keeps between its `MinWidth` (64 dp) and `MaxWidth` (1024 dp). A column whose width the
-  layout decides (`Flex`, `Auto`) has no handle and takes what the others leave. A reader hears the handle as a
-  separator with its width, on the web and on Photon.
+  layout decides (`Flex`, `Auto`) has no handle and takes what the others leave, a flexible one its `MinWidth`
+  at least. A reader hears the handle as a separator with its width, on the web and on Photon.
 
 A table that selects names the checkboxes of its selection column for a reader, in the app's culture: "Select
 all rows" on the header's, and "Select row 2" on a row's, by its place among the rows. They draw no words beside
@@ -827,13 +880,13 @@ Scope: on Photon a heading that does not sort is moved by a pointer only, since 
 *Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool cut = true" src="src/eQuantic.UI.Components/DataTable.cs" -->
 
 A column keeps the width it was given, whatever its cells hold, and a flexible one (`GridTrack.Flex`) takes what the
-others leave, down to nothing. What a cell draws past its column's edge is cut there, a heading included, on the web and
-on Photon: no text runs over the next column. An amount wider than a column aligned to its end is cut at its end, so its
-first digits still show.
+others leave, down to its `MinWidth`. What a cell draws past its column's edge is cut there, a heading included, on the
+web and on Photon: no text runs over the next column. An amount wider than a column aligned to its end is cut at its
+end, so its first digits still show.
 
 What a cell opens is not cut with it: a menu, a list or a tooltip shows whole over the rows, and so does the focus ring
-of a control. A checkbox of the selection column keeps its whole touch target. A control of your own in a cell is
-pressed inside its cell.
+of a control. The checkboxes of the selection column keep the 48 dp a finger is given, and the heading's 44, where the
+table's top edge ends it. A control of your own in a cell is pressed inside its cell.
 
 A name reads better ending in an ellipsis than cut in the middle of a letter. Give the cell a text of one line, which
 shortens to its column:
@@ -842,8 +895,31 @@ shortens to its column:
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
 
-Scope: a column the others leave no width shows nothing. Give the fixed columns less, or show fewer of them, in a narrow
-window. [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) makes such a table scroll sideways.
-On the web a menu opened inside a box of your own with a transform, a blur or a backdrop blur, in a cell, is still cut at
-the cell's edge, and a box with an `Elevation` that comes after the table is drawn over a menu that reaches it
-([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
+Scope: on the web a menu opened inside a box of your own with a transform, a blur or a backdrop blur, in a cell, is
+still cut at the cell's edge, and a box with an `Elevation` that comes after the table is drawn over a menu that reaches
+it ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
+
+### A table wider than its room scrolls sideways
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeastWidth" src="src/eQuantic.UI.Components/DataTable.cs" -->
+
+A table is never narrower than its columns need: the width of each fixed column, the `MinWidth` of each other one (64 dp
+unless you say so), the selection column and the border. In a room at least that wide it fills the room. In a narrower
+one, a phone's or a side panel's, it scrolls sideways, its headings and its rows together, on the web and on Photon. You
+write nothing for it but the least width a column reads well at:
+
+```csharp
+new DataTable(
+[
+    new DataColumn("Customer", GridTrack.Flex(), MinWidth: 200),
+    new DataColumn("Date", GridTrack.Fixed(120)),
+    new DataColumn("Amount", GridTrack.Fixed(140), TextAlignment.End),
+], rows)
+```
+
+A finger, a trackpad and the keyboard scroll it, and a control past the edge comes into view when Tab reaches it. What the
+table shows when it has no rows (`Empty`) keeps the room's width. A flexible column that may shrink to nothing says
+`MinWidth: 0`.
+
+Scope: no column stays in place while the others scroll, the selection column included. A `TableView` pins columns
+([TableView](TableView)).

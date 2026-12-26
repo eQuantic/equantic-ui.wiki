@@ -797,6 +797,14 @@ campo de texto, um editor de código e uma planilha ficam com a pressão na hora
 A tela `/gestures` do dashboard mostra isso: cartões numa lista com rolagem, que um toque longo levanta e um arraste
 leva para o lado.
 
+### Um link também participa
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? the tap of a link became a press of the arena, which is a behaviour and has no name" -->
+
+O toque num `Link`, e num trecho de texto que é um link, disputa a arena como a pressão de um botão. Um toque num link
+dentro de um detector continua a segui-lo, e um gesto que vence não segue nada, onde quer que o ponteiro solte. Um
+controle dentro do link fica com o seu próprio toque, e um desabilitado não deixa o toque chegar ao link.
+
 ## Foco: um componente segura o teclado
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->

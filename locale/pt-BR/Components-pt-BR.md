@@ -40,6 +40,23 @@ delegates C#; o mesmo handler roda nos dois alvos.
 > A camada web de baixo nível (`HtmlElement`, `ClassName`, `DynamicElement`) continua existindo para
 > as saídas de emergência só-web. Veja [Estilo](Styling-pt-BR).
 
+### Um componente lê o tamanho de texto da pessoa
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+`context.TypeScale` é o tamanho de texto da pessoa como o frame o declara, um `TypeScale`. `context.TypeScale.Factor` é o fator pelo qual o texto de corpo cresce, 1 no padrão da plataforma. Um tamanho que um componente calcula a partir de um estilo vem de `TypeStyle.ScaledSize` ou `ScaledLineHeight` nesse valor, então é o tamanho em que o texto é desenhado; multiplicar pelo fator erra o teto de um papel, a sua tabela e a curva da própria plataforma.
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    // The line box the text below is drawn in, at the person's text size.
+    var row = context.Theme.Type(TypeRole.BodyM).ScaledLineHeight(context.TypeScale);
+    return Box(new BoxStyle { Height = row * 3 }, Text(Summary, TypeRole.BodyM, maxLines: 3));
+}
+```
+
+É a resposta do sistema no Photon, 1 no servidor e num email, e no browser 1 enquanto uma página servida hidrata e depois a resposta do browser, seguida enquanto a página está aberta. O texto em si não precisa de nada disso: ele é posto no tamanho da pessoa sem que componente algum leia nada.
+
 ## Um componente pode ser escrito sobre uma base sua
 
 A base de um componente não precisa ser `StatelessComponent` ou `StatefulComponent` diretamente. Uma
@@ -240,7 +257,7 @@ foco do teclado fica onde estava em vez de ir para o painel que chegou (o vocabu
 O título da lista e o do detalhe são builders como os painéis, `Func<VisualNode?>?`, porque cada um é desenhado nas
 duas formas. São argumentos depois do `onBack`. Uma string
 é lida pela lambda, e qualquer nó do próprio app, um glifo ao lado das palavras ou uma contagem, é o título da barra e
-o título de nível 1 da tela:
+o seu cabeçalho:
 
 ```csharp
 ListDetail(
@@ -255,6 +272,28 @@ ListDetail(
 
 O builder do detalhe também roda sem nada escolhido, para o painel largo que mostra o placeholder, então ele responde
 por esse caso também, e um builder que não devolve nada não desenha barra.
+
+#### Um título nomeia a tela
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int headingLevel = 1" src="src/eQuantic.UI.Components" -->
+
+Uma tela tem um só cabeçalho de nível 1, e uma janela larga mostra os dois títulos. O da lista é esse cabeçalho e o do
+detalhe fica um nível abaixo, então quem lê pulando de cabeçalho em cabeçalho encontra "Inbox" e, abaixo dele, o que
+está aberto. Num telefone o único painel na tela tem o cabeçalho de nível 1, e também o tem o detalhe quando a lista não
+tem título.
+
+Sob uma barra sua que já nomeia a tela, diga o nível em que a lista com detalhe começa. Duas barras que você põe lado a
+lado recebem o mesmo argumento:
+
+```csharp
+// sob AppBar("Mail"): o título da lista é um 2 e o do item aberto um 3
+ListDetail(list, detail, listTitle: () => "Inbox", title: () => open?.Title, headingLevel: 2)
+// sobre um segundo painel, ao lado da barra que nomeia a tela
+AppBar("Message", headingLevel: 2)
+```
+
+`headingLevel` vai de 1 a 6 e lança uma exceção em qualquer outro número. Ele não muda nada do que é desenhado.
+`SliverAppBar` também o recebe.
 
 ### Overlays
 

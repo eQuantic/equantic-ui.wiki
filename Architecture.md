@@ -353,12 +353,11 @@ public class PrismAssetProvider : IComponentAssetProvider<CodeBlock>
     public void ConfigureAssets(AssetBuilder assets) =>
         assets.AddScript("https://cdn.example.com/prism.js");
 }
-
-// explicit registration, when the scan should not be the one to find it
-options.WithAssetProvider<PrismAssetProvider>();
 ```
 
-The flow: `ServerRenderingService` walks the rendered tree collecting both kinds, `AssetCollection`
+`options.AddAssetProvider<PrismAssetProvider>()` registers one the scan does not reach.
+
+The flow: the server walks the rendered tree collecting both kinds, `AssetCollection`
 deduplicates by key (stylesheets first, then scripts), and the tags land in `<head>`. A page with no
 asset-requiring component gets none. See [Assets](Assets).
 

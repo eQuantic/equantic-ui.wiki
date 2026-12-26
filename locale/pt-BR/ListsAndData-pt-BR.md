@@ -208,9 +208,9 @@ CustomScrollView(slivers:
 
 **Um cabeçalho de seção se fixa sob a barra** sem nenhum argumento seu. Cada sliver recebe o `Overlap` dos cabeçalhos fixados antes dele, e um cabeçalho se fixa nele: no exemplo o cabeçalho da família para sob a toolbar da barra, não atrás dela.
 
-**`SliverAppBar(title, leading, actions, flexibleSpace, expandedHeight, pinned, style)`** é uma barra de app que se recolhe. Ela ocupa `expandedHeight`, ou a altura da toolbar quando esta é maior, e se recolhe até a toolbar. A toolbar, o espaço `leading` e as ações, fica no topo da área enquanto a barra se recolhe, e sai com o fim da barra quando ela não está fixada. A altura da toolbar, o preenchimento da barra, a elevação dela depois de recolhida e o visual do título vêm do slot de navegação do tema, como os de um `AppBar`, com `style` por cima. Fixada, a barra fica depois de recolhida; não fixada, ela rola para fora.
+**`SliverAppBar(title, leading, actions, flexibleSpace, expandedHeight, pinned, style, headingLevel)`** é uma barra de app que se recolhe. Ela ocupa `expandedHeight`, ou a altura da toolbar quando esta é maior, e se recolhe até a toolbar. A toolbar, o espaço `leading` e as ações, fica no topo da área enquanto a barra se recolhe, e sai com o fim da barra quando ela não está fixada. A altura da toolbar, o preenchimento da barra, a elevação dela depois de recolhida e o visual do título vêm do slot de navegação do tema, como os de um `AppBar`, com `style` por cima. Fixada, a barra fica depois de recolhida; não fixada, ela rola para fora.
 
-A barra tem UM título, `title`, e ele é o único cabeçalho de nível 1 da tela em todo estágio do recolhimento. Com um espaço flexível, ele é desenhado no início inferior da barra expandida, com `expandedTitleScale` vezes o seu tamanho, e encolhe para dentro da toolbar conforme a barra se recolhe. Sem um, ele fica na toolbar. A toolbar é um cabeçalho fixado aninhado no da barra, então ela fica no topo por layout e não por um visual: os botões dela estão onde são desenhados, para um ponteiro e para um leitor de tela por igual.
+A barra tem UM título, `title`, e ele é um só cabeçalho em todo estágio do recolhimento, o de nível 1 da tela a não ser que `headingLevel` diga outro. Com um espaço flexível, ele é desenhado no início inferior da barra expandida, com `expandedTitleScale` vezes o seu tamanho, e encolhe para dentro da toolbar conforme a barra se recolhe. Sem um, ele fica na toolbar. A toolbar é um cabeçalho fixado aninhado no da barra, então ela fica no topo por layout e não por um visual: os botões dela estão onde são desenhados, para um ponteiro e para um leitor de tela por igual.
 
 **`FlexibleSpaceBar(background, collapseMode, expandedTitleScale)`** diz o que preenche a barra atrás da toolbar e como isso se move. O fundo esmaece conforme a barra se recolhe, e `collapseMode` é como ele viaja nesse meio tempo:
 
@@ -631,6 +631,38 @@ não quebra uma linha na borda da vista até chegarem as linhas com quebra. As
 suítes de controller, edição e componente dirigem a grade pelo host; o gêmeo transpilado roda os
 mesmos movimentos sob o vitest, mais specs de superfície web com eventos DOM de verdade.
 
+### Um calculador seu computa um passo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`Evaluate` e `Dependents` são um membro só agora, `Recalculate(step)`. O documento o chama uma vez por passo, e o calculador
+entrega cada valor com `step.Hold(cell, value)`: o das células que o passo escreveu ainda sem valor (`step.Written`,
+`step.Owed(cell)`) e o de cada célula cujo valor segue uma dessas, cada uma depois das que lê. `step.Now` é o momento do
+passo. O que ele substituiu, lado a lado, está em
+[Atualização](Upgrading-pt-BR#um-calculador-seu-computa-um-passo-em-recalculate).
+
+### Uma data ou uma hora nas formas que o Excel lê
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+Uma célula, um critério e uma função que recebe um texto leem uma data ou uma hora como o Excel, na ordem da cultura, com os
+nomes dos meses dela e as suas palavras para a manhã e a tarde:
+
+| digitado em `en-US` | guarda |
+|---|---|
+| `1/31/2024`, `2024-01-31`, `31 Jan 2024`, `January 31, 2024` | 31 de janeiro de 2024 |
+| `1/31/29`, `1/31/30` | 31 de janeiro de 2029, 31 de janeiro de 1930 |
+| `Jan 2024`, `1/2024` | 1º de janeiro de 2024 |
+| `1:30 PM`, `13:30` | uma e meia da tarde |
+| `25:00`, `0:90` | vinte e cinco horas, uma hora e meia |
+| `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | o texto digitado: sem vírgula, sem espaço, com o dia da semana |
+
+O que a cultura da página escreve é lido de volta nela, com os seus caracteres, as suas marcas e o seu relógio:
+`2024年1月31日` em japonês, `31.1.2024 13.30` em finlandês. Um código que não é data, `A10-12`, é texto.
+
+Um mês e um número são um ano onde a cultura escreve o dia antes do mês e o mês antes do ano, `jan/24` em `pt-BR`, e um dia em
+qualquer outra, `Jan 24` em `en-US`. Uma data digitada sem o ano é do ano corrente no relógio da máquina.
+
 ### Copiar uma fórmula
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
@@ -639,6 +671,29 @@ Uma cópia põe na área de transferência o que as células copiadas mostram: u
 planilha sem calculadora copia o texto das células como foi digitado. A planilha também lembra o que copiou, então uma colagem
 dentro dela escreve as fórmulas com as referências relativas movidas e as ancoradas mantidas (`#REF!` fora da grade),
 enquanto o texto colado de outro aplicativo é escrito como foi digitado. Veja [Formulas](Formulas-pt-BR).
+
+### Inserir, apagar e copiar no tamanho do Excel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` e `Delete` respondem se fizeram alguma coisa. Uma inserção que empurraria uma célula preenchida
+para fora da última linha ou coluna da planilha não muda nada e responde `false`, como o Excel a recusa, e o app avisa com as
+próprias palavras:
+
+```csharp
+var sheet = new SheetController(rows: 1_048_576, cols: 16_384);
+var inserted = sheet.Insert(SheetAxis.Cols, at: 0); // false quando XFD tem algum valor
+```
+
+Uma exclusão leva as linhas que a planilha tem, então uma faixa que passa da última termina nela. Desfazer qualquer uma das
+duas devolve as células, as linhas e os seus tamanhos. Uma planilha nunca é maior que a do Excel, 1.048.576 linhas por
+16.384 colunas.
+
+Uma cópia custa o que a seleção guarda, seja qual for o tamanho da planilha. Uma seleção que chega à última linha ou coluna,
+uma coluna inteira ou ⌘A, vai para a área de transferência até a sua última célula em uso, como o Excel escreve, e uma
+colagem na mesma planilha ainda cobre a seleção inteira, esvaziando as células em que as vazias caem. Uma célula vazia é
+copiada como uma linha vazia, então colá-la limpa uma célula. Um recorte se gasta na primeira colagem, também numa
+planilha sem calculadora.
 
 ## Sortable: listas que um ponteiro põe em ordem
 
@@ -820,8 +875,8 @@ new DataTable(_columns, rows)
 - **Redimensionar uma coluna.** Enquanto `OnColumnResized` estiver definido, toda coluna cuja trilha é uma largura
   (`GridTrack.Fixed`) tem uma alça na borda do título: arraste-a e a largura segue o ponteiro, ou foque-a e as setas
   a mudam de 16 em 16 dp. Uma coluna fica entre a sua `MinWidth` (64 dp) e a sua `MaxWidth` (1024 dp). Uma coluna
-  cuja largura o layout decide (`Flex`, `Auto`) não tem alça e fica com o que as outras deixam. Um leitor de tela
-  ouve a alça como um separador com a sua largura, na web e no Photon.
+  cuja largura o layout decide (`Flex`, `Auto`) não tem alça e fica com o que as outras deixam, uma flexível com a sua
+  `MinWidth` pelo menos. Um leitor de tela ouve a alça como um separador com a sua largura, na web e no Photon.
 
 Uma tabela que seleciona nomeia as caixas de seleção da sua coluna de seleção para um leitor de tela, na cultura
 do app: "Selecionar todas as linhas" na do cabeçalho, e "Selecionar a linha 2" na de uma linha, pela sua posição
@@ -837,13 +892,13 @@ Escopo: no Photon um título que não ordena só é movido por um ponteiro, já 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool cut = true" src="src/eQuantic.UI.Components/DataTable.cs" -->
 
 Uma coluna mantém a largura que recebeu, seja o que for que as suas células tenham, e uma flexível (`GridTrack.Flex`)
-fica com o que as outras deixam, até nada. O que uma célula desenha para além da borda da sua coluna é cortado ali, um
-título incluído, na web e no Photon: nenhum texto passa por cima da coluna seguinte. Um valor mais largo do que uma
-coluna alinhada ao fim é cortado no fim, então os seus primeiros algarismos continuam a aparecer.
+fica com o que as outras deixam, até a sua `MinWidth`. O que uma célula desenha para além da borda da sua coluna é
+cortado ali, um título incluído, na web e no Photon: nenhum texto passa por cima da coluna seguinte. Um valor mais largo
+do que uma coluna alinhada ao fim é cortado no fim, então os seus primeiros algarismos continuam a aparecer.
 
 O que uma célula abre não é cortado com ela: um menu, uma lista ou uma dica aparece inteiro por cima das linhas, e o anel
-de foco de um controle também. Uma caixa de seleção da coluna de seleção mantém toda a sua área de toque. Um controle seu
-numa célula é pressionado dentro da sua célula.
+de foco de um controle também. As caixas de seleção da coluna de seleção mantêm os 48 dp que se dão a um dedo, e a do
+cabeçalho 44, onde a borda de cima da tabela a termina. Um controle seu numa célula é pressionado dentro da sua célula.
 
 Um nome lê-se melhor terminado em reticências do que cortado no meio de uma letra. Dê à célula um texto de uma linha, que
 encurta até a sua coluna:
@@ -852,8 +907,31 @@ encurta até a sua coluna:
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
 
-Escopo: uma coluna a que as outras não deixam largura não mostra nada. Dê menos às colunas fixas, ou mostre menos delas,
-numa janela estreita. A [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) faz uma tabela assim rolar de lado.
-Na web, um menu aberto dentro de uma caixa sua com um transform, um desfoque ou um desfoque de fundo, numa célula, ainda é
-cortado na borda da célula, e uma caixa com `Elevation` que vem depois da tabela é desenhada por cima de um menu que chega
-até ela ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
+Escopo: na web, um menu aberto dentro de uma caixa sua com um transform, um desfoque ou um desfoque de fundo, numa
+célula, ainda é cortado na borda da célula, e uma caixa com `Elevation` que vem depois da tabela é desenhada por cima de
+um menu que chega até ela ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
+
+### Uma tabela mais larga do que o seu espaço rola de lado
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeastWidth" src="src/eQuantic.UI.Components/DataTable.cs" -->
+
+Uma tabela nunca é mais estreita do que as suas colunas precisam: a largura de cada coluna fixa, a `MinWidth` de cada uma
+das outras (64 dp, a menos que você diga outra), a coluna de seleção e a borda. Num espaço pelo menos dessa largura ela
+ocupa o espaço todo. Num mais estreito, o de um telefone ou de um painel lateral, ela rola de lado, os títulos e as linhas
+juntos, na web e no Photon. Você não escreve nada para isso além da menor largura em que uma coluna se lê bem:
+
+```csharp
+new DataTable(
+[
+    new DataColumn("Customer", GridTrack.Flex(), MinWidth: 200),
+    new DataColumn("Date", GridTrack.Fixed(120)),
+    new DataColumn("Amount", GridTrack.Fixed(140), TextAlignment.End),
+], rows)
+```
+
+Um dedo, um trackpad e o teclado rolam a tabela, e um controle para além da borda aparece quando o Tab chega a ele. O que a
+tabela mostra quando não tem linhas (`Empty`) mantém a largura do espaço. Uma coluna flexível que pode encolher até nada diz
+`MinWidth: 0`.
+
+Escopo: nenhuma coluna fica no lugar enquanto as outras rolam, nem a de seleção. Uma `TableView` fixa colunas
+([TableView](TableView-pt-BR)).

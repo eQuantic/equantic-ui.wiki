@@ -101,11 +101,11 @@ dessen Typen ihre Dokumentation haben. Mit ihm kommen die Symbole, die ein Build
 - **Ein Eintrag, der mehr als ein Name ist, schreibt alles.** `override ToS` bietet `ToString()` an, und ihn anzunehmen
   schreibt die ganze Methode an die Stelle des Schlüsselworts, eingerückt wie die Datei, mit der Einfügemarke in ihrem Rumpf,
   als einen Schritt beim Rückgängigmachen. Ein nach einem Aufruf getipptes `await` kommt vor ihn.
-- **Ein danach getipptes Zeichen nimmt den Eintrag an, für den das Wort kurz steht**, wie in Visual Studio: `Cons.` nimmt
-  `Console` an und geht weiter. Jedes andere Wort bleibt, wie es getippt ist, und ebenso `items[start..]`, ein verworfener
-  Wert und ein noch nicht deklarierter Name. Ist kein Buchstabe getippt, wird der erwartete Eintrag angenommen und der, zu
-  dem eine Taste oder der Zeiger ging. Wo das Wort ein neuer Name sein kann, der Parameter eines Lambdas, nimmt kein Zeichen
-  an.
+- **Ein danach getipptes Zeichen nimmt den Eintrag an, für den das Wort kurz steht**, wie in Visual Studio: `Cons.`
+  nimmt `Console` an und geht weiter. Jedes andere Wort bleibt, wie es getippt ist, und ebenso `items[start..]`,
+  `new { Name = "a" }`, ein verworfener Wert und ein noch nicht deklarierter Name. Ist kein Buchstabe getippt, wird der
+  erwartete Eintrag angenommen und der, zu dem eine Taste oder der Zeiger ging. Wo das Wort ein neuer Name sein kann,
+  der Parameter eines Lambdas, nimmt kein Zeichen an.
 
 Ein Typ, dessen Namespace die Datei nicht importiert, wird nicht angeboten. Sein `using` käme an den Anfang der Datei, und
 ein Eintrag schreibt in seine eigene Zeile. Sein Name, ganz getippt, bleibt, wie er getippt ist. Eine Methode zum Überschreiben wird angeboten, gleich welche Typen sie hat, und

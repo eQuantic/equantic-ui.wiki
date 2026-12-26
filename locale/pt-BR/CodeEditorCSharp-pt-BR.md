@@ -100,9 +100,9 @@ tipos têm a sua documentação. Com ele vêm os símbolos que um build define p
   método inteiro no lugar da palavra-chave, com a indentação do arquivo e o cursor no corpo dele, como um só
   passo de desfazer. Um `await` digitado depois de uma chamada vai para antes dela.
 - **Um caractere digitado em seguida aceita a entrada que a palavra abrevia**, como no Visual Studio: `Cons.` aceita
-  `Console` e segue. Qualquer outra palavra fica como foi digitada, e também `items[start..]`, um descarte e um nome ainda
-  não declarado. Sem nenhuma letra digitada, é aceita a entrada esperada, e aquela a que uma tecla ou o ponteiro foi. Onde
-  a palavra pode ser um nome novo, o parâmetro de uma lambda, nenhum caractere aceita.
+  `Console` e segue. Qualquer outra palavra fica como foi digitada, e também `items[start..]`, `new { Name = "a" }`, um
+  descarte e um nome ainda não declarado. Sem nenhuma letra digitada, é aceita a entrada esperada, e aquela a que uma
+  tecla ou o ponteiro foi. Onde a palavra pode ser um nome novo, o parâmetro de uma lambda, nenhum caractere aceita.
 
 Um tipo cujo namespace o arquivo não importa não é oferecido. O `using` dele iria para o topo do arquivo, e uma entrada
 escreve na sua própria linha. O nome dele, digitado inteiro, fica como foi digitado. Um método a sobrescrever é oferecido quaisquer que sejam os seus tipos, e é escrito sem o

@@ -672,6 +672,29 @@ planilha sem calculadora copia o texto das células como foi digitado. A planilh
 dentro dela escreve as fórmulas com as referências relativas movidas e as ancoradas mantidas (`#REF!` fora da grade),
 enquanto o texto colado de outro aplicativo é escrito como foi digitado. Veja [Formulas](Formulas-pt-BR).
 
+### Inserir, apagar e copiar no tamanho do Excel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` e `Delete` respondem se fizeram alguma coisa. Uma inserção que empurraria uma célula preenchida
+para fora da última linha ou coluna da planilha não muda nada e responde `false`, como o Excel a recusa, e o app avisa com as
+próprias palavras:
+
+```csharp
+var sheet = new SheetController(rows: 1_048_576, cols: 16_384);
+var inserted = sheet.Insert(SheetAxis.Cols, at: 0); // false quando XFD tem algum valor
+```
+
+Uma exclusão leva as linhas que a planilha tem, então uma faixa que passa da última termina nela. Desfazer qualquer uma das
+duas devolve as células, as linhas e os seus tamanhos. Uma planilha nunca é maior que a do Excel, 1.048.576 linhas por
+16.384 colunas.
+
+Uma cópia custa o que a seleção guarda, seja qual for o tamanho da planilha. Uma seleção que chega à última linha ou coluna,
+uma coluna inteira ou ⌘A, vai para a área de transferência até a sua última célula em uso, como o Excel escreve, e uma
+colagem na mesma planilha ainda cobre a seleção inteira, esvaziando as células em que as vazias caem. Uma célula vazia é
+copiada como uma linha vazia, então colá-la limpa uma célula. Um recorte se gasta na primeira colagem, também numa
+planilha sem calculadora.
+
 ## Sortable: listas que um ponteiro põe em ordem
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->

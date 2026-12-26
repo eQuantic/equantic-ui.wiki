@@ -48,6 +48,8 @@ se valeu a pena atualizar.
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
   declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
+- **Um app nativo declara o id uma vez:** `EqBundleId` chega ao Mac, ao iPhone e ao Android, e um app que não declara
+  nenhum constrói em cada um deles ([Um id só em toda plataforma](Photon-pt-BR#um-id-só-em-toda-plataforma)). (#2798)
 - **Uma página guarda o seu navegador de rotas, ou o controller de um editor, num campo:** um objeto que cada lado cria
   para si fica com o lado que o criou, onde atravessava com o que a página carregou e impedia a página de começar
   ([Um objeto que cada lado cria fica com ele](ServerIntegration-pt-BR#um-objeto-que-cada-lado-cria-fica-com-ele)). (#2771)
@@ -80,6 +82,13 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **Uma planilha do tamanho do Excel não perde célula e copia na hora:** `SheetController.Insert` responde `false` onde
+  empurraria uma célula para fora da última linha ou coluna, como o Excel recusa, e copiar a planilha inteira custa o que
+  ela guarda, não o que ela abrange
+  ([os comandos da planilha](ListsAndData-pt-BR#inserir-apagar-e-copiar-no-tamanho-do-excel)). (#2268, #2269)
+- **Um editor de código completa C# a partir do seu projeto:** o pacote `eQuantic.UI.Code.CSharp` põe o Roslyn por trás de
+  um `CodeEditor`, com os tipos dos outros arquivos do projeto, assinaturas e documentação, também num app publicado com
+  trimming ou em um único arquivo ([C# no editor](CodeEditorCSharp-pt-BR)). (#2933)
 - **Um ícone é desenhado no tamanho que o seu design declara:** `Icon(Icons.Search, 18)` desenha 18dp em todos os alvos,
   onde qualquer tamanho que não fosse 16, 20, 24 ou 32 falhava o build ou lançava, e um `Spinner` também. O
   `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
@@ -392,6 +401,25 @@ O build passa a ler essa guarda para todo fato de `builder.Bundle`, inclusive os
 `if (OperatingSystem.IsIOS())` também estava no Info.plist do Mac, e deixa de estar: tire-a do `if` quando os dois
 precisam dela. (#878)
 
+### Um app nativo tem um id só
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
+
+- **`EqBundleId` e `ApplicationId` com valores diferentes**, mesmo que só numa letra maiúscula, param o build com
+  [`EQ4014`](Diagnostics-pt-BR). Fique com o que o app tem na loja. Um app conhecido por um id no Mac e
+  por outro num telefone declara só o `EqBundleId`, uma vez para cada, o do telefone com uma `Condition`:
+  `Condition="$(TargetFramework.Contains('-ios'))"`, ou `'-android'`. O do Mac não tem nenhuma e vem primeiro.
+- **Um app que declarava só `ApplicationId`** agora tem esse id no Mac também, onde tinha o padrão. Se o app do Mac já foi
+  entregue a alguém com o padrão, declare os dois ids como acima, sendo o padrão o do Mac.
+- **Um app que não declara nenhum** pode ter outro padrão. O do Android era o nome do assembly (`Gate` era o package
+  `Gate.Gate`) e é `com.equantic.gate`. O do Mac fica só com letras minúsculas, dígitos e pontos, então `com.equantic.my_app`
+  agora é `com.equantic.myapp`, e o mesmo vale para um `-`, um espaço ou uma letra com acento, e uma parte que começa com um
+  dígito ou é uma palavra do Java ganha `app` na frente. Defina `EqBundleId` com o antigo se o app já foi entregue a alguém:
+  com outro id ele é outro app, sem as configurações, os itens do keychain e as permissões do primeiro.
+- **Um build que não é Debug, para um telefone ou um Mac, avisa quando o app não declara id**
+  ([`EQ4015`](Diagnostics-pt-BR)). Defina `EqBundleId`. Um build iniciado com
+  `-warnaserror` para até lá.
+
 ### Uma página não preenche no servidor um objeto do navegador
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/eQuantic.UI.Generators" -->
@@ -637,6 +665,37 @@ new DataColumn("Nota", GridTrack.Flex(), MinWidth: 0)        // encolhe até nad
 
 Um `ScrollView` que você tenha posto em volta de uma tabela para a rolar de lado já não é preciso. Deixá-lo não muda nada
 do que uma pessoa vê. (#2722)
+
+### Uma inserção ou exclusão da planilha responde se fez alguma coisa
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` e `SheetController.Delete` respondem um `bool`, e uma chamada que o ignora compila como antes. Uma
+inserção que empurraria uma célula para fora da última linha ou coluna da planilha escrevia por cima de outra célula, e
+agora não muda nada, então um app que insere a pedido de uma pessoa lê a resposta:
+
+```csharp
+if (!sheet.Insert(SheetAxis.Rows, at: 0)) ShowNotice(); // era: sheet.Insert(SheetAxis.Rows, at: 0);
+```
+
+**O que um app vê mudar sem erro algum:** a cópia de uma célula vazia põe uma linha vazia na área de transferência, onde não
+punha nada, e um recorte numa planilha sem calculadora se gasta na primeira colagem, como já era numa com calculadora
+([os comandos da planilha](ListsAndData-pt-BR#inserir-apagar-e-copiar-no-tamanho-do-excel)). (#2268, #2269)
+
+### Um caractere de commit espera por uma palavra que abrevia a sua entrada
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+Um provedor do próprio app cujas entradas têm `CommitCharacters` vê um deles ser digitado sozinho onde antes ele aceitava o
+que a lista tivesse selecionado: sem nenhuma palavra digitada, depois de um caractere só, e depois de uma palavra que não
+começa a entrada nem as suas partes ([o que um caractere de commit aceita](CodeEditor-pt-BR#o-que-um-caractere-de-commit-aceita)).
+Uma palavra digitada inteira também fica acima de toda entrada mais longa, em todo uso de `CodeFuzzyMatch`. Nada deixa de
+compilar (#2933).
+
+Enter faz o mesmo numa lista que um espaço abriu (`' '` em `TriggerCharacters`): ele termina a linha enquanto nenhuma letra
+da palavra foi digitada. Tab aceita a primeira entrada como antes.
+
+Marque com `Preselect = true` a entrada que deve ser aceita ali. Uma entrada a que uma tecla ou o ponteiro foi é aceita também.
 
 ---
 

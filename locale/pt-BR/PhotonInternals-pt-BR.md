@@ -253,6 +253,18 @@ da árvore é solto, como o de um navegador. Cada posição carrega um id inteir
 enquanto vive (`Element.Id`), e é por esse id que o `PhotonHost.FocusedId` e as pontes de
 acessibilidade nomeiam um nó.
 
+## O tamanho de texto da pessoa é um valor
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+O host faz o layout e desenha num único `TypeScale`, que o seu `SystemSettings` carrega. `LayoutContext`, `ITextMeasurer.Measure`, `ITextRasterizer.Rasterize` e a chave do cache de rasters o recebem onde recebiam um número, então nenhuma chamada consegue dimensionar um texto e esquecer a função da plataforma: ela está dentro do valor que a chamada já passa.
+
+- `TypeStyle.ScaledSize`, `ScaledLineHeight` e `ScaledTracking` são a única resolução. Um serviço de texto os chama e não guarda regra própria.
+- Um tamanho que segue a janela é resolvido antes, por `TypeStyle.AtWindow(windowWidth, typeScale)`, que devolve um estilo cujo scaling é `Fixed`, então o serviço não o faz crescer de novo.
+- Um run é dimensionado pelo scaling do seu parágrafo.
+- Nenhum tamanho é arredondado a um degrau: não há um atlas de glifos por tamanho para limitar, e um degrau de meio dp desenharia o 18,8 do Android como 19.
+- Dois tipos de escala são iguais quando o fator e a função o são, então um shell guarda a sua função num campo, e uma leitura que não muda nada não pede frame.
+
 ## Shaders: UMA fonte Slang normativa
 
 O `Sdf.slang` (transliterando o `Sdf.cs`) compila offline pela toolchain slangc pinada em MSL + SPIR-V

@@ -149,7 +149,7 @@ Sur le web, tout cela ne rapporte quelque chose que grâce à deux choses :
 *Depuis **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-new Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+Link("/docs/Storage", Text("Storage"), keepsPosition: true)
 ```
 
 Une navigation commence la nouvelle page en haut, ce qui est juste pour un lien qui vous emmène

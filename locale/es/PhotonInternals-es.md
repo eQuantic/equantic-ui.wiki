@@ -261,6 +261,18 @@ un foco cuyo control sale del árbol se suelta, como el de un navegador. Cada po
 entero desde que se monta y mientras vive (`Element.Id`), y es por ese id que `PhotonHost.FocusedId`
 y los puentes de accesibilidad nombran un nodo.
 
+## El tamaño de texto de la persona es un valor
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+El host hace el layout y dibuja con un único `TypeScale`, que llevan sus `SystemSettings`. `LayoutContext`, `ITextMeasurer.Measure`, `ITextRasterizer.Rasterize` y la clave de la caché de rasters lo reciben donde recibían un número, así que ninguna llamada puede dimensionar un texto y olvidar la función de la plataforma: está dentro del valor que la llamada ya pasa.
+
+- `TypeStyle.ScaledSize`, `ScaledLineHeight` y `ScaledTracking` son la única resolución. Un servicio de texto los llama y no guarda ninguna regla propia.
+- Un tamaño que sigue la ventana se resuelve antes, con `TypeStyle.AtWindow(windowWidth, typeScale)`, que devuelve un estilo cuyo scaling es `Fixed`, así que el servicio no lo hace crecer otra vez.
+- Un run se dimensiona con el scaling de su párrafo.
+- Ningún tamaño se redondea a un paso: no hay un atlas de glifos por tamaño que acotar, y un paso de medio dp dibujaría el 18,8 de Android como 19.
+- Dos escalas de texto son iguales cuando lo son su factor y su función, así que un shell guarda su función en un campo, y una lectura que no cambia nada no pide frame.
+
 ## Shaders: UNA fuente normativa de Slang
 
 `Sdf.slang` (transliterando `Sdf.cs`) compila fuera de línea por la cadena de herramientas slangc

@@ -346,7 +346,22 @@ Todo shell declara los cuatro ajustes de [`SystemSettings`](DesignSystem-es#los-
 - **macOS** sigue el modo, el contraste y el menos movimiento mientras la ventana está abierta: AppKit avisa a la content view de la ventana de que su apariencia efectiva cambió, y el workspace notifica que sus opciones de visualización de accesibilidad cambiaron. La escala de tipo sigue en 1: macOS tiene un ajuste de tamaño de texto (Ajustes del Sistema > Accesibilidad > Pantalla > Tamaño del texto), que se aplica a las apps que ese panel enumera, todas de Apple, y a las superficies del propio sistema, y Apple no da a ninguna otra app una lectura pública de él ni un aviso de su cambio.
 - **La web** le pregunta al navegador por `prefers-reduced-motion` una vez y sigue su evento de cambio ([Un componente pide menos movimiento](DesignSystem-es#un-componente-pide-menos-movimiento)).
 
-Todo rol de texto crece por la escala de texto hasta el techo que declara su tema, así que un tamaño de texto mayor nunca lleva un rol más allá de lo que su tema permite. Un componente lee el ajuste que necesita como `context.ReducedMotion` y `context.TypeScale`.
+Todo rol de texto crece como declara su tema ([Cómo crece un rol](DesignSystem-es#cómo-crece-un-rol-con-el-tamaño-de-texto-de-la-persona)), así que un rol con techo nunca lo supera. Un componente lee el ajuste que necesita como `context.ReducedMotion` y `context.TypeScale`.
+
+### La función con la que la plataforma dimensiona el texto
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+El tamaño de texto que un shell entrega a su host es un `TypeScale`: el factor, y el tamaño que la propia plataforma da a un texto de un tamaño dado (`SizeOf`). Un estilo que crece por `TypeScaling.Platform` se pone en esa respuesta, así que vale la curva de la propia plataforma.
+
+| Shell | Factor | El tamaño de un texto |
+|---|---|---|
+| **iOS** | el tamaño de Body con los traits de la pantalla entre el de Body al tamaño por defecto | aquello a lo que `UIFontMetrics.default` escala el tamaño |
+| **Android** | el font scale de la configuración | lo que `TypedValue.applyDimension` responde para esa cantidad de píxeles escalados |
+| **Windows** | el ajuste de tamaño de texto | el tamaño por el factor |
+| **macOS** | 1 | el propio tamaño |
+
+Android 14 dejó de escalar el texto por un solo número: con un font scale de 1,3 un texto de 14dp queda en 18,8 y uno de 45dp se queda en 45. Por debajo de Android 14 la respuesta es el tamaño por la escala. Un cambio del tamaño de texto llega al siguiente frame como un nuevo `TypeScale`, sin reiniciar. Un shell construido a mano declara `TypeScale.Proportional(factor)` o `TypeScale.OfPlatform(factor, size)`, guardando `size` en un campo para que dos lecturas con el mismo tamaño de texto sean iguales.
 
 ## Movimiento que significa lo que dice
 

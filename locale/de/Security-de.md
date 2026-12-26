@@ -35,8 +35,9 @@ public async Task<Report> BuildReport(int year) {
 
 Der Build liest den Wert als Konstante (`2 * 60` und eine `const` eingeschlossen), und der Aufruf gibt ihn
 an den Browser weiter. 0 oder kein Wert behält die 30 Sekunden, und ein Wert unter 0 oder über 600 lässt
-den Build mit [`EQ2017`](Diagnostics-de) scheitern. Nichts auf dem Server begrenzt eine Action, aber ein
-Reverse Proxy vor der App kann die Anfrage früher beenden (viele beenden sie nach 60 oder 100 Sekunden).
+den Build mit [`EQ2017`](Diagnostics-de) scheitern. Der Server des SDK begrenzt keine Action, aber die
+eigenen Zeitlimits der App (`UseRequestTimeouts`) und ein Reverse Proxy vor der App können die Anfrage früher beenden
+(viele beenden sie nach 60 oder 100 Sekunden).
 Arbeit ohne Grenze sollte sofort zurückkehren und ihr Ergebnis später über ein
 [`ServerTopic<T>`](ServerEvents-de) senden.
 

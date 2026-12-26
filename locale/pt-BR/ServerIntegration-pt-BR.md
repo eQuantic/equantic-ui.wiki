@@ -935,6 +935,39 @@ public sealed class StockList : StatefulComponent
 - **Um componente que sai e volta** com a mesma key e os mesmos argumentos mostra o que o servidor
   carregou para ele.
 
+#### De quem é a lista
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ownCopy" src="src/eQuantic.UI.Runtime" -->
+
+Uma lista, um dicionário ou um record que um componente guarda tem um só dono no browser, como no .NET:
+
+```csharp
+public sealed class Crate(List<string> packed, Action onPacked) : StatefulComponent, IServerPrefetch
+{
+    private string _destination = "";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _destination = await services.GetRequiredService<IStock>().DestinationAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Button($"Pack nuts for {_destination}", onPressed: () =>
+        {
+            packed.Add("Nuts");
+            onPacked();
+        });
+}
+```
+
+- **O que a página entrega a um componente é o próprio objeto da página.** O `packed` acima é a lista que a
+  página criou, então o que o componente acrescenta aparece também na lista da página, e `onPacked` deixa a
+  página se construir de novo.
+- **O que o servidor carregou é do próprio componente.** Cada instância que recebe esses dados ganha uma
+  cópia nova, então um item riscado em uma continua na próxima que mostrar os mesmos dados.
+- **Um prefetch que escreve em um argumento dá ao componente um objeto só dele.** O componente mostra o que o
+  prefetch fez, e o da página fica como a página o criou, porque o browser nunca roda um prefetch. Carregue em
+  um campo do componente, e o argumento continua compartilhado.
+
 #### O que atravessa, e sob que nome
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -977,6 +1010,35 @@ browser constrói com `"acme"` exatamente como o servidor construiu: o que ele d
 hidratação é `ACME`, o valor que o prefetch deixou. Um delegate não atravessa, nem uma dependência que
 o browser resolve sozinho (veja abaixo). Uma propriedade com corpo próprio não guarda nada, então o
 browser a calcula de novo a partir dos valores que atravessaram.
+
+#### O que um valor calcula fica para trás
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
+
+Um record ou um struct do próprio app atravessa com os membros que recebeu, e sem os que calcula. O browser reconstrói o
+valor no mesmo tipo, cuja propriedade os calcula de novo:
+
+```csharp
+public record OrderLine(string Name, int Quantity, decimal Price)
+{
+    public decimal Total => Quantity * Price;
+}
+```
+
+Uma página que guarda uma `List<OrderLine>` escreve o nome, a quantidade e o preço de cada linha no HTML, e nenhum
+total: `line.Total` responde no browser o que responde no servidor. O que uma Server Action responde e o que um tópico
+publica são escritos do mesmo jeito.
+
+- **O que o valor recebeu sempre atravessa:** um parâmetro posicional, uma propriedade com `set` ou `init`, uma que o
+  tipo define ao ser construído (`public int Made { get; } = 7;`) e uma cujos acessores compartilham um `field`.
+- **Em qualquer outro lugar, todo membro atravessa:** um valor guardado como `object`, um dentro de uma
+  classe, um de um tipo que um pacote traz e um que um componente genérico declara com o próprio parâmetro de tipo (a
+  `List<T>` de um `Feed<T>`).
+- **Um programa seu que chama uma Server Action, ou lê o stream de um tópico, não recebe os membros calculados.** Dê a ele um
+  endpoint próprio com `app.MapGet`, que escreve toda propriedade pública como o ASP.NET Core faz.
+
+Um record que deriva de outro chega inteiro: um `long`, um `decimal`, uma data ou um record que a base declara é lido de
+volta como esse tipo, como os membros do próprio record derivado.
 
 #### Todo campo é público
 

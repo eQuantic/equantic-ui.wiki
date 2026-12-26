@@ -957,6 +957,39 @@ public sealed class StockList : StatefulComponent
 - **Un composant qui part et revient** avec la même key et les mêmes arguments montre ce que le serveur a
   chargé pour lui.
 
+#### À qui appartient la liste
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ownCopy" src="src/eQuantic.UI.Runtime" -->
+
+Une liste, un dictionnaire ou un record que garde un composant a un seul propriétaire dans le navigateur, comme en .NET :
+
+```csharp
+public sealed class Crate(List<string> packed, Action onPacked) : StatefulComponent, IServerPrefetch
+{
+    private string _destination = "";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _destination = await services.GetRequiredService<IStock>().DestinationAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Button($"Pack nuts for {_destination}", onPressed: () =>
+        {
+            packed.Add("Nuts");
+            onPacked();
+        });
+}
+```
+
+- **Ce que la page passe à un composant est l'objet même de la page.** Le `packed` ci-dessus est la liste que la
+  page a créée : ce que le composant y ajoute est donc aussi dans la liste de la page, et `onPacked` laisse la
+  page se reconstruire.
+- **Ce que le serveur a chargé est propre au composant.** Chaque instance qui le reçoit en obtient une copie
+  neuve : un élément barré dans l'une est donc encore là dans la suivante qui montre les mêmes données.
+- **Un prefetch qui écrit dans un argument donne au composant un objet à lui.** Le composant montre ce que le
+  prefetch en a fait, et celui de la page reste tel que la page l'a créé, car le navigateur n'exécute jamais un
+  prefetch. Chargez dans un champ du composant, et l'argument reste partagé.
+
 #### Ce qui traverse, et sous quel nom
 
 *Depuis **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -999,6 +1032,35 @@ construit avec `"acme"` exactement comme le serveur l'a fait : ce qu'il dessine 
 `ACME`, la valeur que le prefetch a laissée. Un délégué ne traverse pas, ni une dépendance que le
 navigateur résout lui-même (voir plus bas). Une propriété avec un corps à elle ne stocke rien, donc le
 navigateur la recalcule depuis les valeurs qui ont traversé.
+
+#### Ce qu'une valeur calcule reste derrière
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
+
+Un record ou un struct de l'app traverse avec les membres qu'il a reçus, et sans ceux qu'il calcule. Le navigateur
+reconstruit la valeur sur le même type, dont la propriété les calcule à nouveau :
+
+```csharp
+public record OrderLine(string Name, int Quantity, decimal Price)
+{
+    public decimal Total => Quantity * Price;
+}
+```
+
+Une page qui tient une `List<OrderLine>` écrit le nom, la quantité et le prix de chaque ligne dans son HTML, et aucun
+total : `line.Total` répond dans le navigateur ce qu'il répond sur le serveur. Ce que répond une Server Action et ce que
+publie un topic sont écrits de la même façon.
+
+- **Ce que la valeur a reçu traverse toujours :** un paramètre positionnel, une propriété avec un `set` ou un `init`, une
+  que le type fixe à sa construction (`public int Made { get; } = 7;`) et une dont les accesseurs partagent un `field`.
+- **Partout ailleurs, chaque membre traverse :** une valeur tenue comme `object`, une
+  dans une classe, une d'un type qu'un paquet apporte et une qu'un composant générique déclare par son propre paramètre de
+  type (la `List<T>` d'un `Feed<T>`).
+- **Un programme à vous qui appelle une Server Action, ou lit le flux d'un topic, ne reçoit pas les membres calculés.**
+  Donnez-lui un endpoint à lui avec `app.MapGet`, qui écrit chaque propriété publique comme le fait ASP.NET Core.
+
+Un record qui dérive d'un autre arrive entier : un `long`, un `decimal`, une date ou un record que sa base déclare est
+relu comme ce type, comme les membres du record dérivé lui-même.
 
 #### Chaque champ est public
 

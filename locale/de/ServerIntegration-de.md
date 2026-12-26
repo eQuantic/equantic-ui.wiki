@@ -970,6 +970,39 @@ public sealed class StockList : StatefulComponent
 - **Eine Komponente, die geht und zurückkommt**, mit demselben Key und denselben Argumenten, zeigt, was
   der Server für sie geladen hat.
 
+#### Wem die Liste gehört
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ownCopy" src="src/eQuantic.UI.Runtime" -->
+
+Eine Liste, ein Dictionary oder ein Record, den eine Komponente hält, hat im Browser einen Besitzer, wie in .NET:
+
+```csharp
+public sealed class Crate(List<string> packed, Action onPacked) : StatefulComponent, IServerPrefetch
+{
+    private string _destination = "";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _destination = await services.GetRequiredService<IStock>().DestinationAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Button($"Pack nuts for {_destination}", onPressed: () =>
+        {
+            packed.Add("Nuts");
+            onPacked();
+        });
+}
+```
+
+- **Was die Seite einer Komponente übergibt, ist das eigene Objekt der Seite.** Das `packed` oben ist die Liste,
+  die die Seite angelegt hat. Was die Komponente hinzufügt, steht also auch in der Liste der Seite, und
+  `onPacked` lässt die Seite neu bauen.
+- **Was der Server geladen hat, gehört der Komponente selbst.** Jede Instanz, die es bekommt, erhält eine neue
+  Kopie. Ein Eintrag, der in der einen gestrichen wurde, steht in der nächsten mit denselben Daten noch da.
+- **Ein Prefetch, der in ein Argument schreibt, gibt der Komponente ein eigenes Objekt.** Die Komponente zeigt,
+  was der Prefetch daraus gemacht hat, und das der Seite bleibt, wie die Seite es angelegt hat, weil der Browser
+  nie einen Prefetch ausführt. Lade in ein Feld der Komponente, dann bleibt das Argument geteilt.
+
 #### Was hinübergeht, und unter welchem Namen
 
 *Seit **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -1012,6 +1045,36 @@ public sealed class Quote(string symbol) : StatelessComponent, IServerPrefetch
 Wert, den der Prefetch hinterlassen hat. Ein Delegat geht nicht hinüber, und eine Abhängigkeit, die der
 Browser selbst auflöst, auch nicht (siehe unten). Eine Eigenschaft mit eigenem Körper speichert nichts,
 also berechnet der Browser sie erneut aus den Werten, die hinübergingen.
+
+#### Was ein Wert berechnet, bleibt zurück
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
+
+Ein Record oder ein Struct der App geht mit den Mitgliedern hinüber, die er bekommen hat, und ohne die, die er berechnet.
+Der Browser baut den Wert auf demselben Typ wieder auf, dessen Eigenschaft sie erneut berechnet:
+
+```csharp
+public record OrderLine(string Name, int Quantity, decimal Price)
+{
+    public decimal Total => Quantity * Price;
+}
+```
+
+Eine Seite, die eine `List<OrderLine>` hält, schreibt Name, Menge und Preis jeder Zeile in ihr HTML, und keine Summe:
+`line.Total` antwortet im Browser, was es auf dem Server antwortet. Was eine Server Action antwortet und was ein Topic
+veröffentlicht, wird genauso geschrieben.
+
+- **Was der Wert bekommen hat, geht immer hinüber:** ein Positionsparameter, eine Eigenschaft mit `set` oder `init`, eine,
+  die der Typ beim Bauen setzt (`public int Made { get; } = 7;`), und eine, deren Accessoren sich ein `field` teilen.
+- **Überall sonst geht jedes Mitglied hinüber:** ein als `object` gehaltener Wert, einer
+  in einer Klasse, einer von einem Typ, den ein Paket mitbringt, und einer, den eine generische Komponente mit ihrem eigenen
+  Typparameter deklariert (die `List<T>` eines `Feed<T>`).
+- **Ein eigenes Programm, das eine Server Action aufruft oder den Stream eines Topics liest, bekommt die berechneten Mitglieder
+  nicht.** Geben Sie ihm mit `app.MapGet` einen eigenen Endpunkt, der jede öffentliche Eigenschaft schreibt, wie es
+  ASP.NET Core tut.
+
+Ein Record, der von einem anderen ableitet, kommt vollständig an: ein `long`, ein `decimal`, ein Datum oder ein Record,
+den seine Basis deklariert, wird als dieser Typ zurückgelesen, wie die Mitglieder des abgeleiteten Records selbst.
 
 #### Jedes Feld ist öffentlich
 

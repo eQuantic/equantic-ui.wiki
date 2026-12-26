@@ -111,6 +111,44 @@ Ein Typ, dessen Namespace die Datei nicht importiert, wird nicht angeboten. Sein
 ein Eintrag schreibt in seine eigene Zeile. Sein Name, ganz getippt, bleibt, wie er getippt ist. Eine Methode zum Überschreiben wird angeboten, gleich welche Typen sie hat, und
 ohne das `using` geschrieben.
 
+## Was er über den Code sagt
+
+Dieselbe Datei beantwortet die übrigen Fragen des Editors. Geben Sie sie jedem Parameter, der eine Antwort haben soll:
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    var file = _project.File("Script.cs");
+    return new CodeEditor(_code, "csharp")
+    {
+        Height = SizeValue.Fill,
+        OnChanged = code => _code = code,
+        Completions = [file],
+        HoverProviders = [file],
+        SignatureProviders = [file],
+        DefinitionProviders = [file],
+        ReferenceProviders = [file],
+        SymbolProviders = [file],
+        FoldProviders = [file],
+        OnOpenRequested = place => Open(place.Document, place.Range),
+    };
+}
+```
+
+- **Die Karte über einem Namen** nennt seine Signatur, die der Überladung, die der Aufruf nimmt, und seine Dokumentation.
+- **Das Feld über einem Aufruf** listet, was dort aufgerufen werden kann, und markiert das Argument, das gerade
+  geschrieben wird. Ein benanntes Argument markiert diesen Parameter, wo immer er steht.
+- **Zur Definition, zum Typ und zu den Implementierungen** geht es über die Dateien des Projekts hinweg. Eine Stelle in
+  einer anderen Datei kommt bei `OnOpenRequested` mit dem Namen an, unter dem das Projekt sie kennt. Der Typ einer
+  `List<Circle>` ist `Circle`, und ein partieller Typ hat so viele Stellen wie Teile. Ein Member einer Assembly hat
+  keinen Text, zu dem man gehen könnte.
+- **Die Verweise** sind die des ganzen Projekts, die Deklaration eingeschlossen.
+- **Gehe zu Symbol** listet die Typen, ihre Member und die lokalen Funktionen, jeweils mit Typ und Parametern.
+- **Ein Rumpf klappt auf die Zeile zusammen, die ihn benennt**, die Zeile seiner schließenden Klammer eingeschlossen.
+  Auch die `using`-Zeilen, die Kommentare, die Regionen und die Fälle eines `switch` lassen sich falten.
+
+Die Symbole und die Faltungen kommen allein aus dem Text, also hat auch eine Datei beides, die nicht kompiliert.
+
 ## Wo er läuft
 
 In einer Desktop-App auf [Photon](Photon-de), im Prozess der App. Keine Anfrage verlässt ihn, und kein anderer Prozess wird

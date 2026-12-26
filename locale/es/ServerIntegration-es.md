@@ -953,6 +953,39 @@ public sealed class StockList : StatefulComponent
 - **Un componente que sale y vuelve** con la misma key y los mismos argumentos muestra lo que el
   servidor cargó para él.
 
+#### De quién es la lista
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ownCopy" src="src/eQuantic.UI.Runtime" -->
+
+Una lista, un diccionario o un record que guarda un componente tiene un solo dueño en el navegador, como en .NET:
+
+```csharp
+public sealed class Crate(List<string> packed, Action onPacked) : StatefulComponent, IServerPrefetch
+{
+    private string _destination = "";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _destination = await services.GetRequiredService<IStock>().DestinationAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Button($"Pack nuts for {_destination}", onPressed: () =>
+        {
+            packed.Add("Nuts");
+            onPacked();
+        });
+}
+```
+
+- **Lo que la página entrega a un componente es el propio objeto de la página.** El `packed` de arriba es la
+  lista que creó la página, así que lo que el componente añade está también en la lista de la página, y
+  `onPacked` deja que la página se construya de nuevo.
+- **Lo que el servidor cargó es del propio componente.** Cada instancia que lo recibe obtiene una copia nueva,
+  así que un elemento tachado en una sigue en la siguiente que muestre los mismos datos.
+- **Un prefetch que escribe en un argumento da al componente un objeto propio.** El componente muestra lo que el
+  prefetch hizo de él, y el de la página queda como la página lo creó, porque el navegador nunca ejecuta un
+  prefetch. Carga en un campo del componente, y el argumento sigue compartido.
+
 #### Qué cruza, y bajo qué nombre
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -995,6 +1028,35 @@ con `"acme"` exactamente como lo hizo el servidor: lo que dibuja después de la 
 el valor que dejó el prefetch. Un delegado no cruza, y tampoco una dependencia que el navegador
 resuelve por sí mismo (ver abajo). Una propiedad con un cuerpo propio no guarda nada, así que el
 navegador la computa otra vez desde los valores que sí cruzaron.
+
+#### Lo que un valor calcula se queda atrás
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
+
+Un record o un struct de la propia app cruza con los miembros que recibió, y sin los que calcula. El navegador reconstruye
+el valor en el mismo tipo, cuya propiedad los calcula otra vez:
+
+```csharp
+public record OrderLine(string Name, int Quantity, decimal Price)
+{
+    public decimal Total => Quantity * Price;
+}
+```
+
+Una página que guarda una `List<OrderLine>` escribe el nombre, la cantidad y el precio de cada línea en su HTML, y ningún
+total: `line.Total` responde en el navegador lo que responde en el servidor. Lo que responde una Server Action y lo que
+publica un topic se escriben de la misma manera.
+
+- **Lo que el valor recibió siempre cruza:** un parámetro posicional, una propiedad con `set` o `init`, una que el tipo
+  fija al construirse (`public int Made { get; } = 7;`) y una cuyos accesores comparten un `field`.
+- **En cualquier otro lugar, todo miembro cruza:** un valor guardado como `object`, uno dentro de
+  una clase, uno de un tipo que trae un paquete y uno que un componente genérico declara con su propio parámetro de tipo (la
+  `List<T>` de un `Feed<T>`).
+- **Un programa tuyo que llama a una Server Action, o lee el flujo de un topic, no recibe los miembros calculados.** Dale un
+  endpoint propio con `app.MapGet`, que escribe toda propiedad pública como lo hace ASP.NET Core.
+
+Un record que deriva de otro llega entero: un `long`, un `decimal`, una fecha o un record que declara su base se lee de
+vuelta como ese tipo, igual que los miembros del propio record derivado.
 
 #### Todo campo es público
 

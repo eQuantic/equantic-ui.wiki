@@ -869,8 +869,8 @@ new DataTable(_columns, rows)
 
 A table that selects names the checkboxes of its selection column for a reader, in the app's culture: "Select
 all rows" on the header's, and "Select row 2" on a row's, by its place among the rows. They draw no words beside
-them, so they are named as any `Checkbox` that draws none is, by its `Label`: `new Checkbox(value, onChanged) {
-Label = "Accept the terms" }`. *Since 0.3.0-preview.2*.
+them, so they are named as any `Checkbox` that draws none is, by its `label`:
+`Checkbox(value, onChanged, label: "Accept the terms")`. *Since 0.3.0-preview.2*.
 
 Scope: on Photon a heading that does not sort is moved by a pointer only, since it has no control of its own
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).

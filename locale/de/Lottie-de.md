@@ -54,3 +54,12 @@ new LottiePlayer
 | **Width**      | `string?` | Die CSS-Eigenschaft width.                             |
 | **Height**     | `string?` | Die CSS-Eigenschaft height.                            |
 | **Controls**   | `bool`    | Zeigt die native Steuerungsoberfläche des Players.     |
+
+## Eine Seite, die den Player nennt, baut noch nicht
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HasARuntimeTwin" src="src/eQuantic.UI.Compiler" -->
+
+Die Runtime des Browsers hat von diesem Paket nichts. Eine Seite, die `LottiePlayer` in ihrem Code nennt, lässt den Build
+mit `EQ2004` scheitern ([Diagnosen](Diagnostics-de)), das die Zeile nennt. Früher baute sie: Der Server zeichnete die
+Seite, und im Browser blieb sie stehen. Der Player kehrt in die Seiten zurück, sobald er seinen Teil im Browser hat
+([#2378](https://github.com/eQuantic/equantic-ui/issues/2378)).

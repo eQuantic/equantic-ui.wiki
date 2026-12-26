@@ -865,7 +865,7 @@ string url = image.Source.Location;   // era: string url = image.Source;
 - Uma imagem de tamanho fixo o mantém numa linha ou coluna que transborda, onde o browser a espremia.
 - Um desenho sob `Assets/vectors/` perde a pasta no nome do membro: `Vectors.VectorsLogo` é `Vectors.Logo`.
 - Um app web com imagens sob `wwwroot` ganha uma classe chamada `Images` no namespace raiz. Um app que tem um
-  tipo com esse nome ali move o catálogo com `EqImagesNamespace`.
+  tipo ou um namespace com esse nome ali move o catálogo com `EqImagesNamespace`.
 
 Veja [Dimensionada pelo layout](Image-pt-BR#dimensionada-pelo-layout). (#682)
 

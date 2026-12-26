@@ -848,7 +848,7 @@ string url = image.Source.Location;   // was: string url = image.Source;
 - A drawing under `Assets/vectors/` loses the folder from its member name: `Vectors.VectorsLogo` is
   `Vectors.Logo`.
 - A web app with pictures under `wwwroot` gets a class named `Images` in its root namespace. An app with a type
-  of that name there moves the catalog with `EqImagesNamespace`.
+  or a namespace of that name there moves the catalog with `EqImagesNamespace`.
 
 See [Sized by layout](Image#sized-by-layout). (#682)
 

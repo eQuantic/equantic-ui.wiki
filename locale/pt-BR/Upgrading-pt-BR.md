@@ -17,6 +17,10 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **O editor de código busca por padrão e substitui:** a barra de busca aceita diferenciar maiúsculas, palavra inteira
+  e uma expressão regular na sintaxe do .NET, o ⌥⌘F (Ctrl+H) a abre com um campo de substituição, e substituir todos é
+  um passo só de desfazer, na web e no Photon ([Editor de código](CodeEditor-pt-BR#buscar-por-padrão-e-substituir)). Um
+  app que desenha um `CodeEditor` não escreve nada para isso. (#1120)
 - **O texto segue o tamanho da pessoa como cada linguagem de design declara:** um papel diz como cresce (`TypeScaling`: a curva da própria plataforma, um crescimento com teto ou uma tabela de tamanhos), e a web segue o tamanho de texto do browser sem script ([Como um papel cresce](DesignSystem-pt-BR#como-um-papel-cresce-com-o-tamanho-de-texto-da-pessoa)). Um app sem estilos próprios não escreve nada. (#343)
 - **Um toque fica onde você o põe na web:** um `Pressable` dentro de um `Positioned` está no deslocamento que você deu, em
   cada borda, e um `Box` em volta de um tem a altura do que o toque contém, como no Photon. (#2763)
@@ -184,6 +188,28 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### O `Search` do editor de código é um `CodeSearch`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+
+O que um app procura num `CodeEditor` diz como deve ser lido, então é um valor só: o texto, `MatchCase`, `WholeWord` e
+`IsRegex`. O `CodeEditor.Search` é um `CodeSearch?`, o `SearchMatchCase` saiu, e o `FindAll` e o `FindNext` do
+controlador recebem um `CodeSearch` onde recebiam o texto e as maiúsculas:
+
+```csharp
+new CodeEditor(source, "csharp") { Search = new CodeSearch("total", MatchCase: true) }
+// era: new CodeEditor(source, "csharp") { Search = "total", SearchMatchCase = true }
+
+editor.FindAll(new CodeSearch("total", MatchCase: true));
+// era: editor.FindAll("total", matchCase: true)
+
+editor.FindNext(new CodeSearch("total"), backward: true);
+// era: editor.FindNext("total", backward: true)
+```
+
+O ⌘F, o ⌥⌘F e as outras combinações da busca agora são comandos do mapa de teclas, então um app que guardava uma delas
+para si dentro do editor a liga a `CodeCommand.None` em `KeyBindings`. (#1120)
 
 ### Um estilo de texto declara como cresce, e a escala de texto é um valor
 

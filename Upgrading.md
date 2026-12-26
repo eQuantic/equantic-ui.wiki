@@ -17,6 +17,10 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **The code editor finds by pattern and replaces:** the find bar takes match case, whole word and a regular
+  expression in .NET's syntax, ⌥⌘F (Ctrl+H) opens it with a replace field, and replacing every match is one undo step,
+  on the web and on Photon ([Code Editor](CodeEditor#find-by-pattern-and-replace)). An app that draws a `CodeEditor`
+  writes nothing for it. (#1120)
 - **Text follows the person's size as each design language states it:** a role says how it grows (`TypeScaling`: the platform's own curve, a growth with a ceiling, or a table of sizes), and the web follows the browser's text size with no script ([How a role grows](DesignSystem#how-a-role-grows-with-the-persons-text-size)). An app that states no style of its own writes nothing. (#343)
 - **A press stands where you put it on the web:** a `Pressable` inside a `Positioned` is at the offset you gave, at every
   edge, and a `Box` around one is as tall as what the press holds, as on Photon. (#2763)
@@ -177,6 +181,28 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### The code editor's `Search` is a `CodeSearch`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+
+What an app looks for in a `CodeEditor` says how it is read, so it is one value: the text, `MatchCase`, `WholeWord`
+and `IsRegex`. `CodeEditor.Search` is a `CodeSearch?`, `SearchMatchCase` is gone, and `FindAll` and `FindNext` of the
+controller take a `CodeSearch` where they took the text and the case:
+
+```csharp
+new CodeEditor(source, "csharp") { Search = new CodeSearch("total", MatchCase: true) }
+// was: new CodeEditor(source, "csharp") { Search = "total", SearchMatchCase = true }
+
+editor.FindAll(new CodeSearch("total", MatchCase: true));
+// was: editor.FindAll("total", matchCase: true)
+
+editor.FindNext(new CodeSearch("total"), backward: true);
+// was: editor.FindNext("total", backward: true)
+```
+
+⌘F, ⌥⌘F and the find's other chords are commands of the keymap now, so an app that kept one of them for itself inside
+the editor binds it to `CodeCommand.None` in `KeyBindings`. (#1120)
 
 ### A type style states how it grows, and the type scale is a value
 

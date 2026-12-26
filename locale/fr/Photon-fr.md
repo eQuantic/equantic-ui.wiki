@@ -390,8 +390,7 @@ Deux conséquences à énoncer, parce qu'aucune n'est évidente :
 
 - **L'ombre grandit au lieu de se substituer.** Une carte qui se lève de l'élévation 1 à 3 interpole le
   décalage, le flou, l'étalement et la couleur ; une qui descend à 0 S'ESTOMPE, ce que
-  `if (Elevation > 0)` ne pourrait jamais dessiner. Le niveau 0 est une vraie spécification, géométrie
-  zéro, couleur transparente, donc il n'y a pas de cas particulier.
+  `if (Elevation > 0)` ne pourrait jamais dessiner. Le niveau 0 est une liste vide, et une couche sans pendant apparaît de rien ou disparaît.
 - **Une taille qui glisse est mise en page à la valeur interpolée**, donc tout ce qui est en aval
   suit : le retour à la ligne de l'enfant, la part des frères dans la rangée. C'est ce que fait
   `transition: width` dans un navigateur, et c'est pourquoi le canal Size vit dans la mise en page et

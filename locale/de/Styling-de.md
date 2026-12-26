@@ -114,13 +114,13 @@ Box(new BoxStyle
 {
     Background = theme.Surface,
     Elevation = 1,
-    Shadows = [new ShadowSpec(12, 30, -12, glow)],
+    Shadows = [new ShadowSpec(0, 12, 30, -12, glow)],
     Transition = new TransitionSpec(StyleChannels.Transform | StyleChannels.Shadow),
     Hover = new StyleDiff
     {
         Transform = Transform2D.Translate(0, -2),
         Elevation = 3,
-        Shadows = [new ShadowSpec(16, 36, -12, glow)],
+        Shadows = [new ShadowSpec(0, 16, 36, -12, glow)],
     },
 }, content)
 ```
@@ -133,10 +133,10 @@ Richtungen. Was jedes Mitglied tut, während der Zustand aktiv ist:
   Karte, die im Ruhezustand gedreht ist und beim Hover angehoben wird, nennt beide in ihrem Hover,
   `Transform2D.Rotate(2).WithTranslate(0, -2)`, und `Transform2D.Scale(1)` macht das des
   Ruhezustands rückgängig.
-- `Elevation` und `Shadows` ändern ihren Teil EINER Schattenliste, und der Rest der Liste bleibt: der
-  Schatten der Elevation, dann die eigenen Schatten (die des Zustands ersetzen sowohl `Shadow` als
-  auch `Shadows` der Basis), dann das innere Highlight. Ein Zustand, der nichts zu zeichnen lässt,
-  schreibt eine Liste, die nichts zeichnet.
+- `Elevation` und `Shadows` ändern ihren Teil EINER Schattenliste, und der Rest der Liste bleibt: die `Shadows` des
+  Zustands ersetzen die der Box, und die Schatten der Elevation bleiben
+  ([Die Schatten einer Box](#die-schatten-einer-box)). Ein Zustand, der nichts zu zeichnen lässt, schreibt eine Liste,
+  die nichts zeichnet.
 - `Gradient` ersetzt den Gradienten der Basis und behält das Glühen und das Gittermuster der Basis
   darunter.
 
@@ -569,6 +569,53 @@ Richtung fließt, ist auf der falschen Seite davon.
 > stößt sie rechtwinklig. Bei Radius 0 (eine Linie, ein Akzentbalken, eine Tabellenzelle, und dafür
 > sind teilweise Ränder da) sind die beiden identisch. Nutzen Sie `BorderSides.All` für eine
 > gerundete Umrandung.
+
+## Die Schatten einer Box
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
+
+`BoxStyle.Shadows` ist eine Liste von `ShadowSpec`, der erste liegt oben, jeder so, wie sein Autor ihn angibt:
+`ShadowSpec(OffsetX, OffsetY, Blur, Spread, Color)`, in dp, und `Inner` für einen Schatten innerhalb der Box. Im Web und
+in Photon bedeutet er dasselbe.
+
+```csharp
+var ink = new ColorToken(Color.FromRgba(0, 0, 0, 40), Color.FromRgba(0, 0, 0, 120));
+var shine = new ColorToken(Color.FromRgb(255, 255, 255), Color.FromRgb(255, 255, 255));
+
+Box(new BoxStyle
+{
+    Background = theme.Surface,
+    Elevation = 2,
+    Shadows =
+    [
+        new ShadowSpec(0, 0, 0, 1, theme.BorderStrong),            // ein Ring von 1dp, oben
+        new ShadowSpec(-6, 0, 16, 0, ink),                         // nach links geworfen
+        new ShadowSpec(0, 1, 0, 0, shine) { Inner = true },        // ein Glanz innen an der oberen Kante
+    ],
+}, content)
+```
+
+- **Die Versätze** werfen den Schatten nach rechts auf dem Bildschirm und nach unten. Sie sind physisch und spiegeln sich
+  beim Lesen von rechts nach links nicht, eine Komponente auf der anderen Seite wählt also den anderen Schatten.
+- **Die Weichzeichnung** ist eine Gaußfunktion, deren Standardabweichung die Hälfte davon ist, und null ergibt eine scharfe
+  Kante. Eine negative Weichzeichnung wird mit einer `ArgumentOutOfRangeException` abgelehnt, die `Shadows` nennt.
+- **Die Ausbreitung** (Spread) vergrößert die Form eines äußeren Schattens und verkleinert die eines inneren, Ecken
+  inbegriffen. Eine eckige Ecke bleibt eckig, und eine Ecke, die enger ist als die Ausbreitung, wächst weniger.
+- **Ein äußerer Schatten** wird nur außerhalb der Box gemalt, unter ihrer Füllung, er scheint also nicht durch eine
+  durchscheinende Füllung.
+- **Ein innerer Schatten** (`Inner = true`) wird nur innerhalb des Rahmens der Box (der Padding-Box) gemalt, über der
+  Füllung und unter dem Rahmen.
+- Ein Schatten ohne Versatz, Weichzeichnung und Ausbreitung zeichnet nichts.
+
+**Eine Liste.** Die eigenen `Shadows` der Box werden über die Schatten ihrer `Elevation` gemalt, und der Fokusring über
+beide. `IAppTheme.Elevation(stufe)` antwortet ebenfalls mit einer Liste, `IReadOnlyList<ShadowSpec>`, auf Stufe 0 leer:
+`PhotonTheme` gibt je Stufe einen Schatten an und `MaterialTheme` zwei, die von Material.
+
+**Ein Zustand** ersetzt die `Shadows` der Box durch seine eigenen. Die Schatten der Elevation, die des Zustands oder die
+der Box, bleiben darunter. Unter einer `Transition` gleitet eine Änderung Schicht für Schicht: die äußeren Schatten
+untereinander und die inneren untereinander, und ein Schatten ohne Gegenstück erscheint aus dem Nichts oder verschwindet.
+
+Eine E-Mail zeichnet keinen Schatten.
 
 ## Die Füllung einer Box ist ein Brush
 

@@ -401,10 +401,10 @@ Un `PartStyle` declara el aspecto entero de una parte de un componente en un sol
 
 | Miembro | Lo que declara |
 |---|---|
-| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | la caja de la parte, como `BoxStyle`, con cada color un `ThemeColor` y el relleno un `ThemeBrush` |
+| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Shadows`, `Opacity`, `Transition` | la caja de la parte, como `BoxStyle`, con cada color un `ThemeColor` y el relleno un `ThemeBrush` |
 | `Shape` | un paso de la escala de formas del tema; `CornerRadius` gana |
 | `Role`, `Type`, `IconSize` | el tipo y el tamaño de icono de lo que la parte contiene |
-| `Hover`, `Focus`, `Pressed`, `Disabled` | un `PartDiff`: lo que ese estado cambia en el relleno, la tinta, el contorno, la elevación y la opacidad |
+| `Hover`, `Focus`, `Pressed`, `Disabled` | un `PartDiff`: lo que ese estado cambia en el relleno, la tinta, el contorno, la elevación, las sombras y la opacidad |
 
 `PartStyle.Merge(under, over)` pone un aspecto sobre otro miembro a miembro, cada diff también. Un aspecto que nombra
 un `Role` y ningún `Type` descarta el `Type` que está debajo, y uno que nombra un `Shape` y ningún `CornerRadius`
@@ -465,6 +465,18 @@ var card = new PartStyle
 
 Los colores se resuelven donde el componente se construye, así que el degradado sigue a un tema que recolorea un
 rol. Un relleno que un aspecto declara reemplaza el relleno entero de la caja, capas incluidas.
+
+#### Una sombra que nombra un rol
+
+Los `Shadows` de un aspecto, en reposo y en un `PartDiff`, son `ThemeShadow`s: una sombra cuyo color es un `ThemeColor`, así que una receta nombra un rol y un tema que cambia el color del rol cambia el de la sombra. Un `ShadowSpec` se convierte en uno. Un aspecto que declara una lista reemplaza la lista de debajo, y una sombra cuyo color resuelve en ninguno queda fuera.
+
+```csharp
+var card = new PartStyle
+{
+    Background = ColorRole.Surface,
+    Shadows = [new ThemeShadow(0, 0, 0, 1, ColorRole.BorderStrong) { Inner = true }],   // un anillo de 1dp por dentro, en un rol
+};
+```
 
 #### Los tipos de un botón son recetas
 

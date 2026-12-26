@@ -374,8 +374,7 @@ Duas consequências que vale enunciar, porque nenhuma é óbvia:
 
 - **A sombra CRESCE em vez de trocar.** Um cartão que sobe da elevação 1 para 3 interpola o
   deslocamento, o blur, o spread e a cor; um que cai para 0 DESVANECE, o que um `if (Elevation > 0)`
-  nunca conseguiria desenhar. O nível 0 é uma spec real — geometria zero, cor transparente — então
-  não há caso especial nenhum.
+  nunca conseguiria desenhar. O nível 0 é uma lista vazia, e uma camada sem par surge do nada ou some.
 - **Um tamanho a deslizar é MEDIDO no valor interpolado**, então tudo o que depende dele segue: a
   quebra de linha do filho, a fatia dos irmãos na linha. É o que o `transition: width` faz num
   navegador, e é por isso que o canal Size vive no layout e não na pintura.

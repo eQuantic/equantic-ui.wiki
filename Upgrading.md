@@ -107,6 +107,7 @@ whether the upgrade was worth taking.
 - **What people upload is closed to other accounts:** the folder the server keeps it in is readable by the account that
   runs the app alone, where every account of a Linux machine could read it, and two accounts can run apps that take
   uploads on one machine ([Who can read the folder](Uploads#who-can-read-the-folder)). (#3009)
+- **A shadow is stated as its author states it:** it has both offsets and can be inside the box, a box holds one list, an elevation level is a list (two on `MaterialTheme`), and the web and Photon draw it alike ([A box's shadows](Styling#a-boxs-shadows)). (#2482)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -918,6 +919,40 @@ class `ServerActionRegistry`, `ThemeCookie`, `CultureRouteMap` and its constrain
 capability's interface, a page states its metadata on `SeoBuilder`, a component states its scripts and styles on
 `AssetBuilder`, and `IServerActionRegistry` is still the registry an app replaces. `Set` is no longer offered on every `Dictionary<string, string>` of a file that imports
 `eQuantic.UI.Server`: write `headers["x"] = "y"`. (#2374)
+
+### A box's shadows are one list
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
+
+`ShadowSpec` has five values, the horizontal offset first, `BoxStyle.Shadow` and `BoxStyle.InsetHighlight` are gone, and
+`IAppTheme.Elevation` answers a list. `PartStyle.Shadows` and `PartDiff.Shadows` state a look's shadows by role.
+
+```csharp
+// was: new ShadowSpec(4, 12, 0, c)
+new ShadowSpec(0, 4, 12, 0, c)
+
+// was: Shadow = s
+Shadows = [s]
+
+// was: InsetHighlight = c
+Shadows = [new ShadowSpec(0, 1, 0, 0, c) { Inner = true }]
+
+// a theme's own Elevation returns a list, and [] for level 0
+public IReadOnlyList<ShadowSpec> Elevation(int level) =>
+    level == 0 ? [] : [new ShadowSpec(0, 2 * level, 8 * level, 0, shadow)];
+```
+
+- A positional pattern or `Deconstruct` of a `ShadowSpec` takes five values.
+- `Shadow = theme.Elevation(2)` is `Elevation = 2`, or `Shadows = theme.Elevation(2)` where the box already states an
+  elevation of its own.
+
+What answers differently:
+
+- A box's own shadows are painted over its elevation's. The web painted the elevation first.
+- The first of a list is on top on both targets. Photon painted the last on top.
+- Photon no longer draws an outer shadow under its box, its blur is the Gaussian a browser draws, and a spread leaves a
+  square corner square. Screenshots of a native window change.
+- `MaterialTheme` casts two shadows a level, Material's own, where it cast one.
 
 ---
 

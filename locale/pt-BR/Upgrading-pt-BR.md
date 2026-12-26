@@ -112,6 +112,7 @@ se valeu a pena atualizar.
 - **O que as pessoas enviam fica fechado para outras contas:** só a conta que roda o app lê a pasta em que o servidor
   guarda os uploads, onde qualquer conta de uma máquina Linux conseguia ler, e duas contas podem rodar apps que recebem
   uploads na mesma máquina ([Quem consegue ler a pasta](Uploads-pt-BR#quem-consegue-ler-a-pasta)). (#3009)
+- **Uma sombra é declarada como o seu autor a declara:** tem os dois deslocamentos e pode ficar dentro da caixa, a caixa guarda uma lista só, um nível de elevação é uma lista (duas no `MaterialTheme`), e a web e o Photon a desenham igual ([As sombras de uma caixa](Styling-pt-BR#as-sombras-de-uma-caixa)). (#2482)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -933,6 +934,41 @@ metadados (`MetaTag`, `NameMetaTag`, `PropertyMetaTag`, `LinkTag`) e as dos asse
 precisava deles: ele recebe a interface da capacidade, uma página declara os seus metadados no `SeoBuilder`, um componente
 declara os seus scripts e estilos no `AssetBuilder`, e `IServerActionRegistry` continua sendo o registro que um app substitui. O `Set` não é mais oferecido em todo
 `Dictionary<string, string>` de um arquivo que importa `eQuantic.UI.Server`: escreva `headers["x"] = "y"`. (#2374)
+
+### As sombras de uma caixa são uma lista só
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
+
+`ShadowSpec` tem cinco valores, o deslocamento horizontal primeiro, `BoxStyle.Shadow` e `BoxStyle.InsetHighlight`
+saíram, e `IAppTheme.Elevation` responde uma lista. `PartStyle.Shadows` e `PartDiff.Shadows` declaram as sombras de um
+visual por papel.
+
+```csharp
+// was: new ShadowSpec(4, 12, 0, c)
+new ShadowSpec(0, 4, 12, 0, c)
+
+// was: Shadow = s
+Shadows = [s]
+
+// was: InsetHighlight = c
+Shadows = [new ShadowSpec(0, 1, 0, 0, c) { Inner = true }]
+
+// o Elevation de um tema seu retorna uma lista, e [] para o nível 0
+public IReadOnlyList<ShadowSpec> Elevation(int level) =>
+    level == 0 ? [] : [new ShadowSpec(0, 2 * level, 8 * level, 0, shadow)];
+```
+
+- Um padrão posicional ou `Deconstruct` de um `ShadowSpec` recebe cinco valores.
+- `Shadow = theme.Elevation(2)` é `Elevation = 2`, ou `Shadows = theme.Elevation(2)` onde a caixa já declara uma
+  elevação sua.
+
+O que responde diferente:
+
+- As sombras próprias da caixa são pintadas sobre as da elevação. A web pintava a elevação primeiro.
+- A primeira de uma lista fica por cima nos dois alvos. O Photon punha a última por cima.
+- O Photon não desenha mais a sombra externa sob a caixa, o desfoque é a gaussiana que um navegador desenha, e uma
+  expansão deixa um canto reto reto. Capturas de tela de uma janela nativa mudam.
+- O `MaterialTheme` lança duas sombras por nível, as do Material, onde lançava uma.
 
 ---
 

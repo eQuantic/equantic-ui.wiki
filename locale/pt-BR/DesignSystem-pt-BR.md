@@ -485,10 +485,10 @@ Um `PartStyle` declara o visual inteiro de uma parte de um componente em um só 
 
 | Membro | O que declara |
 |---|---|
-| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | a caixa da parte, como o `BoxStyle`, com cada cor um `ThemeColor` e o preenchimento um `ThemeBrush` |
+| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Shadows`, `Opacity`, `Transition` | a caixa da parte, como o `BoxStyle`, com cada cor um `ThemeColor` e o preenchimento um `ThemeBrush` |
 | `Shape` | um degrau da escala de formas do tema; `CornerRadius` vence |
 | `Role`, `Type`, `IconSize` | o tipo e o tamanho de ícone do que a parte contém |
-| `Hover`, `Focus`, `Pressed`, `Disabled` | um `PartDiff`: o que esse estado muda no preenchimento, na tinta, no contorno, na elevação e na opacidade |
+| `Hover`, `Focus`, `Pressed`, `Disabled` | um `PartDiff`: o que esse estado muda no preenchimento, na tinta, no contorno, na elevação, nas sombras e na opacidade |
 
 `PartStyle.Merge(under, over)` põe um visual sobre outro membro a membro, cada diff também. Um visual que nomeia um
 `Role` e nenhum `Type` descarta o `Type` que está embaixo, e um que nomeia um `Shape` e nenhum `CornerRadius`
@@ -549,6 +549,18 @@ var card = new PartStyle
 
 As cores são resolvidas onde o componente é construído, então o gradiente acompanha um tema que recolore um papel.
 Um preenchimento que um visual declara substitui o preenchimento inteiro da caixa, com as camadas.
+
+#### Uma sombra que nomeia um papel
+
+Os `Shadows` de um visual, em repouso e num `PartDiff`, são `ThemeShadow`s: uma sombra cuja cor é um `ThemeColor`, então uma receita nomeia um papel e um tema que muda a cor do papel muda a cor da sombra. Um `ShadowSpec` converte-se num. Um visual que declara uma lista substitui a lista por baixo dele, e uma sombra cuja cor se resolve em nenhuma fica de fora.
+
+```csharp
+var card = new PartStyle
+{
+    Background = ColorRole.Surface,
+    Shadows = [new ThemeShadow(0, 0, 0, 1, ColorRole.BorderStrong) { Inner = true }],   // um anel de 1dp por dentro, num papel
+};
+```
 
 #### Os tipos de um botão são receitas
 

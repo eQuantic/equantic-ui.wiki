@@ -101,13 +101,13 @@ Box(new BoxStyle
 {
     Background = theme.Surface,
     Elevation = 1,
-    Shadows = [new ShadowSpec(12, 30, -12, glow)],
+    Shadows = [new ShadowSpec(0, 12, 30, -12, glow)],
     Transition = new TransitionSpec(StyleChannels.Transform | StyleChannels.Shadow),
     Hover = new StyleDiff
     {
         Transform = Transform2D.Translate(0, -2),
         Elevation = 3,
-        Shadows = [new ShadowSpec(16, 36, -12, glow)],
+        Shadows = [new ShadowSpec(0, 16, 36, -12, glow)],
     },
 }, content)
 ```
@@ -119,10 +119,9 @@ does while the state is active:
 - `Transform` replaces the base's `Transform`, the way a CSS rule replaces `transform`: a card rotated
   at rest and lifted on hover states both in its hover, `Transform2D.Rotate(2).WithTranslate(0, -2)`,
   and `Transform2D.Scale(1)` undoes the resting one.
-- `Elevation` and `Shadows` change their part of ONE shadow list, and the rest of the list stays: the
-  elevation's shadow, then the custom shadows (the state's replace both of the base's `Shadow` and
-  `Shadows`), then the inset highlight. A state that leaves nothing to draw writes a list that draws
-  nothing.
+- `Elevation` and `Shadows` change their part of ONE shadow list, and the rest of the list stays: the state's
+  `Shadows` replace the box's, and the shadows of the elevation stay ([A box's shadows](#a-boxs-shadows)). A state that
+  leaves nothing to draw writes a list that draws nothing.
 - `Gradient` replaces the base's gradient and keeps the base's glow and grid pattern under it.
 
 A shadow with no offset, blur or spread draws nothing, so it is left out of the list on both targets.
@@ -528,6 +527,52 @@ on the wrong side of it.
 > where a present edge meets an absent one: the web mitres it, Photon squares it. At radius 0 (a
 > rule, an accent bar, a table cell, which is what partial borders are for) the two are identical. Use
 > `BorderSides.All` for a rounded outline.
+
+## A box's shadows
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
+
+`BoxStyle.Shadows` is a list of `ShadowSpec`, the first on top, each as its author states it:
+`ShadowSpec(OffsetX, OffsetY, Blur, Spread, Color)`, in dp, and `Inner` for one inside the box. It means the same on the
+web and on Photon.
+
+```csharp
+var ink = new ColorToken(Color.FromRgba(0, 0, 0, 40), Color.FromRgba(0, 0, 0, 120));
+var shine = new ColorToken(Color.FromRgb(255, 255, 255), Color.FromRgb(255, 255, 255));
+
+Box(new BoxStyle
+{
+    Background = theme.Surface,
+    Elevation = 2,
+    Shadows =
+    [
+        new ShadowSpec(0, 0, 0, 1, theme.BorderStrong),            // a ring of 1dp, on top
+        new ShadowSpec(-6, 0, 16, 0, ink),                         // cast to the left
+        new ShadowSpec(0, 1, 0, 0, shine) { Inner = true },        // a highlight inside the top edge
+    ],
+}, content)
+```
+
+- **The offsets** cast to the right of the screen and down. They are physical and do not mirror in a right-to-left
+  reading, so a component that stands on the other side picks the other shadow.
+- **The blur** is a Gaussian whose standard deviation is half of it, and zero is a sharp edge. A negative blur is
+  refused with an `ArgumentOutOfRangeException` naming `Shadows`.
+- **The spread** grows an outer shadow's shape and shrinks an inner one's, corners included. A square corner stays
+  square, and a corner tighter than the spread grows by less.
+- **An outer shadow** is painted outside the box alone, under its fill, so it does not show through a translucent fill.
+- **An inner shadow** (`Inner = true`) is painted inside the box's border (the padding box) alone, over the fill and
+  under the border.
+- A shadow with no offset, blur or spread draws nothing.
+
+**One list.** The box's own `Shadows` are painted over the shadows of its `Elevation`, and a focus ring over both.
+`IAppTheme.Elevation(level)` answers a list too, `IReadOnlyList<ShadowSpec>`, empty at level 0: `PhotonTheme` states
+one shadow a level and `MaterialTheme` two, Material's own.
+
+**A state** replaces the box's `Shadows` with its own. The shadows of the elevation, the state's or the box's, stay
+under them. Under a `Transition`, a change glides layer by layer: the outer shadows among themselves and the inner ones
+among themselves, and a shadow with no counterpart fades from or to nothing.
+
+An email draws no shadow.
 
 ## A box's fill is a brush
 

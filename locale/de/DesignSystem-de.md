@@ -404,10 +404,10 @@ Ein `PartStyle` legt das ganze Aussehen eines Teils einer Komponente in einem We
 
 | Member | Was es festlegt |
 |---|---|
-| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | die Box des Teils, wie `BoxStyle`, jede Farbe ein `ThemeColor` und die Füllung ein `ThemeBrush` |
+| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Shadows`, `Opacity`, `Transition` | die Box des Teils, wie `BoxStyle`, jede Farbe ein `ThemeColor` und die Füllung ein `ThemeBrush` |
 | `Shape` | eine Stufe der Formenskala des Themes; `CornerRadius` gewinnt |
 | `Role`, `Type`, `IconSize` | Schrift und Icon-Größe dessen, was der Teil enthält |
-| `Hover`, `Focus`, `Pressed`, `Disabled` | ein `PartDiff`: was dieser Zustand an Füllung, Tinte, Umriss, Erhebung und Deckkraft ändert |
+| `Hover`, `Focus`, `Pressed`, `Disabled` | ein `PartDiff`: was dieser Zustand an Füllung, Tinte, Umriss, Erhebung, Schatten und Deckkraft ändert |
 
 `PartStyle.Merge(under, over)` legt ein Aussehen Member für Member über ein anderes, auch jeden Diff. Ein Aussehen,
 das eine `Role` und keinen `Type` nennt, verwirft den `Type` darunter, und eines, das ein `Shape` und keinen
@@ -469,6 +469,18 @@ var card = new PartStyle
 
 Die Farben werden dort aufgelöst, wo die Komponente gebaut wird, sodass der Verlauf einem Theme folgt, das eine
 Rolle umfärbt. Eine Füllung, die ein Aussehen festlegt, ersetzt die ganze Füllung der Box, samt Schichten.
+
+#### Ein Schatten, der eine Rolle nennt
+
+Die `Shadows` eines Looks, im Ruhezustand und in einem `PartDiff`, sind `ThemeShadow`s: ein Schatten, dessen Farbe ein `ThemeColor` ist, ein Rezept nennt also eine Rolle, und ein Theme, das die Rolle umfärbt, färbt den Schatten um. Ein `ShadowSpec` wird zu einem. Ein Look, der eine Liste angibt, ersetzt die Liste darunter, und ein Schatten, dessen Farbe zu keiner aufgelöst wird, fällt weg.
+
+```csharp
+var card = new PartStyle
+{
+    Background = ColorRole.Surface,
+    Shadows = [new ThemeShadow(0, 0, 0, 1, ColorRole.BorderStrong) { Inner = true }],   // ein Ring von 1dp innen, in einer Rolle
+};
+```
 
 #### Die Arten eines Buttons sind Rezepte
 

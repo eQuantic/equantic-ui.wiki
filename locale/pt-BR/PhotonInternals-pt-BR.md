@@ -41,7 +41,7 @@ eQuantic.UI.Native.Shell.MacOS / .iOS / .Android / .Windows   // a janela/host d
 
 - **`Sdf.cs` é uma especificação, não uma biblioteca**: distância com sinal de retângulo arredondado por canto, traço centrado (`|d| − w/2`), rampa de cobertura de antialiasing de 1 pixel. Todo rasterizador, tanto a referência em CPU quanto os fragment shaders da GPU, implementa exatamente essas fórmulas.
 - **Modelo de cor**: autoria em sRGB → **mistura pré-multiplicada dos valores codificados em sRGB** → armazenamento em sRGB, como misturam os navegadores, o Flutter e o Skia, então uma pintura translúcida lê no Photon o que lê na web: branco a meio alfa sobre preto dá 128. Uma imagem continua filtrada em luz linear, e a borda de um glifo recebe uma correção de cobertura (o mask gamma do Skia) para o texto manter o peso (*Desde 0.2.0-preview.80*).
-- **Display lists**: registros `DrawCommand` planos e sem heap — nove tipos: Clear, FillRRect, StrokeRRect, ShadowRRect (a sombra analítica da elevação), BeginLayer/EndLayer (opacidade de grupo), Texture (cobertura A8 ou imagens RGBA8), BackdropBlur (vidro fosco) e FillAnnularSector (a fatia de anel, desde a 0.2.0-preview.45); tintas sólidas, gradiente linear de duas paradas e radial elíptico; transforms 2D já assadas e clips em espaço de dispositivo.
+- **Display lists**: registros `DrawCommand` planos e sem heap — nove tipos: Clear, FillRRect, StrokeRRect, ShadowRRect (uma das sombras de uma caixa, externa ou interna: a gaussiana do seu retângulo arredondado), BeginLayer/EndLayer (opacidade de grupo), Texture (cobertura A8 ou imagens RGBA8), BackdropBlur (vidro fosco) e FillAnnularSector (a fatia de anel, desde a 0.2.0-preview.45); tintas sólidas, gradiente linear de duas paradas e radial elíptico; transforms 2D já assadas e clips em espaço de dispositivo.
 
 ## Arnês de imagens golden
 
@@ -57,7 +57,7 @@ O realizador nativo desenha chrome de componente de verdade (preenchimentos reso
 |---|---|
 | Formas, bordas, gradientes, transforms, mistura, clip | ✅ Completo, testado por golden |
 | Layout (flex + wrap, grid, stacks, adaptativo, truncamento) | ✅ Motor em C# |
-| Sombras (elevação) | ✅ `ShadowCoverage` analítico, nos dois backends |
+| Sombras (a lista da caixa, externas e internas) | ✅ `ShadowCoverage` analítico, nos dois backends |
 | **Texto** | ✅ REAL. Primitiva `Texture` (cobertura A8 × tinta) + `ITextRasterizer` da plataforma; no macOS = **CoreText** (só frameworks do sistema, sem HarfBuzz/FreeType onde a plataforma tem um motor de texto). Um motor mede E rasteriza, então as quebras de linha concordam por construção. Duas faces: a proporcional do sistema e a **monoespaçada** dele (`TypeStyle.Mono`). **Nenhum glifo é jamais cortado**: o bitmap é dimensionado pela caixa de TINTA da linha (`CTLineGetImageBounds`, não as métricas declaradas da fonte, já que a cauda profunda de um `g` passa além delas) e reporta o quanto acima da caixa de linha ele precisou alcançar, então o realizador levanta o desenho exatamente por isso e a caixa de linha continua caindo onde o layout a colocou |
 | **Ícones** | ✅ REAL. Parser de caminho SVG em C# puro (conjunto completo de comandos, arcos via F.6.5) + rasterizador CoreGraphics, a mesma primitiva Texture. O raster são os pixels do dispositivo que a curva cobre: pixels inteiros quando só a escala do dispositivo está em volta dela, como um preenchimento, e onde a transformação a coloca sob uma escala, então um texel é sempre um pixel |
 | Opacidade/transforms de grupo | ✅ Camadas do motor |

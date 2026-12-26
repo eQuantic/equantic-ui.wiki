@@ -112,13 +112,13 @@ Box(new BoxStyle
 {
     Background = theme.Surface,
     Elevation = 1,
-    Shadows = [new ShadowSpec(12, 30, -12, glow)],
+    Shadows = [new ShadowSpec(0, 12, 30, -12, glow)],
     Transition = new TransitionSpec(StyleChannels.Transform | StyleChannels.Shadow),
     Hover = new StyleDiff
     {
         Transform = Transform2D.Translate(0, -2),
         Elevation = 3,
-        Shadows = [new ShadowSpec(16, 36, -12, glow)],
+        Shadows = [new ShadowSpec(0, 16, 36, -12, glow)],
     },
 }, content)
 ```
@@ -130,10 +130,10 @@ Ce que fait chaque membre pendant que l'état est actif :
 - `Transform` remplace le `Transform` de la base, comme une règle CSS remplace `transform` : une carte
   tournée au repos et soulevée au survol énonce les deux dans son survol,
   `Transform2D.Rotate(2).WithTranslate(0, -2)`, et `Transform2D.Scale(1)` défait celui du repos.
-- `Elevation` et `Shadows` changent leur part d'UNE liste d'ombres, et le reste de la liste demeure :
-  l'ombre de l'élévation, puis les ombres personnalisées (celles de l'état remplacent à la fois le
-  `Shadow` et le `Shadows` de la base), puis le rehaut intérieur. Un état qui ne laisse rien à
-  dessiner écrit une liste qui ne dessine rien.
+- `Elevation` et `Shadows` changent leur part d'UNE liste d'ombres, et le reste de la liste demeure : les `Shadows`
+  de l'état remplacent celles de la boîte, et les ombres de l'élévation demeurent
+  ([Les ombres d'une boîte](#les-ombres-dune-boîte)). Un état qui ne laisse rien à dessiner écrit une liste qui ne
+  dessine rien.
 - `Gradient` remplace le dégradé de la base et garde la lueur et le motif de grille de la base en
   dessous.
 
@@ -566,6 +566,53 @@ est du mauvais côté de lui.
 > où un côté présent rencontre un côté absent : le web le coupe en biais, Photon l'équarrit. À un
 > rayon de 0 (un filet, une barre d'accent, une cellule de tableau, ce pour quoi les bordures
 > partielles existent) les deux sont identiques. Utilisez `BorderSides.All` pour un contour arrondi.
+
+## Les ombres d'une boîte
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
+
+`BoxStyle.Shadows` est une liste de `ShadowSpec`, la première au-dessus, chacune telle que son auteur l'énonce :
+`ShadowSpec(OffsetX, OffsetY, Blur, Spread, Color)`, en dp, et `Inner` pour une ombre dans la boîte. Elle veut dire la
+même chose sur le web et sur Photon.
+
+```csharp
+var ink = new ColorToken(Color.FromRgba(0, 0, 0, 40), Color.FromRgba(0, 0, 0, 120));
+var shine = new ColorToken(Color.FromRgb(255, 255, 255), Color.FromRgb(255, 255, 255));
+
+Box(new BoxStyle
+{
+    Background = theme.Surface,
+    Elevation = 2,
+    Shadows =
+    [
+        new ShadowSpec(0, 0, 0, 1, theme.BorderStrong),            // un anneau de 1dp, au-dessus
+        new ShadowSpec(-6, 0, 16, 0, ink),                         // portée vers la gauche
+        new ShadowSpec(0, 1, 0, 0, shine) { Inner = true },        // un reflet à l'intérieur du bord supérieur
+    ],
+}, content)
+```
+
+- **Les décalages** portent l'ombre vers la droite de l'écran et vers le bas. Ils sont physiques et ne se reflètent pas
+  en lecture de droite à gauche : un composant placé de l'autre côté choisit l'autre ombre.
+- **Le flou** est une gaussienne dont l'écart type vaut sa moitié, et zéro donne un bord net. Un flou négatif est refusé
+  par une `ArgumentOutOfRangeException` qui nomme `Shadows`.
+- **L'étalement** (spread) agrandit la forme d'une ombre extérieure et rétrécit celle d'une ombre intérieure, coins
+  compris. Un coin droit reste droit, et un coin plus serré que l'étalement grandit moins.
+- **Une ombre extérieure** n'est peinte qu'à l'extérieur de la boîte, sous son remplissage : elle ne transparaît donc pas
+  à travers un remplissage translucide.
+- **Une ombre intérieure** (`Inner = true`) n'est peinte qu'à l'intérieur de la bordure de la boîte (la padding box),
+  par-dessus le remplissage et sous la bordure.
+- Une ombre sans décalage, flou ni étalement ne dessine rien.
+
+**Une seule liste.** Les `Shadows` de la boîte sont peintes par-dessus les ombres de son `Elevation`, et l'anneau de focus
+par-dessus les deux. `IAppTheme.Elevation(niveau)` répond lui aussi par une liste, `IReadOnlyList<ShadowSpec>`, vide au
+niveau 0 : `PhotonTheme` énonce une ombre par niveau et `MaterialTheme` deux, celles de Material.
+
+**Un état** remplace les `Shadows` de la boîte par les siennes. Les ombres de l'élévation, celle de l'état ou celle de la
+boîte, restent en dessous. Sous une `Transition`, le changement glisse couche par couche : les ombres extérieures entre
+elles et les intérieures entre elles, et une ombre sans pendant apparaît de rien ou disparaît.
+
+Un e-mail ne dessine aucune ombre.
 
 ## Le remplissage d'une boîte est un pinceau
 

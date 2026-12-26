@@ -41,7 +41,7 @@ eQuantic.UI.Native.Shell.MacOS / .iOS / .Android / .Windows   // the window/host
 
 - **`Sdf.cs` is a spec, not a library**: per-corner rounded-rect signed distance, centered stroke (`|d| − w/2`), 1-pixel anti-aliasing coverage ramp. Every rasterizer, the CPU reference and the GPU fragment shaders alike, implements exactly these formulas.
 - **Color model**: sRGB authoring → **premultiplied blending of the sRGB-encoded values** → sRGB store, as the browsers, Flutter and Skia blend, so a translucent paint reads on Photon what it reads on the web: white at half alpha over black is 128. An image is still filtered in linear light, and a glyph's edge takes a coverage correction (Skia's mask gamma) so text keeps its weight (*Since 0.2.0-preview.80*).
-- **Display lists**: flat, heap-free `DrawCommand` records — nine kinds: Clear, FillRRect, StrokeRRect, ShadowRRect (the analytic elevation shadow), BeginLayer/EndLayer (group opacity), Texture (A8 coverage or RGBA8 images), BackdropBlur (frosted glass) and FillAnnularSector (the ring slice, since 0.2.0-preview.45); solid, two-stop linear and elliptical radial paints; baked 2D transforms and device-space clips.
+- **Display lists**: flat, heap-free `DrawCommand` records — nine kinds: Clear, FillRRect, StrokeRRect, ShadowRRect (one of a box's shadows, outer or inner: the Gaussian of its rounded rectangle), BeginLayer/EndLayer (group opacity), Texture (A8 coverage or RGBA8 images), BackdropBlur (frosted glass) and FillAnnularSector (the ring slice, since 0.2.0-preview.45); solid, two-stop linear and elliptical radial paints; baked 2D transforms and device-space clips.
 
 ## Golden-image harness
 
@@ -57,7 +57,7 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 |---|---|
 | Shapes, borders, gradients, transforms, blending, clip | ✅ Full, golden-tested |
 | Layout (flex + wrap, grid, stacks, adaptive, truncation) | ✅ C# engine |
-| Shadows (elevation) | ✅ Analytic `ShadowCoverage`, both backends |
+| Shadows (a box's list, outer and inner) | ✅ Analytic `ShadowCoverage`, both backends |
 | **Text** | ✅ REAL. `Texture` primitive (A8 coverage × tint) + platform `ITextRasterizer`; macOS = **CoreText** (system frameworks only, no HarfBuzz/FreeType where the platform has a text engine). One engine measures AND rasters, so line breaks agree by construction. Two faces: the system's proportional one and its **monospaced** one (`TypeStyle.Mono`). **No glyph is ever clipped**: the bitmap is sized from the line's INK box (`CTLineGetImageBounds`, not the font's declared metrics, since a deep `g` tail passes beyond them) and reports how far above the line box it had to reach, so the realizer raises the draw by exactly that and the line box still lands where layout put it |
 | **Icons** | ✅ REAL. Pure-C# SVG path parser (full command set, arcs via F.6.5) + CoreGraphics rasterizer, same Texture primitive. The raster is the device pixels the curve covers: whole pixels where only the device's scale is around it, as a fill, and where the transform puts it under a scale, so a texel is always one pixel |
 | Group opacity / transforms | ✅ Engine layers |

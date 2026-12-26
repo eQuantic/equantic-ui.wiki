@@ -393,8 +393,7 @@ Zwei Folgen, die es zu nennen lohnt, weil keine offensichtlich ist:
 
 - **Der Schatten wächst, statt getauscht zu werden.** Eine Karte, die von Elevation 1 auf 3 steigt,
   interpoliert Versatz, Weichzeichnung, Ausbreitung und Farbe; eine, die auf 0 fällt, BLENDET AUS, was
-  `if (Elevation > 0)` nie zeichnen könnte. Stufe 0 ist eine echte Spezifikation, null Geometrie,
-  transparente Farbe, also gibt es keinen Sonderfall.
+  `if (Elevation > 0)` nie zeichnen könnte. Stufe 0 ist eine leere Liste, und eine Schicht ohne Gegenstück erscheint aus dem Nichts oder verschwindet.
 - **Eine gleitende Größe wird im interpolierten Wert gelayoutet**, also folgt alles, was hinter ihr
   liegt: der Umbruch des Kindes, der Anteil der Geschwister an der Zeile. Das ist, was
   `transition: width` in einem Browser tut, und darum lebt der Size-Kanal im Layout und nicht im Malen.

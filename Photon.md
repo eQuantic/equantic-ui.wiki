@@ -367,7 +367,7 @@ Two consequences worth stating, because neither is obvious:
 
 - **The shadow grows rather than swapping.** A card lifting from elevation 1 to 3 interpolates the
   offset, blur, spread and colour; one dropping to 0 FADES, which `if (Elevation > 0)` could never
-  draw. Level 0 is a real spec — zero geometry, transparent colour — so there is no special case.
+  draw. Level 0 is an empty list, and a layer with no counterpart fades from or to nothing.
 - **A gliding size is laid out at the interpolated value**, so everything downstream of it follows:
   the child's wrap, the siblings' share of the row. That is what `transition: width` does in a
   browser, and it is why the Size channel lives in layout rather than in paint.

@@ -393,10 +393,10 @@ A `PartStyle` states the whole look of one part of a component in one value. Eve
 
 | Member | What it states |
 |---|---|
-| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | the part's box, as `BoxStyle` does, with each colour a `ThemeColor` and the fill a `ThemeBrush` |
+| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Shadows`, `Opacity`, `Transition` | the part's box, as `BoxStyle` does, with each colour a `ThemeColor` and the fill a `ThemeBrush` |
 | `Shape` | a step of the theme's shape scale; `CornerRadius` wins over it |
 | `Role`, `Type`, `IconSize` | the type and the icon size of what the part holds |
-| `Hover`, `Focus`, `Pressed`, `Disabled` | a `PartDiff`: what that state changes in the fill, ink, outline, elevation and opacity |
+| `Hover`, `Focus`, `Pressed`, `Disabled` | a `PartDiff`: what that state changes in the fill, ink, outline, elevation, shadows and opacity |
 
 `PartStyle.Merge(under, over)` lays one look over another member by member, each diff too. A look that names a
 `Role` and no `Type` drops the `Type` under it, and one that names a `Shape` and no `CornerRadius` drops the
@@ -457,6 +457,18 @@ var card = new PartStyle
 
 The colours are resolved where the component builds, so the gradient follows a theme that recolours a role.
 A fill a look states replaces the box's whole fill, its layers included.
+
+#### A shadow that names a role
+
+A look's `Shadows`, at rest and in a `PartDiff`, are `ThemeShadow`s: a shadow whose colour is a `ThemeColor`, so a recipe names a role and a theme that recolours the role recolours the shadow. A `ShadowSpec` converts to one. A look that states a list replaces the list under it, and a shadow whose colour resolves to none is left out.
+
+```csharp
+var card = new PartStyle
+{
+    Background = ColorRole.Surface,
+    Shadows = [new ThemeShadow(0, 0, 0, 1, ColorRole.BorderStrong) { Inner = true }],   // a ring of 1dp inside, in a role
+};
+```
 
 #### A button's kinds are recipes
 

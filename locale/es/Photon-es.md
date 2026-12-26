@@ -385,8 +385,7 @@ Dos consecuencias que vale declarar, porque ninguna es obvia:
 
 - **La sombra crece en vez de cambiarse.** Una tarjeta que se eleva de elevación 1 a 3 interpola el
   desplazamiento, el desenfoque, la extensión y el color; una que cae a 0 SE DESVANECE, lo cual
-  `if (Elevation > 0)` nunca podría dibujar. El nivel 0 es una especificación de verdad, geometría cero,
-  color transparente, así que no hay caso especial.
+  `if (Elevation > 0)` nunca podría dibujar. El nivel 0 es una lista vacía, y una capa sin pareja aparece desde la nada o desaparece.
 - **Un tamaño que se desliza se maqueta en el valor interpolado**, así que todo lo que está después de
   él sigue: el wrap del hijo, la parte de los hermanos en la fila. Eso es lo que hace
   `transition: width` en un navegador, y es por lo que el canal Size vive en la maquetación y no en la

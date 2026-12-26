@@ -106,13 +106,13 @@ Box(new BoxStyle
 {
     Background = theme.Surface,
     Elevation = 1,
-    Shadows = [new ShadowSpec(12, 30, -12, glow)],
+    Shadows = [new ShadowSpec(0, 12, 30, -12, glow)],
     Transition = new TransitionSpec(StyleChannels.Transform | StyleChannels.Shadow),
     Hover = new StyleDiff
     {
         Transform = Transform2D.Translate(0, -2),
         Elevation = 3,
-        Shadows = [new ShadowSpec(16, 36, -12, glow)],
+        Shadows = [new ShadowSpec(0, 16, 36, -12, glow)],
     },
 }, content)
 ```
@@ -124,10 +124,9 @@ membro faz enquanto o estado está ativo:
 - `Transform` substitui o `Transform` da base, como uma regra CSS substitui `transform`: um card
   girado em repouso e erguido no hover diz as duas coisas no hover,
   `Transform2D.Rotate(2).WithTranslate(0, -2)`, e `Transform2D.Scale(1)` desfaz o de repouso.
-- `Elevation` e `Shadows` mudam a sua parte de UMA lista de sombras, e o resto da lista fica: a sombra
-  da elevação, depois as sombras próprias (as do estado substituem tanto o `Shadow` quanto o `Shadows`
-  da base), depois o realce interno. Um estado que não deixa nada para desenhar escreve uma lista que
-  não desenha nada.
+- `Elevation` e `Shadows` mudam a sua parte de UMA lista de sombras, e o resto da lista fica: os `Shadows` do estado
+  substituem os da caixa, e as sombras da elevação ficam ([As sombras de uma caixa](#as-sombras-de-uma-caixa)). Um estado
+  que não deixa nada para desenhar escreve uma lista que não desenha nada.
 - `Gradient` substitui o gradiente da base e mantém por baixo o brilho e o padrão de grade dela.
 
 Uma sombra sem deslocamento, desfoque nem expansão não desenha nada, então fica fora da lista nos dois
@@ -551,6 +550,53 @@ lado está do lado errado dele.
 > aresta presente encontra uma ausente: o web faz meia-esquadria, o Photon deixa quadrado. Em raio 0
 > (um filete, uma barra de acento, uma célula de tabela, que é para o que bordas parciais servem) os
 > dois são idênticos. Use `BorderSides.All` para um contorno arredondado.
+
+## As sombras de uma caixa
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
+
+`BoxStyle.Shadows` é uma lista de `ShadowSpec`, a primeira por cima, cada uma como o seu autor a declara:
+`ShadowSpec(OffsetX, OffsetY, Blur, Spread, Color)`, em dp, e `Inner` para uma dentro da caixa. Ela significa a mesma
+coisa na web e no Photon.
+
+```csharp
+var ink = new ColorToken(Color.FromRgba(0, 0, 0, 40), Color.FromRgba(0, 0, 0, 120));
+var shine = new ColorToken(Color.FromRgb(255, 255, 255), Color.FromRgb(255, 255, 255));
+
+Box(new BoxStyle
+{
+    Background = theme.Surface,
+    Elevation = 2,
+    Shadows =
+    [
+        new ShadowSpec(0, 0, 0, 1, theme.BorderStrong),            // um anel de 1dp, por cima
+        new ShadowSpec(-6, 0, 16, 0, ink),                         // lançada para a esquerda
+        new ShadowSpec(0, 1, 0, 0, shine) { Inner = true },        // um realce por dentro da borda de cima
+    ],
+}, content)
+```
+
+- **Os deslocamentos** lançam a sombra para a direita da tela e para baixo. São físicos e não se espelham na leitura da
+  direita para a esquerda, então um componente que fica do outro lado escolhe a outra sombra.
+- **O desfoque** é uma gaussiana cujo desvio padrão é a metade dele, e zero é uma borda nítida. Um desfoque negativo é
+  recusado com uma `ArgumentOutOfRangeException` que nomeia `Shadows`.
+- **A expansão** (spread) aumenta a forma de uma sombra externa e encolhe a de uma interna, cantos incluídos. Um canto
+  reto continua reto, e um canto mais fechado que a expansão cresce menos.
+- **Uma sombra externa** é pintada só por fora da caixa, sob o preenchimento, então não aparece através de um
+  preenchimento translúcido.
+- **Uma sombra interna** (`Inner = true`) é pintada só por dentro da borda da caixa (a padding box), sobre o
+  preenchimento e sob a borda.
+- Uma sombra sem deslocamento, desfoque nem expansão não desenha nada.
+
+**Uma lista só.** Os `Shadows` da própria caixa são pintados sobre as sombras da sua `Elevation`, e o anel de foco sobre
+as duas. `IAppTheme.Elevation(nivel)` também responde uma lista, `IReadOnlyList<ShadowSpec>`, vazia no nível 0: o
+`PhotonTheme` declara uma sombra por nível e o `MaterialTheme` duas, as do Material.
+
+**Um estado** substitui os `Shadows` da caixa pelos seus. As sombras da elevação, a do estado ou a da caixa, ficam por
+baixo deles. Sob uma `Transition`, a mudança desliza camada por camada: as sombras externas entre si e as internas entre
+si, e uma sombra sem par surge do nada ou some.
+
+Um e-mail não desenha sombra.
 
 ## O preenchimento de uma caixa é um pincel
 

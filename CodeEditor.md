@@ -1131,6 +1131,50 @@ its label, found in the signature's, where LSP also allows the label's offsets, 
 into the text they cover; and the overloads are walked with the keys, the panel drawing no arrows to
 press.
 
+### A parameter that says where it stands
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public int? Start { get; init; }" src="src/eQuantic.UI.Code" -->
+
+A label searched for in its signature's can be found too early: in the signature below, `int A` stands in the tuple the
+method returns before it stands among its parameters. A provider that knows the place says it in `Start`, the column
+of the parameter in the signature's label, as LSP's offsets do:
+
+```csharp
+var signature = new CodeSignature("(int A, int B) Size(int A, int B)")
+{
+    Parameters = [new CodeSignatureParameter("int A") { Start = 20 }, new CodeSignatureParameter("int B") { Start = 27 }],
+};
+```
+
+A `Start` where the label does not stand marks nothing, and a parameter without one is searched for as before.
+
+### One class for the list and the panel
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SignatureTriggerCharacters" src="src/eQuantic.UI.Code" -->
+
+One class can answer for a language, and each contract keeps characters of its own: a provider's `TriggerCharacters` open the
+completion list, and its `SignatureTriggerCharacters` (`(` by default) and `SignatureRetriggerCharacters` (`,` by default) open
+the panel and ask it again.
+
+```csharp
+public sealed class ScriptLanguage : ICodeCompletionProvider, ICodeSignatureProvider
+{
+    public IReadOnlyList<char> TriggerCharacters => ['.', ':'];                // opens the list
+
+    public IReadOnlyList<char> SignatureTriggerCharacters => ['(', '['];       // opens the panel
+
+    public Task<CodeCompletionList> CompleteAsync(CodeDocument document, CodePosition position,
+        CodeCompletionContext context, CancellationToken cancellation) =>
+        Task.FromResult(new CodeCompletionList([new CodeCompletionItem("total", CodeCompletionKind.Variable)]));
+
+    public Task<CodeSignatureHelp?> SignatureHelpAsync(CodeDocument document, CodePosition position,
+        CodeSignatureContext context, CancellationToken cancellation) =>
+        Task.FromResult<CodeSignatureHelp?>(null);
+}
+```
+
+The same class goes to `Completions` and to `SignatureProviders`, on the web and on Photon.
+
 ## Going to a line, a symbol, and back
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->

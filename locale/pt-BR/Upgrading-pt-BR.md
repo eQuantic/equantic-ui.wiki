@@ -17,6 +17,9 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
+- **Um array retangular funciona numa página:** `int[,]` e toda dimensão acima guardam cada elemento, leem e gravam
+  pelos índices e respondem `Length`, `Rank` e `GetLength` como o .NET. (#2651)
+- **Um app Photon compõe os próprios componentes sem `new`**, como um app web, e os dos projetos que ele referencia, então um arquivo que os dois apps partilham lê-se igual em cada um. Uma classe `[FormModel]` também ganha ali o formulário dela ([Num app Photon também](DeclarativeSurface-pt-BR#num-app-photon-também)). (#2744)
 - **Um diálogo seu começa e termina onde deve, com uma palavra:** `Focus(autofocus: true)` em volta de qualquer controle diz onde uma camada começa, e a web e o Photon devolvem o foco pelas mesmas regras, inclusive ao botão que ficou no lugar do que o diálogo apagou ou desabilitou ([Uma camada começa onde o `Focus` diz](Interaction-pt-BR#uma-camada-começa-onde-o-focus-diz)). (#1899)
 - **Uma planilha calcula 113 funções, com os nomes na língua da página:** o `FormulaCatalog.Standard` soma às 42 primeiras
   as estatísticas com condições (`SUMIFS`, `COUNTIF`), texto, datas (`EDATE`, `NETWORKDAYS`) e buscas (`VLOOKUP`,
@@ -36,6 +39,9 @@ se valeu a pena atualizar.
 - **Um iPhone lê o que o app declara sobre si:** um fato em `builder.Bundle` chega ao Info.plist do telefone como chega
   ao de um Mac, sobre o nome e a versão que o .NET for iOS escreve por conta própria, e o compilador nomeia a linha que
   declara um que só um Mac lê ([Photon](Photon-pt-BR#o-que-um-iphone-lê-disso)). (#878)
+- **Uma página guarda o seu navegador de rotas, ou o controller de um editor, num campo:** um objeto que cada lado cria
+  para si fica com o lado que o criou, onde atravessava com o que a página carregou e impedia a página de começar
+  ([Um objeto que cada lado cria fica com ele](ServerIntegration-pt-BR#um-objeto-que-cada-lado-cria-fica-com-ele)). (#2771)
 - **Um app de iPhone que tem um Info.plist próprio fica com os dois lados de uma lista:** os esquemas a que ele responde, os
   que ele consulta e o que o aparelho precisa ter são os do arquivo e os que o app declara em C#, que antes tomavam o lugar
   dos do arquivo ([Photon](Photon-pt-BR#um-app-de-iphone-que-tem-um-infoplist-próprio)). (#2658)
@@ -48,6 +54,8 @@ se valeu a pena atualizar.
 - **Um quadro do Photon custa o que ele pinta:** cada desenho sombreia só os pixels que o seu comando alcança, onde antes sombreava a superfície inteira, no Metal e no Vulkan. O app não escreve nada para isso. (#2608)
 - **Os tipos de um botão são o tema que declara:** `ButtonTheme.Container` tem o visual inteiro de cada variante, em repouso, no hover, com foco, pressionado e desabilitado, com cores que nomeiam os papéis do tema, e o `MaterialTheme` desenha os botões preenchido, tonal, contornado, de texto e elevado do Material ([O visual inteiro de uma parte](DesignSystem-pt-BR#o-visual-inteiro-de-uma-parte-e-as-receitas-de-um-botão)). (#2568)
 - **Uma classe desenha uma declaração:** um valor que vem de dados, o endereço de uma imagem acima de tudo, não desenha mais com a regra de outro estilo nem lhe empresta a sua, no servidor e no navegador ([Uma classe desenha uma declaração](Styling-pt-BR#uma-classe-desenha-uma-declaração)). O app não escreve nada para isso. (#1947)
+- **Um desenho em escala mantém todas as linhas:** um `Icon`, um `Vector`, um `Drawing` e o texto de um campo são rasterizados nos pixels do dispositivo em que são desenhados, onde uma escala em volta deles, ou uma caixa de tamanho fracionário, repetia ou perdia uma linha e toda borda dava um degrau na mesma altura. Num Mac e num iPhone as palavras de um campo também sobem até um ponto, para a linha em que ficam as de um `Text`. Um app não escreve nada para isso. (#2430)
+- **O desfoque da própria caixa é desenhado em todos os alvos:** `BoxStyle.Blur` só era desenhado no navegador, e uma janela nativa mostrava a mesma caixa nítida. O Photon agora o desenha, com o raio que o navegador desenha ([O desfoque da própria caixa](Styling-pt-BR#o-desfoque-da-própria-caixa)). Um app não escreve nada para isso. (#2914)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
   construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
 - **Uma imagem desenhada sem janela tem o layout da janela:** `--Eq:Photon:ScreenshotPath` deixa o espaço que uma janela
@@ -62,6 +70,11 @@ se valeu a pena atualizar.
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
 - **Um array retangular funciona numa página:** `int[,]` e toda dimensão acima guardam cada elemento, leem e gravam
   pelos índices e respondem `Length`, `Rank` e `GetLength` como o .NET. (#2651)
+- **Um ícone é desenhado no tamanho que o seu design declara:** `Icon(Icons.Search, 18)` desenha 18dp em todos os alvos,
+  onde qualquer tamanho que não fosse 16, 20, 24 ou 32 falhava o build ou lançava, e um `Spinner` também. O
+  `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
+  20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
+  `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 
@@ -89,6 +102,51 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
+
+### `Array.Clear` de um valor do tipo `Array` falha o build
+
+`Array.Clear(held)` sobre um `Array held` não compila mais. A chamada tirava todos os elementos do array, onde o .NET
+mantém o comprimento e deixa cada elemento no valor padrão do seu tipo, e o tipo `Array` não diz quantas dimensões o array
+tem nem qual é esse valor.
+
+```csharp
+Array held = numbers;
+Array.Clear(held);
+// error EQ2004: 'Array.Clear' of 'held', a value of the type 'System.Array', has no JavaScript translation
+```
+
+**Migração:** limpe por uma variável do próprio tipo do array, `Array.Clear(numbers)`. (#2651)
+
+### `Array.Clear` mantém o comprimento do array, e `Array.Resize` deixa o array antigo como estava
+
+`Array.Clear(numbers)` esvaziava o array, e agora mantém o comprimento, com cada elemento no valor padrão do seu tipo,
+como o .NET faz. `Array.Resize(ref numbers, 5)` mudava o comprimento do próprio array, para todos os outros nomes dele, e
+agora dá a `numbers` outro array, com o valor padrão do tipo nos elementos novos.
+
+**Migração:** código que lia `numbers.Length` como 0 depois de limpar lê o comprimento que ele tinha. Esvazie uma
+`List<T>` com o `Clear()` dela, ou atribua `numbers = []`. (#2666, #2693)
+
+### Um app Photon tem fábricas dos próprios componentes
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+Nada precisa mudar: `new SettingRow(…)` continua a compilar, e pode virar `SettingRow(…)`. O que um app pode encontrar:
+
+- **Um componente com o nome de um do SDK**, um `Card` do próprio app, tem uma fábrica ao lado da do SDK. Uma chamada que serve
+  às duas é CS0121, e uma que serve melhor à do app agora fica com ela. Diga qual com `UI.Card(…)` ou `AppUI.Card(…)`, como num
+  app web.
+- **`<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`** deixa as fábricas de fora de um app Photon também. Num app web
+  ele tirava junto as verificações `EQ3106` a `EQ3108`, e agora as mantém, então um app que o tem pode encontrar um erro que
+  sempre esteve ali.
+- **Um app web cujos componentes não partilham namespace** não tinha fábrica nenhuma, e agora tem uma de cada, sob o nome do
+  assembly dele, então pode encontrar o que o primeiro ponto diz.
+- **Um componente com um membro `required` que quem chama define** não tem fábrica em nenhum dos dois tipos de app, e é
+  composto com `new` e o inicializador dele. Uma era escrita para ele e não compilava, CS9035
+  ([Um membro `required` se define com `new`](DeclarativeSurface-pt-BR#um-membro-required-se-define-com-new)).
+- **Um construtor que termina numa coleção `params`** tem uma fábrica que pode ser chamada sem ela, como o construtor pode. O
+  parâmetro dela agora é opcional, e uma chamada que passa a coleção lê-se como antes.
+- **Um componente marcado `[Obsolete]` ou `[Experimental]`** tem uma fábrica com a mesma marca, nos dois tipos de app. A marca
+  não era levada, então um app que trata avisos como erros parava no arquivo gerado.
 
 ### Uma camada começa em `Focus(autofocus: true)`, e o `InitialFocus` sai
 
@@ -301,6 +359,26 @@ O build passa a ler essa guarda para todo fato de `builder.Bundle`, inclusive os
 `if (OperatingSystem.IsIOS())` também estava no Info.plist do Mac, e deixa de estar: tire-a do `if` quando os dois
 precisam dela. (#878)
 
+### Uma página não preenche no servidor um objeto do navegador
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandUse" src="src/eQuantic.UI.Generators" -->
+
+Uma página com `PrefetchAsync` que guarda num campo um nó, o navegador de rotas, o controller de um formulário ou de um
+editor, ou outro objeto assim do SDK, deixa de enviá-lo com os seus dados: o navegador começa com o que o seu próprio
+código cria. Onde um `PrefetchAsync` ou um membro `[ServerOnly]` escreve num deles, o build falha com
+[`EQ2117`](Diagnostics-pt-BR), já que o navegador nunca o veria. Carregue num campo próprio, e entregue-o ao objeto no
+`Build`:
+
+```csharp
+// era: _form.Set("name", await LoadNameAsync());               no PrefetchAsync
+_name = await LoadNameAsync();                                // no PrefetchAsync: um campo string?, que atravessa
+if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);  // no Build, nos dois lados
+```
+
+O servidor também executa o `Build` antes do prefetch, com `_name` ainda nulo. Um record do próprio app que sempre recebe
+um, `record Entry(string Title, VisualNode Icon)`, também fica para trás. Guarde os dados num record que não recebe nó, e
+desenhe o nó no `Build`. (#2771)
+
 ### Uma capacidade que o build não consegue ler falha o build
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
@@ -408,6 +486,22 @@ sempre um único gradiente. (#1947)
 ```csharp
 var id = gradients.Add(paint);   // antes: var id = WebRealizer.GradientId(run); gradients.Add(id, paint);
 ```
+
+### O raster de uma curva é só do realizador
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct CurvePixels" src="src/eQuantic.UI.Native.Components" -->
+
+`IconRasterCache.Get` sai. Ele recebia um tamanho em dp e uma escala, que não dizem em que pixels uma curva fica. O
+realizador pede sozinho o raster de um nó, então um app mostra uma curva com `Icon`, `Vector` ou `Drawing`, e um
+`IIconRasterizer` do próprio app é chamado como antes. (#2430)
+
+### Uma pirâmide é percorrida por um kernel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+Para código que desenha com o próprio motor: `Blur.Apply` recebe um `BlurKernel` onde recebia um raio.
+`Blur.Apply(image, BlurKernel.Backdrop(radius))` desenha o que desenhava, e `BlurKernel.Gaussian(x, y)` é o desvio que
+`BoxStyle.Blur` nomeia.
 
 ### O `Offset` de uma área de rolagem é o seu começo, e o `Request` a move
 

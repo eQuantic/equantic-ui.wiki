@@ -549,6 +549,23 @@ on it, read their statics through `this`. The twin declares no type parameters, 
 static member to read, and names them `any`. A type argument known only at run time (`Cache<U>` in generic
 code) names no closed type, and is refused (EQ2018). *Since 0.2.0-preview.73*.
 
+### A static is one, whichever class names it
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class StaticsAClassHides" src="src/eQuantic.UI.Compiler" -->
+
+C# finds a base class's static through a derived one's name, and there is one: over `class Kid : Bag`,
+`Kid.Count++` adds to `Bag.Count`. So a class or a record that can be derived from holds its statics in
+`$slots`, each an accessor pair a derived twin inherits to write as well as to read, whenever C# can write
+one of them through another name: a field that is not `readonly`, a property with a setter or with a
+store its accessors guard, a field-like event. The initialisers may all be constants. A sealed or a static
+class, a struct, and a static only the initialisation writes keep their plain fields.
+
+A static the derived class declares again with `new` is its own, and its store is on that class from the
+start. Every JavaScript class has a `name` and a `length` already, so a base's static called `Name` or
+`Length` is handed on by the twin of each class that derives from it. A generic class that is not static
+has one twin for all its closed types, whose statics .NET keeps apart, so a write through a derived
+class's name stays on that class.
+
 ### What a type ANNOTATION may name
 
 The emitted `.ts` is type-checked (that is the second of the two layers), so a signature must never

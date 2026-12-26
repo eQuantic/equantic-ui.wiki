@@ -1204,6 +1204,25 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `OpenGraph(string, string)` | OG property             |
 | `Twitter(string, string)`   | Twitter card property   |
 
+#### What only the server calls stays on the server
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ServerContract" src="src/Shared/ServerContract.cs" -->
+
+`ConfigureMetadata`, `ConfigureAssets` and `PrefetchAsync` need no mark: the interface says that only the server calls
+them, so the browser gets none of their code. A method of your own that takes the builder says it with `[ServerOnly]`:
+
+```csharp
+public class BlogPost(Post post) : StatelessComponent, IHandleMetadata
+{
+    public void ConfigureMetadata(SeoBuilder seo) => Share(seo.Title(post.Title));
+
+    [ServerOnly]
+    private static void Share(SeoBuilder seo) => seo.Twitter("card", "summary_large_image");
+}
+```
+
+An interface of your own says the same of whoever implements it: mark its method `[ServerOnly]`.
+
 #### App-wide defaults, and a page overriding them
 
 The shell states what every page should say unless it says otherwise; a page's own

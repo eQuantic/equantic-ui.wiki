@@ -204,7 +204,7 @@ hat.
 
 ### Ein Control ohne Platz für seinen Ring
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="installFocusRing" src="src/eQuantic.UI.Runtime/src/dom" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="installFocusRing" src="src/eQuantic.UI.Runtime/src/dom" -->
 
 Der Fokusring steht außerhalb seines Controls, 4dp jenseits der Kanten. Eine Karte, die beschneidet, eine Liste oder das
 Fenster würden ihn dort abschneiden, darum hat ein Control, das von einer Seite zur anderen reicht, seinen Ring innen, über

@@ -199,7 +199,7 @@ tiene.
 
 ### Un control sin sitio para su anillo
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="installFocusRing" src="src/eQuantic.UI.Runtime/src/dom" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="installFocusRing" src="src/eQuantic.UI.Runtime/src/dom" -->
 
 El anillo de foco queda fuera de su control, 4dp más allá de los bordes. Una tarjeta que recorta, una lista o la ventana lo
 cortarían ahí, así que un control que va de un lado al otro de ellas tiene el anillo por dentro, encima de lo que contiene,

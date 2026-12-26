@@ -200,7 +200,7 @@ jamais.
 
 ### Un contrôle sans place pour son anneau
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="installFocusRing" src="src/eQuantic.UI.Runtime/src/dom" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="installFocusRing" src="src/eQuantic.UI.Runtime/src/dom" -->
 
 L'anneau de focus se tient hors de son contrôle, 4dp au-delà des bords. Une carte qui rogne, une liste ou la fenêtre le
 couperaient là, donc un contrôle qui va d'un côté à l'autre de celles-ci a son anneau à l'intérieur, par-dessus ce qu'il

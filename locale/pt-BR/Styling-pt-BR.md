@@ -192,7 +192,7 @@ tem.
 
 ### Um controle sem espaço para o anel
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="installFocusRing" src="src/eQuantic.UI.Runtime/src/dom" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="installFocusRing" src="src/eQuantic.UI.Runtime/src/dom" -->
 
 O anel de foco fica fora do controle, 4dp além das bordas. Um cartão que recorta, uma lista ou a janela o cortariam ali,
 então um controle que vai de um lado ao outro deles tem o anel por dentro, por cima do que ele contém, com o mais

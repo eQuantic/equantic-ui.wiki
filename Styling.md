@@ -181,7 +181,7 @@ Where the targets differ: Photon has no held key, a key activates its control on
 
 ### A control with no room for its ring
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="installFocusRing" src="src/eQuantic.UI.Runtime/src/dom" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="installFocusRing" src="src/eQuantic.UI.Runtime/src/dom" -->
 
 The focus ring stands outside its control, 4dp past the edges. A card that clips, a list or the window would cut it there,
 so a control that goes from one side of them to the other has its ring inside, over what it holds, with the rounder of its

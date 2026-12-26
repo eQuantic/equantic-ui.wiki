@@ -132,6 +132,18 @@ HttpOnly (`eq-uploads`). Personne d'autre ne le continue, ne lit son offset, ne 
 reçoit dans une action. Une page d'un autre site est refusée, par la même règle et le même
 `Eq:ServerActions:AllowedOrigins` que les Server Actions.
 
+### Qui peut lire le dossier
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UnixFileMode OwnerOnly" src="src/eQuantic.UI.Server" -->
+
+Seulement le compte qui exécute l'app. Une machine Linux n'a qu'un dossier temporaire pour tous ses comptes. Sans
+`Folder`, le serveur y garde donc les uploads dans un dossier propre au compte et à l'app, fermé aux autres comptes. Si un
+dossier de ce nom appartient à un autre compte, l'app s'arrête au démarrage et demande un `Folder`.
+
+Un `Folder` que le serveur crée est fermé de la même façon. Un dossier déjà là garde les permissions que vous lui avez
+données, donc un antivirus qui tourne sous un autre compte continue de le lire. Une app qui tourne en root doit nommer son
+`Folder` : root écrit dans le dossier de n'importe quel compte, et le serveur ne peut pas savoir que ce n'est pas le sien.
+
 ### Les limites, et le type et le nom d'un fichier
 
 *Depuis **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->

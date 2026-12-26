@@ -692,6 +692,29 @@ copié, si bien qu'un collage dans la feuille écrit les formules avec leurs ré
 conservées (`#REF!` hors de la grille), tandis que le texte collé depuis une autre application s'écrit tel qu'il a été
 saisi. Voir [Formulas](Formulas-fr).
 
+### Insérer, supprimer et copier à la taille d'Excel
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` et `Delete` répondent s'ils ont fait quelque chose. Une insertion qui pousserait une cellule remplie
+hors de la dernière ligne ou colonne de la feuille ne change rien et répond `false`, comme Excel la refuse, et
+l'application le dit avec ses propres mots :
+
+```csharp
+var sheet = new SheetController(rows: 1_048_576, cols: 16_384);
+var inserted = sheet.Insert(SheetAxis.Cols, at: 0); // false quand XFD contient quelque chose
+```
+
+Une suppression prend les lignes que la feuille possède, donc une bande qui dépasse la dernière s'y arrête. Annuler l'une ou
+l'autre rend les cellules, les lignes et leurs tailles. Une feuille n'est jamais plus grande que celle d'Excel,
+1 048 576 lignes sur 16 384 colonnes.
+
+Une copie coûte ce que la sélection contient, quelle que soit la taille de la feuille. Une sélection qui atteint la dernière
+ligne ou colonne, une colonne entière ou ⌘A, est écrite dans le presse-papiers jusqu'à sa dernière cellule utilisée, comme
+Excel l'écrit, et un collage dans la même feuille couvre toujours toute la sélection et vide les cellules où tombent les
+vides. Une cellule vide se copie comme une ligne vide, donc la coller efface une cellule. Une coupe est épuisée par son
+premier collage, dans une feuille sans calculateur aussi.
+
 ## Sortable : des listes qu'un pointeur met en ordre
 
 *Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->

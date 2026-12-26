@@ -77,6 +77,10 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **Uma planilha do tamanho do Excel não perde célula e copia na hora:** `SheetController.Insert` responde `false` onde
+  empurraria uma célula para fora da última linha ou coluna, como o Excel recusa, e copiar a planilha inteira custa o que
+  ela guarda, não o que ela abrange
+  ([os comandos da planilha](ListsAndData-pt-BR#inserir-apagar-e-copiar-no-tamanho-do-excel)). (#2268, #2269)
 - **Um ícone é desenhado no tamanho que o seu design declara:** `Icon(Icons.Search, 18)` desenha 18dp em todos os alvos,
   onde qualquer tamanho que não fosse 16, 20, 24 ou 32 falhava o build ou lançava, e um `Spinner` também. O
   `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
@@ -606,6 +610,22 @@ new DataColumn("Nota", GridTrack.Flex(), MinWidth: 0)        // encolhe até nad
 
 Um `ScrollView` que você tenha posto em volta de uma tabela para a rolar de lado já não é preciso. Deixá-lo não muda nada
 do que uma pessoa vê. (#2722)
+
+### Uma inserção ou exclusão da planilha responde se fez alguma coisa
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` e `SheetController.Delete` respondem um `bool`, e uma chamada que o ignora compila como antes. Uma
+inserção que empurraria uma célula para fora da última linha ou coluna da planilha escrevia por cima de outra célula, e
+agora não muda nada, então um app que insere a pedido de uma pessoa lê a resposta:
+
+```csharp
+if (!sheet.Insert(SheetAxis.Rows, at: 0)) ShowNotice(); // era: sheet.Insert(SheetAxis.Rows, at: 0);
+```
+
+**O que um app vê mudar sem erro algum:** a cópia de uma célula vazia põe uma linha vazia na área de transferência, onde não
+punha nada, e um recorte numa planilha sem calculadora se gasta na primeira colagem, como já era numa com calculadora
+([os comandos da planilha](ListsAndData-pt-BR#inserir-apagar-e-copiar-no-tamanho-do-excel)). (#2268, #2269)
 
 ---
 

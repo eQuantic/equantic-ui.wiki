@@ -75,6 +75,9 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **A sheet of Excel's size loses no cell and copies at once:** `SheetController.Insert` answers `false` where it would push
+  a cell off the last row or column, as Excel refuses it, and a copy of the whole sheet costs what the sheet holds, not what
+  it spans ([the sheet's commands](ListsAndData#inserting-deleting-and-copying-at-excels-size)). (#2268, #2269)
 - **An icon is drawn at the size its design states:** `Icon(Icons.Search, 18)` draws 18dp on every target, where any size
   but 16, 20, 24 and 32 failed the build or threw, and so does a `Spinner`. `MaterialTheme` draws the icons of a button,
   of a chip and of a stepper at Material's 18dp, where it drew 20
@@ -596,6 +599,22 @@ new DataColumn("Note", GridTrack.Flex(), MinWidth: 0)         // shrinks to noth
 
 A `ScrollView` you put around a table to scroll it sideways is no longer needed. Leaving it changes nothing a person
 sees. (#2722)
+
+### An insert or a delete of a sheet answers whether it did anything
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` and `SheetController.Delete` answer a `bool`, and a call that ignores it compiles as it did. An
+insert that would push a cell off the sheet's last row or column used to write it over another cell, and changes nothing
+now, so an app that inserts for a person reads the answer:
+
+```csharp
+if (!sheet.Insert(SheetAxis.Rows, at: 0)) ShowNotice(); // was: sheet.Insert(SheetAxis.Rows, at: 0);
+```
+
+**What an app sees change with no error:** a copy of an empty cell puts an empty line on the clipboard, where it put
+nothing, and a cut in a sheet with no calculator is spent by its first paste, as it was in one with a calculator
+([the sheet's commands](ListsAndData#inserting-deleting-and-copying-at-excels-size)). (#2268, #2269)
 
 ---
 

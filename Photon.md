@@ -271,8 +271,8 @@ label: "Disk usage by folder")
 **The pointer arrives in the CANVAS's coordinates**, which is what makes the hit test the app's:
 polar for a sunburst, per-particle for a simulation. The engine hands over the point and does not
 pretend to know what was drawn there. A press captures, so a drag that leaves the box still belongs
-to the canvas; a canvas with no handlers registers no region at all, so pure ornament never swallows
-the press underneath it.
+to the canvas; a canvas with no handlers registers no region at all, so on Photon pure ornament never
+swallows the press underneath it. On the web that press stays on the drawing, as on any picture.
 
 **The painter's vocabulary is the ENGINE's** — rounded rectangles, circles, annular sectors,
 strokes — and there are no arbitrary paths, because Photon is an SDF rasterizer and a path engine is

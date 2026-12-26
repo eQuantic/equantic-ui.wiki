@@ -285,8 +285,9 @@ label: "Disk usage by folder")
 **El puntero llega en las coordenadas del CANVAS**, que es lo que hace que la prueba de impacto sea de
 la app: polar para un sunburst, por partícula para una simulación. El motor entrega el punto y no
 pretende saber qué se dibujó ahí. Una presión captura, así que un arrastre que deja la caja todavía
-pertenece al lienzo; un lienzo sin manejadores no registra región alguna, así que el ornamento puro
-nunca se traga la presión de debajo.
+pertenece al lienzo; un lienzo sin manejadores no registra región alguna, así que en Photon el ornamento
+puro nunca se traga la presión de debajo. En la web esa presión se queda en el dibujo, como en cualquier
+imagen.
 
 **El vocabulario del pintor es el del MOTOR**, rectángulos redondeados, círculos, sectores anulares,
 trazos, y no hay trazados arbitrarios, porque Photon es un rasterizador de SDF y un motor de trazados

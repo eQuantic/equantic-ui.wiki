@@ -290,8 +290,9 @@ label: "Disk usage by folder")
 **Le pointeur arrive dans les coordonnées du CANEVAS**, et c'est ce qui fait que le test de contact est
 celui de l'app : polaire pour un sunburst, par particule pour une simulation. Le moteur remet le point
 et ne prétend pas savoir ce qui a été dessiné là. Une pression capture, donc un glisser qui quitte la
-boîte appartient encore au canevas ; un canevas sans gestionnaires n'enregistre aucune région, donc
-l'ornement pur n'avale jamais la pression en dessous.
+boîte appartient encore au canevas ; un canevas sans gestionnaires n'enregistre aucune région, donc sur
+Photon l'ornement pur n'avale jamais la pression en dessous. Sur le web, cette pression reste sur le
+dessin, comme sur toute image.
 
 **Le vocabulaire du peintre est celui du MOTEUR**, rectangles arrondis, cercles, secteurs annulaires,
 traits, et il n'y a pas de tracés arbitraires, parce que Photon est un rastériseur SDF et qu'un moteur

@@ -276,8 +276,8 @@ label: "Uso de disco por pasta")
 **O ponteiro chega nas coordenadas do CANVAS**, que é o que torna o hit test da app: polar para um
 sunburst, por partícula para uma simulação. O engine entrega o ponto e não finge saber o que foi
 desenhado ali. Uma pressão captura, então um arrasto que sai da caixa continua a pertencer à tela; e
-uma tela sem handlers não regista região nenhuma, então ornamento puro nunca engole a pressão do que
-está por baixo.
+uma tela sem handlers não regista região nenhuma, então no Photon ornamento puro nunca engole a
+pressão do que está por baixo. Na web essa pressão fica no desenho, como em qualquer imagem.
 
 **O vocabulário do painter é o do ENGINE** — retângulos arredondados, círculos, setores anulares,
 traços — e não há caminhos arbitrários, porque o Photon é um rasterizador SDF e um motor de caminhos

@@ -75,6 +75,11 @@ trouve : une boîte avec un fond, une bordure ou une ombre, un contrôle, un cha
 défilement. Sur le web, un texte, une icône et une image aussi, où qu'ils se trouvent, donc un appui sur un mot dessiné par-dessus
 un bouton n'actionne pas le bouton. Sur Photon, cet appui passe encore au bouton.
 
+Chacun reçoit le pointeur sur toute la place qu'il occupe dans la mise en page. Un texte qu'une `Column` étire est aussi large que la
+colonne, donc la page reste hors d'atteinte à côté de ses mots : `cross: CrossAlign.Start` sur la colonne lui laisse leur largeur.
+Sur le web, une `Box` qui ne peint rien reçoit aussi le pointeur sur toute sa place dès qu'elle contient quelque chose : donnez le
+padding à une `Row` ou à une `Column`.
+
 Pour empêcher d'appuyer sur la page sous une couche qui ne dessine rien, dites-le : un `Listener` dont le comportement est
 `HitTestBehavior.Opaque`, ou un `Overlay`.
 

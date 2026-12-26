@@ -76,6 +76,11 @@ puntero donde está: una caja con relleno, borde o sombra, un control, un campo,
 desplazamiento. En la web también un texto, un icono y una imagen, estén donde estén, así que pulsar una palabra dibujada sobre un
 botón no acciona el botón. En Photon esa pulsación todavía pasa al botón.
 
+Cada uno recibe el puntero en todo el espacio que ocupa en el layout. Un texto que una `Column` estira es tan ancho como la columna,
+así que la página queda fuera de alcance junto a sus palabras: `cross: CrossAlign.Start` en la columna lo deja del ancho de ellas.
+En la web, un `Box` que no pinta nada también recibe el puntero en todo su espacio cuando contiene algo: dé el padding a una `Row` o
+a una `Column`.
+
 Para impedir que se pulse la página bajo una capa que no dibuja nada, dígalo: un `Listener` con el comportamiento
 `HitTestBehavior.Opaque`, o un `Overlay`.
 

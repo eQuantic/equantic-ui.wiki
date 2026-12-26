@@ -73,6 +73,10 @@ stands: a box with a fill, a border or a shadow, a control, a field, a canvas, a
 so do a text, an icon and a picture, whatever they stand in, so a press on a word drawn over a button does not run the button. On
 Photon such a press still goes through to the button.
 
+Each takes it over the room it is laid out in. A text that a `Column` stretches is as wide as the column, so the page is out of
+reach beside its words: `cross: CrossAlign.Start` on the column leaves it as wide as they are. On the web a `Box` that paints
+nothing takes the pointer over the whole of its room too, once it holds something: give a `Row` or a `Column` the padding instead.
+
 To keep the page from being pressed under a layer that draws nothing, say so: a `Listener` whose behaviour is
 `HitTestBehavior.Opaque`, or an `Overlay`.
 

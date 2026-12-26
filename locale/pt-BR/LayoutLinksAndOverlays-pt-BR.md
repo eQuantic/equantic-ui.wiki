@@ -74,6 +74,10 @@ caixa com preenchimento, borda ou sombra, um controle, um campo, um canvas, um `
 também um texto, um ícone e uma imagem, onde quer que estejam, então um toque numa palavra desenhada sobre um botão não aciona o
 botão. No Photon esse toque ainda passa para o botão.
 
+Cada um recebe o ponteiro em todo o espaço que ocupa no layout. Um texto que uma `Column` estica é tão largo quanto a coluna, então
+a página fica fora de alcance ao lado das palavras: `cross: CrossAlign.Start` na coluna o deixa da largura delas. Na web, um `Box`
+que não pinta nada também recebe o ponteiro em todo o seu espaço quando contém algo: dê o padding a uma `Row` ou a uma `Column`.
+
 Para impedir que a página seja tocada sob uma camada que não desenha nada, diga isso: um `Listener` com o comportamento
 `HitTestBehavior.Opaque`, ou um `Overlay`.
 

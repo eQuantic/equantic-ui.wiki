@@ -294,7 +294,8 @@ label: "Disk usage by folder")
 polar für einen Sunburst, je Teilchen für eine Simulation. Die Engine übergibt den Punkt und gibt nicht
 vor zu wissen, was dort gezeichnet wurde. Ein Druck fängt ein, also gehört ein Ziehen, das den Kasten
 verlässt, weiterhin dem Canvas; ein Canvas ohne Handler registriert überhaupt keine Region, also
-verschluckt reine Zierde nie den Druck darunter.
+verschluckt reine Zierde auf Photon nie den Druck darunter. Im Web bleibt dieser Druck auf der Zeichnung,
+wie auf jedem Bild.
 
 **Das Vokabular des Malers ist das der ENGINE**, abgerundete Rechtecke, Kreise, Ringsektoren, Striche,
 und es gibt keine beliebigen Pfade, denn Photon ist ein SDF-Rasterisierer und eine Pfad-Engine ist eine

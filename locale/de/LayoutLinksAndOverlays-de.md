@@ -76,6 +76,11 @@ Zeiger dort an, wo es steht: eine Box mit Füllung, Rand oder Schatten, ein Bedi
 `Listener` und ein Scrollbereich. Im Web gilt das auch für einen Text, ein Symbol und ein Bild, worin sie auch stehen, sodass ein
 Druck auf ein Wort über einer Schaltfläche die Schaltfläche nicht auslöst. Auf Photon geht dieser Druck noch zur Schaltfläche durch.
 
+Jedes nimmt ihn auf dem ganzen Platz an, den es im Layout einnimmt. Ein Text, den eine `Column` streckt, ist so breit wie die Spalte,
+also bleibt die Seite neben seinen Wörtern unerreichbar: `cross: CrossAlign.Start` an der Spalte lässt ihn so breit wie sie. Im Web
+nimmt auch eine `Box`, die nichts zeichnet, den Zeiger auf ihrem ganzen Platz an, sobald sie etwas enthält: Geben Sie das Padding
+einer `Row` oder einer `Column`.
+
 Soll die Seite unter einer Ebene, die nichts zeichnet, nicht gedrückt werden, dann sagen Sie es: mit einem `Listener`, dessen
 Verhalten `HitTestBehavior.Opaque` ist, oder mit einem `Overlay`.
 

@@ -808,6 +808,34 @@ are read exactly, texel by texel, so a hard step is as hard as the browser draws
 > **Fence.** The mask fades by opacity, never by colour: Flutter's other blend modes, and a shader that is not a
 > gradient, are not offered. The email realizer draws the child unmasked, since a mail client has no mask.
 
+## A box's own blur
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record BlurredLayer" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` blurs what the box itself draws: its shadow, its background, its border and its children.
+`BackdropBlur` is the other one, and blurs what is behind. The web and Photon draw the same pixels, so the glow of a hero,
+a disc of the brand's colour melted into the background, looks alike in a browser and in a native window:
+
+```csharp
+Stack(children: [
+    Positioned(Box(new BoxStyle
+    {
+        Width = 320, Height = 320, CornerRadius = new(160), Background = brand, Opacity = 0.2f, Blur = 64,
+    }), top: -128, end: -128),
+    content,
+])
+```
+
+- **The number is a Gaussian's standard deviation in dp**, as in CSS's `filter: blur()` and the sigma of Flutter's
+  `ImageFilter.blur`. What is drawn spreads about three times as far.
+- **The glow runs past the box's bounds** and takes no part in the layout. The box's `Opacity` fades it, and a surface
+  around it with `Clip = true` cuts it.
+- **The box's transform scales it**, with everything else the box draws.
+- **It glides** under a `Transition` that names `StyleChannels.Filters`.
+
+> **Fence.** Photon draws a deviation of up to 375 device pixels, and a larger one as that. A `BackdropBlur` on a box
+> inside a blurred one draws nothing there, as inside a box with an `Opacity`.
+
 ## A decoration past its surface
 
 A `Positioned` at negative offsets, or one placed with fractions that carry it past the stack, takes no part in the

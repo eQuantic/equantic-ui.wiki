@@ -16,7 +16,7 @@ Le système de design derrière les [composants à écriture unique](WriteOnceCo
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Espacement** (`Space.S1`–`S16`, les pas de l'échelle `Spacing` du thème, base de 4dp, détenu par le gap, la marge n'existe pas), **rayon** (`Radius.Xs`–`Full`, borné par le moteur), **tailles d'icône** (une échelle fixe de 16/20/24/32 ; une constante hors de la liste fait échouer le build, `EQ3106`, et toute autre taille lève une exception), **toucher** (contrat de zone ≥48dp sous un doigt, plancher de 24dp sous un pointeur), **élévation** (une ombre analytique par nœud), **mouvement** (durées, courbes et ressort).
+- **Espacement** (`Space.S1`–`S16`, les pas de l'échelle `Spacing` du thème, base de 4dp, détenu par le gap, la marge n'existe pas), **rayon** (`Radius.Xs`–`Full`, borné par le moteur), **tailles d'icône** (les quatre de Photon, `IconSize` : 16/20/24/32), **toucher** (contrat de zone ≥48dp sous un doigt, plancher de 24dp sous un pointeur), **élévation** (une ombre analytique par nœud), **mouvement** (durées, courbes et ressort).
 
 ## Densité : le même bouton, 32dp sous un pouce et 26dp sous une souris
 
@@ -286,8 +286,8 @@ Les contrôles de formulaire ont un slot par famille, lu dans le même ordre :
 | `Chip` | Chip : marge, libellé, coin, remplissage, le contour d'un chip de filtre non choisi et la bordure quand il est choisi |
 
 Un contrôle de sélection varie seulement avec la densité, ses tailles sont donc un `DensityPair`, avec
-un côté confortable et un côté compact. La taille d'un glyphe reste dans les tailles d'icône 16, 20, 24
-et 32. Une couleur que le contrôle prend de sa variante reste celle de la variante ; le slot garde
+un côté confortable et un côté compact. La taille d'un glyphe est aussi celle du slot, en dp.
+Une couleur que le contrôle prend de sa variante reste celle de la variante ; le slot garde
 celles que le contrôle a choisies lui-même.
 
 ```csharp

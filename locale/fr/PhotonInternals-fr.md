@@ -60,7 +60,7 @@ Le réalisateur natif dessine du vrai habillage de composant (remplissages réso
 | Mise en page (flex + wrap, grille, piles, adaptatif, troncature) | ✅ Moteur en C# |
 | Ombres (élévation) | ✅ `ShadowCoverage` analytique, les deux backends |
 | **Texte** | ✅ RÉEL. Primitive `Texture` (couverture A8 × teinte) + `ITextRasterizer` de plateforme ; macOS = **CoreText** (frameworks du système seulement, pas de HarfBuzz ni de FreeType là où la plateforme a un moteur de texte). Un seul moteur mesure ET rastérise, donc les coupures de ligne s'accordent par construction. Deux fontes : la proportionnelle du système et sa **monospace** (`TypeStyle.Mono`). **Aucun glyphe n'est jamais coupé** : le bitmap est dimensionné depuis la boîte d'ENCRE de la ligne (`CTLineGetImageBounds`, pas les métriques déclarées de la police, puisque la queue d'un `g` profond passe au-delà) et rapporte de combien au-dessus de la boîte de ligne il a dû aller, donc le réalisateur relève le dessin d'exactement cela et la boîte de ligne atterrit quand même là où la mise en page l'a mise |
-| **Icônes** | ✅ RÉEL. Analyseur de tracés SVG en C# pur (jeu complet de commandes, arcs par F.6.5) + rastériseur CoreGraphics, la même primitive Texture |
+| **Icônes** | ✅ RÉEL. Analyseur de tracés SVG en C# pur (jeu complet de commandes, arcs par F.6.5) + rastériseur CoreGraphics, la même primitive Texture. Le raster est fait des pixels de l'appareil que la courbe couvre : des pixels entiers quand seule l'échelle de l'appareil l'entoure, comme un remplissage, et là où la transformation la place sous une échelle, si bien qu'un texel est toujours un pixel |
 | Opacité de groupe / transformations | ✅ Couches du moteur |
 | Compositeur de défilement | ✅ Le décalage de chaque vue gardé sur sa position, épinglage `Pinned` réel (vertical) |
 | Mouvement | ✅ Mouvement en boucle, entrée et sortie de Presence avec relecture d'instantané de commandes, et **chaque canal de style glisse**, voir plus bas |
@@ -145,6 +145,21 @@ deux statiques depuis `Locale.getDefault()`. `PhotonCultureController` possède 
 statiques (fil par défaut ET fil courant, pour que chaque fil ultérieur s'accorde) et repeint sur
 `Apply`, la forme du contrôleur de thème ; enregistré en TryAdd, donc une app qui force une culture
 gagne. Observer la locale de l'OS *changer* à l'exécution est une barrière par shell.
+
+### Le flou de la boîte elle-même
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` enregistre un `BeginLayer` qui porte le flou, dans la transformation où il est enregistré. Un moteur de
+rendu demande à la liste d'affichage un `BlurredLayer` : les commandes du calque déplacées dans une cible à elles, de la
+taille de ce que le calque peint de la surface et d'une dispersion autour : la pyramide répète ce qui se trouve au bord de
+sa cible, donc rien ne doit s'y trouver. Il les dessine, parcourt la pyramide dual-Kawase que `BackdropBlur` utilise et
+compose le résultat une fois, à l'alpha du calque et à travers sa découpe.
+
+Le parcours est un `BlurKernel` : combien de fois la pyramide divise par deux, et à quelle distance du centre chaque passe
+lit sur chaque axe. La profondeur seule donne huit flous, chacun environ le double du précédent ; la portée donne donc les
+écarts types entre eux, calculée à partir de la variance des prélèvements et de l'échantillonneur. Le bord dessiné est à
+moins de 2,5 % de celui de la gaussienne. Un arrière-plan garde les quatre profondeurs qu'il avait, avec une portée de 1.
 
 ## Mise en page : les règles CSS que le moteur vous doit
 

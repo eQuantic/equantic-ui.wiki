@@ -42,8 +42,8 @@ tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realiza�
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
 - **Espaçamento** (`Space.S1`–`S16`, os passos da escala `Spacing` do tema, base 4dp, pertencente ao gap, margem não existe), **raio**
-  (`Radius.Xs`–`Full`, clampado pelo engine), **tamanhos de ícone** (uma escala fixa de 16/20/24/32;
-  uma constante fora dela falha o build, `EQ3106`, e qualquer outro tamanho lança), **toque** (contrato de alvo ≥48dp sob um dedo, um piso de 24dp sob um ponteiro), **elevação** (uma sombra
+  (`Radius.Xs`–`Full`, clampado pelo engine), **tamanhos de ícone** (os quatro do Photon,
+  `IconSize`: 16/20/24/32), **toque** (contrato de alvo ≥48dp sob um dedo, um piso de 24dp sob um ponteiro), **elevação** (uma sombra
   analítica por nó), **movimento** (durações + curvas + mola).
 
 ## Densidade: o mesmo botão, 32dp sob um polegar e 26dp sob um mouse
@@ -370,7 +370,7 @@ Os controles de formulário têm um slot por família, lido na mesma ordem:
 | `Chip` | Chip: espaçamento, rótulo, canto, preenchimento, o contorno de um chip de filtro não escolhido e a borda quando escolhido |
 
 Um controle de seleção varia só com a densidade, então os seus tamanhos são um `DensityPair`, com um
-lado confortável e um compacto. O tamanho de um glifo fica nos tamanhos de ícone 16, 20, 24 e 32. Uma
+lado confortável e um compacto. O tamanho de um glifo também é do slot, em dp. Uma
 cor que o controle tira da sua variante continua da variante; o slot guarda as que o próprio controle
 escolheu.
 

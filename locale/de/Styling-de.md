@@ -860,6 +860,35 @@ und die Stopps werden exakt gelesen, Texel für Texel, sodass eine harte Stufe s
 > der kein Verlauf ist, werden nicht angeboten. Der E-Mail-Renderer zeichnet das Kind ohne Maske, da ein Mailprogramm
 > keine Maske kennt.
 
+## Die Unschärfe der Box selbst
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record BlurredLayer" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` zeichnet unscharf, was die Box selbst zeichnet: ihren Schatten, ihren Hintergrund, ihren Rahmen und ihre
+Kinder. Das Gegenstück ist `BackdropBlur`, das unscharf zeichnet, was dahinter liegt. Web und Photon zeichnen dieselben
+Pixel, also sieht der Schein eines Heros, eine in den Hintergrund verlaufende Scheibe in der Markenfarbe, im Browser und
+in einem nativen Fenster gleich aus:
+
+```csharp
+Stack(children: [
+    Positioned(Box(new BoxStyle
+    {
+        Width = 320, Height = 320, CornerRadius = new(160), Background = brand, Opacity = 0.2f, Blur = 64,
+    }), top: -128, end: -128),
+    content,
+])
+```
+
+- **Die Zahl ist die Standardabweichung einer Gauß-Kurve in dp**, wie in `filter: blur()` von CSS und im Sigma von
+  Flutters `ImageFilter.blur`. Das Gezeichnete breitet sich etwa dreimal so weit aus.
+- **Der Schein läuft über die Grenzen der Box hinaus** und nimmt nicht am Layout teil. Die `Opacity` der Box blendet ihn
+  ab, und eine Fläche darum mit `Clip = true` beschneidet ihn.
+- **Die Transformation der Box skaliert ihn**, mit allem anderen, was die Box zeichnet.
+- **Er gleitet** mit einer `Transition`, die `StyleChannels.Filters` nennt.
+
+> **Grenze.** Photon zeichnet eine Abweichung bis 375 Gerätepixel und eine größere wie diese. Ein `BackdropBlur` auf
+> einer Box in einer unscharfen zeichnet dort nichts, wie in einer Box mit `Opacity`.
+
 ## Eine Dekoration über ihre Fläche hinaus
 
 Ein `Positioned` mit negativen Versätzen oder mit Bruchteilen platziert, die es über den Stack hinaus tragen, nimmt nicht

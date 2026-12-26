@@ -95,7 +95,7 @@ Of two files that would take one name, the second gets none.
 A file that gets no member, because its size cannot be read or its name cannot be used, gets a warning that says
 why ([`EQ4016`](Diagnostics)), and a symbolic link gets neither. A picture you
 delete takes its member with it, so a screen that still names it fails to compile. The catalog is in the
-app's root namespace, and `EqImagesNamespace` and `EqImagesFile` move it. The Photon SDK writes no catalog:
+app's root namespace, and `EqImagesNamespace` moves it. The Photon SDK writes no catalog:
 a native app states a size with `new ImageSource(location, width, height)`.
 
 A page that names a member carries the whole class to the browser, so the address of every picture under

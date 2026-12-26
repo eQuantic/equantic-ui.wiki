@@ -98,8 +98,8 @@ Dateien, die denselben Namen bekämen, erhält die zweite kein Mitglied.
 
 Eine Datei, die ohne Mitglied bleibt, weil ihre Größe nicht lesbar oder ihr Name nicht verwendbar ist, erhält eine
 Warnung mit dem Grund ([`EQ4016`](Diagnostics-de)), ein symbolischer Link weder das eine noch das andere. Ein gelöschtes Bild nimmt sein Mitglied mit, sodass ein Bildschirm, der es noch
-nennt, nicht mehr kompiliert. Der Katalog liegt im Wurzel-Namespace der App, und `EqImagesNamespace` und
-`EqImagesFile` verschieben ihn. Das Photon-SDK schreibt keinen Katalog: Eine native App gibt die Größe mit
+nennt, nicht mehr kompiliert. Der Katalog liegt im Wurzel-Namespace der App, und `EqImagesNamespace`
+verschiebt ihn. Das Photon-SDK schreibt keinen Katalog: Eine native App gibt die Größe mit
 `new ImageSource(location, width, height)` an.
 
 Eine Seite, die ein Mitglied nennt, nimmt die ganze Klasse in den Browser mit, dort ist also die Adresse jedes

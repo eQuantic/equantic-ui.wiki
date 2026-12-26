@@ -99,8 +99,8 @@ De deux fichiers qui prendraient le même nom, le second n'a pas de membre.
 
 Un fichier qui reste sans membre, parce que sa taille ne peut pas être lue ou que son nom ne peut pas servir,
 produit un avertissement qui dit pourquoi ([`EQ4016`](Diagnostics-fr)), et un lien symbolique n'a ni l'un ni l'autre. Une image supprimée emporte son membre, si bien qu'un écran qui la nomme encore
-ne compile plus. Le catalogue est dans l'espace de noms racine de l'application, et `EqImagesNamespace` et
-`EqImagesFile` le déplacent. Le SDK de Photon n'écrit pas de catalogue : une application native déclare la
+ne compile plus. Le catalogue est dans l'espace de noms racine de l'application, et `EqImagesNamespace`
+le déplace. Le SDK de Photon n'écrit pas de catalogue : une application native déclare la
 taille avec `new ImageSource(location, width, height)`.
 
 Une page qui nomme un membre emporte la classe entière dans le navigateur : l'adresse de chaque image sous

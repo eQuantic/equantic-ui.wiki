@@ -710,6 +710,34 @@ lidas com exatidão, texel a texel, então um degrau seco é tão seco quanto o 
 > seja um gradiente não são oferecidos. O renderizador de e-mail desenha o filho sem máscara, já que um cliente de e-mail
 > não tem máscara.
 
+## O desfoque da própria caixa
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record BlurredLayer" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` desfoca o que a própria caixa desenha: a sombra, o fundo, a borda e os filhos. O outro é o
+`BackdropBlur`, que desfoca o que está atrás. A web e o Photon desenham os mesmos pixels, então o brilho de um hero, um
+disco da cor da marca derretido no fundo, fica igual no navegador e numa janela nativa:
+
+```csharp
+Stack(children: [
+    Positioned(Box(new BoxStyle
+    {
+        Width = 320, Height = 320, CornerRadius = new(160), Background = brand, Opacity = 0.2f, Blur = 64,
+    }), top: -128, end: -128),
+    content,
+])
+```
+
+- **O número é o desvio padrão de uma gaussiana em dp**, como no `filter: blur()` do CSS e no sigma do
+  `ImageFilter.blur` do Flutter. O que é desenhado se espalha por cerca de três vezes isso.
+- **O brilho passa dos limites da caixa** e não participa do layout. A `Opacity` da caixa o esmaece, e uma superfície em
+  volta com `Clip = true` o recorta.
+- **A transformação da caixa o escala**, com tudo o mais que a caixa desenha.
+- **Ele desliza** com uma `Transition` que nomeia `StyleChannels.Filters`.
+
+> **Limite.** O Photon desenha um desvio de até 375 pixels do dispositivo, e um maior como esse. Um `BackdropBlur` numa
+> caixa dentro de uma desfocada não desenha nada ali, como dentro de uma caixa com `Opacity`.
+
 ## Uma decoração além da sua superfície
 
 Um `Positioned` com deslocamentos negativos, ou posicionado com frações que o levam além do stack, não participa do layout

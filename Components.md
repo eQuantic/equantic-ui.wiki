@@ -37,6 +37,23 @@ delegates; the same handler runs on both targets.
 > The low-level web layer (`HtmlElement`, `ClassName`, `DynamicElement`) still exists for
 > web-only escape hatches. See [Styling](Styling).
 
+### A component reads the person's text size
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+`context.TypeScale` is the person's text size as the frame states it, a `TypeScale`. `context.TypeScale.Factor` is the factor body text grows by, 1 at the platform's default. A size a component computes from a style comes from `TypeStyle.ScaledSize` or `ScaledLineHeight` at that value, so it is the size the text is drawn at; multiplying by the factor misses a role's ceiling, its table and the platform's own curve.
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    // The line box the text below is drawn in, at the person's text size.
+    var row = context.Theme.Type(TypeRole.BodyM).ScaledLineHeight(context.TypeScale);
+    return Box(new BoxStyle { Height = row * 3 }, Text(Summary, TypeRole.BodyM, maxLines: 3));
+}
+```
+
+It is the system's answer on Photon, 1 on the server and in an email, and in the browser 1 while a served page hydrates and then the browser's answer, followed while the page is open. The type itself needs none of this: the text is set at the person's size with no component reading anything.
+
 ## A component may be written over a base of your own
 
 A component's base does not have to be `StatelessComponent` or `StatefulComponent` directly. A base
@@ -114,7 +131,7 @@ Column(gap: Space.S4, children:
     new TextInput(_email, v => SetState(() => _email = v), title: "Work email", kind: TextEntryKind.Email),
     new Select(["Personal", "Business"], _account, i => SetState(() => _account = i), title: "Account"),
     new Checkbox(_accepted, () => SetState(() => _accepted = !_accepted), title: "I accept the terms"),
-    new Button("Create account", onPressed: CreateAccount) { Disabled = !_accepted },
+    Button("Create account", onPressed: CreateAccount, disabled: !_accepted),
 ])
 ```
 
@@ -234,7 +251,7 @@ no target-neutral "focus this subtree" yet).
 
 The list's title and the detail's are builders like the panes, `Func<VisualNode?>?`, because each is drawn in both
 shapes. They are arguments after `onBack`. A string reads through the lambda, and any node of the app's own, a glyph
-beside the words or a count, is the bar's title and the screen's heading:
+beside the words or a count, is the bar's title and its heading:
 
 ```csharp
 ListDetail(
@@ -249,6 +266,27 @@ ListDetail(
 
 The detail's builder also runs with nothing chosen, for the wide pane that holds the placeholder, so it answers for
 that too, and a builder that returns nothing draws no bar.
+
+#### One title names the screen
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int headingLevel = 1" src="src/eQuantic.UI.Components" -->
+
+A screen has one level-1 heading, and a wide window shows both titles. The list's is that heading and the detail's is
+one level under it, so a reader who jumps by heading finds "Inbox", and what is open under it. On a phone the one pane on
+screen has the level-1 heading, and so has the detail where the list has no title.
+
+Under a bar of your own that already names the screen, say the level the list-detail starts at. Two bars you place side
+by side take the same argument:
+
+```csharp
+// under AppBar("Mail"): the list's title is a 2 and the open item's a 3
+ListDetail(list, detail, listTitle: () => "Inbox", title: () => open?.Title, headingLevel: 2)
+// over a second pane, beside the bar that names the screen
+AppBar("Message", headingLevel: 2)
+```
+
+`headingLevel` goes from 1 to 6 and throws on anything else. It changes nothing that is drawn. `SliverAppBar` takes it
+too.
 
 ### Overlays
 

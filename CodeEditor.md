@@ -217,7 +217,7 @@ with it, and the digits would end up touching the first character.
 open find has lost the line you were looking at. Every match is washed and the CURRENT one is
 outlined, because "next match" that moves something invisible has told you nothing.
 
-An IDE with its own find UI skips all of it and sets `Search` / `SearchMatchCase` directly: its
+An IDE with its own find UI skips all of it and sets `Search` directly: its
 matches are marked while the editor's own bar is closed or its field empty.
 
 #### The keyboard in the find bar
@@ -232,6 +232,61 @@ matches are marked while the editor's own bar is closed or its field empty.
 - **Escape closes the bar** wherever the keyboard is, in the bar or in the code, and gives the
   keyboard back to the code.
 - The close button is named in the interface's language (`SdkStrings.CloseFind`).
+
+### Find by pattern, and replace
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+
+Three choices stand beside the field, as in VS Code: match case, whole word and regular expression. A
+whole word is a match that cuts no word at either edge, in plain text and in a pattern alike. `⌥⌘F`
+(Ctrl+H) opens the bar with a replace field under the first, and so does the chevron before the field.
+
+| | Apple | Standard |
+|---|---|---|
+| find, and find with the replace field | `⌘F`, `⌥⌘F` | Ctrl+F, Ctrl+H |
+| the next match, and the one before | `⌘G` `⇧⌘G`, F3 `⇧`F3 | F3, Shift+F3 |
+| match case, whole word, regular expression | `⌥⌘C`, `⌥⌘W`, `⌥⌘R` | Alt+C, Alt+W, Alt+R |
+| replace one, replace all | `⇧⌘1`, `⌥⌘`Enter | Ctrl+Shift+1, Ctrl+Alt+Enter |
+| select every match, a caret on each | `⌥`Enter | Alt+Enter |
+| in the find field | Enter the next, `⇧`Enter the one before | the same |
+| in the replace field | Enter replaces one, `⌘`Enter every one | Enter replaces one |
+
+- **What is looked for starts from the selection**, when it is on one line, escaped when the regular
+  expression is on. The search outlives the bar: F3 goes on through the matches with the bar closed.
+- **A pattern is .NET's `Regex` on every target.** It runs over each line by itself, so `^` and `$` are a
+  line's ends, unless it can match a line break, as `\n` or `\W` can: then a match may span lines. A
+  pattern that cannot be searched says why under the field and marks nothing. In a page, a backreference
+  (`\1`) is one of those until match case is on, because a browser compares it by another rule.
+- **Replacing writes over the match you see.** The first press selects it, the next one writes over it and
+  goes on. Replacing all is one undo step. With the regular expression on, the replacement reads .NET's
+  substitutions (`$1`, `${name}`, `$&`, `$$`) and `\n`, `\t` and `\\`. In plain text it is written as it is.
+- **The bar says where you are**, `3 of 12` or that there are no results, in the interface's language, and a
+  screen reader hears it change. A read-only editor finds and offers no replacement.
+
+`CodeEditorController.Find` is the session the bar draws, so an app drives it with no key:
+
+```csharp
+var editor = new CodeEditorController(text, CodeLanguages.CSharp);
+
+editor.Find.Search = new CodeSearch(@"(\w+)\.Name", MatchCase: true, IsRegex: true);
+editor.Find.Replacement = "Name($1)";
+editor.Find.Next();         // selects the first match after the caret
+editor.Find.Replace();      // writes over it and selects the next
+editor.Find.ReplaceAll();   // every match that is left, as one undo step
+```
+
+The editor on screen shows each of them, and `OnChanged` and `OnSelectionChanged` hear it as they hear a key.
+The keys that open the bar answer only where it is drawn: in a `CodeDiff`'s sides and in a cell being edited
+they go on to the browser's own find. If you draw a bar of your own over a controller, say so with
+`editor.Find.HasBar = true`.
+
+Its commands run from a menu as any other does (`Execute(CodeCommand.FindReplace)`), and a key of your own for
+one of them answers in the code and in the bar. A `CodeSearch` is also what `FindAll`, `FindNext` and the
+editor's `Search` take, for an IDE with a find UI of its own:
+
+```csharp
+new CodeEditor(source, "csharp") { Search = new CodeSearch("total", WholeWord: true) }
+```
 
 ### Brackets
 
@@ -555,7 +610,6 @@ editor.AddNextOccurrence();       // ⌘D: the word, then its next occurrence
 editor.InsertSnippet(CodeSnippet.Parse("Log($1);$0"));  // Tab walks its stops
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
-editor.FindNext("needle");
 editor.MatchingBracket(editor.Caret);
 editor.Apply(range, "renamed");   // a refactor: undoes like anything typed
 ```
@@ -729,6 +783,48 @@ the caret does not. It leaves the caret after the text, and is one undo step. Th
 list closes when the caret leaves the word (another line, before its start, a selection, a character
 that ends a word), when the editor loses the keyboard and when its document is replaced.
 
+### What a commit character accepts
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+A character is typed for the text, and the list may have nothing of it: a name yet to be declared, a type nobody imported.
+So a commit character accepts an entry somebody asked for, which its provider marks `Preselect` or a key or the pointer
+moved to, or the entry the word typed is short for. A word of two characters or more is short for an entry it begins, going
+on character by character or at the start of another part: `Cons` is for `Console` and `bc` for `BarChart`, and `Detail` is
+not for `DefaultHandler`. A word with a capital is read in its own case, so `Named` is not for `named`.
+
+Anywhere else the character is typed alone: `items[start..]` stays the range it is written as, and `_ = Save()` the
+discard. Tab and Enter accept whatever is selected.
+
+### Enter after a space
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_openedBySpace" src="src/eQuantic.UI.Code" -->
+
+A provider may open its list after a space, with the members of an object initializer, say. A space is also where a line
+is broken, so in such a list Enter ends the line until a letter of the word is typed. Tab accepts the entry at once, and
+Enter accepts the one marked `Preselect` and the one a key or the pointer moved to.
+
+### An entry whose text comes with its resolve
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->
+
+What an entry writes may cost too much to work out for every entry of a list: a whole method for each name a class can
+override. Such an item says `WrittenOnceResolved`, and `ResolveAsync`, asked when the entry is selected, answers it with
+its `InsertText` or its `Snippet`.
+
+```csharp
+new CodeCompletionItem("ToString()", CodeCompletionKind.Method)
+{
+    FilterText = "ToString",
+    WrittenOnceResolved = true,
+}
+```
+
+Enter before that answer waits for it, and writes the entry when it arrives. Typing on, selecting another entry or
+closing the list gives the wait up, and a character never accepts the entry before it is resolved. The edit comes after
+the key returned, so `Completion.AcceptedLate` is raised for a view of your own. `CodeEditor` hears it, and its
+`OnChanged` is called as after any edit.
+
 ### Ranking
 
 `CodeFuzzyMatch` is the filter, and it is public for anything else that narrows as a person types:
@@ -739,6 +835,13 @@ Among the best matches, an entry a provider marks `Preselect` is selected. Two p
 entry (one label, one inserted text) list it once, as the first provider's copy that matches the
 word. An entry that inserts a snippet is another entry than one that inserts text, so a language's `for`
 and a snippet named `for` are both listed.
+
+### A word typed whole
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="CodeFuzzyMatch Whole(" src="src/eQuantic.UI.Code" -->
+
+A word typed whole ranks above every longer entry its characters are found in, whatever parts they start, so `if` is
+selected before `IFormattable`. Of two entries that differ in case alone, the one in the case typed is first.
 
 ### Writing a provider
 
@@ -1082,6 +1185,50 @@ its label, found in the signature's, where LSP also allows the label's offsets, 
 into the text they cover; and the overloads are walked with the keys, the panel drawing no arrows to
 press.
 
+### A parameter that says where it stands
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public int? Start { get; init; }" src="src/eQuantic.UI.Code" -->
+
+A label searched for in its signature's can be found too early: in the signature below, `int A` stands in the tuple the
+method returns before it stands among its parameters. A provider that knows the place says it in `Start`, the column
+of the parameter in the signature's label, as LSP's offsets do:
+
+```csharp
+var signature = new CodeSignature("(int A, int B) Size(int A, int B)")
+{
+    Parameters = [new CodeSignatureParameter("int A") { Start = 20 }, new CodeSignatureParameter("int B") { Start = 27 }],
+};
+```
+
+A `Start` where the label does not stand marks nothing, and a parameter without one is searched for as before.
+
+### One class for the list and the panel
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SignatureTriggerCharacters" src="src/eQuantic.UI.Code" -->
+
+One class can answer for a language, and each contract keeps characters of its own: a provider's `TriggerCharacters` open the
+completion list, and its `SignatureTriggerCharacters` (`(` by default) and `SignatureRetriggerCharacters` (`,` by default) open
+the panel and ask it again.
+
+```csharp
+public sealed class ScriptLanguage : ICodeCompletionProvider, ICodeSignatureProvider
+{
+    public IReadOnlyList<char> TriggerCharacters => ['.', ':'];                // opens the list
+
+    public IReadOnlyList<char> SignatureTriggerCharacters => ['(', '['];       // opens the panel
+
+    public Task<CodeCompletionList> CompleteAsync(CodeDocument document, CodePosition position,
+        CodeCompletionContext context, CancellationToken cancellation) =>
+        Task.FromResult(new CodeCompletionList([new CodeCompletionItem("total", CodeCompletionKind.Variable)]));
+
+    public Task<CodeSignatureHelp?> SignatureHelpAsync(CodeDocument document, CodePosition position,
+        CodeSignatureContext context, CancellationToken cancellation) =>
+        Task.FromResult<CodeSignatureHelp?>(null);
+}
+```
+
+The same class goes to `Completions` and to `SignatureProviders`, on the web and on Photon.
+
 ## Going to a line, a symbol, and back
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->
@@ -1297,11 +1444,12 @@ VS Code's default, since the vocabulary has no hover that reaches a column's chi
 | Going to a line and a symbol, and the jump list (`CodeGoTo`, `CodeJumpList`) | ✅ since 0.2.0-preview.66 |
 | Definitions and references: F12, ⌘F12, ⇧F12, ⌘ and a click, F4 (`CodeDefinitions`) | ✅ since 0.2.0-preview.66 |
 | Folding: the chevrons, the `⋯`, seven keys, a fold that never hides what is worked on (`CodeFolding`) | ✅ since 0.2.0-preview.66 |
+| Find by pattern, whole word and case, and replace one or all (`CodeFind`, `CodeSearch`) | ✅ since 0.3.0-preview.3 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,
 `CodeViewModelTests`, `CodeEditorComponentTests`, `CodeEditorPerfTests`, `CodeDiagnosticsTests`,
-`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`), and the width table on
+`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`), and the width table on
 both sides in `CellWidthOracleTests`.
 Every behaviour above is asserted there, which is also the best place to read what the editor
 promises.

@@ -702,19 +702,33 @@ qui ne dit rien.
   vers les réglages.
 - La plateforme peut aussi rapporter une restriction que l'utilisateur ne peut pas lever du tout.
 
-En natif, les textes que l'OS affiche dans l'invite viennent de l'assembly :
+En natif, les textes que l'OS affiche dans l'invite viennent du builder, dans `Program.cs` :
 
 ```csharp
-[assembly: PhotonCapability("camera", "Scan a barcode to add an item.")]
+builder.Capabilities.UseCamera("Scan a barcode to add an item.");
 ```
 
 Le build les lit vers le manifeste de la plateforme (`Info.plist`, le manifeste Android), donc la
-raison qu'un utilisateur lit est énoncée une seule fois, dans l'application, à côté du code qui en a
-besoin.
+raison qu'un utilisateur lit est énoncée une seule fois, dans l'application. Elle doit être une
+constante.
 
 > **Traverse par NOM, jamais par ordinal.** Le manifeste compare la chaîne de la capacité. Par
 > ordinal, une valeur insérée au milieu d'un enum transformerait Location en Motion dans un manifeste
 > livré : le build vert, et l'application demandant la mauvaise autorisation.
+
+### L'état du réseau ne demande rien à personne
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+
+`INetworkStatus` a besoin d'une autorisation sur Android, qui l'accorde à l'installation de l'app et ne la montre à
+personne. Sa méthode ne prend donc aucune raison :
+
+```csharp
+builder.Capabilities.UseNetworkStatus();   // aucune raison : personne n'en voit jamais
+```
+
+Sans cette ligne, Android refuse la première lecture de l'état du réseau. Un iPhone, un Mac et Windows ne demandent rien,
+et la ligne n'y change rien.
 
 ### Une capacité attend son API
 
@@ -897,8 +911,8 @@ l'appelant de toute capacité doit gérer de toute façon.
 
 D'OÙ elle se résout est l'affaire de l'hôte : le SSR utilise le conteneur de la REQUÊTE (donc un
 enregistrement scoped fonctionne et les enregistrements propres à une page gagnent), le navigateur
-utilise ce que le boot a enregistré, une application Photon utilise celui du shell. Le composant
-pose la même question partout.
+utilise la sienne, qu'une page ne télécharge que lorsqu'elle en demande une, et une application
+Photon utilise celle du shell. Le composant pose la même question partout.
 
 ## Là où il n'y a pas de contexte
 

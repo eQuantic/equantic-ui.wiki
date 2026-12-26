@@ -260,9 +260,9 @@ CustomScrollView(slivers:
 
 **Una cabecera de sección se fija bajo la barra** sin ningún argumento tuyo. Cada sliver recibe el `Overlap` de las cabeceras fijadas antes que él, y una cabecera se fija en él: en el ejemplo la cabecera de la familia se detiene bajo la toolbar de la barra, no detrás.
 
-**`SliverAppBar(title, leading, actions, flexibleSpace, expandedHeight, pinned, style)`** es una barra de app que se contrae. Ocupa `expandedHeight`, o la altura de su toolbar cuando esta es mayor, y se contrae hasta la toolbar. La toolbar, el espacio `leading` y las acciones, se queda arriba de la vista mientras la barra se contrae, y se va con el final de la barra cuando esta no está fijada. La altura de la toolbar, el relleno de la barra, su elevación una vez contraída y el aspecto del título vienen del slot de navegación del tema, como los de un `AppBar`, con `style` encima. Fijada, la barra se queda una vez contraída; sin fijar, se desplaza fuera.
+**`SliverAppBar(title, leading, actions, flexibleSpace, expandedHeight, pinned, style, headingLevel)`** es una barra de app que se contrae. Ocupa `expandedHeight`, o la altura de su toolbar cuando esta es mayor, y se contrae hasta la toolbar. La toolbar, el espacio `leading` y las acciones, se queda arriba de la vista mientras la barra se contrae, y se va con el final de la barra cuando esta no está fijada. La altura de la toolbar, el relleno de la barra, su elevación una vez contraída y el aspecto del título vienen del slot de navegación del tema, como los de un `AppBar`, con `style` encima. Fijada, la barra se queda una vez contraída; sin fijar, se desplaza fuera.
 
-La barra tiene UN título, `title`, y es el único encabezado de nivel 1 de la pantalla en cada fase de la contracción. Con un espacio flexible, se dibuja en el inicio inferior de la barra expandida, a `expandedTitleScale` veces su tamaño, y se encoge hacia la toolbar a medida que la barra se contrae. Sin uno, se queda en la toolbar. La toolbar es una cabecera fijada anidada en la de la barra, así que se queda arriba por layout y no por un aspecto: sus botones están donde se dibujan, para un puntero y para un lector de pantalla por igual.
+La barra tiene UN título, `title`, y es un solo encabezado en cada fase de la contracción, el de nivel 1 de la pantalla salvo que `headingLevel` diga otro. Con un espacio flexible, se dibuja en el inicio inferior de la barra expandida, a `expandedTitleScale` veces su tamaño, y se encoge hacia la toolbar a medida que la barra se contrae. Sin uno, se queda en la toolbar. La toolbar es una cabecera fijada anidada en la de la barra, así que se queda arriba por layout y no por un aspecto: sus botones están donde se dibujan, para un puntero y para un lector de pantalla por igual.
 
 **`FlexibleSpaceBar(background, collapseMode, expandedTitleScale)`** dice qué llena la barra detrás de la toolbar y cómo se mueve. El fondo se desvanece a medida que la barra se contrae, y `collapseMode` es cómo viaja mientras tanto:
 
@@ -696,6 +696,38 @@ suites de controlador, de edición y de componente recorren la cuadrícula a tra
 transpilado corre los mismos movimientos bajo vitest, más especificaciones de superficie web con
 eventos de DOM reales.
 
+### Un calculador tuyo calcula un paso
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`Evaluate` y `Dependents` son ahora un solo miembro, `Recalculate(step)`. El documento lo llama una vez por paso, y el
+calculador entrega cada valor con `step.Hold(cell, value)`: el de las celdas que el paso escribió aún sin valor
+(`step.Written`, `step.Owed(cell)`) y el de cada celda cuyo valor sigue a una de esas, cada una después de las que lee.
+`step.Now` es el momento del paso. Lo que sustituyó, lado a lado, está en
+[Upgrading](Upgrading#a-calculator-of-your-own-computes-a-step-in-recalculate).
+
+### Una fecha o una hora en las formas que lee Excel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+Una celda, un criterio y una función que recibe un texto leen una fecha o una hora como Excel, en el orden de la cultura, con
+los nombres de sus meses y sus palabras para la mañana y la tarde:
+
+| escrito en `en-US` | guarda |
+|---|---|
+| `1/31/2024`, `2024-01-31`, `31 Jan 2024`, `January 31, 2024` | 31 de enero de 2024 |
+| `1/31/29`, `1/31/30` | 31 de enero de 2029, 31 de enero de 1930 |
+| `Jan 2024`, `1/2024` | 1 de enero de 2024 |
+| `1:30 PM`, `13:30` | la una y media de la tarde |
+| `25:00`, `0:90` | veinticinco horas, una hora y media |
+| `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | el texto escrito: sin coma, sin espacio, con el día de la semana |
+
+Lo que escribe la cultura de la página se lee de vuelta en ella, con sus caracteres, sus marcas y su reloj:
+`2024年1月31日` en japonés, `31.1.2024 13.30` en finés. Un código que no es una fecha, `A10-12`, es texto.
+
+Un mes y un número son un año donde la cultura escribe el día antes del mes y el mes antes del año, `ene/24` en `es-ES`, y un
+día en cualquier otra, `Jan 24` en `en-US`. Una fecha escrita sin año es del año en curso en el reloj de la máquina.
+
 ### Copiar una fórmula
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
@@ -704,6 +736,29 @@ Una copia pone en el portapapeles lo que muestran las celdas copiadas: una celda
 sin calculadora copia el texto de las celdas tal como se escribió. La hoja también recuerda lo que copió, así que un pegado dentro de
 ella escribe las fórmulas con las referencias relativas movidas y las ancladas mantenidas (`#REF!` fuera de la
 cuadrícula), mientras que el texto pegado desde otra aplicación se escribe tal como se tecleó. Véase [Formulas](Formulas-es).
+
+### Insertar, eliminar y copiar al tamaño de Excel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` y `Delete` responden si hicieron algo. Una inserción que empujaría una celda con contenido más allá
+de la última fila o columna de la hoja no cambia nada y responde `false`, como Excel la rechaza, y la aplicación lo dice con
+sus propias palabras:
+
+```csharp
+var sheet = new SheetController(rows: 1_048_576, cols: 16_384);
+var inserted = sheet.Insert(SheetAxis.Cols, at: 0); // false cuando XFD guarda algo
+```
+
+Una eliminación toma las líneas que tiene la hoja, así que una banda que pasa de la última termina en ella. Deshacer
+cualquiera de las dos devuelve las celdas, las líneas y sus tamaños. Una hoja nunca es mayor que la de Excel, 1.048.576
+filas por 16.384 columnas.
+
+Una copia cuesta lo que guarda la selección, sea cual sea el tamaño de la hoja. Una selección que llega a la última fila o
+columna, una columna entera o ⌘A, se escribe en el portapapeles hasta su última celda en uso, como la escribe Excel, y un
+pegado en la misma hoja sigue cubriendo toda la selección y vacía las celdas donde caen las vacías. Una celda vacía se copia
+como una línea vacía, así que pegarla limpia una celda. Un corte se gasta con su primer pegado, también en una hoja sin
+calculadora.
 
 ## Sortable: listas que un puntero pone en orden
 
@@ -888,13 +943,14 @@ new DataTable(_columns, rows)
 - **Cambiar el ancho de una columna.** Mientras `OnColumnResized` esté definido, cada columna cuya pista es un ancho
   (`GridTrack.Fixed`) tiene un asa en el borde de su encabezado: arrástrala y el ancho sigue al puntero, o enfócala y
   las flechas lo cambian de 16 en 16 dp. Una columna se mantiene entre su `MinWidth` (64 dp) y su `MaxWidth`
-  (1024 dp). Una columna cuyo ancho decide el layout (`Flex`, `Auto`) no tiene asa y ocupa lo que dejan las demás.
-  Un lector de pantalla oye el asa como un separador con su ancho, en la web y en Photon.
+  (1024 dp). Una columna cuyo ancho decide el layout (`Flex`, `Auto`) no tiene asa y ocupa lo que dejan las demás,
+  una flexible al menos su `MinWidth`. Un lector de pantalla oye el asa como un separador con su ancho, en la web y en
+  Photon.
 
 Una tabla que selecciona nombra las casillas de su columna de selección para un lector de pantalla, en la
 cultura de la app: "Seleccionar todas las filas" en la del encabezado, y "Seleccionar la fila 2" en la de una
 fila, por su lugar entre las filas. No dibujan palabras al lado, así que se nombran como cualquier `Checkbox`
-que no dibuja ninguna, por su `Label`: `new Checkbox(value, onChanged) { Label = "Acepto los términos" }`.
+que no dibuja ninguna, por su `label`: `Checkbox(value, onChanged, label: "Acepto los términos")`.
 *Desde 0.3.0-preview.2*.
 
 Alcance: en Photon un encabezado que no ordena solo se mueve con un puntero, ya que no tiene control propio
@@ -905,13 +961,14 @@ Alcance: en Photon un encabezado que no ordena solo se mueve con un puntero, ya 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool cut = true" src="src/eQuantic.UI.Components/DataTable.cs" -->
 
 Una columna mantiene el ancho que se le dio, tengan lo que tengan sus celdas, y una flexible (`GridTrack.Flex`) ocupa lo
-que dejan las demás, hasta nada. Lo que una celda dibuja más allá del borde de su columna se corta ahí, un encabezado
-incluido, en la web y en Photon: ningún texto pasa por encima de la columna siguiente. Un importe más ancho que una
-columna alineada al final se corta por el final, así que sus primeras cifras se siguen viendo.
+que dejan las demás, hasta su `MinWidth`. Lo que una celda dibuja más allá del borde de su columna se corta ahí, un
+encabezado incluido, en la web y en Photon: ningún texto pasa por encima de la columna siguiente. Un importe más ancho
+que una columna alineada al final se corta por el final, así que sus primeras cifras se siguen viendo.
 
 Lo que una celda abre no se corta con ella: un menú, una lista o una ayuda emergente se ve entero sobre las filas, y
-también el anillo de foco de un control. Una casilla de la columna de selección mantiene toda su zona táctil. Un control
-tuyo en una celda se pulsa dentro de su celda.
+también el anillo de foco de un control. Las casillas de la columna de selección mantienen los 48 dp que se le dan a un
+dedo, y la del encabezado 44, donde la termina el borde superior de la tabla. Un control tuyo en una celda se pulsa
+dentro de su celda.
 
 Un nombre se lee mejor terminado en puntos suspensivos que cortado en mitad de una letra. Dale a la celda un texto de una
 línea, que se acorta hasta su columna:
@@ -920,8 +977,27 @@ línea, que se acorta hasta su columna:
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
 
-Alcance: una columna a la que las demás no dejan ancho no muestra nada. Da menos a las columnas fijas, o muestra menos, en
-una ventana estrecha. La [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) hace que una tabla así se desplace
-de lado. En la web, un menú abierto dentro de una caja tuya con una transformación, un desenfoque o un desenfoque de fondo,
-en una celda, todavía se corta en el borde de la celda, y una caja con `Elevation` que viene después de la tabla se dibuja
-sobre un menú que llega hasta ella ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
+### Una tabla más ancha que su espacio se desplaza de lado
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeastWidth" src="src/eQuantic.UI.Components/DataTable.cs" -->
+
+Una tabla nunca es más estrecha de lo que necesitan sus columnas: el ancho de cada columna fija, el `MinWidth` de cada una
+de las demás (64 dp si no dices otro), la columna de selección y el borde. En un espacio al menos así de ancho lo ocupa
+entero. En uno más estrecho, el de un teléfono o el de un panel lateral, se desplaza de lado, los encabezados y las filas
+juntos, en la web y en Photon. No escribes nada para ello, salvo el menor ancho al que una columna se lee bien:
+
+```csharp
+new DataTable(
+[
+    new DataColumn("Customer", GridTrack.Flex(), MinWidth: 200),
+    new DataColumn("Date", GridTrack.Fixed(120)),
+    new DataColumn("Amount", GridTrack.Fixed(140), TextAlignment.End),
+], rows)
+```
+
+Un dedo, un trackpad y el teclado la desplazan, y un control más allá del borde aparece cuando Tab llega a él. Lo que la
+tabla muestra cuando no tiene filas (`Empty`) mantiene el ancho del espacio. Una columna flexible que puede encoger hasta
+nada dice `MinWidth: 0`.
+
+Alcance: ninguna columna se queda en su sitio mientras las demás se desplazan, tampoco la de selección. Una `TableView` fija
+columnas ([TableView](TableView-es)).

@@ -267,6 +267,20 @@ panel moves nothing in the tree and the keyboard focus stays where it was.
 The `Shortcut` factory takes both, `focusScoped:` and `enabled:`, as its constructor does, so a screen passes
 them as arguments and never sets them in an initializer.
 
+#### A chord that is one on a Mac and another elsewhere
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+
+A command whose chord is one on a Mac and another everywhere else is two shortcuts, each naming its tradition
+with `convention:`. On a host of the other one the chord binds nothing and the key goes on to whatever else would
+take it, so Alt+C, a chord on Windows, never takes the ç a Mac types with it:
+
+```csharp
+Shortcut(
+    Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
+    new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
+```
+
 ### Fields tell assistive tech their name, and their error
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
@@ -656,7 +670,7 @@ request's point opens any panel there.
 In a composite that keeps the focus on its one stop and names its active item (a tree, a grid), the menu key and
 Shift+F10 reach the target around that item: a `ContextTarget` per row gives every row of a tree its own menu.
 
-Scope: a reader's own "show menu" action is not offered yet, and a panel does not flip at the viewport's edge.
+Scope: a reader's own "show menu" action is not offered yet.
 
 ## Listener: the raw pointer over any subtree
 
@@ -770,6 +784,14 @@ Scope: one pointer at a time. An arena is not held open past the up, so there is
 a code editor and a sheet take the press at once and are not members.
 
 The dashboard's `/gestures` screen shows it: cards in a scrolling list that a hold lifts and a drag carries sideways.
+
+### A link is a member too
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? the tap of a link became a press of the arena, which is a behaviour and has no name" -->
+
+The tap of a `Link`, and of a run of text that links, competes in the arena as a button's press does. A tap on a link
+inside a detector still follows it, and a gesture that wins follows nothing, wherever the pointer comes up. A control
+inside the link keeps its own tap, and a disabled one keeps the tap from the link.
 
 ## Focus: a component holds the keyboard
 

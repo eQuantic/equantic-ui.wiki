@@ -12,15 +12,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddUI(options =>
 {
     options.ScanAssembly(typeof(Program).Assembly)
-           .WithSsr()
            .UseTheme(PhotonTheme.Instance)  // Thème à écriture unique
            .UseChartJs()               // Graphiques
            .UseApexCharts()            // Graphiques
            .ConfigureHtmlShell(shell =>
            {
-               shell.SetTitle("My App")
-                    .SetHtmlClass("dark")
-                    .AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));
+               shell.Title = "My App";
+               shell.HtmlClass = "dark";
+               shell.AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));
            });
 });
 
@@ -45,7 +44,6 @@ builder.Services.AddUI(options => { ... });
 - `UIOptions` (singleton) - La configuration
 - `IServerActionRegistry` - Balaye les assemblages à la recherche de méthodes `[ServerAction]`
 - `IServerActionAuthorizationService` - L'autorisation pour les server actions
-- `IServerRenderingService` - Le moteur de rendu SSR
 - `IAppTheme` - Le thème à écriture unique sélectionné (`UseTheme(...)` ; PhotonTheme par défaut, voir [DesignSystem](DesignSystem-fr))
 - `IComponentAssetProvider<T>` - Balayé automatiquement depuis les assemblages (voir [Actifs](Assets-fr))
 - `IThemeController` - La main du clair/sombre pendant le SSR (`UseInitialThemeMode(...)`) ; celle du navigateur prend le relais à l'hydratation
@@ -68,6 +66,46 @@ builder.Services.AddPartnerPages();   // une bibliothèque qui appelle AddUI(o =
 
 API de configuration fluide pour le framework d'UI.
 
+### Comment s'écrit chaque option
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class UISwitches" src="src/eQuantic.UI.Server" -->
+
+La forme d'une option dit ce qu'elle est, donc celle que vous ne connaissez pas encore est là où vous la chercheriez :
+
+| Ce que vous dites | Comment cela s'écrit |
+| --- | --- |
+| activé ou désactivé | une propriété : `options.PoweredByHeader = false` |
+| une fonctionnalité, et son comportement | `Use…` : `options.UseTheme(…)`, `options.UseUploads(…)` |
+| un élément de plus dans une liste | `Add…`, ou `Allow…` pour une permission : `options.AllowServerActionOrigins(…)` |
+| les réglages d'une chose | `Configure…` : `options.ConfigureHtmlShell(shell => …)` |
+
+Voici les interrupteurs :
+
+| Interrupteur | Défaut | Ce qu'il active |
+| --- | --- | --- |
+| `ServerRendering` | `true` | le serveur rend chaque page avant de l'envoyer |
+| `HotReload` | sans valeur | enregistrer un fichier reconstruit la page dans le navigateur ; sans valeur, il est actif en Development et sous `dotnet watch` |
+| `PoweredByHeader` | `true` | l'en-tête `x-powered-by` |
+| `LinkedShellStylesheet` | `false` | la feuille de style est un lien après la première page |
+
+Ce qui varie selon l'environnement ne demande pas de code. Chaque interrupteur est lu dans la section `Eq:UI` de la
+configuration, donc un déploiement le dit dans son `appsettings`, ou dans une variable d'environnement
+(`Eq__UI__PoweredByHeader=false`) :
+
+```json
+"Eq": {
+  "UI": {
+    "PoweredByHeader": false,
+    "LinkedShellStylesheet": true
+  }
+}
+```
+
+Ce que dit `Program.cs` l'emporte sur la configuration. Le cookie du thème (`Eq:ThemeCookie`), Google Tag Manager
+([`Eq:Gtm`](Analytics-fr#réglages-par-environnement)) et l'optimiseur d'images
+([`Eq:Images`](Image-fr#réglages-par-environnement)) ont chacun une section, et une valeur qu'un réglage ne peut pas
+recevoir arrête l'app au démarrage, avec une erreur qui nomme sa clé.
+
 ### ScanAssembly
 
 Balaye un assemblage à la recherche de composants `[Page]`, de méthodes `[ServerAction]` et d'implémentations d'`IComponentAssetProvider<T>`.
@@ -83,16 +121,31 @@ options.ScanAssembly(typeof(Program).Assembly)
        .ScanAssembly(typeof(SharedComponents).Assembly);
 ```
 
-### WithSsr
+### Le rendu sur le serveur
 
 *Depuis **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
 
-Active ou désactive le rendu côté serveur globalement. La valeur par défaut est `true`.
+Le serveur rend chaque page avant de l'envoyer, donc un visiteur et un moteur de recherche reçoivent le texte et le
+balisage de la page elle-même, et le navigateur prend la suite.
+
+#### Laisser une page au navigateur
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool ServerRendering" src="src/eQuantic.UI.Server" -->
+
+Une page, ou toute l'app, peut être laissée au navigateur :
 
 ```csharp
-options.WithSsr();           // Activer (par défaut)
-options.WithSsr(false);      // Désactiver
+[Page("/interactive", ServerRendering = false)]   // cette page
+public class InteractivePage : StatefulComponent { }
 ```
+
+```csharp
+options.ServerRendering = false;                  // toutes les pages
+```
+
+Jusqu'à ce que son module soit monté, une telle page affiche l'indicateur de chargement du SDK,
+centré par la feuille de style du thème, et répond 200 : la page `/500` de l'app ne répond que pour
+une page dont le rendu serveur a échoué.
 
 ### UseInitialThemeMode
 
@@ -146,10 +199,19 @@ passerait au visiteur suivant. Le mode d'une requête a une seule source, le coo
 
 ### Le cookie de thème est configurable, y compris coupé
 
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ConfigureThemeCookie(" src="src/eQuantic.UI.Server" -->
+
 ```csharp
-options.UseThemeCookie(name: "acme-theme", days: 30);   // renommer / raccourcir
-options.WithoutThemeCookie();                            // n'en écrire aucun
+options.ConfigureThemeCookie(cookie =>
+{
+    cookie.Name = "acme-theme";   // renommer
+    cookie.Days = 30;             // raccourcir
+});
+
+options.ConfigureThemeCookie(cookie => cookie.Enabled = false);   // n'en écrire aucun
 ```
+
+Les trois mêmes, `Enabled`, `Name` et `Days`, sont lus dans `Eq:ThemeCookie`.
 
 C'est UN seul réglage parce que les deux moitiés doivent s'accorder : le contrôleur du navigateur
 écrit ce cookie et le serveur le lit. Configurez-les séparément et ils divergent, moment où le serveur
@@ -160,33 +222,24 @@ page exactement pour cela.
 Vaut la peine d'être renommé quand deux apps eQuantic partagent un domaine et ne devraient pas
 hériter du thème de l'autre, ou quand un site a déjà une convention de cookies.
 
-**`WithoutThemeCookie()` et le consentement.** Qu'un cookie de préférence demande un consentement sous
+**Désactivé, et le consentement.** Qu'un cookie de préférence demande un consentement sous
 le RGPD ou la LGPD dépend de votre juridiction et de votre propre appréciation. Le framework ne tranche
 pas pour vous, il vous donne l'interrupteur. Coupé, rien n'est écrit et la bascule marche encore : le
 mode s'applique à la page devant le visiteur, il ne lui survit simplement pas, donc chaque visite part
 d'`UseInitialThemeMode` ou de l'OS.
 
-Notez la barrière : ceci est un interrupteur de **compilation**. Une app qui veut commencer à persister
+Notez la barrière : l'interrupteur est celui de l'**app**, pas du visiteur. Une app qui veut commencer à persister
 au moment où un visiteur accepte une bannière a besoin de sa propre main sur l'écriture : le framework
 n'expose pas encore de crochet de consentement à l'exécution.
 
-Des pages individuelles peuvent se retirer :
+### AddAssetProvider\<T\>
 
-```csharp
-[Page("/interactive", DisableSsr = true)]
-public class InteractivePage : StatefulComponent { }
-```
-
-Jusqu'à ce que son module soit monté, une telle page affiche l'indicateur de chargement du SDK,
-centré par la feuille de style du thème, et répond 200 : la page `/500` de l'app ne répond que pour
-une page dont le rendu serveur a échoué.
-
-### WithAssetProvider\<T\>
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AddAssetProvider<" src="src/eQuantic.UI.Server" -->
 
 Enregistre explicitement une implémentation d'`IComponentAssetProvider<T>`. Utile pour les fournisseurs d'assemblages externes que `ScanAssembly` ne couvre pas.
 
 ```csharp
-options.WithAssetProvider<ChartJsAssetProvider>();
+options.AddAssetProvider<ChartJsAssetProvider>();
 ```
 
 Voir [Actifs](Assets-fr) pour les détails du système de fournisseurs d'actifs.
@@ -198,9 +251,23 @@ est au thème (voir [DesignSystem](DesignSystem-fr#le-document-est-au-thème)), 
 icônes de l'app, le modèle et le SDK les écrivent eux-mêmes.
 
 ```csharp
-options.ConfigureHtmlShell(shell => shell
-    .SetTitle("My App")
-    .AddDescription("Ce qu'est l'app, pour un moteur de recherche et un lien partagé"));
+options.ConfigureHtmlShell(shell =>
+{
+    shell.Title = "My App";
+    shell.ConfigureMetadata(seo => seo.Description("Ce qu'est l'app, pour un moteur de recherche et un lien partagé"));
+});
+```
+
+#### Avec les services de l'app
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="Action<IServiceProvider, HtmlShellOptions" src="src/eQuantic.UI.Server" -->
+
+Le shell est configuré une fois que les services de l'app existent. Ce que seul un service sait est lu chez eux, remis en
+premier :
+
+```csharp
+options.ConfigureHtmlShell((services, shell) =>
+    shell.Title = services.GetRequiredService<IOptions<Brand>>().Value.Name);
 ```
 
 ### UseLayout : un cadre autour de chaque page
@@ -249,9 +316,14 @@ aucun Program.cs ne le mentionne. La valeur est le nom seul (une version dans un
 est un cadeau pour les scanners de vulnérabilités), et il n'écrase jamais un `x-powered-by` que quelque
 chose d'autre a déjà posé.
 
+#### Le désactiver
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool PoweredByHeader" src="src/eQuantic.UI.Server" -->
+
+Une app dont la liste de durcissement signale tout `x-powered-by` le désactive, ici ou dans `Eq:UI` :
+
 ```csharp
-// Pour l'app dont la liste de durcissement signale tout x-powered-by :
-options.WithoutPoweredByHeader();
+options.PoweredByHeader = false;
 ```
 
 ### UseContentSecurityPolicy
@@ -335,20 +407,13 @@ La règle tient quoi que l'app fasse de la compression d'ASP.NET Core : `AddResp
 `ResponseCompressionOptions.MimeTypes` élargi, ou un fournisseur à elle, ne compresse jamais la réponse d'un visiteur connecté. Elle lit la
 requête, jamais son schéma, donc elle est la même derrière un proxy qui termine le TLS.
 
-### Propriétés
-
-| Propriété          | Type               | Défaut  | Description                                             |
-| ------------------ | ------------------ | ------- | ------------------------------------------------------- |
-| `EnableSsr`        | `bool`             | `true`  | Interrupteur global du SSR                              |
-| `HtmlShell`        | `HtmlShellOptions` | -       | Configuration du modèle HTML                            |
-
 ## HtmlShellOptions
 
-| Méthode | Description |
+| Membre | Description |
 | --- | --- |
-| `SetTitle(string)` | Le `<title>` de la page |
-| `SetHtmlClass(string)` | Classe sur l'élément `<html>` |
-| `AddDescription(string)` | Le `<meta name="description">` par défaut ; celui d'une page le remplace |
+| `Title` | Le `<title>` de la page |
+| `HtmlClass` | Classe sur l'élément `<html>` |
+| `ConfigureMetadata(seo => …)` | Ce que chaque page dit d'elle-même tant qu'elle ne dit pas autre chose, sa description comprise |
 | `AddStyles(string)` | Le CSS propre de l'app, après la feuille de style du thème (escape hatch) |
 | `AddHeadTag(HtmlTag)` | Un élément du head, en tant que donnée |
 
@@ -399,11 +464,7 @@ aller-retour après celui du document, donc chaque page la porte et s'affiche sa
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
 
 Une app dont les visiteurs ouvrent beaucoup de documents peut plutôt lier la feuille sur chaque page
-après la première :
-
-```csharp
-builder.Services.AddUI(options => options.UseLinkedShellStylesheet());
-```
+après la première.
 
 La première page qu'ouvre un navigateur porte toujours la feuille. Une fois cette page lue, il
 télécharge le fichier de la feuille, `/_equantic/shell/<hash>.css`, sans l'attendre, et garde un
@@ -418,6 +479,16 @@ répond. Ce que cela apporte et ce que cela coûte :
   feuille ;
 - le document varie selon ce cookie, donc un CDN qui met des documents en cache doit les faire varier
   selon lui.
+
+#### L'activer
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool LinkedShellStylesheet" src="src/eQuantic.UI.Server" -->
+
+C'est un interrupteur, ici ou dans `Eq:UI` :
+
+```csharp
+builder.Services.AddUI(options => options.LinkedShellStylesheet = true);
+```
 
 ## MapPage : une route déclarée à côté de tout autre point de terminaison
 
@@ -516,7 +587,7 @@ public async Task<List<Todo>> LoadTodos()
 
 #### Validation avant l'exécution d'une action
 
-Avant l'exécution de l'action, le point de terminaison valide chaque argument qu'il a désérialisé avec les DataAnnotations de .NET : les attributs du paramètre lui-même, chaque attribut et `IValidatableObject` d'un modèle et, récursivement, chaque propriété qui contient un modèle et chaque élément d'une collection. Un modèle est un type des assemblies dont une action peut en recevoir un (les assemblies analysés et `UIOptions.AllowedDeserializationAssemblies`), et un cycle dans le graphe met fin au parcours.
+Avant l'exécution de l'action, le point de terminaison valide chaque argument qu'il a désérialisé avec les DataAnnotations de .NET : les attributs du paramètre lui-même, chaque attribut et `IValidatableObject` d'un modèle et, récursivement, chaque propriété qui contient un modèle et chaque élément d'une collection. Un modèle est un type des assemblies dont une action peut en recevoir un (les assemblies analysés et [ceux que l'app nomme](#un-type-dun-autre-assemblage)), et un cycle dans le graphe met fin au parcours.
 
 ```csharp
 public sealed class Patient
@@ -563,6 +634,17 @@ catch (ServerValidationException refusal)
 }
 ```
 
+#### Un type d'un autre assemblage
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AllowServerActionTypesFrom(" src="src/eQuantic.UI.Server" -->
+
+Une action reçoit les types des assemblages que l'app balaye. L'assemblage de tout autre type qu'une action reçoit est
+nommé :
+
+```csharp
+options.AllowServerActionTypesFrom(typeof(OrderLine).Assembly);
+```
+
 ### MapUI
 
 Mappe le routage SPA : chaque route `[Page]` obtient un point de terminaison, et un repli sert le
@@ -593,7 +675,7 @@ l'air, donc les robots et les moniteurs apprennent la vérité. Ce qui se rend a
   ```
 
   Une page routée sur `"/500"` s'enregistre de la même façon : en production, quand le SSR de la page
-  demandée échoue, cette page se rend avec le statut 500. Une page marquée `DisableSsr` n'a pas
+  demandée échoue, cette page se rend avec le statut 500. Une page laissée au navigateur n'a pas
   échoué, et elle ne répond jamais à sa place.
 
 - **Une page intégrée et stylée, sinon.** Le runtime peint une page de non-trouvé minimale et
@@ -875,6 +957,39 @@ public sealed class StockList : StatefulComponent
 - **Un composant qui part et revient** avec la même key et les mêmes arguments montre ce que le serveur a
   chargé pour lui.
 
+#### À qui appartient la liste
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ownCopy" src="src/eQuantic.UI.Runtime" -->
+
+Une liste, un dictionnaire ou un record que garde un composant a un seul propriétaire dans le navigateur, comme en .NET :
+
+```csharp
+public sealed class Crate(List<string> packed, Action onPacked) : StatefulComponent, IServerPrefetch
+{
+    private string _destination = "";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _destination = await services.GetRequiredService<IStock>().DestinationAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Button($"Pack nuts for {_destination}", onPressed: () =>
+        {
+            packed.Add("Nuts");
+            onPacked();
+        });
+}
+```
+
+- **Ce que la page passe à un composant est l'objet même de la page.** Le `packed` ci-dessus est la liste que la
+  page a créée : ce que le composant y ajoute est donc aussi dans la liste de la page, et `onPacked` laisse la
+  page se reconstruire.
+- **Ce que le serveur a chargé est propre au composant.** Chaque instance qui le reçoit en obtient une copie
+  neuve : un élément barré dans l'une est donc encore là dans la suivante qui montre les mêmes données.
+- **Un prefetch qui écrit dans un argument donne au composant un objet à lui.** Le composant montre ce que le
+  prefetch en a fait, et celui de la page reste tel que la page l'a créé, car le navigateur n'exécute jamais un
+  prefetch. Chargez dans un champ du composant, et l'argument reste partagé.
+
 #### Ce qui traverse, et sous quel nom
 
 *Depuis **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -917,6 +1032,62 @@ construit avec `"acme"` exactement comme le serveur l'a fait : ce qu'il dessine 
 `ACME`, la valeur que le prefetch a laissée. Un délégué ne traverse pas, ni une dépendance que le
 navigateur résout lui-même (voir plus bas). Une propriété avec un corps à elle ne stocke rien, donc le
 navigateur la recalcule depuis les valeurs qui ont traversé.
+
+#### Un membre a le nom de son jumeau
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+Chaque membre d'une valeur qui atteint le navigateur, dans l'état d'une page, dans ce que répond une Server Action ou sur un
+sujet, traverse sous le nom par lequel le code du navigateur le lit : le nom en C# avec sa première lettre en minuscule, quoi
+qu'il y ait ensuite.
+
+```csharp
+using System.Text.Json.Serialization;
+
+public sealed record Product(long ID, string SKU, [property: JsonPropertyName("unit_price")] decimal Price);
+```
+
+Un `Product` traverse en `{"iD":"1","sKU":"tea","price":"2.5"}`, et son `ID`, son `SKU` et son `Price` répondent dans le
+navigateur ce qu'ils répondent sur le serveur. `[JsonPropertyName]` nomme un membre dans le JSON d'une API à vous, qui dit
+toujours `unit_price`. Un dictionnaire marqué `[JsonExtensionData]` traverse entier, comme un membre à part entière, et revient
+en dictionnaire.
+
+#### Ce qu'une valeur calcule reste derrière
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
+
+Un record ou un struct de l'app traverse avec les membres qu'il a reçus, et sans ceux qu'il calcule. Le navigateur
+reconstruit la valeur sur le même type, dont la propriété les calcule à nouveau :
+
+```csharp
+public record OrderLine(string Name, int Quantity, decimal Price)
+{
+    public decimal Total => Quantity * Price;
+}
+```
+
+Une page qui tient une `List<OrderLine>` écrit le nom, la quantité et le prix de chaque ligne dans son HTML, et aucun
+total : `line.Total` répond dans le navigateur ce qu'il répond sur le serveur. Ce que répond une Server Action et ce que
+publie un topic sont écrits de la même façon.
+
+- **Ce que la valeur a reçu traverse toujours :** un paramètre positionnel, une propriété avec un `set` ou un `init`, une
+  que le type fixe à sa construction (`public int Made { get; } = 7;`) et une dont les accesseurs partagent un `field`.
+- **Partout ailleurs, chaque membre traverse :** une valeur tenue comme `object`, une
+  dans une classe, une d'un type qu'un paquet apporte et une qu'un composant générique déclare par son propre paramètre de
+  type (la `List<T>` d'un `Feed<T>`).
+- **Un programme à vous qui appelle une Server Action, ou lit le flux d'un topic, ne reçoit pas les membres calculés.**
+  Donnez-lui un endpoint à lui avec `app.MapGet`, qui écrit chaque propriété publique comme le fait ASP.NET Core.
+
+Un record qui dérive d'un autre arrive entier : un `long`, un `decimal`, une date ou un record que sa base déclare est
+relu comme ce type, comme les membres du record dérivé lui-même.
+
+#### Une base dans une bibliothèque de classes
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+Un composant porte ce qu'une de ses bases a chargé où que cette base soit déclarée, dans l'app ou dans une bibliothèque de
+classes que l'app référence, et le build écrit la seconde à côté du bundle, car la bibliothèque est un autre assembly
+([Ce que charge une de ses bases](BuildFlow-fr#ce-que-charge-une-de-ses-bases)).
 
 #### Chaque champ est public
 
@@ -1002,6 +1173,113 @@ comme son propre type ou comme une interface ou un type de base dont le type de 
 laissée hors de la page, et le journal nomme le membre qui la tenait et le service sous lequel elle est
 enregistrée : un champ typé `object` est le seul endroit où la compilation ne peut pas voir ce qu'une
 valeur est.
+
+#### Un objet que chaque côté crée y reste
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/Shared" -->
+
+Une partie de ce qu'une page garde dans un champ n'est pas une donnée. Le navigateur de routes déplace la page où il se
+trouve, le contrôleur d'un éditeur ou d'un formulaire garde ce qui est saisi de ce côté, et un nœud est ce que la page
+construit. Celui du serveur ne dit rien au navigateur, qui a le sien, donc un tel champ ne traverse pas, et le navigateur
+commence avec celui que crée son propre code :
+
+```csharp
+[Page("/profile")]
+public sealed class ProfilePage : StatefulComponent, IServerPrefetch
+{
+    private readonly FormController _form = new();
+    private Navigator? _navigator;
+    private string? _name;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _name = await services.GetRequiredService<IProfiles>().NameAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        _navigator = Navigator.Of(context);
+        if (_name is not null && _form.Fields.Count == 0) _form.Add("name", _name);
+        return Column(children: [
+            new FormInput(_form, "name", "Nom"),
+            Button("Accueil", onPressed: () => _navigator.Go("/")),
+        ]);
+    }
+}
+```
+
+`_name` traverse. `_form` et `_navigator` non, et le bouton navigue. Le serveur exécute aussi `Build` avant le prefetch,
+quand `_name` est encore nul, donc le formulaire reçoit son champ dès qu'il y a un nom.
+
+La règle lit ce qu'est le type et ne demande aucun attribut : une classe du SDK qui ne peut pas être refaite à partir de
+ce qu'elle répond en public reste, de même qu'une classe à vous qui en dérive, une liste, un tableau ou un tuple de ces
+objets, et un record ou une classe à vous qui en reçoit toujours un, comme `record Entry(string Title, VisualNode Icon)`.
+Déclarée `VisualNode?`, l'icône peut manquer, et le record traverse. Un record qui la calcule traverse aussi, comme une
+propriété `Badge` qui répond `new Text(Name)` : le navigateur la calcule de nouveau. Tout autre record, struct ou classe à
+vous est une donnée, et traverse.
+
+Ce que le serveur écrirait dans un tel objet n'atteint jamais le navigateur, donc un `PrefetchAsync` ou un membre
+`[ServerOnly]` qui en remplit un fait échouer le build avec [`EQ2117`](Diagnostics-fr). Gardez ce qui a été chargé dans
+un champ à part, comme `_name` ci-dessus, et donnez-le à l'objet dans `Build`. Lui demander quelque chose est accepté,
+comme `_navigator?.Location`, sauf par une méthode du SDK qui prend quelque chose : `Insert(text)` répond si elle a inséré,
+donc une méthode qui prend un argument est lue comme un remplissage. Le build suit l'objet par les noms que le code lui
+donne, une variable locale, un motif, une boucle ou le paramètre d'une lambda, dans une liste ou un objet qu'il garde
+(`_editor.KeyBindings`), et dans les méthodes privées que seul le code du serveur appelle. Il ne suit pas ce qu'une méthode
+de la page renvoie, ni ce que vous mettez dans une liste ou un objet à vous et relisez ensuite, ni une variable locale qui
+reçoit aussi un autre objet, ni une méthode qui reçoit la page elle-même, ni une méthode que le code du navigateur appelle
+aussi, qui y remplit celui du navigateur.
+
+#### Une classe à vous revient telle quelle
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ClassTwin" src="src/eQuantic.UI.Compiler" -->
+
+Une classe à vous dans un champ est une donnée, et ce que le navigateur y tient est un objet de cette classe. Celui que
+le code de la page a créé reste, et reçoit ce que la classe montre. Là où le champ commence vide, un objet est fait par
+le constructeur de la classe, comme le fait System.Text.Json. Dans les deux cas il a ses méthodes, et une liste derrière
+une propriété en lecture seule retourne dans la liste, donc ce que la page ajoute rejoint ce que le serveur a chargé :
+
+```csharp
+public sealed class Basket
+{
+    private readonly List<string> _lines = new();
+    public IReadOnlyList<string> Lines => _lines;
+    public void Add(string line) => _lines.Add(line);
+}
+
+[Page("/basket")]
+public sealed class BasketPage : StatefulComponent, IServerPrefetch
+{
+    private Basket? _basket;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _basket = await services.GetRequiredService<IBaskets>().OfTodayAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Column(children: [
+        Text($"{_basket?.Lines.Count ?? 0} articles"),
+        Button("Ajouter du lait", onPressed: () => SetState(() => _basket?.Add("lait"))),
+    ]);
+}
+```
+
+Ce qu'une classe garde pour elle n'est pas envoyé : un compteur qu'aucune propriété publique ne répond, un écouteur, un
+paramètre que seules ses méthodes lisent. L'objet du navigateur a ce que son propre constructeur lui a donné. Là où
+`PrefetchAsync` a changé l'un d'eux et où le code du navigateur le lit, le build échoue avec [`EQ2021`](Diagnostics-fr)
+à cette ligne, et nomme le champ et la méthode qui le lit. Montrez-le par une propriété publique, ou gardez dans un
+champ ce qui a été chargé et faites l'objet à partir de lui dans `Build`. Une entité avec un numéro de version privé
+pour son dépôt, sur une page qui dessine ce que l'entité montre, compile. Une Server Action qui répond par un objet à
+vous suit la même règle. Là où `PrefetchAsync` remet la page elle-même à du code que le build ne peut pas lire, le
+`loader.Fill(this)` d'un paquet, `EQ2021` est un avertissement sur le membre qu'il a pu changer.
+
+Un objet que le prefetch crée là où il le donne, `_counter = new Counter { Title = "a" }`, est tel que son constructeur le
+laisse des deux côtés, donc un compteur que seul un clic augmente compile. Un setter qui marque l'objet en plus de garder
+sa valeur, avec `_dirty = true`, est `EQ2021` là où le navigateur lit la marque, car c'est par ce setter que le navigateur
+donne sa valeur à l'objet. Un membre que `[JsonIgnore(Condition = …)]` omet parce qu'il est nul ou à sa valeur par défaut
+traverse quand même, sinon l'objet du navigateur garderait ce que son constructeur lui a donné.
+
+Rien de ce qui est envoyé ne dit de quelle classe est un objet. Un membre déclaré comme une interface à vous commence
+dans le navigateur tel que le code de la page le laisse, et un membre que le prefetch remplit et que le navigateur lit
+est `EQ2021` aussi, comme l'est un membre déclaré comme une classe dont d'autres dérivent, là où ce que fait le
+navigateur dépend de laquelle il s'agit. Déclarez la classe.
 
 #### Un service qu'un composant reçoit par une interface
 
@@ -1167,6 +1445,26 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `OpenGraph(string, string)` | Propriété OG            |
 | `Twitter(string, string)`   | Propriété de carte Twitter |
 
+#### Ce que seul le serveur appelle reste sur le serveur
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ServerContract" src="src/Shared/ServerContract.cs" -->
+
+`ConfigureMetadata`, `ConfigureAssets` et `PrefetchAsync` n'ont besoin d'aucune marque : l'interface dit que seul le serveur
+les appelle, donc le navigateur ne reçoit rien de leur code. Une méthode à vous qui prend le builder le dit avec
+`[ServerOnly]` :
+
+```csharp
+public class BlogPost(Post post) : StatelessComponent, IHandleMetadata
+{
+    public void ConfigureMetadata(SeoBuilder seo) => Share(seo.Title(post.Title));
+
+    [ServerOnly]
+    private static void Share(SeoBuilder seo) => seo.Twitter("card", "summary_large_image");
+}
+```
+
+Une interface à vous dit la même chose de tous ceux qui l'implémentent : marquez sa méthode `[ServerOnly]`.
+
 #### Les défauts de toute l'app, et une page qui les écrase
 
 Le shell déclare ce que chaque page devrait dire sauf si elle dit autrement ; le `ConfigureMetadata`
@@ -1174,11 +1472,13 @@ propre d'une page l'écrase **par clé**, donc les deux n'apparaissent jamais en
 
 ```csharp
 builder.Services.AddUI(options => options
-    .ConfigureHtmlShell(shell => shell
-        .SetTitle("Acme")
-        .ConfigureMetadata(seo => seo
+    .ConfigureHtmlShell(shell =>
+    {
+        shell.Title = "Acme";
+        shell.ConfigureMetadata(seo => seo
             .Image("https://acme.test/og-default.png", "Acme")
-            .Twitter("card", "summary_large_image"))));
+            .Twitter("card", "summary_large_image"));
+    }));
 ```
 
 Une page redéclare alors seulement ce qui diffère, et le type de carte et l'image de repli ci-dessus

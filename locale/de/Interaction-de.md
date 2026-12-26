@@ -286,6 +286,21 @@ bleibt, wo er war.
 Die Fabrik `Shortcut` nimmt beide, `focusScoped:` und `enabled:`, wie ihr Konstruktor, also übergibt ein
 Bildschirm sie als Argumente und setzt sie nie in einem Initialisierer.
 
+#### Ein Akkord, der auf einem Mac der eine und anderswo der andere ist
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+
+Ein Befehl, dessen Akkord auf einem Mac der eine und überall sonst der andere ist, sind zwei Shortcuts, von denen
+jeder seine Tradition mit `convention:` nennt. Auf einem Host der anderen bindet der Akkord nichts, und die Taste
+geht weiter zu dem, was sie sonst nehmen würde, also nimmt Alt+C, ein Akkord unter Windows, nie das ç, das ein Mac
+damit schreibt:
+
+```csharp
+Shortcut(
+    Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
+    new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
+```
+
 ### Felder nennen assistiver Technik ihren Namen und ihren Fehler
 
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
@@ -698,8 +713,7 @@ In einem Komposit, das den Fokus auf seinem einen Halt hält und sein aktives El
 erreichen die Menütaste und Umschalt+F10 das Ziel um dieses Element: ein `ContextTarget` je Zeile gibt jeder Zeile
 eines Baums ihr eigenes Menü.
 
-Umfang: die eigene „Menü anzeigen“-Aktion eines Screenreaders wird noch nicht angeboten, und ein Panel klappt am
-Fensterrand nicht um.
+Umfang: die eigene „Menü anzeigen“-Aktion eines Screenreaders wird noch nicht angeboten.
 
 ## Listener: der rohe Zeiger über jedem Teilbaum
 
@@ -820,6 +834,15 @@ nicht. Ein Textfeld, ein Code-Editor und ein Tabellenblatt übernehmen das Drüc
 
 Der Bildschirm `/gestures` des Dashboards zeigt es: Karten in einer scrollenden Liste, die ein langer Druck anhebt
 und ein Ziehen zur Seite trägt.
+
+### Ein Link nimmt auch teil
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? the tap of a link became a press of the arena, which is a behaviour and has no name" -->
+
+Das Antippen eines `Link` und eines Textlaufs, der verlinkt, konkurriert in der Arena wie das Drücken eines Buttons.
+Ein Antippen eines Links in einem Detektor folgt ihm weiterhin, und eine Geste, die gewinnt, folgt nichts, wo immer der
+Zeiger losgelassen wird. Ein Steuerelement im Link behält sein eigenes Antippen, und ein deaktiviertes lässt es nicht
+bis zum Link.
 
 ## Fokus: eine Komponente hält die Tastatur
 

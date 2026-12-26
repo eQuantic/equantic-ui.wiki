@@ -140,6 +140,35 @@ eine Komponente, die die Daten mitbringen (eine Karte pro Zeile einer Liste, die
 hat). Eine Seite, die nach fünf Runden noch Daten anfordert, lässt den Test fehlschlagen und nennt,
 wer sie angefordert hat: Der Server hätte die Standardwerte gezeichnet.
 
+### Ein Tippen ändert die Seite
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class LoadedData" src="src/eQuantic.UI.Web" -->
+
+Was eine Seite geladen hat, bleibt in den folgenden Bildern bei ihr, wie im Browser, und ein Test macht von dort aus
+weiter:
+
+```csharp
+await tester.PumpPageAsync(new CatalogPage());
+
+tester.Tap("Neueste zuerst");
+tester.Pump();
+
+Assert.Equal(SemanticRole.StaticText, tester.Find("beta: 20").Role);
+```
+
+Eine Komponente, die lädt, behält ihre Daten, solange die Seite ihr dieselben Argumente übergibt, wohin ihr `Key` sie
+auch bewegt. Ohne `Key` zeigt eine, die erhält, womit eine andere der Seite geladen wurde, die Daten dieser anderen.
+Ein Argument, das die Seite ändert, gehört der Seite.
+
+Der Browser kann kein Prefetch ausführen, also wird für eine Komponente, die ein Tippen hinzufügt, nichts geladen. Mit
+einem eigenen `Key` zeichnet sie ihre Standardwerte, und das ist der Fall zum Testen. Ohne `Key` zeigt sie die Daten der
+Komponente, deren Platz sie einnimmt.
+
+Eine Komponente, die Ihr Testprojekt deklariert, ein Stellvertreter, wird nicht vom SDK gebaut. Nichts sagt also, welche
+ihrer Member die Seite ihr übergibt, und alle zählen. Erzeugt ein Stellvertreter für sich selbst eine Uhrzeit oder eine
+Id, sieht jede neue Instanz wie eine andere Komponente aus, und er behält seine Daten nur an seinem eigenen Platz: Geben
+Sie ihm einen `Key`, damit sein Platz ihm folgt.
+
 ## Was ein Tester beantwortet
 
 | Member | Was es ist |
@@ -297,6 +326,18 @@ einzeln aus. In xUnit ist das eine Zeile im Testprojekt:
 
 Ein Tester, der von einem zweiten Thread gepumpt wird, während ein anderer eingehängt ist, schlägt fehl
 und sagt, warum.
+
+### Eine Textgröße, die die Plattform mit ihrer eigenen Funktion setzt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="platformTypeSize" src="src/eQuantic.UI.Native.Testing" -->
+
+```csharp
+// Android's answers at a font scale of 1.3, for Material's 14 and 45.
+var tester = new PhotonTester(MaterialTheme.Instance, typeScale: 1.3f,
+    platformTypeSize: size => size switch { 14 => 18.8f, 45 => 45, _ => size * 1.3f });
+```
+
+`typeScale` allein lässt jede Größe um diesen Faktor wachsen. `platformTypeSize` nennt die Größe, die die Plattform selbst einem Text gegebener Größe gibt, sodass ein Test die Kurve einer Plattform auf jeder Maschine ausführt: ein Stil, der nach `TypeScaling.Platform` wächst, wird auf diese Antwort gesetzt, und ein `Linear`- oder `Stops`-Stil liest den Faktor. Die Eigenschaft `TypeScale` des Testers ist der aus beiden gebaute `TypeScale`.
 
 ### Was Photon ansagt
 

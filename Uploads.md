@@ -125,6 +125,18 @@ An upload belongs to whoever started it: the signed-in person, or the browser, b
 page of another site is refused, by the same rule and the same `Eq:ServerActions:AllowedOrigins`
 as the Server Actions.
 
+### Who can read the folder
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UnixFileMode OwnerOnly" src="src/eQuantic.UI.Server" -->
+
+Only the account that runs the app. A Linux machine has one temporary folder for all its accounts, so without `Folder` the
+server keeps the uploads in a folder of the account's and the app's own there, closed to every other account. If a folder
+of that name belongs to another account, the app stops at start and asks for a `Folder`.
+
+A `Folder` the server creates is closed in the same way. One that is already there keeps the permissions you gave it, so a
+virus scanner that runs under another account goes on reading it. An app that runs as root should name its `Folder`: root
+can write in any account's, so the server can't tell that one isn't its own.
+
 ### The limits, and the type and name of a file
 
 *Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->

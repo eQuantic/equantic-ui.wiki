@@ -12,15 +12,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddUI(options =>
 {
     options.ScanAssembly(typeof(Program).Assembly)
-           .WithSsr()
            .UseTheme(PhotonTheme.Instance)  // Write-once theme
            .UseChartJs()               // Charts
            .UseApexCharts()            // Charts
            .ConfigureHtmlShell(shell =>
            {
-               shell.SetTitle("My App")
-                    .SetHtmlClass("dark")
-                    .AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));
+               shell.Title = "My App";
+               shell.HtmlClass = "dark";
+               shell.AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));
            });
 });
 
@@ -45,7 +44,6 @@ builder.Services.AddUI(options => { ... });
 - `UIOptions` (singleton) - Configuration
 - `IServerActionRegistry` - Scans assemblies for `[ServerAction]` methods
 - `IServerActionAuthorizationService` - Authorization for server actions
-- `IServerRenderingService` - SSR rendering engine
 - `IAppTheme` - The selected write-once theme (`UseTheme(...)`; PhotonTheme by default, see [DesignSystem](DesignSystem))
 - `IComponentAssetProvider<T>` - Auto-scanned from assemblies (see [Assets](Assets))
 - `IThemeController` - The light/dark hand during SSR (`UseInitialThemeMode(...)`); the browser's own takes over at hydration
@@ -68,6 +66,45 @@ builder.Services.AddPartnerPages();   // a library that calls AddUI(o => o.ScanA
 
 Fluent configuration API for the UI framework.
 
+### How each option is written
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class UISwitches" src="src/eQuantic.UI.Server" -->
+
+An option's shape says what it is, so one you have not met yet is where you would look for it:
+
+| What you say | How it is written |
+| --- | --- |
+| on or off | a property: `options.PoweredByHeader = false` |
+| a feature, and how it behaves | `Use…`: `options.UseTheme(…)`, `options.UseUploads(…)` |
+| one more of a list | `Add…`, or `Allow…` for a permission: `options.AllowServerActionOrigins(…)` |
+| the settings of one thing | `Configure…`: `options.ConfigureHtmlShell(shell => …)` |
+
+These are the switches:
+
+| Switch | Default | What it turns on |
+| --- | --- | --- |
+| `ServerRendering` | `true` | the server renders each page before it sends it |
+| `HotReload` | unset | a save rebuilds the page in the browser; unset, it is on in Development and under `dotnet watch` |
+| `PoweredByHeader` | `true` | the `x-powered-by` header |
+| `LinkedShellStylesheet` | `false` | the stylesheet is a link after the first page |
+
+What varies per environment needs no code. Every switch is read from the `Eq:UI` section of the configuration, so
+a deployment says it in its `appsettings`, or in an environment variable (`Eq__UI__PoweredByHeader=false`):
+
+```json
+"Eq": {
+  "UI": {
+    "PoweredByHeader": false,
+    "LinkedShellStylesheet": true
+  }
+}
+```
+
+What `Program.cs` says stands over the configuration. The theme's cookie (`Eq:ThemeCookie`), Google Tag Manager
+([`Eq:Gtm`](Analytics#settings-per-environment)) and the image optimizer
+([`Eq:Images`](Image#settings-per-environment)) have a section each, and a value a setting cannot take stops the app
+at start, with an error that names its key.
+
 ### ScanAssembly
 
 Scans an assembly for `[Page]` components, `[ServerAction]` methods, and `IComponentAssetProvider<T>` implementations.
@@ -83,16 +120,31 @@ options.ScanAssembly(typeof(Program).Assembly)
        .ScanAssembly(typeof(SharedComponents).Assembly);
 ```
 
-### WithSsr
+### Rendering on the server
 
 *Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
 
-Enables or disables Server-Side Rendering globally. Default is `true`.
+The server renders each page before it sends it, so a visitor and a search engine receive the page's own text and markup,
+and the browser takes it over from there.
+
+#### Leaving a page to the browser
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool ServerRendering" src="src/eQuantic.UI.Server" -->
+
+One page, or the whole app, can be left to the browser:
 
 ```csharp
-options.WithSsr();           // Enable (default)
-options.WithSsr(false);      // Disable
+[Page("/interactive", ServerRendering = false)]   // this page
+public class InteractivePage : StatefulComponent { }
 ```
+
+```csharp
+options.ServerRendering = false;                  // every page
+```
+
+Until its module mounts, such a page shows the SDK's loading placeholder, centred by the theme's
+stylesheet, and it answers 200: the app's `/500` page answers only for a page whose server render
+broke.
 
 ### UseInitialThemeMode
 
@@ -146,10 +198,19 @@ the page's `color-scheme`, writes the cookie, and the switch is built again wher
 
 ### The theme cookie is configurable, including off
 
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ConfigureThemeCookie(" src="src/eQuantic.UI.Server" -->
+
 ```csharp
-options.UseThemeCookie(name: "acme-theme", days: 30);   // rename / shorten
-options.WithoutThemeCookie();                            // never write one
+options.ConfigureThemeCookie(cookie =>
+{
+    cookie.Name = "acme-theme";   // rename
+    cookie.Days = 30;             // shorten
+});
+
+options.ConfigureThemeCookie(cookie => cookie.Enabled = false);   // never write one
 ```
+
+The same three, `Enabled`, `Name` and `Days`, are read from `Eq:ThemeCookie`.
 
 It is ONE setting because both halves must agree: the browser's controller writes this cookie and
 the server reads it. Configure them separately and they drift, at which point the server reads a
@@ -159,33 +220,24 @@ setting crosses to the browser in the page's own config for exactly that reason.
 Worth renaming when two eQuantic apps share a domain and should not inherit each other's theme, or
 when a site already has a cookie convention.
 
-**`WithoutThemeCookie()` and consent.** Whether a preference cookie needs consent under the GDPR or
+**Off, and consent.** Whether a preference cookie needs consent under the GDPR or
 the LGPD depends on your jurisdiction and your own assessment. The framework does not make that
 call for you, it gives you the switch. With it off nothing is written and the toggle still works:
 the mode applies to the page in front of the visitor, it simply does not outlive it, so every visit
 starts from `UseInitialThemeMode` or the OS.
 
-Note the fence: this is a **build-time** switch. An app that wants to start persisting the moment a
+Note the fence: the switch is the **app's**, not the visitor's. An app that wants to start persisting the moment a
 visitor accepts a banner needs its own hand on the writing: the framework does not yet expose a
 runtime consent hook.
 
-Individual pages can opt-out:
+### AddAssetProvider\<T\>
 
-```csharp
-[Page("/interactive", DisableSsr = true)]
-public class InteractivePage : StatefulComponent { }
-```
-
-Until its module mounts, such a page shows the SDK's loading placeholder, centred by the theme's
-stylesheet, and it answers 200: the app's `/500` page answers only for a page whose server render
-broke.
-
-### WithAssetProvider\<T\>
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AddAssetProvider<" src="src/eQuantic.UI.Server" -->
 
 Explicitly registers an `IComponentAssetProvider<T>` implementation. Useful for providers from external assemblies not covered by `ScanAssembly`.
 
 ```csharp
-options.WithAssetProvider<ChartJsAssetProvider>();
+options.AddAssetProvider<ChartJsAssetProvider>();
 ```
 
 See [Assets](Assets) for details on the asset provider system.
@@ -197,9 +249,22 @@ theme's (see [DesignSystem](DesignSystem#the-document-is-the-themes)), and the v
 icons the template and the SDK write themselves.
 
 ```csharp
-options.ConfigureHtmlShell(shell => shell
-    .SetTitle("My App")
-    .AddDescription("What the app is, for a search engine and a shared link"));
+options.ConfigureHtmlShell(shell =>
+{
+    shell.Title = "My App";
+    shell.ConfigureMetadata(seo => seo.Description("What the app is, for a search engine and a shared link"));
+});
+```
+
+#### With the app's services
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="Action<IServiceProvider, HtmlShellOptions>" src="src/eQuantic.UI.Server" -->
+
+The shell is configured once the app's services exist. What only a service knows is read from them, handed first:
+
+```csharp
+options.ConfigureHtmlShell((services, shell) =>
+    shell.Title = services.GetRequiredService<IOptions<Brand>>().Value.Name);
 ```
 
 ### UseLayout: one frame around every page
@@ -246,9 +311,14 @@ Every response the app sends (pages, Server Actions, static bundles, even the 40
 Program.cs mentions it. The value is the name alone (a version in a response header is a gift to
 vulnerability scanners), and it never overwrites an `x-powered-by` something else already set.
 
+#### Turning it off
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool PoweredByHeader" src="src/eQuantic.UI.Server" -->
+
+An app whose hardening checklist flags any `x-powered-by` at all turns it off, here or in `Eq:UI`:
+
 ```csharp
-// For the app whose hardening checklist flags any x-powered-by at all:
-options.WithoutPoweredByHeader();
+options.PoweredByHeader = false;
 ```
 
 ### UseContentSecurityPolicy
@@ -329,20 +399,13 @@ The rule holds whatever else the app does with ASP.NET Core's compression: `AddR
 `AddUI`, `ResponseCompressionOptions.MimeTypes` widened, or a provider of its own, never compresses a signed-in visitor's answer. It reads the
 request, never its scheme, so it is the same behind a proxy that ends TLS.
 
-### Properties
-
-| Property           | Type               | Default | Description                                             |
-| ------------------ | ------------------ | ------- | ------------------------------------------------------- |
-| `EnableSsr`        | `bool`             | `true`  | Global SSR toggle                                       |
-| `HtmlShell`        | `HtmlShellOptions` | -       | HTML template configuration                             |
-
 ## HtmlShellOptions
 
-| Method                 | Description                                                    |
+| Member                 | Description                                                    |
 | ---------------------- | -------------------------------------------------------------- |
-| `SetTitle(string)`     | Page `<title>`                                                 |
-| `SetHtmlClass(string)` | Class on the `<html>` element                                  |
-| `AddDescription(string)` | The default `<meta name="description">`; a page's own replaces it |
+| `Title`                | Page `<title>`                                                 |
+| `HtmlClass`            | Class on the `<html>` element                                  |
+| `ConfigureMetadata(seo => …)` | What every page says of itself unless it says otherwise, its description among it |
 | `AddStyles(string)`    | CSS of the app's own, after the theme's stylesheet (escape hatch) |
 | `AddHeadTag(HtmlTag)`  | A head element, as data                                        |
 
@@ -392,11 +455,7 @@ carries it and paints without waiting for anything.
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
 
-An app whose visitors open many documents can link the sheet on every page after the first instead:
-
-```csharp
-builder.Services.AddUI(options => options.UseLinkedShellStylesheet());
-```
+An app whose visitors open many documents can link the sheet on every page after the first instead.
 
 The first page a browser opens still carries the sheet. Once that page is read, it fetches the
 sheet's file, `/_equantic/shell/<hash>.css`, without waiting for it, and keeps an `eq-shell` cookie
@@ -408,6 +467,16 @@ and what it costs:
   may have to declare in its privacy notice. Under a cookie consent policy (`UseCookiePolicy`) that
   has not been given, nothing is written and every page carries the sheet;
 - the document varies by that cookie, so a CDN that caches documents has to vary them by it.
+
+#### Turning it on
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool LinkedShellStylesheet" src="src/eQuantic.UI.Server" -->
+
+It is a switch, here or in `Eq:UI`:
+
+```csharp
+builder.Services.AddUI(options => options.LinkedShellStylesheet = true);
+```
 
 ## MapPage: a route declared beside every other endpoint
 
@@ -501,7 +570,7 @@ public async Task<List<Todo>> LoadTodos()
 
 #### Validation before an action runs
 
-Before the action runs, the endpoint validates every argument it deserialized with .NET's DataAnnotations: a parameter's own attributes, every attribute and `IValidatableObject` of a model, and, recursively, each property that holds a model and each element of a collection. A model is a type of the assemblies an action may receive one from (the scanned assemblies and `UIOptions.AllowedDeserializationAssemblies`), and a cycle in the graph ends the walk.
+Before the action runs, the endpoint validates every argument it deserialized with .NET's DataAnnotations: a parameter's own attributes, every attribute and `IValidatableObject` of a model, and, recursively, each property that holds a model and each element of a collection. A model is a type of the assemblies an action may receive one from (the scanned assemblies and [the ones the app names](#a-type-of-another-assembly)), and a cycle in the graph ends the walk.
 
 ```csharp
 public sealed class Patient
@@ -548,6 +617,16 @@ catch (ServerValidationException refusal)
 }
 ```
 
+#### A type of another assembly
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AllowServerActionTypesFrom(" src="src/eQuantic.UI.Server" -->
+
+An action receives the types of the assemblies the app scans. The assembly of any other type an action takes is named:
+
+```csharp
+options.AllowServerActionTypesFrom(typeof(OrderLine).Assembly);
+```
+
 ### MapUI
 
 Maps SPA routing: every `[Page]` route gets an endpoint, and a fallback serves the HTML shell
@@ -577,7 +656,7 @@ like one, so crawlers and monitors learn the truth. What renders with that statu
   ```
 
   A page routed at `"/500"` is registered the same way: in production, when SSR of the requested
-  page fails, that page renders with status 500. A page marked `DisableSsr` has not failed, and is
+  page fails, that page renders with status 500. A page left to the browser has not failed, and is
   never answered with it.
 
 - **A styled built-in, otherwise.** The runtime paints a minimal theme-aware not-found page
@@ -883,6 +962,35 @@ left. A delegate does not cross, and neither does a dependency the browser resol
 below). A property with a body of its own stores nothing, so the browser computes it again from the
 values that did cross.
 
+#### What a value computes stays behind
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
+
+A record or a struct of the app's own crosses with the members it was given, and without the ones it computes. The
+browser rebuilds the value on the same type, whose property computes them again:
+
+```csharp
+public record OrderLine(string Name, int Quantity, decimal Price)
+{
+    public decimal Total => Quantity * Price;
+}
+```
+
+A page that holds a `List<OrderLine>` writes the name, the quantity and the price of each line into its HTML, and no
+total: `line.Total` answers in the browser what it answers on the server. What a Server Action answers and what a topic
+publishes are written the same way.
+
+- **What the value was given always crosses:** a positional parameter, a property with a `set` or an `init`, one the
+  type sets as it is built (`public int Made { get; } = 7;`), and one whose accessors share a `field`.
+- **Everywhere else, every member crosses:** a value held as `object`, one inside a
+  class, one of a type a package brings, and one a generic component declares by its own type parameter (the `List<T>` of a
+  `Feed<T>`).
+- **A program of your own that calls a Server Action, or reads a topic's stream, does not receive the computed members.** Give
+  it an endpoint of its own with `app.MapGet`, which writes every public property as ASP.NET Core does.
+
+A record that derives from another arrives whole: a `long`, a `decimal`, a date or a record its base declares is read
+back as that type, as the derived record's own members are.
+
 #### Every field is public
 
 *Since **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->
@@ -1010,6 +1118,57 @@ lambda's parameter, into a list or an object it keeps (`_editor.KeyBindings`), a
 server-only code calls. It does not follow what a method of the page hands back, what you put in a list or an object of
 your own and read out of it again, a local that is given another object too, a method you hand the page itself, nor a
 method the browser's code calls too, which fills the browser's own there.
+
+#### A class of your own comes back as it was
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ClassTwin" src="src/eQuantic.UI.Compiler" -->
+
+A class of your own in a field is data, and what the browser holds there is an object of that class. The one the page's
+own code made stays, and is given what the class shows. Where the field starts empty, one is made by the class's
+constructor, as System.Text.Json makes it. Either way it has its methods, and a list behind a read-only property goes
+back into the list, so what the page adds joins what the server loaded:
+
+```csharp
+public sealed class Basket
+{
+    private readonly List<string> _lines = new();
+    public IReadOnlyList<string> Lines => _lines;
+    public void Add(string line) => _lines.Add(line);
+}
+
+[Page("/basket")]
+public sealed class BasketPage : StatefulComponent, IServerPrefetch
+{
+    private Basket? _basket;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _basket = await services.GetRequiredService<IBaskets>().OfTodayAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Column(children: [
+        Text($"{_basket?.Lines.Count ?? 0} lines"),
+        Button("Add milk", onPressed: () => SetState(() => _basket?.Add("milk"))),
+    ]);
+}
+```
+
+What a class keeps to itself is not sent: a counter no public property answers with, a listener, a parameter only its
+methods read. The browser's object has what its own constructor gave it. Where `PrefetchAsync` changed one of these and
+the browser's code reads it, the build fails with [`EQ2021`](Diagnostics) at that line, and names the field and the
+method that reads it. Show it with a public property, or keep what was loaded in a field and make the object from it in
+`Build`. An entity with a private version number for its repository, on a page that draws what the entity shows, builds.
+A Server Action that answers with an object of yours follows the same rule. Where `PrefetchAsync` hands the page itself
+to code the build cannot read, a package's `loader.Fill(this)`, `EQ2021` is a warning on the member it may have changed.
+
+An object the prefetch makes where it gives it, `_counter = new Counter { Title = "a" }`, is as its constructor leaves it on
+both sides, so a counter only a press adds to builds. A setter that marks the object beside keeping its value, with
+`_dirty = true`, is `EQ2021` where the browser reads the mark, since the browser gives the object its value through that
+setter. A member that `[JsonIgnore(Condition = …)]` leaves out for being null or a default crosses all the same, or the
+browser's object would keep what its constructor gave it.
+
+Nothing sent says which class an object is. A member declared as an interface of yours starts in the browser as the
+page's own code leaves it, and one that the prefetch fills and the browser reads is `EQ2021` too, as is one declared as
+a class that others derive from where what the browser does depends on which it is. Declare the class.
 
 #### A service a component takes through an interface
 
@@ -1201,11 +1360,13 @@ The shell states what every page should say unless it says otherwise; a page's o
 
 ```csharp
 builder.Services.AddUI(options => options
-    .ConfigureHtmlShell(shell => shell
-        .SetTitle("Acme")
-        .ConfigureMetadata(seo => seo
+    .ConfigureHtmlShell(shell =>
+    {
+        shell.Title = "Acme";
+        shell.ConfigureMetadata(seo => seo
             .Image("https://acme.test/og-default.png", "Acme")
-            .Twitter("card", "summary_large_image"))));
+            .Twitter("card", "summary_large_image"));
+    }));
 ```
 
 A page then restates only what differs, and the card type and the fallback image above survive

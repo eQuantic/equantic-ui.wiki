@@ -79,15 +79,38 @@ mehrere Container, beim Start erzwungen).
 ## Optionen
 
 ```csharp
-.UseGtm("GTM-XXXXXXX", gtm => gtm
-    .WithDataLayerName("eqData")          // wenn ein anderes Skript `dataLayer` schon besitzt
-    .WithoutSpaPageViews()                // der Container nutzt stattdessen GA4s History-Trigger
-    .WithEnvironment("auth…", "env-9")    // GTM-Umgebungen (gtm_auth / gtm_preview)
-    .WithoutConsent())                    // lädt den Container, ohne vorher zu fragen (Zustimmung ist die Vorgabe)
+.UseGtm("GTM-XXXXXXX", gtm =>
+{
+    gtm.DataLayerName = "eqData";         // wenn ein anderes Skript `dataLayer` schon besitzt
+    gtm.TrackSpaPageViews = false;        // der Container nutzt stattdessen GA4s History-Trigger
+    gtm.EnvironmentAuth = "auth…";        // GTM-Umgebungen (gtm_auth / gtm_preview)
+    gtm.EnvironmentPreview = "env-9";
+    gtm.RequireConsent = false;           // lädt den Container, ohne vorher zu fragen (Zustimmung ist die Vorgabe)
+})
 ```
 
-Schalten Sie `WithoutSpaPageViews()` ein, wenn der Container History-Änderungen selbst verfolgt, sonst
+Schalten Sie `TrackSpaPageViews` aus, wenn der Container History-Änderungen selbst verfolgt, sonst
 wird dieselbe Navigation zweimal gezählt.
+
+### Einstellungen je Umgebung
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class GtmOptionsValidator" src="src/eQuantic.UI.Gtm" -->
+
+Jede Einstellung wird auch aus der Konfiguration gelesen, also lädt ein Staging-Deployment mit demselben Build seine eigene
+GTM-Umgebung:
+
+```json
+"Eq": {
+  "Gtm": {
+    "EnvironmentAuth": "auth…",
+    "EnvironmentPreview": "env-9"
+  }
+}
+```
+
+`Eq:Gtm` spricht von jedem Container, und `Eq:Gtm:Containers:GTM-XXXXXXX` von diesem einen. Was `UseGtm` sagt, gilt vor
+beiden. Eine halbe Umgebung, ein Data Layer ohne Namen, oder eine Umgebung, die von zwei Containern gesagt wird, hält die App
+beim Start an, mit einem Fehler, der die Einstellung nennt.
 
 ## Zustimmung (DSGVO / LGPD)
 
@@ -129,13 +152,13 @@ Pinned(CookieConsent("/privacy"))
 Standardmäßig an: Ein einfaches `UseGtm` wartet auf die Antwort, alle Signale bis dahin `denied`, also
 gehören die Karte und eine Datenschutzseite hinter dem Link dazu, denn eine Zustimmungskarte ohne
 Richtlinie dahinter ist ein Versprechen, das die Seite nicht halten kann. Eine App, deren Besucher keine
-Zustimmungsregel betrifft, sagt das mit `gtm.WithoutConsent()`.
+Zustimmungsregel betrifft, sagt das mit `gtm.RequireConsent = false`.
 
 Unter HTTPS liegt die Antwort in `__Host-eq-consent`, einem Cookie, das nur der eigene Host der
 Seite schreiben kann; eine über HTTP ausgelieferte Seite, wie in der Entwicklung, hält sie in
 `eq-consent`. Eine Ablehnung nach einer Zustimmung setzt alle Consent-Mode-Signale auf der Seite
 wieder auf `denied`. Eine Zustimmung schaltet nur `analytics_storage` ein; eine App, deren Karte auch
-nach Werbung fragt, nennt diese Signale: `gtm.WithConsentGrants(GtmConsentSignals.All)`.
+nach Werbung fragt, nennt diese Signale: `gtm.ConsentGrants = GtmConsentSignals.All`.
 
 ### Die Texte der Karte sind Knoten
 

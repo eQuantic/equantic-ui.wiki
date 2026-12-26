@@ -13,6 +13,36 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.4
+
+**What got simpler.**
+- **An image takes the width its layout gives it:** `Image(Images.Hero, SizeValue.Fill)` is as wide as its column and as tall as the picture asks, before the file arrives, and the web build writes `Images` from what is under `wwwroot`, so a screen states no size by hand ([Sized by layout](Image#sized-by-layout)). (#682)
+
+### An image's size is a `SizeValue`, and its source an `ImageSource`
+
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public sealed record ImageSource" src="src/eQuantic.UI.Primitives" -->
+
+A call that hands `Image` or `Avatar` numbers and strings compiles as it did. Code that reads the image back does
+not:
+
+```csharp
+float width = image.Width.Value;      // was: float width = image.Width;
+string url = image.Source.Location;   // was: string url = image.Source;
+```
+
+`Image.Height` and `Image.DarkSource` changed the same way, and `Avatar.ImageSource` is an `ImageSource?`.
+
+**What an app sees change with no error:**
+
+- An image is a block, so one inside a `Box` no longer leaves the descent of a text line under it.
+- An image of a fixed size keeps it in a row or a column that overflows, where the browser squeezed it.
+- A drawing under `Assets/vectors/` loses the folder from its member name: `Vectors.VectorsLogo` is
+  `Vectors.Logo`.
+- A web app with pictures under `wwwroot` gets a class named `Images` in its root namespace. An app with a type
+  or a namespace of that name there moves the catalog with `EqImagesNamespace`.
+
+See [Sized by layout](Image#sized-by-layout). (#682)
+
 ## To 0.3.0-preview.3
 
 **What got simpler.**
@@ -126,7 +156,6 @@ whether the upgrade was worth taking.
   of a chip and of a stepper at Material's 18dp, where it drew 20
   ([An icon at the size its design states](Icons#an-icon-at-the-size-its-design-states)). A `Vector` written only to escape
   the four sizes can be an `Icon`. (#2571)
-- **An image takes the width its layout gives it:** `Image(Images.Hero, SizeValue.Fill)` is as wide as its column and as tall as the picture asks, before the file arrives, and the web build writes `Images` from what is under `wwwroot`, so a screen states no size by hand ([Sized by layout](Image#sized-by-layout)). (#682)
 - **A page stops the work it asked the server for:** a Server Action takes a `CancellationToken`, as asynchronous .NET
   code does, and cancelling the one the page passes stops it on the server
   ([Stopping an action](WhereCodeRuns#stopping-an-action)). Such an action used to answer every call with an error, and an
@@ -826,31 +855,6 @@ if (!sheet.Insert(SheetAxis.Rows, at: 0)) ShowNotice(); // was: sheet.Insert(She
 **What an app sees change with no error:** a copy of an empty cell puts an empty line on the clipboard, where it put
 nothing, and a cut in a sheet with no calculator is spent by its first paste, as it was in one with a calculator
 ([the sheet's commands](ListsAndData#inserting-deleting-and-copying-at-excels-size)). (#2268, #2269)
-
-### An image's size is a `SizeValue`, and its source an `ImageSource`
-
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public sealed record ImageSource" src="src/eQuantic.UI.Primitives" -->
-
-A call that hands `Image` or `Avatar` numbers and strings compiles as it did. Code that reads the image back does
-not:
-
-```csharp
-float width = image.Width.Value;      // was: float width = image.Width;
-string url = image.Source.Location;   // was: string url = image.Source;
-```
-
-`Image.Height` and `Image.DarkSource` changed the same way, and `Avatar.ImageSource` is an `ImageSource?`.
-
-**What an app sees change with no error:**
-
-- An image is a block, so one inside a `Box` no longer leaves the descent of a text line under it.
-- An image of a fixed size keeps it in a row or a column that overflows, where the browser squeezed it.
-- A drawing under `Assets/vectors/` loses the folder from its member name: `Vectors.VectorsLogo` is
-  `Vectors.Logo`.
-- A web app with pictures under `wwwroot` gets a class named `Images` in its root namespace. An app with a type
-  or a namespace of that name there moves the catalog with `EqImagesNamespace`.
-
-See [Sized by layout](Image#sized-by-layout). (#682)
 
 ### A commit character waits for a word that is short for its entry
 

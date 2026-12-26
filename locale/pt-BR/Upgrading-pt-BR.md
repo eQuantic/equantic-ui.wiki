@@ -13,6 +13,35 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.4
+
+**O que ficou mais simples.**
+- **Uma imagem toma a largura que o layout dá a ela:** `Image(Images.Hero, SizeValue.Fill)` tem a largura da coluna e a altura que a imagem pede, antes de o arquivo chegar, e o build web escreve `Images` a partir do que está sob `wwwroot`, então uma tela não declara tamanho à mão ([Dimensionada pelo layout](Image-pt-BR#dimensionada-pelo-layout)). (#682)
+
+### O tamanho de uma imagem é um `SizeValue`, e a fonte dela um `ImageSource`
+
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public sealed record ImageSource" src="src/eQuantic.UI.Primitives" -->
+
+Uma chamada que entrega números e strings a `Image` ou `Avatar` compila como antes. O código que lê a imagem de
+volta, não:
+
+```csharp
+float width = image.Width.Value;      // era: float width = image.Width;
+string url = image.Source.Location;   // era: string url = image.Source;
+```
+
+`Image.Height` e `Image.DarkSource` mudaram do mesmo jeito, e `Avatar.ImageSource` é um `ImageSource?`.
+
+**O que um app vê mudar sem erro nenhum:**
+
+- Uma imagem é um bloco, então dentro de um `Box` ela não deixa mais embaixo a descida de uma linha de texto.
+- Uma imagem de tamanho fixo o mantém numa linha ou coluna que transborda, onde o browser a espremia.
+- Um desenho sob `Assets/vectors/` perde a pasta no nome do membro: `Vectors.VectorsLogo` é `Vectors.Logo`.
+- Um app web com imagens sob `wwwroot` ganha uma classe chamada `Images` no namespace raiz. Um app que tem um
+  tipo ou um namespace com esse nome ali move o catálogo com `EqImagesNamespace`.
+
+Veja [Dimensionada pelo layout](Image-pt-BR#dimensionada-pelo-layout). (#682)
+
 ## Para 0.3.0-preview.3
 
 **O que ficou mais simples.**
@@ -133,7 +162,6 @@ se valeu a pena atualizar.
   `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
   20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
   `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
-- **Uma imagem toma a largura que o layout dá a ela:** `Image(Images.Hero, SizeValue.Fill)` tem a largura da coluna e a altura que a imagem pede, antes de o arquivo chegar, e o build web escreve `Images` a partir do que está sob `wwwroot`, então uma tela não declara tamanho à mão ([Dimensionada pelo layout](Image-pt-BR#dimensionada-pelo-layout)). (#682)
 - **Uma página interrompe o trabalho que pediu ao servidor:** uma Server Action recebe um `CancellationToken`, como o código .NET
   assíncrono, e cancelar o que a página passa a interrompe no servidor
   ([Interromper uma action](WhereCodeRuns-pt-BR#interromper-uma-action)). Uma action assim respondia a cada chamada com um erro, e uma
@@ -844,30 +872,6 @@ if (!sheet.Insert(SheetAxis.Rows, at: 0)) ShowNotice(); // era: sheet.Insert(She
 **O que um app vê mudar sem erro algum:** a cópia de uma célula vazia põe uma linha vazia na área de transferência, onde não
 punha nada, e um recorte numa planilha sem calculadora se gasta na primeira colagem, como já era numa com calculadora
 ([os comandos da planilha](ListsAndData-pt-BR#inserir-apagar-e-copiar-no-tamanho-do-excel)). (#2268, #2269)
-
-### O tamanho de uma imagem é um `SizeValue`, e a fonte dela um `ImageSource`
-
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public sealed record ImageSource" src="src/eQuantic.UI.Primitives" -->
-
-Uma chamada que entrega números e strings a `Image` ou `Avatar` compila como antes. O código que lê a imagem de
-volta, não:
-
-```csharp
-float width = image.Width.Value;      // era: float width = image.Width;
-string url = image.Source.Location;   // era: string url = image.Source;
-```
-
-`Image.Height` e `Image.DarkSource` mudaram do mesmo jeito, e `Avatar.ImageSource` é um `ImageSource?`.
-
-**O que um app vê mudar sem erro nenhum:**
-
-- Uma imagem é um bloco, então dentro de um `Box` ela não deixa mais embaixo a descida de uma linha de texto.
-- Uma imagem de tamanho fixo o mantém numa linha ou coluna que transborda, onde o browser a espremia.
-- Um desenho sob `Assets/vectors/` perde a pasta no nome do membro: `Vectors.VectorsLogo` é `Vectors.Logo`.
-- Um app web com imagens sob `wwwroot` ganha uma classe chamada `Images` no namespace raiz. Um app que tem um
-  tipo ou um namespace com esse nome ali move o catálogo com `EqImagesNamespace`.
-
-Veja [Dimensionada pelo layout](Image-pt-BR#dimensionada-pelo-layout). (#682)
 
 ### Um caractere de commit espera por uma palavra que abrevia a sua entrada
 

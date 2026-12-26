@@ -151,7 +151,7 @@ declarar:
 
 ### Una imagen se mide en píxeles
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="private static (float Width, float Height) EmailBox" src="src/eQuantic.UI.Email" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="private static (float Width, float Height) EmailBox" src="src/eQuantic.UI.Email" -->
 
 Un correo escribe `width` y `height` de una imagen en píxeles, como atributos y como estilo en línea. Un lado que
 la imagen omite se deriva del otro y de su aspecto, redondeado a un píxel entero, e `ImageFit.Contain` sigue

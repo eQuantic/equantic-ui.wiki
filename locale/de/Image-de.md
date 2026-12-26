@@ -37,7 +37,7 @@ Image("/brand/wordmark.svg", 180, 40,
 
 ## Vom Layout bemessen
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public sealed record ImageSource" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public sealed record ImageSource" src="src/eQuantic.UI.Primitives" -->
 
 `width` und `height` sind je ein `SizeValue`: eine Zahl in dp, `SizeValue.Fill`, das Fenster abzüglich eines
 Einzugs (`SizeValue.WindowMinus`) oder weggelassen. `source` ist eine `ImageSource`: wo das Bild liegt und,
@@ -81,7 +81,7 @@ Größen anzugeben, klärt das.
 
 ## Der Katalog Images
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static class ImageCatalog" src="src/eQuantic.UI.Native.Build" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public static class ImageCatalog" src="src/eQuantic.UI.Native.Build" -->
 
 Der Build einer Web-App (`eQuantic.UI.Sdk`) liest den Header jeder PNG-, JPEG-, GIF-, WebP-, AVIF- und
 SVG-Datei unter `wwwroot` und schreibt eine Klasse `Images` mit einer `ImageSource` je Datei: die Adresse,

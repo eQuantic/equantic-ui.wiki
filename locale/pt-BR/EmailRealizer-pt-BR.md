@@ -148,7 +148,7 @@ ditas:
 
 ### Uma imagem tem tamanho em pixels
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="private static (float Width, float Height) EmailBox" src="src/eQuantic.UI.Email" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="private static (float Width, float Height) EmailBox" src="src/eQuantic.UI.Email" -->
 
 Um e-mail escreve `width` e `height` de uma imagem em pixels, como atributos e como estilo inline. Um lado que a
 imagem omite é derivado do outro e do aspecto dela, arredondado para um pixel inteiro, e `ImageFit.Contain`

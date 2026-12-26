@@ -36,7 +36,7 @@ Image("/brand/wordmark.svg", 180, 40,
 
 ## Dimensionada por el layout
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public sealed record ImageSource" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public sealed record ImageSource" src="src/eQuantic.UI.Primitives" -->
 
 `width` y `height` son cada uno un `SizeValue`: un número de dp, `SizeValue.Fill`, la ventana menos un margen
 (`SizeValue.WindowMinus`), u omitido. `source` es un `ImageSource`, que guarda dónde está la imagen y, cuando se
@@ -78,7 +78,7 @@ y las dos formas difieren, la imagen se rechaza, y declarar `aspectRatio` o los 
 
 ## El catálogo Images
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public static class ImageCatalog" src="src/eQuantic.UI.Native.Build" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public static class ImageCatalog" src="src/eQuantic.UI.Native.Build" -->
 
 La compilación de una app web (`eQuantic.UI.Sdk`) lee la cabecera de todo PNG, JPEG, GIF, WebP, AVIF y SVG
 bajo `wwwroot` y escribe una clase, `Images`, con un `ImageSource` por archivo: la dirección en la que se sirve

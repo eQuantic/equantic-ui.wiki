@@ -152,7 +152,7 @@ wert sind, gesagt zu werden:
 
 ### Ein Bild wird in Pixeln bemessen
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="private static (float Width, float Height) EmailBox" src="src/eQuantic.UI.Email" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="private static (float Width, float Height) EmailBox" src="src/eQuantic.UI.Email" -->
 
 Eine E-Mail schreibt `width` und `height` eines Bildes in Pixeln, als Attribute und als Inline-Stil. Eine Seite,
 die das Bild weglässt, wird aus der anderen und seinem Seitenverhältnis abgeleitet, auf ganze Pixel gerundet,

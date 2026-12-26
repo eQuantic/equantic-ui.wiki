@@ -145,7 +145,7 @@ The slice went through five review rounds (32 findings) and the survivors are ru
 
 ### An image is sized in pixels
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="private static (float Width, float Height) EmailBox" src="src/eQuantic.UI.Email" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="private static (float Width, float Height) EmailBox" src="src/eQuantic.UI.Email" -->
 
 An email writes an image's `width` and `height` in pixels, as attributes and as inline style. A side the image
 leaves out is derived from the other and its aspect, rounded to a whole pixel, and `ImageFit.Contain` still

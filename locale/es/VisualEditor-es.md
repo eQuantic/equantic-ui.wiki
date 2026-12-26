@@ -314,6 +314,26 @@ copia es solo del elemento, así que nada se dice dos veces. Lo mismo vale para 
 Una lista escrita en una sola línea sigue en una sola línea, salvo que el elemento que entra tenga un
 comentario que necesita una línea propia.
 
+### Un contenedor de la paleta acepta hijos
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool TakesACollectionExpression" src="src/eQuantic.UI.Design" -->
+
+Una entrada de la paleta cuya fábrica recibe una lista de componentes escribe esa lista, vacía, así que lo
+que acaba de añadir acepta un hijo: inserte en él, o arrastre uno desde otro punto de la pantalla.
+
+```csharp
+Column(gap: Space.S4, children: [
+    Row(children: []),          // como lo añade la paleta
+])
+```
+
+Vale para todo componente así, leído de la firma de la fábrica: `AppBar` viene con `actions: []`, y un
+componente de la propia aplicación con el nombre que tengan sus listas. Una lista que el constructor exige
+también se escribe, así que un componente que pide una está ahora en la paleta.
+
+Un contenedor que alguien escribió sin lista mantiene su respuesta, que se llamó sin una: añadir la lista
+ahí cambiaría cómo está escrito el archivo.
+
 ### Desde la lista
 
 La pantalla entera es también un árbol, en el Explorador al lado del Esquema. Cada fila dice dónde

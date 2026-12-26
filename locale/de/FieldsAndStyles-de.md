@@ -236,7 +236,8 @@ sodass ein übergebener Knoten so gezeichnet wird wie ein String. Aktionen sind 
 begrenzt nichts: Materials Empfehlung von drei, dann ein Überlaufmenü, bleibt als Empfehlung im Dokumentationskommentar,
 und der Konstruktor nimmt auch eine vierte.
 
-Der Titel bleibt die Überschrift der Ebene 1 des Bildschirms, was auch immer er enthält: Die Leiste hüllt ihn in
+Der Titel bleibt die Überschrift der Ebene 1 des Bildschirms, was auch immer er enthält, sofern die Leiste nicht
+[eine andere Ebene nennt](Components-de#ein-titel-benennt-den-bildschirm): Die Leiste hüllt ihn in
 `MergeSemantics(title, headingLevel: 1)`, sodass ein Leser eine Überschrift hört, die nach dem benannt ist, was der
 Titel sagt, und kein Text darin eine eigene Überschrift ist. Ein `NavItem` ist `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`:
 Seine Icons sind Knoten, also passt die Glyphe eines Pakets, ein Avatar oder ein Bild in ein Ziel. `BottomNavigation`

@@ -229,6 +229,48 @@ package gets none: the browser has no module of it to build. When the app and a 
 component of one name, the app's keeps the factory, and EQ3102 names the other. The surface stays in
 your app's namespace.
 
+### In a Photon app too
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+```csharp
+// Screens/HomeScreen.cs of a Photon app: the StatTile above, no using, no new
+Row(gap: Space.S3, children: [
+    StatTile("Count", $"{_count}"),
+    StatTile("Doubled", $"{_count * 2}"),
+])
+```
+
+An app built with `eQuantic.UI.Sdk.Native` gets its factories by the same rules: its own components, and the public
+ones of the projects it references. So a file that a web app and a Photon app both compile reads the same in each.
+A `[FormModel]` class gets its form there too, as [Forms](Forms) says. The switch below leaves the factories out,
+and the forms stay.
+
+### A `required` member is set with `new`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AFactoryCanCall" src="src/Shared" -->
+
+```csharp
+public sealed class Invoice : StatelessComponent
+{
+    public required string Number { get; init; }
+    public override VisualNode Build(ComponentContext context) => Text(Number);
+}
+
+public static class Orders
+{
+    public static VisualNode First() => new Invoice { Number = "2026-041" };
+}
+```
+
+A component with a `required` member gets no factory, in a web app or a Photon one: the factory takes the constructor's
+parameters, and this member is the caller's to set, in the initializer. Make the member a constructor parameter to have
+the factory, or have [the constructor the factory mirrors](#which-constructor-is-mirrored) set it and say so with
+`[SetsRequiredMembers]`.
+
+A constructor that takes a `ref` or an `out` leaves its component without a factory too, and such a component is also
+composed with `new`.
+
 ### Which constructor is mirrored
 
 The **widest**, the same rule the transpiler applies when it collapses constructor overloads, so

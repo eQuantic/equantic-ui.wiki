@@ -169,8 +169,9 @@ same file at `tools/runtime/runtime.js`. The consumer's build-time copy is that 
 
 **Contains:**
 
-- The generator only. `Sdk.props` delivers it as an analyzer (`PrivateAssets="all"`), so it is a build-time dependency and nothing of it ships with the app
-- Opt out with `<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`. See [Declarative Surface](DeclarativeSurface)
+- The generators and their analyzers only: the factories, the forms, the values a page hydrates, the content policy the build reads, and the checks `EQ3106` to `EQ3108`. `Sdk.props` delivers them as an analyzer (`PrivateAssets="all"`), so they are a build-time dependency and nothing of them ships with the app
+- A Photon app gets the factories, the forms and the same checks from `eQuantic.UI.Native.Generators`, compiled from the same files, so neither SDK brings a second assembly
+- Leave the factories out with `<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`. See [Declarative Surface](DeclarativeSurface)
 
 ### eQuantic.UI.Sdk
 

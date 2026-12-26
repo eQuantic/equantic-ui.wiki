@@ -230,7 +230,8 @@ passa se desenha como uma string se desenha. As ações são quaisquer nós e a 
 Material de três, depois um menu de transbordo, fica no comentário de documentação como orientação, e o construtor
 aceita uma quarta.
 
-O título continua sendo o título de nível 1 da tela, seja o que for que contenha: a barra o envolve em
+O título continua sendo o título de nível 1 da tela, seja o que for que contenha, a não ser que a barra
+[diga outro nível](Components-pt-BR#um-título-nomeia-a-tela): a barra o envolve em
 `MergeSemantics(title, headingLevel: 1)`, então quem lê ouve um título nomeado pelo que o título diz, e nenhum texto
 dele é um título por conta própria. Um `NavItem` é `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`:
 seus ícones são nós, então o glifo de um pacote, um avatar ou uma imagem cabe num destino. `BottomNavigation` e

@@ -210,9 +210,9 @@ CustomScrollView(slivers:
 
 **Una cabecera de sección se fija bajo la barra** sin ningún argumento tuyo. Cada sliver recibe el `Overlap` de las cabeceras fijadas antes que él, y una cabecera se fija en él: en el ejemplo la cabecera de la familia se detiene bajo la toolbar de la barra, no detrás.
 
-**`SliverAppBar(title, leading, actions, flexibleSpace, expandedHeight, pinned, style)`** es una barra de app que se contrae. Ocupa `expandedHeight`, o la altura de su toolbar cuando esta es mayor, y se contrae hasta la toolbar. La toolbar, el espacio `leading` y las acciones, se queda arriba de la vista mientras la barra se contrae, y se va con el final de la barra cuando esta no está fijada. La altura de la toolbar, el relleno de la barra, su elevación una vez contraída y el aspecto del título vienen del slot de navegación del tema, como los de un `AppBar`, con `style` encima. Fijada, la barra se queda una vez contraída; sin fijar, se desplaza fuera.
+**`SliverAppBar(title, leading, actions, flexibleSpace, expandedHeight, pinned, style, headingLevel)`** es una barra de app que se contrae. Ocupa `expandedHeight`, o la altura de su toolbar cuando esta es mayor, y se contrae hasta la toolbar. La toolbar, el espacio `leading` y las acciones, se queda arriba de la vista mientras la barra se contrae, y se va con el final de la barra cuando esta no está fijada. La altura de la toolbar, el relleno de la barra, su elevación una vez contraída y el aspecto del título vienen del slot de navegación del tema, como los de un `AppBar`, con `style` encima. Fijada, la barra se queda una vez contraída; sin fijar, se desplaza fuera.
 
-La barra tiene UN título, `title`, y es el único encabezado de nivel 1 de la pantalla en cada fase de la contracción. Con un espacio flexible, se dibuja en el inicio inferior de la barra expandida, a `expandedTitleScale` veces su tamaño, y se encoge hacia la toolbar a medida que la barra se contrae. Sin uno, se queda en la toolbar. La toolbar es una cabecera fijada anidada en la de la barra, así que se queda arriba por layout y no por un aspecto: sus botones están donde se dibujan, para un puntero y para un lector de pantalla por igual.
+La barra tiene UN título, `title`, y es un solo encabezado en cada fase de la contracción, el de nivel 1 de la pantalla salvo que `headingLevel` diga otro. Con un espacio flexible, se dibuja en el inicio inferior de la barra expandida, a `expandedTitleScale` veces su tamaño, y se encoge hacia la toolbar a medida que la barra se contrae. Sin uno, se queda en la toolbar. La toolbar es una cabecera fijada anidada en la de la barra, así que se queda arriba por layout y no por un aspecto: sus botones están donde se dibujan, para un puntero y para un lector de pantalla por igual.
 
 **`FlexibleSpaceBar(background, collapseMode, expandedTitleScale)`** dice qué llena la barra detrás de la toolbar y cómo se mueve. El fondo se desvanece a medida que la barra se contrae, y `collapseMode` es cómo viaja mientras tanto:
 
@@ -645,6 +645,38 @@ editor no rompe una línea en el borde de la vista hasta que lleguen las filas c
 suites de controlador, de edición y de componente recorren la cuadrícula a través del host; el gemelo
 transpilado corre los mismos movimientos bajo vitest, más especificaciones de superficie web con
 eventos de DOM reales.
+
+### Un calculador tuyo calcula un paso
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="void Recalculate(SheetRecalculation step)" src="src/eQuantic.UI.Sheet" -->
+
+`Evaluate` y `Dependents` son ahora un solo miembro, `Recalculate(step)`. El documento lo llama una vez por paso, y el
+calculador entrega cada valor con `step.Hold(cell, value)`: el de las celdas que el paso escribió aún sin valor
+(`step.Written`, `step.Owed(cell)`) y el de cada celda cuyo valor sigue a una de esas, cada una después de las que lee.
+`step.Now` es el momento del paso. Lo que sustituyó, lado a lado, está en
+[Upgrading](Upgrading#a-calculator-of-your-own-computes-a-step-in-recalculate).
+
+### Una fecha o una hora en las formas que lee Excel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SheetMomentReader" src="src/eQuantic.UI.Sheet" -->
+
+Una celda, un criterio y una función que recibe un texto leen una fecha o una hora como Excel, en el orden de la cultura, con
+los nombres de sus meses y sus palabras para la mañana y la tarde:
+
+| escrito en `en-US` | guarda |
+|---|---|
+| `1/31/2024`, `2024-01-31`, `31 Jan 2024`, `January 31, 2024` | 31 de enero de 2024 |
+| `1/31/29`, `1/31/30` | 31 de enero de 2029, 31 de enero de 1930 |
+| `Jan 2024`, `1/2024` | 1 de enero de 2024 |
+| `1:30 PM`, `13:30` | la una y media de la tarde |
+| `25:00`, `0:90` | veinticinco horas, una hora y media |
+| `January 31 2024`, `1:30PM`, `Wednesday, January 31, 2024` | el texto escrito: sin coma, sin espacio, con el día de la semana |
+
+Lo que escribe la cultura de la página se lee de vuelta en ella, con sus caracteres, sus marcas y su reloj:
+`2024年1月31日` en japonés, `31.1.2024 13.30` en finés. Un código que no es una fecha, `A10-12`, es texto.
+
+Un mes y un número son un año donde la cultura escribe el día antes del mes y el mes antes del año, `ene/24` en `es-ES`, y un
+día en cualquier otra, `Jan 24` en `en-US`. Una fecha escrita sin año es del año en curso en el reloj de la máquina.
 
 ### Copiar una fórmula
 

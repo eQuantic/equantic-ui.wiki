@@ -112,6 +112,13 @@ whether the upgrade was worth taking.
   of a chip and of a stepper at Material's 18dp, where it drew 20
   ([An icon at the size its design states](Icons#an-icon-at-the-size-its-design-states)). A `Vector` written only to escape
   the four sizes can be an `Icon`. (#2571)
+- **A page stops the work it asked the server for:** a Server Action takes a `CancellationToken`, as asynchronous .NET
+  code does, and cancelling the one the page passes stops it on the server
+  ([Stopping an action](WhereCodeRuns#stopping-an-action)). Such an action used to answer every call with an error, and an
+  overload without the token written for that can go. (#3013)
+- **An action's optional parameter keeps its default:** `Find("tea")` over `Find(string word, int page = 1)` sends 1, where
+  it sent null. A request written by hand sends each argument that has no default: without one it is answered 400, where
+  the action ran on null. (#3015)
 - **What people upload is closed to other accounts:** the folder the server keeps it in is readable by the account that
   runs the app alone, where every account of a Linux machine could read it, and two accounts can run apps that take
   uploads on one machine ([Who can read the folder](Uploads#who-can-read-the-folder)). (#3009)
@@ -845,6 +852,16 @@ capability's interface, a page states its metadata on `SeoBuilder`, a component 
 `eQuantic.UI.Server`: write `headers["x"] = "y"`. (#2374)
 
 ---
+
+### `ServerActionDescriptor.ParameterTypes` is gone
+
+An app that registers a Server Action itself, through `IServerActionRegistry.RegisterAction`, drops the line that set it. The
+endpoint reads the parameters off `Method`, with their defaults and their cancellation token, and code that read the types
+does too (#3013):
+
+```csharp
+var types = descriptor.Method.GetParameters().Select(parameter => parameter.ParameterType);   // was: descriptor.ParameterTypes
+```
 
 ## To 0.3.0-preview.2
 

@@ -72,6 +72,11 @@ whether the upgrade was worth taking.
 - **The same file explains the code and leads to where it is written:** handed to the editor's other parameters, a
   `CSharpFile` answers its hover, signature help, definitions, references, symbols and folds, across the project's files
   ([What it says about the code](CodeEditorCSharp#what-it-says-about-the-code)). (#2934)
+- **An icon is drawn at the size its design states:** `Icon(Icons.Search, 18)` draws 18dp on every target, where any size
+  but 16, 20, 24 and 32 failed the build or threw, and so does a `Spinner`. `MaterialTheme` draws the icons of a button,
+  of a chip and of a stepper at Material's 18dp, where it drew 20
+  ([An icon at the size its design states](Icons#an-icon-at-the-size-its-design-states)). A `Vector` written only to escape
+  the four sizes can be an `Icon`. (#2571)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

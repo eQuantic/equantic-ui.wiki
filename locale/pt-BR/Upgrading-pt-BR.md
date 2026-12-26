@@ -74,6 +74,11 @@ se valeu a pena atualizar.
 - **O mesmo arquivo explica o código e leva a onde ele está escrito:** entregue aos outros parâmetros do editor, um
   `CSharpFile` responde o cartão, a ajuda de assinatura, as definições, as referências, os símbolos e as dobras, por todos
   os arquivos do projeto ([O que ele diz do código](CodeEditorCSharp-pt-BR#o-que-ele-diz-do-código)). (#2934)
+- **Um ícone é desenhado no tamanho que o seu design declara:** `Icon(Icons.Search, 18)` desenha 18dp em todos os alvos,
+  onde qualquer tamanho que não fosse 16, 20, 24 ou 32 falhava o build ou lançava, e um `Spinner` também. O
+  `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
+  20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
+  `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

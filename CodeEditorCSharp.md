@@ -97,9 +97,9 @@ them, whatever `DefineConstants` says. An XML file beside an assembly of your ow
   writes the whole method over the keyword, indented as the file is, with the caret in its body, as one step to undo.
   `await` typed after a call goes before it.
 - **A character typed on accepts the entry the word is short for**, as in Visual Studio: `Cons.` accepts `Console` and
-  goes on. Any other word stays as it is typed, and so do `items[start..]`, a discard and a name not declared yet. With no
-  letter typed, the entry expected is accepted, and the one a key or the pointer moved to. Where the word may be a new
-  name, a lambda's parameter, no character accepts.
+  goes on. Any other word stays as it is typed, and so do `items[start..]`, `new { Name = "a" }`, a discard and a name
+  not declared yet. With no letter typed, the entry expected is accepted, and the one a key or the pointer moved to.
+  Where the word may be a new name, a lambda's parameter, no character accepts.
 
 A type whose namespace the file does not import is not offered. Its `using` would go at the top of the file, and an
 entry writes on its own line. Its name, typed whole, stays as it is typed. A method to override is offered whatever its types are, and is written without the `using`.

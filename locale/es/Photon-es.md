@@ -562,6 +562,27 @@ Tres claves vienen del archivo del proyecto y quedan fuera cuando se declaran po
 que declara por su nombre una de ellas, o una clave que solo un Mac lee, es un aviso en el build de un iPhone
 ([`EQ3009`](Diagnostics-es)), que la misma guarda resuelve.
 
+### Una app de iPhone que tiene un Info.plist propio
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+Ninguna app necesita uno. Donde lo hay, por ejemplo para un paquete de inicio de sesión que pide su propio esquema, cuenta
+junto a lo que la app declara en C#:
+
+```csharp
+builder.Bundle.UrlScheme("acme");          // acme:// opens the app, beside the scheme its file lists
+builder.Workspace.OpensMail();             // asked about once, whichever side says it
+```
+
+- Los esquemas a los que la app responde, los esquemas por los que pregunta y lo que el dispositivo debe tener reúnen los
+  de ambos lados, cada uno una vez.
+- Las orientaciones que lista el archivo sustituyen el retrato del SDK, porque una lista así dice hacia dónde no gira la app.
+- Una clave de un solo valor tiene una sola respuesta: un dato declarado por su nombre en C# gana al del archivo, y la frase
+  del archivo para un permiso gana a la que está en C#.
+
+Lo que lista el manifiesto parcial de un paquete también cuenta. Donde el archivo de la app llena la misma lista, .NET
+para iOS se queda por defecto solo con la del paquete, y lo que la app declara en C# se suma a ella.
+
 ### Notarización y una imagen de disco
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->
@@ -755,6 +776,27 @@ extremos, así que TalkBack lee lo que el cursor recorrió. Un cambio nunca se c
 Una code surface entrega al lector las líneas alrededor del cursor, una ventana que se desliza cuando
 el cursor cambia de línea, así que allí un cambio solo se cuenta como edición cuando termina donde
 ahora está el cursor, como escribir, borrar y pegar.
+
+### Un lector sigue el cursor por un código largo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FieldReading" src="src/eQuantic.UI.Native.Components" -->
+
+Un editor de código de cualquier tamaño se lee en Android y en Windows como los editores de esos
+sistemas ([#2262](https://github.com/eQuantic/equantic-ui/issues/2262)):
+TalkBack y Narrator leen la línea, la palabra o el carácter que el cursor recorrió, esté donde
+esté, y una edición hecha lejos del cursor, como la de reemplazar todo, también se cuenta.
+
+- Los dos reciben el texto entero, y no las líneas alrededor del cursor, así que un fragmento que un
+  lector guarda mantiene su texto mientras el cursor se mueve. En Windows, lo que el campo dice mostrar
+  son las líneas alrededor del cursor.
+- Android recibe hasta 32.000 caracteres de un campo. De un texto más largo recibe la parte alrededor
+  del cursor, y el lector oye los mismos movimientos y ediciones.
+- Un cursor que pasa por encima de un fragmento plegado se oye sobre las líneas dibujadas, y no sobre lo
+  que está oculto.
+- Un lector que llega al editor en el Mac, en iOS y en la web oye las líneas alrededor del cursor, diez
+  a cada lado, y no el archivo entero.
+- Un modelo propio detrás de una `CodeSurface` responde su texto entero en `ReadWhole()`, junto a las
+  líneas de su `Reading`, y dice allí qué fragmentos de él no dibuja ninguna línea.
 
 ### Cada rol presionable, en las palabras de cada plataforma
 

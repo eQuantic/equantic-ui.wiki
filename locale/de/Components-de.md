@@ -244,7 +244,7 @@ Vokabular hat noch kein zielneutrales "fokussiere diesen Teilbaum").
 Der Titel der Liste und der des Details sind Builder wie die Bereiche, `Func<VisualNode?>?`, weil jeder in beiden
 Formen gezeichnet wird. Sie sind Argumente nach `onBack`.
 Ein String wird über das Lambda gelesen, und jeder Knoten der Anwendung selbst, eine Glyphe neben den Wörtern oder ein
-Zähler, ist der Titel der Leiste und die Überschrift des Bildschirms:
+Zähler, ist der Titel der Leiste und ihre Überschrift:
 
 ```csharp
 ListDetail(
@@ -259,6 +259,28 @@ ListDetail(
 
 Der Builder des Details läuft auch, wenn nichts gewählt ist, für den breiten Bereich mit dem Placeholder, also
 antwortet er auch für diesen Fall, und ein Builder, der nichts zurückgibt, zeichnet keine Leiste.
+
+#### Ein Titel benennt den Bildschirm
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int headingLevel = 1" src="src/eQuantic.UI.Components" -->
+
+Ein Bildschirm hat genau eine Überschrift der Ebene 1, und ein breites Fenster zeigt beide Titel. Der Titel der Liste
+ist diese Überschrift, und der des Details liegt eine Ebene darunter. Wer von Überschrift zu Überschrift springt, findet
+also "Inbox" und darunter, was geöffnet ist. Auf einem Telefon hat der eine sichtbare Bereich die Überschrift der Ebene
+1, und ebenso das Detail, wenn die Liste keinen Titel hat.
+
+Unter einer eigenen Leiste, die den Bildschirm schon benennt, geben Sie an, auf welcher Ebene die Liste mit Detail
+beginnt. Zwei Leisten nebeneinander nehmen dasselbe Argument:
+
+```csharp
+// unter AppBar("Mail"): Der Titel der Liste ist eine 2 und der des geöffneten Elements eine 3
+ListDetail(list, detail, listTitle: () => "Inbox", title: () => open?.Title, headingLevel: 2)
+// über einem zweiten Bereich, neben der Leiste, die den Bildschirm benennt
+AppBar("Message", headingLevel: 2)
+```
+
+`headingLevel` geht von 1 bis 6 und wirft bei jeder anderen Zahl eine Ausnahme. Gezeichnet wird alles wie zuvor. Auch
+`SliverAppBar` nimmt es.
 
 ### Overlays
 

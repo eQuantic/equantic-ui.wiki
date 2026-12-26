@@ -536,6 +536,26 @@ Three keys come from the project's file and are left out when stated by name: `C
 them, or a key only a Mac reads, by its name is a warning in an iPhone's build ([`EQ3009`](Diagnostics)), which the
 same guard answers.
 
+### An iPhone app that has an Info.plist of its own
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+No app has to have one. Where there is one, for a sign-in package that asks for its own scheme say, it counts beside
+what the app states in C#:
+
+```csharp
+builder.Bundle.UrlScheme("acme");          // acme:// opens the app, beside the scheme its file lists
+builder.Workspace.OpensMail();             // asked about once, whichever side says it
+```
+
+- The schemes the app answers to, the schemes it asks about and what the device must have hold both sides', each once.
+- The orientations the file lists replace the SDK's portrait, since such a list says which way the app does not turn.
+- A key with one value has one answer: a fact stated by name in C# wins over the file's, and the file's sentence for a
+  permission wins over the one in C#.
+
+What a package's partial manifest lists counts too. Where the app's file fills the same list, .NET for iOS keeps the
+package's alone by default, and what the app states in C# joins that.
+
 ### Notarization and a disk image
 
 *Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->
@@ -718,6 +738,25 @@ characters typed or deleted, and a field whose caret moved reports its two ends,
 what the caret moved over. A change is never told as half an emoji. A code surface hands a reader the
 lines around its caret, a window that slides as the caret moves between lines, so there a change is
 told as an edit only when it ends where the caret now stands, as typing, deleting and pasting do.
+
+### A reader follows the caret through long code
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FieldReading" src="src/eQuantic.UI.Native.Components" -->
+
+A code editor of any length is read on Android and on Windows as those systems' own editors are
+([#2262](https://github.com/eQuantic/equantic-ui/issues/2262)):
+TalkBack and Narrator read the line, the word or the character the caret moved over wherever it
+stands, and an edit made away from the caret, as a replacement everywhere makes one, is told too.
+
+- Both are handed the whole text, and not the lines around the caret, so a span a reader holds keeps
+  its text while the caret moves. On Windows what the field says it shows is the lines around the caret.
+- Android is handed up to 32,000 characters of a field. A longer text goes as the part of it around
+  the caret, and a reader hears the same moves and edits.
+- A caret that steps over a fold is heard over the lines that are drawn, and not over what the fold hides.
+- A reader that lands in the editor on the Mac, on iOS and on the web hears the lines around the caret,
+  ten on each side, and not the whole file.
+- A model of your own behind a `CodeSurface` answers its whole text in `ReadWhole()`, beside the lines
+  of its `Reading`, and says there which spans of it no row draws.
 
 ### Each pressable role, in each platform's words
 

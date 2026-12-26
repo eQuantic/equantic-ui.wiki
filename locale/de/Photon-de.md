@@ -576,6 +576,28 @@ Drei Schlüssel kommen aus der Projektdatei und bleiben draußen, wenn sie mit i
 (`AssemblyName`). Eine Zeile, die einen davon oder einen Schlüssel, den nur ein Mac liest, mit seinem Namen deklariert,
 ist im Build eines iPhones eine Warnung ([`EQ3009`](Diagnostics-de)), die dieselbe Abfrage löst.
 
+### Eine iPhone-App mit einer eigenen Info.plist
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+Keine App braucht eine. Wo es eine gibt, etwa für ein Anmeldepaket, das sein eigenes Schema verlangt, zählt sie neben dem,
+was die App in C# deklariert:
+
+```csharp
+builder.Bundle.UrlScheme("acme");          // acme:// opens the app, beside the scheme its file lists
+builder.Workspace.OpensMail();             // asked about once, whichever side says it
+```
+
+- Die Schemas, auf die die App antwortet, die Schemas, nach denen sie fragt, und was das Gerät haben muss, vereinen die
+  beider Seiten, jedes einmal.
+- Die Ausrichtungen, die die Datei auflistet, ersetzen das Hochformat des SDK, denn eine solche Liste sagt, wohin sich die
+  App nicht dreht.
+- Ein Schlüssel mit einem einzigen Wert hat eine einzige Antwort: Ein in C# mit seinem Namen deklarierter Fakt gewinnt über
+  den der Datei, und der Satz der Datei für eine Berechtigung gewinnt über den in C#.
+
+Was das Teilmanifest eines Pakets auflistet, zählt auch. Füllt die Datei der App dieselbe Liste, behält .NET für iOS
+standardmäßig nur die des Pakets, und was die App in C# angibt, kommt dort hinzu.
+
 ### Notarisierung und ein Datenträgerabbild
 
 *Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->
@@ -776,6 +798,28 @@ bewegt hat. Eine Änderung wird nie als halbes Emoji gemeldet. Eine Code-Surface
 Screenreader die Zeilen um die Einfügemarke, ein Fenster, das sich verschiebt, wenn die Einfügemarke
 die Zeile wechselt; dort gilt eine Änderung nur dann als Bearbeitung, wenn sie dort endet, wo die
 Einfügemarke jetzt steht, wie beim Tippen, Löschen und Einfügen.
+
+### Ein Screenreader folgt der Einfügemarke durch langen Code
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FieldReading" src="src/eQuantic.UI.Native.Components" -->
+
+Ein Code-Editor beliebiger Länge wird auf Android und auf Windows gelesen wie die Editoren dieser
+Systeme ([#2262](https://github.com/eQuantic/equantic-ui/issues/2262)):
+TalkBack und Narrator lesen die Zeile, das Wort oder das Zeichen, worüber sich die Einfügemarke
+bewegt hat, wo immer sie steht, und eine Bearbeitung fern der Einfügemarke, wie beim Ersetzen aller
+Treffer, wird auch gemeldet.
+
+- Beide bekommen den ganzen Text und nicht die Zeilen um die Einfügemarke, sodass ein Abschnitt, den ein
+  Screenreader festhält, seinen Text behält, während sich die Einfügemarke bewegt. Unter Windows ist das,
+  was das Feld als sichtbar nennt, die Zeilen um die Einfügemarke.
+- Android bekommt bis zu 32.000 Zeichen eines Felds. Von einem längeren Text bekommt es den Teil um die
+  Einfügemarke, und der Screenreader hört dieselben Bewegungen und Bearbeitungen.
+- Eine Einfügemarke, die über einen eingeklappten Abschnitt geht, wird über die gezeichneten Zeilen
+  gehört und nicht über das, was verborgen ist.
+- Ein Screenreader, der auf dem Mac, unter iOS und im Web im Editor landet, hört die Zeilen um die
+  Einfügemarke, zehn auf jeder Seite, und nicht die ganze Datei.
+- Ein eigenes Modell hinter einer `CodeSurface` nennt seinen ganzen Text in `ReadWhole()`, neben den
+  Zeilen seines `Reading`, und sagt dort, welche Abschnitte davon keine Zeile zeichnet.
 
 ### Jede drückbare Rolle, in den Worten jeder Plattform
 

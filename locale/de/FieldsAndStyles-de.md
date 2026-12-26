@@ -175,7 +175,7 @@ SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i =
 
 ### Ein Zustand ändert Form und Größe einer Box
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
 
 Ein `StyleDiff` gibt die Ecken einer Box an (`CornerRadius`) und `Width` und `Height` der Box selbst. So kann ein Button
 beim Drücken seine Form ändern und der Griff eines Schalters wachsen, aus Boxen gebaut und ohne Animationscode:
@@ -235,7 +235,7 @@ theme.With(button: new ButtonTheme
 
 ### Das Icon eines Buttons hat ein eigenes Aussehen
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public VariantStyles? Icon" src="src/eQuantic.UI.Primitives/Theme/ButtonTheme.cs" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public VariantStyles? Icon" src="src/eQuantic.UI.Primitives/Theme/ButtonTheme.cs" -->
 
 `ButtonTheme.Icon` ist ein Aussehen je Variante für das, was vor der Beschriftung eines Buttons steht, den führenden
 Knoten oder den Lade-Spinner: seine Tinte, seine Icon-Größe und was Hover, Fokus, Druck und der deaktivierte Zustand des

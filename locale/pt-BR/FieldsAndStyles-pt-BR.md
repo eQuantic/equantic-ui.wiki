@@ -170,7 +170,7 @@ SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i =
 
 ### Um estado muda a forma e o tamanho de uma caixa
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
 
 Um `StyleDiff` declara os cantos da caixa (`CornerRadius`) e o `Width` e o `Height` da própria caixa, de modo que um
 botão pode mudar de forma enquanto pressionado e o pino de um interruptor pode crescer, feitos de caixas, sem código de
@@ -231,7 +231,7 @@ theme.With(button: new ButtonTheme
 
 ### O ícone de um botão tem um visual próprio
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public VariantStyles? Icon" src="src/eQuantic.UI.Primitives/Theme/ButtonTheme.cs" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public VariantStyles? Icon" src="src/eQuantic.UI.Primitives/Theme/ButtonTheme.cs" -->
 
 `ButtonTheme.Icon` é um visual por variante para o que vem antes do rótulo do botão, o nó inicial ou o spinner de
 carregamento: sua tinta, o tamanho do ícone, e o que o hover, o foco, o pressionado e a condição desabilitada do botão

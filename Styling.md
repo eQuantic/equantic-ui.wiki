@@ -137,7 +137,7 @@ state carries a null in its place.
 
 #### A state changes the corners and the size too
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
 
 `CornerRadius`, `Width` and `Height` are members of a `StyleDiff` as well. What each does, and how it glides, is in
 [A state changes a box's shape and size](FieldsAndStyles#a-state-changes-a-boxs-shape-and-size).
@@ -188,7 +188,7 @@ Where the targets differ: Photon has no held key, a key activates its control on
 
 #### A disabled control, and a control of several nodes
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
 
 A box inside a disabled control shows no hover either. A control of several nodes, a field's label and box for one, says
 it is one with `Control` ([A control made of several nodes](Interaction#a-control-made-of-several-nodes)).
@@ -531,7 +531,7 @@ on the wrong side of it.
 
 ## A box's fill is a brush
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Background`, `StyleDiff.Background` and the `Background` of a `Row` or a `Column` take a `Brush`: what
 the box is filled with, a colour, a gradient, repeating artwork, or several of these over one another. A

@@ -149,7 +149,7 @@ déclare aucun état porte un null à sa place.
 
 #### Un état change aussi les coins et la taille
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
 
 `CornerRadius`, `Width` et `Height` sont aussi des membres d'un `StyleDiff`. Ce que fait chacun, et comment il glisse, est
 dans [Un état change la forme et la taille d'une boîte](FieldsAndStyles-fr#un-état-change-la-forme-et-la-taille-dune-boîte).
@@ -206,7 +206,7 @@ jamais.
 
 #### Un contrôle désactivé, et un contrôle de plusieurs nœuds
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
 
 Une boîte à l'intérieur d'un contrôle désactivé ne montre pas non plus de survol. Un contrôle de plusieurs nœuds, le
 libellé et la boîte d'un champ par exemple, dit qu'il n'en fait qu'un avec `Control`
@@ -569,7 +569,7 @@ est du mauvais côté de lui.
 
 ## Le remplissage d'une boîte est un pinceau
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Background`, `StyleDiff.Background` et le `Background` d'un `Row` ou d'un `Column` prennent un `Brush` :
 ce dont la boîte est remplie, une couleur, un dégradé, un motif répété, ou plusieurs de ceux-ci les uns sur les

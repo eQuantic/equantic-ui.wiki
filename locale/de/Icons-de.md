@@ -252,8 +252,8 @@ geschrieben wurde, und ein Icon muss auf drei dasselbe Icon sein.
 
 Ein `Icon` und ein `Spinner` werden in jeder Größe über null gezeichnet, in dp, und ebenso die Icons einer Box, die
 `ContentStyle.IconSize` angibt. Die Größen gehören zu einem Design-System, also gibt ein Theme seine eigenen an: Photons
-vier sind `IconSize.Sm`, `Dense`, `Md` und `Lg` (16, 20, 24 und 32), und `MaterialTheme` zeichnet die 18dp großen Icons,
-die Material einem Button, einem Chip und einem segmentierten Button gibt.
+vier sind `IconSize.Sm`, `Dense`, `Md` und `Lg` (16, 20, 24 und 32), und `MaterialTheme` zeichnet die Icons eines
+Buttons, eines Chips und eines Steppers in Materials 18dp.
 
 ```csharp
 Row(gap: Space.S2, children: [

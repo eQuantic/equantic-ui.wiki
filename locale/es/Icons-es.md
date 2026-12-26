@@ -248,8 +248,8 @@ escrito, y un icono tiene que ser el mismo icono en tres.
 
 Un `Icon` y un `Spinner` se dibujan en cualquier tamaño por encima de cero, en dp, y también los iconos de una caja que
 declara `ContentStyle.IconSize`. Los tamaños pertenecen a un sistema de diseño, así que un tema declara los suyos: los
-cuatro de Photon son `IconSize.Sm`, `Dense`, `Md` y `Lg` (16, 20, 24 y 32), y `MaterialTheme` dibuja los iconos de 18dp
-que Material da a un botón, a un chip y a un botón segmentado.
+cuatro de Photon son `IconSize.Sm`, `Dense`, `Md` y `Lg` (16, 20, 24 y 32), y `MaterialTheme` dibuja los iconos de un
+botón, de un chip y de un stepper en los 18dp de Material.
 
 ```csharp
 Row(gap: Space.S2, children: [

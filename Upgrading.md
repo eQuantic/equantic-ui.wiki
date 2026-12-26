@@ -66,8 +66,8 @@ whether the upgrade was worth taking.
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
 - **An icon is drawn at the size its design states:** `Icon(Icons.Search, 18)` draws 18dp on every target, where any size
-  but 16, 20, 24 and 32 failed the build or threw, and so does a `Spinner`. `MaterialTheme` draws the 18dp icons Material
-  gives a button, a chip and a segmented button, where it drew 20
+  but 16, 20, 24 and 32 failed the build or threw, and so does a `Spinner`. `MaterialTheme` draws the icons of a button,
+  of a chip and of a stepper at Material's 18dp, where it drew 20
   ([An icon at the size its design states](Icons#an-icon-at-the-size-its-design-states)). A `Vector` written only to escape
   the four sizes can be an `Icon`. (#2571)
 

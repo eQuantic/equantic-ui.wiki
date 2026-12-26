@@ -250,8 +250,8 @@ laquelle il a été écrit, et une icône doit être la même icône sur trois.
 
 Un `Icon` et un `Spinner` se dessinent à toute taille au-dessus de zéro, en dp, et de même les icônes d'une boîte qui
 énonce `ContentStyle.IconSize`. Les tailles appartiennent à un design system, donc un thème énonce les siennes : les
-quatre de Photon sont `IconSize.Sm`, `Dense`, `Md` et `Lg` (16, 20, 24 et 32), et `MaterialTheme` dessine les icônes de
-18dp que Material donne à un bouton, à une puce et à un bouton segmenté.
+quatre de Photon sont `IconSize.Sm`, `Dense`, `Md` et `Lg` (16, 20, 24 et 32), et `MaterialTheme` dessine les icônes d'un
+bouton, d'une puce et d'un stepper aux 18dp de Material.
 
 ```csharp
 Row(gap: Space.S2, children: [

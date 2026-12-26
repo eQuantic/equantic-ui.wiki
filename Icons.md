@@ -238,8 +238,8 @@ icon has to be the same icon on three.
 
 An `Icon` and a `Spinner` are drawn at any size above zero, in dp, and so are the icons of a box that states
 `ContentStyle.IconSize`. The sizes belong to a design system, so a theme states its own: Photon's four are
-`IconSize.Sm`, `Dense`, `Md` and `Lg` (16, 20, 24 and 32), and `MaterialTheme` draws the 18dp icons Material gives a
-button, a chip and a segmented button.
+`IconSize.Sm`, `Dense`, `Md` and `Lg` (16, 20, 24 and 32), and `MaterialTheme` draws the icons of a button, of a
+chip and of a stepper at Material's 18dp.
 
 ```csharp
 Row(gap: Space.S2, children: [

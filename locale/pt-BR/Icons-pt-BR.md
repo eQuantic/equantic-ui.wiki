@@ -245,8 +245,8 @@ Não há interface de provedor: um provedor só sabe responder no alvo para o qu
 
 Um `Icon` e um `Spinner` são desenhados em qualquer tamanho acima de zero, em dp, e também os ícones de uma caixa que
 declara `ContentStyle.IconSize`. Os tamanhos pertencem a um design system, então um tema declara os seus: os quatro do
-Photon são `IconSize.Sm`, `Dense`, `Md` e `Lg` (16, 20, 24 e 32), e o `MaterialTheme` desenha os ícones de 18dp que o
-Material dá a um botão, a um chip e a um botão segmentado.
+Photon são `IconSize.Sm`, `Dense`, `Md` e `Lg` (16, 20, 24 e 32), e o `MaterialTheme` desenha os ícones de um botão,
+de um chip e de um stepper nos 18dp do Material.
 
 ```csharp
 Row(gap: Space.S2, children: [

@@ -75,6 +75,11 @@ se valeu a pena atualizar.
   escreve nada para isso. (#2357)
 - **Um record derivado chega inteiro:** um `long`, um `decimal`, uma data ou um record declarado na base chegava ao
   navegador como o texto que o servidor tinha escrito, e somar a ele juntava dois textos. (#2980)
+- **Um ícone é desenhado no tamanho que o seu design declara:** `Icon(Icons.Search, 18)` desenha 18dp em todos os alvos,
+  onde qualquer tamanho que não fosse 16, 20, 24 ou 32 falhava o build ou lançava, e um `Spinner` também. O
+  `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
+  20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
+  `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

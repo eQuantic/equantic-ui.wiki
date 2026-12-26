@@ -73,6 +73,11 @@ whether the upgrade was worth taking.
   it. (#2357)
 - **A derived record arrives whole:** a `long`, a `decimal`, a date or a record declared on its base reached the browser as
   the text the server had written, so adding to it joined two texts. (#2980)
+- **An icon is drawn at the size its design states:** `Icon(Icons.Search, 18)` draws 18dp on every target, where any size
+  but 16, 20, 24 and 32 failed the build or threw, and so does a `Spinner`. `MaterialTheme` draws the icons of a button,
+  of a chip and of a stepper at Material's 18dp, where it drew 20
+  ([An icon at the size its design states](Icons#an-icon-at-the-size-its-design-states)). A `Vector` written only to escape
+  the four sizes can be an `Icon`. (#2571)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

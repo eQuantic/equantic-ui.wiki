@@ -338,8 +338,9 @@ desenhe o nó no `Build`. (#2771)
 
 O que o componente de uma biblioteca leva agora é lido como o do app, então um build pode apontar, no arquivo da própria
 biblioteca, o que antes calava: um valor do servidor que ele não consegue seguir ([`EQ2114`](Diagnostics-pt-BR)), ou um
-objeto que cada lado cria para si e que o `PrefetchAsync` preenche ([`EQ2117`](Diagnostics-pt-BR)). A mudança é a mesma que
-uma página do app pede.
+objeto que cada lado cria para si e que o `PrefetchAsync` preenche ([`EQ2117`](Diagnostics-pt-BR)). O erro aponta uma linha
+da página do app onde ela perde um valor do servidor que um membro da biblioteca respondeu. A mudança é a mesma que uma
+página do app pede.
 
 Um componente ou um record que deriva de um tipo de um pacote sem código-fonte falha o build com
 [`EQ2004`](Diagnostics-pt-BR), e o código do navegador também, onde nomeia qualquer outra classe que deriva de um. O módulo

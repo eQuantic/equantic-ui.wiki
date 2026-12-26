@@ -330,7 +330,8 @@ node, and draw the node in `Build`. (#2771)
 
 What a library's component carries is read as the app's is now, so a build may name, in the library's own file, what it
 left unsaid: a server value it cannot follow ([`EQ2114`](Diagnostics)), or an object each side makes for itself that
-`PrefetchAsync` fills in ([`EQ2117`](Diagnostics)). The change is the one the app's own page takes.
+`PrefetchAsync` fills in ([`EQ2117`](Diagnostics)). It names a line of the app's page where the page loses a server value
+that a member of the library's answered. The change is the one the app's own page takes.
 
 A component or a record that derives from a type of a package with no source fails the build with
 [`EQ2004`](Diagnostics), and so does the browser's code where it names any other class that does. The module named a base

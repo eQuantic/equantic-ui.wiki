@@ -138,6 +138,34 @@ los datos (una tarjeta por fila de una lista que cargó la página). Una página
 datos después de cinco rondas hace fallar la prueba, nombrando a quién los pidió: el servidor
 habría dibujado los valores por defecto.
 
+### Un toque cambia la página
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class LoadedData" src="src/eQuantic.UI.Web" -->
+
+Lo que una página cargó se queda con ella en los fotogramas siguientes, como en el navegador, así que una prueba
+sigue desde ahí:
+
+```csharp
+await tester.PumpPageAsync(new CatalogPage());
+
+tester.Tap("Más recientes primero");
+tester.Pump();
+
+Assert.Equal(SemanticRole.StaticText, tester.Find("beta: 20").Role);
+```
+
+Un componente que carga conserva sus datos mientras la página le entrega los mismos argumentos, adonde lo lleve su
+`Key`. Sin una `Key`, uno que recibe aquello con lo que cargó otro de la página muestra los datos de ese otro. Un
+argumento que la página cambia es de la página.
+
+El navegador no puede ejecutar un prefetch, así que no se carga nada para un componente que un toque añade. Con una
+`Key` propia dibuja sus valores por defecto, que es el caso que hay que probar. Sin ninguna, muestra los datos del
+componente cuyo lugar ocupa.
+
+Un componente que declara su proyecto de pruebas, un sustituto, no lo compila el SDK, así que nada dice cuáles de sus
+miembros le entrega la página, y todos cuentan. Cuando un sustituto crea una hora o un id para sí, cada instancia nueva
+parece otro componente, y solo conserva sus datos en su propio lugar: dele una `Key`, para que el lugar lo acompañe.
+
 ## Lo que responde un tester
 
 | Miembro | Qué es |
@@ -169,11 +197,58 @@ new ComponentTester(
     culture: new CultureInfo("pt-BR"),                   // the invariant culture when omitted
     width: 400,                                          // dp; 1280 when omitted
     density: Density.Compact,
-    reducedMotion: true,                                 // un componente lo lee de su contexto; false si se omite
     services: services);                                 // what a page's prefetch resolves
 ```
 
 Sin una cultura, una prueba lee lo mismo en cualquier máquina.
+
+### Los ajustes que lee un componente
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode mode = ThemeMode.Light" src="src/eQuantic.UI.Testing/ComponentTester.cs" -->
+
+Un componente que lee de su contexto los ajustes de la persona o el modo de la app se prueba en cada uno:
+
+```csharp
+new ComponentTester(
+    reducedMotion: true,      // context.ReducedMotion; false si se omite
+    mode: ThemeMode.Dark);    // context.AppMode; claro si se omite
+```
+
+### Si un botón está activado
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
+
+Un botón que alterna, un chip de filtro o un `Pressable` cuyo `selected` declaras, lo dice con el mismo
+`Selected` que tiene una pestaña o una opción: `true` cuando está activado, `false` cuando está
+desactivado y `null` para un botón que no alterna nada, así que una prueba nunca lee "desactivado" en un
+botón corriente.
+
+```csharp
+public sealed class Filters : StatefulComponent
+{
+    private bool _income = true;
+
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children:
+    [
+        Pressable(Text("Income"), () => SetState(() => _income = !_income), selected: _income),
+        Button("Apply", onPressed: () => { }),
+    ]);
+}
+
+[Fact]
+public void AFilterThatIsOn()
+{
+    using var tester = new ComponentTester();
+    tester.Pump(new Filters());
+    Assert.True(tester.Find("Income").Selected);
+
+    tester.Tap("Income");
+    tester.Pump();
+
+    Assert.False(tester.Find("Income").Selected);
+    Assert.Null(tester.Find("Apply").Selected);
+}
+```
 
 ## Cómo dibuja
 
@@ -247,6 +322,34 @@ los tests que miden en él. En xUnit es una línea en el proyecto de pruebas:
 
 Un tester bombeado desde un segundo hilo mientras otro está montado falla, y dice por qué.
 
+### Un tamaño de texto que la plataforma fija con su propia función
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="platformTypeSize" src="src/eQuantic.UI.Native.Testing" -->
+
+```csharp
+// Android's answers at a font scale of 1.3, for Material's 14 and 45.
+var tester = new PhotonTester(MaterialTheme.Instance, typeScale: 1.3f,
+    platformTypeSize: size => size switch { 14 => 18.8f, 45 => 45, _ => size * 1.3f });
+```
+
+`typeScale` por sí solo hace crecer todo tamaño por ese factor. `platformTypeSize` declara el tamaño que la propia plataforma da a un texto de un tamaño dado, así que una prueba ejecuta la curva de una plataforma en cualquier máquina: un estilo que crece por `TypeScaling.Platform` se pone en esa respuesta, y un estilo `Linear` o `Stops` lee el factor. La propiedad `TypeScale` del tester es el `TypeScale` construido con los dos.
+
+### Lo que anuncia Photon
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
+
+`Semantics` lista lo que un shell de Photon entrega a VoiceOver, a TalkBack o a Narrator en el último
+fotograma, en orden de lectura. Cada parada es un `SemanticNode`: su rol, su nombre en `Label`, su valor
+y los mismos estados que tiene un `Announcement`, así que la pregunta que le haces a la web es la que
+haces aquí.
+
+```csharp
+using var tester = new PhotonTester(width: 360, height: 640);
+tester.Pump(new Filters());
+
+Assert.True(tester.Semantics.Single(stop => stop.Label == "Income").Selected);
+```
+
 ## Una página que se hidrata
 
 *Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class HydrationAssert" src="src/eQuantic.UI.Testing" -->
@@ -286,9 +389,15 @@ Una página que se hidrata como la dibujó el servidor devuelve su `HydrationRep
   llega a la página en la dirección de la propia máquina, donde la prueba la sirve y un navegador también la envía. Un
   nombre que no es nombre de cookie, o un valor con un espacio, una coma, un punto y coma, una barra invertida o un
   carácter de control, solo o entre comillas, se rechaza antes de servir nada.
-- **El navegador puede pedir menos movimiento.** `HydrationOptions.ReducedMotion` es lo que el navegador informa del ajuste de la persona, false si no se dice. La página se hidrata con el movimiento como lo escribió el servidor, pues el servidor no puede saberlo, y enseguida se ajusta a lo que el navegador informa; `HydrationReport.Html` es el cuerpo de la página una vez ajustada, de modo que una prueba lee lo que se le muestra a la persona.
 
 Los casos están en `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, sobre las páginas de `tests/HydrationSite`.
+
+### Los ajustes del propio navegador
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SystemMode" src="src/eQuantic.UI.Testing/HydrationOptions.cs" -->
+
+- **El navegador puede pedir menos movimiento.** `HydrationOptions.ReducedMotion` es lo que el navegador informa del ajuste de la persona, false si no se dice. La página se hidrata con el movimiento como lo escribió el servidor, pues el servidor no puede saberlo, y enseguida se ajusta a lo que el navegador informa; `HydrationReport.Html` es el cuerpo de la página una vez ajustada, de modo que una prueba lee lo que se le muestra a la persona.
+- **El sistema del navegador puede estar en oscuro.** `HydrationOptions.SystemMode` es el modo que el navegador informa del sistema de la persona, claro si no se dice. Una página para la que nadie eligió un modo se sirve en claro, se hidrata como se sirvió y se ajusta: lo que [muestra el modo](DesignSystem-es#un-componente-muestra-el-modo) dice oscuro en `HydrationReport.Html`.
 
 ## Todavía no
 

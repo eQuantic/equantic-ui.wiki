@@ -31,10 +31,8 @@ through [Photon](Photon).
 - After the mirrored parameters, a factory may take an optional **semantic tail**: parameters that
   each match a public *init-only* property of the node (same name, same type) and are applied via
   an object initializer. This is how a declarative screen states what constructors deliberately do
-  not carry: `Pressable(child, onPressed, label:, selected:, disabled:, expanded:)` and `Link(destination, child, label:, current:)`. Composite and modal machinery (`Role`, `Mixed`,
-  `InitialFocus`) stays initializer-only on purpose: it belongs to the components that own those
-  patterns.
-- A knob is moving out of the tail into the **constructor**, which the factory then mirrors (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` takes every knob of a text field this way, and an initializer that sets one no longer compiles.
+  not carry: `Slider(value, onChanged, min:, max:, step:, label:)` and `LiveRegion(child, urgency:, label:)`.
+- A knob is moving out of the tail into the **constructor**, which the factory then mirrors (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` takes every knob of a text field this way, and `Pressable(child, onPressed, label:, selected:, disabled:, expanded:, role:, canRequestFocus:, mixed:, treePlace:)` and `Link(destination, child, label:, current:, opensBeside:, keepsPosition:)` every knob of theirs. An initializer that sets one no longer compiles.
 - Container nodes take a final trailing **`children`** parameter, written as a collection expression.
 - There are **no overloads**. The surface transpiles to a JavaScript twin, and JS methods cannot
   overload, so each type has ONE canonical factory.
@@ -79,6 +77,10 @@ Link("/inbox", Icon(Icons.Mail), label: "Inbox", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
+#### A press that leaves the focus where it was
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
+
 A control pressed while the keyboard stays where it is, a formatting toolbar's button beside the text
 it formats or a row of suggestions under a field, says so with `canRequestFocus: false`: the press
 runs, and the focus stays where it was.
@@ -87,9 +89,9 @@ runs, and the focus stays where it was.
 Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: false)
 ```
 
-*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
-
 ### Layout is parameters too
+
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
 
 A container that fills its parent (the most common layout there is) needs no `new` either:
 `Column`, `Row`, `Grid`, `Stack`, `ScrollView` and `ListView` take `width` and `height` before
@@ -102,9 +104,9 @@ Column(height: SizeValue.Fill, children: [ ScrollView(list, height: SizeValue.Fi
 Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
 ```
 
-*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
-
 ### And the settings controls
+
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="new Switch(on, onChanged) { Label = label, Disabled = disabled }" src="src/eQuantic.UI.Components" -->
 
 Three more, by the same rule. A `Switch` announces itself and goes inert while a batch applies; a
 `Checkbox` goes inert too; and `SegmentedControl` has a factory of its own, so a tab strip is written
@@ -119,9 +121,9 @@ SegmentedControl(["Apps", "Login items"], selected, onChanged: Pick, stretch: fa
 A list of switches with no names is a list of identical controls to assistive technology, which is
 why `label` is the first of them.
 
-*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="new Switch(on, onChanged) { Label = label, Disabled = disabled }" src="src/eQuantic.UI.Components" -->
-
 ### A link needs somewhere to arrive
+
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
 
 `Bookmark` names a place in a screen that a link can reach: `Link("#features", …)` arrives at the
 node that says `Bookmark = "features"`.
@@ -145,7 +147,7 @@ measured from the sticky the app already declared, never a number repeated in th
 a 60dp nav on its landing and a 56dp topbar in its docs and states neither. On Photon it is inert
 today: a bookmark is somewhere to scroll to, and programmatic scrolling is still ahead.
 
-*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
+### What else is a parameter, and what is not
 
 `Stack` takes two knobs before `children`, so its children is named, `Stack(Alignment.Center,
 children: [ … ])`, as every other container's is.
@@ -226,6 +228,48 @@ package gets none: the browser has no module of it to build. When the app and a 
 component of one name, the app's keeps the factory, and EQ3102 names the other. The surface stays in
 your app's namespace.
 
+### In a Photon app too
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+```csharp
+// Screens/HomeScreen.cs of a Photon app: the StatTile above, no using, no new
+Row(gap: Space.S3, children: [
+    StatTile("Count", $"{_count}"),
+    StatTile("Doubled", $"{_count * 2}"),
+])
+```
+
+An app built with `eQuantic.UI.Sdk.Native` gets its factories by the same rules: its own components, and the public
+ones of the projects it references. So a file that a web app and a Photon app both compile reads the same in each.
+A `[FormModel]` class gets its form there too, as [Forms](Forms) says. The switch below leaves the factories out,
+and the forms stay.
+
+### A `required` member is set with `new`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AFactoryCanCall" src="src/Shared" -->
+
+```csharp
+public sealed class Invoice : StatelessComponent
+{
+    public required string Number { get; init; }
+    public override VisualNode Build(ComponentContext context) => Text(Number);
+}
+
+public static class Orders
+{
+    public static VisualNode First() => new Invoice { Number = "2026-041" };
+}
+```
+
+A component with a `required` member gets no factory, in a web app or a Photon one: the factory takes the constructor's
+parameters, and this member is the caller's to set, in the initializer. Make the member a constructor parameter to have
+the factory, or have [the constructor the factory mirrors](#which-constructor-is-mirrored) set it and say so with
+`[SetsRequiredMembers]`.
+
+A constructor that takes a `ref` or an `out` leaves its component without a factory too, and such a component is also
+composed with `new`.
+
 ### Which constructor is mirrored
 
 The **widest**, the same rule the transpiler applies when it collapses constructor overloads, so
@@ -285,11 +329,12 @@ The framework's own statics that sit behind a factory name get a factory under a
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
 
-*Since **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
-(a pack glyph drawn from the surface, below; the two rows since 0.2.0-preview.2)
-
 A conformance test walks every factory, looks for statics on the type it shadows, and fails naming
 them until each has a named factory, so a third one cannot appear unnoticed.
+
+### A pack glyph, through the same `Icon`
+
+*Since **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
 
 A pack glyph needs no factory of its own: `Icon` has **one** constructor, taking the `IconGlyph` an
 icon package hands out, and the framework's curated `Icons` enum converts to an `IconGlyph`, so the

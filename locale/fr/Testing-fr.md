@@ -138,6 +138,35 @@ composant que les données apportent (une carte par ligne d'une liste que la pag
 qui demande encore des données après cinq tours fait échouer le test, en nommant qui les a
 demandées : le serveur aurait dessiné les valeurs par défaut.
 
+### Un appui change la page
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class LoadedData" src="src/eQuantic.UI.Web" -->
+
+Ce qu'une page a chargé reste avec elle dans les images suivantes, comme dans le navigateur, si bien qu'un test
+continue à partir de là :
+
+```csharp
+await tester.PumpPageAsync(new CatalogPage());
+
+tester.Tap("Les plus récents");
+tester.Pump();
+
+Assert.Equal(SemanticRole.StaticText, tester.Find("beta: 20").Role);
+```
+
+Un composant qui charge garde ses données tant que la page lui passe les mêmes arguments, où que sa `Key` le déplace.
+Sans `Key`, un composant qui reçoit ce avec quoi un autre de la page a chargé montre les données de cet autre. Un
+argument que la page change est celui de la page.
+
+Le navigateur ne peut pas exécuter de prefetch : rien n'est donc chargé pour un composant qu'un appui ajoute. Avec une
+`Key` à lui, il dessine ses valeurs par défaut, et c'est le cas à tester. Sans `Key`, il montre les données du composant
+dont il prend la place.
+
+Un composant que déclare votre projet de tests, une doublure, n'est pas compilé par le SDK : rien ne dit lesquels de ses
+membres la page lui passe, et tous comptent. Quand une doublure crée pour elle-même une heure ou un identifiant, chaque
+nouvelle instance a l'air d'un autre composant, et elle ne garde ses données qu'à sa place : donnez-lui une `Key`, pour
+que sa place la suive.
+
 ## Ce que répond un testeur
 
 | Membre | Ce que c'est |
@@ -169,11 +198,58 @@ new ComponentTester(
     culture: new CultureInfo("pt-BR"),                   // the invariant culture when omitted
     width: 400,                                          // dp; 1280 when omitted
     density: Density.Compact,
-    reducedMotion: true,                                 // un composant le lit dans son contexte ; false si omis
     services: services);                                 // what a page's prefetch resolves
 ```
 
 Sans culture, un test lit la même chose sur toutes les machines.
+
+### Les réglages qu'un composant lit
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode mode = ThemeMode.Light" src="src/eQuantic.UI.Testing/ComponentTester.cs" -->
+
+Un composant qui lit dans son contexte les réglages de la personne ou le mode de l'app se teste à chacun :
+
+```csharp
+new ComponentTester(
+    reducedMotion: true,      // context.ReducedMotion ; false si omis
+    mode: ThemeMode.Dark);    // context.AppMode ; clair si omis
+```
+
+### Si un bouton est activé
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
+
+Un bouton à bascule, une puce de filtre ou un `Pressable` dont vous déclarez `selected`, le dit par le
+même `Selected` qu'un onglet ou une option : `true` quand il est activé, `false` quand il est désactivé,
+et `null` pour un bouton qui ne bascule rien, donc un test ne lit jamais « désactivé » sur un bouton
+ordinaire.
+
+```csharp
+public sealed class Filters : StatefulComponent
+{
+    private bool _income = true;
+
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children:
+    [
+        Pressable(Text("Income"), () => SetState(() => _income = !_income), selected: _income),
+        Button("Apply", onPressed: () => { }),
+    ]);
+}
+
+[Fact]
+public void AFilterThatIsOn()
+{
+    using var tester = new ComponentTester();
+    tester.Pump(new Filters());
+    Assert.True(tester.Find("Income").Selected);
+
+    tester.Tap("Income");
+    tester.Pump();
+
+    Assert.False(tester.Find("Income").Selected);
+    Assert.Null(tester.Find("Apply").Selected);
+}
+```
 
 ## Comment il dessine
 
@@ -248,6 +324,34 @@ tests qui mesurent dessus. Dans xUnit, c'est une ligne dans le projet de tests :
 
 Un testeur pompé depuis un second thread pendant qu'un autre est monté échoue, et dit pourquoi.
 
+### Une taille de texte que la plateforme fixe par sa propre fonction
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="platformTypeSize" src="src/eQuantic.UI.Native.Testing" -->
+
+```csharp
+// Android's answers at a font scale of 1.3, for Material's 14 and 45.
+var tester = new PhotonTester(MaterialTheme.Instance, typeScale: 1.3f,
+    platformTypeSize: size => size switch { 14 => 18.8f, 45 => 45, _ => size * 1.3f });
+```
+
+`typeScale` seul fait grandir toute taille de ce facteur. `platformTypeSize` déclare la taille que la plateforme elle-même donne à un texte d'une taille donnée, un test exécute ainsi la courbe d'une plateforme sur n'importe quelle machine : un style qui grandit par `TypeScaling.Platform` est mis à cette réponse, et un style `Linear` ou `Stops` lit le facteur. La propriété `TypeScale` du tester est le `TypeScale` construit à partir des deux.
+
+### Ce que Photon annonce
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
+
+`Semantics` liste ce qu'un shell Photon remet à VoiceOver, à TalkBack ou au Narrateur dans la dernière
+image, dans l'ordre de lecture. Chaque arrêt est un `SemanticNode` : son rôle, son nom dans `Label`, sa
+valeur et les mêmes états qu'un `Announcement`, donc la question que vous posez au web est celle que vous
+posez ici.
+
+```csharp
+using var tester = new PhotonTester(width: 360, height: 640);
+tester.Pump(new Filters());
+
+Assert.True(tester.Semantics.Single(stop => stop.Label == "Income").Selected);
+```
+
 ## Une page qui s'hydrate
 
 *Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class HydrationAssert" src="src/eQuantic.UI.Testing" -->
@@ -289,9 +393,15 @@ Une page qui s'hydrate comme le serveur l'a dessinée renvoie son `HydrationRepo
   l'envoie aussi. Un nom qui n'est pas un nom de cookie, ou une valeur avec une espace, une virgule, un point-virgule,
   une barre oblique inverse ou un caractère de contrôle, nue ou entre guillemets, est refusé avant que rien ne soit
   servi.
-- **Le navigateur peut demander moins de mouvement.** `HydrationOptions.ReducedMotion` est ce que le navigateur rapporte du réglage de la personne, false si rien n'est dit. La page s'hydrate avec le mouvement tel que le serveur l'a écrit, puisque le serveur ne peut pas le savoir, et se règle aussitôt après sur ce que rapporte le navigateur ; `HydrationReport.Html` est le corps de la page une fois réglée, de sorte qu'un test lit ce que voit la personne.
 
 Les cas sont dans `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, sur les pages de `tests/HydrationSite`.
+
+### Les réglages du navigateur lui-même
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SystemMode" src="src/eQuantic.UI.Testing/HydrationOptions.cs" -->
+
+- **Le navigateur peut demander moins de mouvement.** `HydrationOptions.ReducedMotion` est ce que le navigateur rapporte du réglage de la personne, false si rien n'est dit. La page s'hydrate avec le mouvement tel que le serveur l'a écrit, puisque le serveur ne peut pas le savoir, et se règle aussitôt après sur ce que rapporte le navigateur ; `HydrationReport.Html` est le corps de la page une fois réglée, de sorte qu'un test lit ce que voit la personne.
+- **Le système du navigateur peut être sombre.** `HydrationOptions.SystemMode` est le mode que le navigateur rapporte du système de la personne, clair si rien n'est dit. Une page pour laquelle personne n'a choisi de mode est servie claire, s'hydrate telle qu'elle a été servie et se règle : ce qui [montre le mode](DesignSystem-fr#un-composant-montre-le-mode) dit sombre dans `HydrationReport.Html`.
 
 ## Pas encore
 

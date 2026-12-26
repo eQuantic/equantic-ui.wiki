@@ -104,12 +104,12 @@ cuando su propia cosa cambió: una flecha no es una edición, y una barra de est
 
 ### Un mapa de teclas, dos superficies, dos tradiciones
 
+*Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="enum KeyboardConvention" src="src/eQuantic.UI.Primitives" -->
+
 `CodeKeymap.Handle(editor, key, modifiers, convention, clipboard)` es donde un NOMBRE de tecla se
 vuelve un comando. Es C# simple, así que transpila con todo lo demás y las dos superficies llaman a la
 misma función: un host de Photon desde su evento de tecla, el navegador desde su `keydown`. Nada sobre
 lo que significan ⌥← o ⇧Tab se decide en un realizador.
-
-*Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="enum KeyboardConvention" src="src/eQuantic.UI.Primitives" -->
 
 Habla las dos tradiciones de teclado, porque discrepan exactamente en las teclas de las que vive un
 editor: ⌘← es «inicio de línea» en un Mac y Ctrl+← es «una palabra atrás» en todos los demás lugares.
@@ -226,6 +226,12 @@ cuando abres la búsqueda ha perdido la línea que estabas mirando. Toda coincid
 ACTUAL está delineada, porque una «siguiente coincidencia» que mueve algo invisible no te ha dicho
 nada.
 
+Un IDE con su propia UI de búsqueda se salta todo eso y pone `Search`
+directamente: sus coincidencias se marcan mientras la barra propia del editor está cerrada o su campo
+vacío.
+
+#### El teclado en la barra de búsqueda
+
 *Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="CloseFind" src="src/eQuantic.UI.Components" -->
 
 - **El campo toma el teclado** cuando la barra abre, y lo conserva: Enter y los galones avanzan por las
@@ -237,9 +243,63 @@ nada.
   teclado al código.
 - El botón de cerrar se nombra en el idioma de la interfaz (`SdkStrings.CloseFind`).
 
-Un IDE con su propia UI de búsqueda se salta todo eso y pone `Search` / `SearchMatchCase`
-directamente: sus coincidencias se marcan mientras la barra propia del editor está cerrada o su campo
-vacío.
+### Buscar por patrón, y reemplazar
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+
+Tres opciones están junto al campo, como en VS Code: distinguir mayúsculas, palabra completa y expresión
+regular. Una palabra completa es una coincidencia que no corta ninguna palabra en sus extremos, en texto
+simple y en un patrón. `⌥⌘F` (Ctrl+H) abre la barra con un campo de reemplazo debajo del primero, y la flecha
+que precede al campo también.
+
+| | Apple | Estándar |
+|---|---|---|
+| buscar, y buscar con el campo de reemplazo | `⌘F`, `⌥⌘F` | Ctrl+F, Ctrl+H |
+| la coincidencia siguiente, y la anterior | `⌘G` `⇧⌘G`, F3 `⇧`F3 | F3, Shift+F3 |
+| mayúsculas, palabra completa, expresión regular | `⌥⌘C`, `⌥⌘W`, `⌥⌘R` | Alt+C, Alt+W, Alt+R |
+| reemplazar una, reemplazar todas | `⇧⌘1`, `⌥⌘`Enter | Ctrl+Shift+1, Ctrl+Alt+Enter |
+| seleccionar todas, un caret en cada una | `⌥`Enter | Alt+Enter |
+| en el campo de búsqueda | Enter la siguiente, `⇧`Enter la anterior | igual |
+| en el campo de reemplazo | Enter reemplaza una, `⌘`Enter todas | Enter reemplaza una |
+
+- **La búsqueda parte de la selección**, cuando está en una sola línea, escapada cuando la expresión regular
+  está encendida. La búsqueda dura más que la barra: F3 sigue por las coincidencias con la barra cerrada.
+- **Un patrón es el `Regex` de .NET en todos los destinos.** Corre sobre cada línea por separado, así que `^` y
+  `$` son los extremos de una línea, salvo que pueda coincidir con un salto de línea, como pueden `\n` o `\W`:
+  entonces una coincidencia puede abarcar líneas. Un patrón que no se puede buscar dice por qué debajo del
+  campo y no marca nada. En una página, una referencia a un grupo (`\1`) es uno de esos casos hasta que
+  enciendes las mayúsculas, porque un navegador la compara con otra regla.
+- **Reemplazar escribe sobre la coincidencia que ves.** La primera pulsación la selecciona, la siguiente
+  escribe sobre ella y avanza. Reemplazar todas es un solo paso de deshacer. Con la expresión regular
+  encendida, el reemplazo lee las sustituciones de .NET (`$1`, `${nombre}`, `$&`, `$$`) y `\n`, `\t` y `\\`.
+  En texto simple se escribe tal cual.
+- **La barra dice dónde estás**, `3 de 12` o que no hay resultados, en el idioma de la interfaz, y un lector de
+  pantalla oye el cambio. Un editor de solo lectura busca y no ofrece reemplazo.
+
+`CodeEditorController.Find` es la sesión que la barra dibuja, así que una app la conduce sin ninguna tecla:
+
+```csharp
+var editor = new CodeEditorController(text, CodeLanguages.CSharp);
+
+editor.Find.Search = new CodeSearch(@"(\w+)\.Name", MatchCase: true, IsRegex: true);
+editor.Find.Replacement = "Name($1)";
+editor.Find.Next();         // selecciona la primera coincidencia tras el caret
+editor.Find.Replace();      // escribe sobre ella y selecciona la siguiente
+editor.Find.ReplaceAll();   // todas las que quedan, en un solo paso de deshacer
+```
+
+El editor en pantalla muestra cada uno de ellos, y `OnChanged` y `OnSelectionChanged` se enteran como con una
+tecla. Las teclas que abren la barra solo responden donde se dibuja: en los lados de un `CodeDiff` y en una celda
+en edición siguen hacia la búsqueda del propio navegador. Si dibujas una barra tuya sobre un controller, dilo con
+`editor.Find.HasBar = true`.
+
+Sus comandos corren desde un menú como cualquier otro (`Execute(CodeCommand.FindReplace)`), y una tecla tuya
+para uno de ellos responde en el código y en la barra. Un `CodeSearch` es también lo que reciben `FindAll`,
+`FindNext` y el `Search` del editor, para un IDE con su propia UI de búsqueda:
+
+```csharp
+new CodeEditor(source, "csharp") { Search = new CodeSearch("total", WholeWord: true) }
+```
 
 ### Llaves
 
@@ -273,32 +333,6 @@ lado para que un desplazamiento de una línea no construya nada. Arriba y abajo 
 un espaciador cada uno, así que el contenido sigue siendo tan alto como el archivo y la barra de
 desplazamiento dice la verdad.
 
-*Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="public SizeValue Height" src="src/eQuantic.UI.Components/CodeEditor.cs" -->
-
-`Height` dice cuán alto es el editor. `Hug`, el valor por defecto, es tan alto como el código, hasta
-`MaxHeight` cuando se fija uno; `Fill` toma la altura que le da su lugar, que es cómo lo usa el panel
-de un IDE; y una altura fija son esos dp. Cualquier cosa menos un `Hug` sin tope está acotada, y un
-editor acotado con un `MaxHeight` toma la altura de su lugar hasta el tope. Sin una cota no hay
-viewport y no hay ventana, y toda pulsación construye toda línea.
-
-El código de un editor acotado llena su viewport por corto que sea el archivo: una presión bajo la
-última fila pone el caret al final del documento, como en cualquier editor de código, y un arrastre
-desde ahí selecciona de vuelta hasta donde se detiene. Los rellenos de un diff después de su última
-línea también son filas, y una presión en uno aterriza en esa línea en su columna, como en cualquier
-relleno. *Desde 0.2.0-preview.61*.
-
-*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
-
-El código llena su viewport por la MAQUETACIÓN, desde el primer fotograma, y nunca hace que el editor se
-desplace por sí solo: un archivo corto no se desplaza nada, con números de línea o sin ellos, dondequiera
-que una barra de scroll ocupe espacio. Las dos vistas de scroll llenan sus viewports (ver
-[Un solo espacio de coordenadas](CodeEditorInternals-es#un-solo-espacio-de-coordenadas)), así que el
-código es tan alto como el espacio bajo la barra lateral, que el navegador deja fuera de la caja de
-contenido de un desplazador.
-
-`Fill` sigue la regla de la maquetación: en un padre sin cota propia, una página que se desplaza por
-ejemplo, es tan alto como el código, en los dos destinos. Dale un lugar con una altura.
-
 Todo lo demás que dibuja una construcción se enventana con las líneas: las bandas de la selección, las
 coincidencias de una búsqueda (encontradas una vez por búsqueda, no por construcción) y toda otra
 marca se hacen solo para las líneas a la vista, y la línea más ancha, que fija el ancho del código, se
@@ -321,6 +355,36 @@ fotograma no tiene ninguno y construye todo, lo cual es correcto para un fragmen
 dos y estrecha. En la web el viewport se mide una vez que el render se ha escrito, y otra vez cuando
 sea que cambie de tamaño sin render alguno (la ventana cambió de tamaño, se arrastró un divisor), así
 que un editor `Fill` en un panel que creció construye las filas que el panel muestra ahora.
+
+#### La altura del editor
+
+*Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="public SizeValue Height" src="src/eQuantic.UI.Components/CodeEditor.cs" -->
+
+`Height` dice cuán alto es el editor. `Hug`, el valor por defecto, es tan alto como el código, hasta
+`MaxHeight` cuando se fija uno; `Fill` toma la altura que le da su lugar, que es cómo lo usa el panel
+de un IDE; y una altura fija son esos dp. Cualquier cosa menos un `Hug` sin tope está acotada, y un
+editor acotado con un `MaxHeight` toma la altura de su lugar hasta el tope. Sin una cota no hay
+viewport y no hay ventana, y toda pulsación construye toda línea.
+
+El código de un editor acotado llena su viewport por corto que sea el archivo: una presión bajo la
+última fila pone el caret al final del documento, como en cualquier editor de código, y un arrastre
+desde ahí selecciona de vuelta hasta donde se detiene. Los rellenos de un diff después de su última
+línea también son filas, y una presión en uno aterriza en esa línea en su columna, como en cualquier
+relleno. *Desde 0.2.0-preview.61*.
+
+`Fill` sigue la regla de la maquetación: en un padre sin cota propia, una página que se desplaza por
+ejemplo, es tan alto como el código, en los dos destinos. Dale un lugar con una altura.
+
+#### Un archivo corto llena el viewport
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
+
+El código llena su viewport por la MAQUETACIÓN, desde el primer fotograma, y nunca hace que el editor se
+desplace por sí solo: un archivo corto no se desplaza nada, con números de línea o sin ellos, dondequiera
+que una barra de scroll ocupe espacio. Las dos vistas de scroll llenan sus viewports (ver
+[Un solo espacio de coordenadas](CodeEditorInternals-es#un-solo-espacio-de-coordenadas)), así que el
+código es tan alto como el espacio bajo la barra lateral, que el navegador deja fuera de la caja de
+contenido de un desplazador.
 
 ### Pedir el teclado
 
@@ -570,7 +634,6 @@ editor.AddNextOccurrence();       // ⌘D: la palabra, luego su siguiente aparic
 editor.InsertSnippet(CodeSnippet.Parse("Log($1);$0"));  // Tab recorre sus paradas
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
-editor.FindNext("needle");
 editor.MatchingBracket(editor.Caret);
 editor.Apply(range, "renamed");   // un refactor: se deshace como cualquier cosa tecleada
 ```
@@ -748,6 +811,50 @@ un movimiento del caret no. Deja el caret después del texto, y es un paso de de
 cierra cuando el caret deja la palabra (otra línea, antes de su inicio, una selección, un carácter que
 termina una palabra), cuando el editor pierde el teclado y cuando su documento se reemplaza.
 
+### Qué acepta un carácter de confirmación
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+Un carácter se teclea para el texto, y la lista puede no tener nada de él: un nombre aún por declarar, un tipo que nadie
+importó. Así que un carácter de confirmación acepta una entrada que alguien pidió, la que su proveedor marca `Preselect` o
+aquella a la que fue una tecla o el puntero, o la entrada que la palabra tecleada abrevia. Una palabra de dos caracteres o
+más abrevia una entrada que ella empieza, siguiendo carácter a carácter o al inicio de otra parte: `Cons` abrevia `Console`
+y `bc` abrevia `BarChart`, y `Detail` no abrevia `DefaultHandler`. Una palabra con mayúscula se lee tal como se escribió,
+así que `Named` no abrevia `named`.
+
+En cualquier otro lugar el carácter se teclea solo: `items[start..]` sigue siendo el rango que se escribió, y `_ = Save()`
+el descarte. Tab y Enter aceptan lo que esté seleccionado.
+
+### Enter después de un espacio
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_openedBySpace" src="src/eQuantic.UI.Code" -->
+
+Un proveedor puede abrir su lista después de un espacio, con los miembros de un inicializador de objeto, por ejemplo. Un
+espacio es también donde se parte una línea, así que en una lista así Enter termina la línea hasta que se teclea una letra
+de la palabra. Tab acepta la entrada en el acto, y Enter acepta la marcada `Preselect` y aquella a la que fue una tecla o
+el puntero.
+
+### Una entrada cuyo texto llega con su resolve
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->
+
+Lo que una entrada escribe puede costar demasiado para calcularlo en cada entrada de una lista: un método entero por cada
+nombre que una clase puede redefinir. Un elemento así dice `WrittenOnceResolved`, y `ResolveAsync`, llamado cuando se
+selecciona la entrada, responde con su `InsertText` o su `Snippet`.
+
+```csharp
+new CodeCompletionItem("ToString()", CodeCompletionKind.Method)
+{
+    FilterText = "ToString",
+    WrittenOnceResolved = true,
+}
+```
+
+Enter antes de esa respuesta la espera, y escribe la entrada cuando llega. Seguir tecleando, seleccionar otra entrada o
+cerrar la lista abandona la espera, y un carácter nunca acepta la entrada antes de que esté resuelta. La edición llega
+después de que la tecla volvió, así que `Completion.AcceptedLate` se lanza para una vista propia. `CodeEditor` lo oye, y
+su `OnChanged` se llama como tras cualquier edición.
+
 ### Clasificación
 
 `CodeFuzzyMatch` es el filtro, y es público para cualquier otra cosa que estreche mientras una persona
@@ -759,6 +866,14 @@ coincidencias, se selecciona una entrada que un proveedor marca `Preselect`. Dos
 ofrecen una entrada (una etiqueta, un texto insertado) la listan una vez, como la copia del primer
 proveedor que coincide con la palabra. Una entrada que inserta un snippet es otra entrada que la que
 inserta texto, así que el `for` del lenguaje y un snippet llamado `for` aparecen los dos.
+
+### Una palabra tecleada entera
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="CodeFuzzyMatch Whole(" src="src/eQuantic.UI.Code" -->
+
+Una palabra tecleada entera queda por encima de toda entrada más larga en la que se encuentran sus caracteres, sean cuales
+sean las partes que empiezan, así que `if` se selecciona antes que `IFormattable`. De dos entradas que solo difieren en las
+mayúsculas, la que está como se tecleó va primero.
 
 ### Escribir un proveedor
 
@@ -1117,6 +1232,50 @@ parámetro es su etiqueta, encontrada en la de la firma, donde LSP también admi
 etiqueta, que un adaptador convierte en el texto que cubren; y las sobrecargas se recorren con las
 teclas, sin flechas dibujadas en el panel para pulsar.
 
+### Un parámetro que dice dónde está
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public int? Start { get; init; }" src="src/eQuantic.UI.Code" -->
+
+Una etiqueta buscada en la de la firma puede encontrarse demasiado pronto: en la firma de abajo, `int A` está en la tupla
+que devuelve el método antes de estar entre sus parámetros. Un proveedor que sabe el lugar lo dice en `Start`, la columna
+del parámetro en la etiqueta de la firma, como hacen los offsets de LSP:
+
+```csharp
+var signature = new CodeSignature("(int A, int B) Size(int A, int B)")
+{
+    Parameters = [new CodeSignatureParameter("int A") { Start = 20 }, new CodeSignatureParameter("int B") { Start = 27 }],
+};
+```
+
+Un `Start` donde la etiqueta no está no marca nada, y un parámetro sin él se busca como antes.
+
+### Una clase para la lista y el panel
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SignatureTriggerCharacters" src="src/eQuantic.UI.Code" -->
+
+Una clase puede responder por un lenguaje, y cada contrato tiene sus propios caracteres: los `TriggerCharacters` de un
+proveedor abren la lista de completado, y sus `SignatureTriggerCharacters` (`(` por defecto) y `SignatureRetriggerCharacters`
+(`,` por defecto) abren el panel y vuelven a consultarlo.
+
+```csharp
+public sealed class ScriptLanguage : ICodeCompletionProvider, ICodeSignatureProvider
+{
+    public IReadOnlyList<char> TriggerCharacters => ['.', ':'];                // opens the list
+
+    public IReadOnlyList<char> SignatureTriggerCharacters => ['(', '['];       // opens the panel
+
+    public Task<CodeCompletionList> CompleteAsync(CodeDocument document, CodePosition position,
+        CodeCompletionContext context, CancellationToken cancellation) =>
+        Task.FromResult(new CodeCompletionList([new CodeCompletionItem("total", CodeCompletionKind.Variable)]));
+
+    public Task<CodeSignatureHelp?> SignatureHelpAsync(CodeDocument document, CodePosition position,
+        CodeSignatureContext context, CancellationToken cancellation) =>
+        Task.FromResult<CodeSignatureHelp?>(null);
+}
+```
+
+La misma clase va en `Completions` y en `SignatureProviders`, en la web y en Photon.
+
 ## Ir a una línea, a un símbolo, y volver
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->
@@ -1338,11 +1497,12 @@ hijos de una columna.
 | Ir a una línea y a un símbolo, y la lista de saltos (`CodeGoTo`, `CodeJumpList`) | ✅ desde 0.2.0-preview.66 |
 | Definiciones y referencias: F12, ⌘F12, ⇧F12, ⌘ y un clic, F4 (`CodeDefinitions`) | ✅ desde 0.2.0-preview.66 |
 | Plegar el código: las flechas, el `⋯`, siete teclas, un pliegue que nunca esconde aquello en que se trabaja (`CodeFolding`) | ✅ desde 0.2.0-preview.66 |
+| Buscar por patrón, palabra completa y mayúsculas, y reemplazar una o todas (`CodeFind`, `CodeSearch`) | ✅ desde 0.3.0-preview.3 |
 
 El modelo, la superficie y los comportamientos de acabado están cubiertos en
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`, `CodeFindTests`, `CodeFindBarTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
 Todo comportamiento de arriba se afirma ahí, que es además el mejor lugar para leer qué promete el
 editor.
 

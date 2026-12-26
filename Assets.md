@@ -31,17 +31,17 @@ public interface IAsset
 
 ### Asset Implementations
 
-| Type | Output | Key Format |
+| Call | Output | Key Format |
 |------|--------|-----------|
-| `ScriptAsset` | `<script src="..." defer></script>` | `script:{Src}` |
-| `InlineScriptAsset` | `<script>...</script>` | `inline-script:{hash}` |
-| `StylesheetAsset` | `<link rel="stylesheet" href="...">` | `stylesheet:{Href}` |
-| `InlineStyleAsset` | `<style>...</style>` | `inline-style:{hash}` |
+| `AddScript` | `<script src="..." defer></script>` | `script:{Src}` |
+| `AddInlineScript` | `<script>...</script>` | `inline-script:{hash}` |
+| `AddStylesheet` | `<link rel="stylesheet" href="...">` | `stylesheet:{Href}` |
+| `AddInlineStyle` | `<style>...</style>` | `inline-style:{hash}` |
 
-All types support an optional `Id` parameter for client-side DOM manipulation:
+All of them take an optional `id` for client-side DOM manipulation:
 
 ```csharp
-new StylesheetAsset("https://cdn.example.com/theme.css", Id: "theme-css")
+assets.AddStylesheet("https://cdn.example.com/theme.css", id: "theme-css");
 // Renders: <link rel="stylesheet" href="https://cdn.example.com/theme.css" id="theme-css">
 ```
 
@@ -64,7 +64,7 @@ public class AssetBuilder
 Collects and deduplicates assets. Rendering order is optimized: **CSS first, then JS** (proper render-blocking order).
 
 ```
-StylesheetAsset → InlineStyleAsset → ScriptAsset → InlineScriptAsset
+AddStylesheet → AddInlineStyle → AddScript → AddInlineScript
 ```
 
 Deduplication uses `TryAdd` with the asset's `Key`, so the first registration wins.
@@ -113,10 +113,7 @@ public class ChartJsAssetProvider : IComponentAssetProvider<ChartCanvas>
 // Option 1: Auto-scan (discovered automatically in scanned assemblies)
 options.ScanAssembly(typeof(Program).Assembly);
 
-// Option 2: Explicit registration via UIOptions
-options.WithAssetProvider<ChartJsAssetProvider>();
-
-// Option 3: Manual DI registration
+// Option 2: Manual DI registration
 services.AddSingleton<IComponentAssetProvider<ChartCanvas>, ChartJsAssetProvider>();
 ```
 
@@ -124,6 +121,16 @@ services.AddSingleton<IComponentAssetProvider<ChartCanvas>, ChartJsAssetProvider
 - Third-party components that you can't modify
 - App-level overrides for framework component assets
 - Components from external packages
+
+#### Named in UIOptions
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AddAssetProvider<" src="src/eQuantic.UI.Server" -->
+
+A provider of an assembly the app does not scan is named, and it wins over one a scan finds:
+
+```csharp
+options.AddAssetProvider<ChartJsAssetProvider>();
+```
 
 ### Priority
 
@@ -136,7 +143,7 @@ Deduplication is by `Key` with **first-wins** semantics. If you need the provide
 
 ## How It Works (SSR Pipeline)
 
-During Server-Side Rendering, `ServerRenderingService` walks the component tree:
+During Server-Side Rendering, the server walks the component tree:
 
 ```
 RenderPageAsync()
@@ -147,7 +154,7 @@ RenderPageAsync()
     │     ├── Recurse into component.Children
     │     └── For StatelessComponent → Build() → recurse result
     ├── Render HTML
-    └── Return ServerRenderResult with Assets
+    └── Return the page with its Assets
 ```
 
 Assets are then merged into `HtmlShellOptions.HeadTags` before serving the page.
@@ -171,9 +178,11 @@ builder.Services.AddUI(options =>
 
 The scan looks for all non-abstract classes implementing `IComponentAssetProvider<T>` in the scanned assemblies and registers them as singletons via `TryAddSingleton`.
 
-Explicit registrations via `WithAssetProvider<T>()` take priority over auto-scanned ones (registered first).
+Explicit registrations via `AddAssetProvider<T>()` take priority over auto-scanned ones (registered first).
 
 ## Real-World Example: CodeBlock
+
+*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="record ScriptAsset" -->
 
 The `CodeBlock` component demonstrates the full pattern:
 
@@ -208,9 +217,9 @@ public class CodeBlock : StatelessComponent, IRequireAssets
 
 The developer just uses `new CodeBlock(code, "csharp")`, and Prism.js scripts, CSS, theme switching, and utility functions are all handled automatically.
 
-*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="record ScriptAsset" -->
-
 ## The app icon, drawn in C# (`IAppIcon`)
+
+*Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
 
 The icon is a component like anything else, in the same vocabulary, so it cannot drift from the brand
 the app already draws with. It lives in `Assets/AppIcon.cs`, and it is written like any other file of
@@ -233,8 +242,6 @@ an install prompt shows. `AppIconUse.Small` is a browser's tab, where a second c
 transparent and with wider strokes, still reads where the launcher's full square would be a smudge.
 An app with one artwork reads nothing of `use` and draws it for both. A designer's PNG,
 `Assets/AppIcon.png` at 1024 by 1024, serves both as well.
-
-*Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
 
 Two fences for the launcher's, both from the medium rather than the framework:
 

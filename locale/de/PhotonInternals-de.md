@@ -60,7 +60,7 @@ Der native Realisierer zeichnet echtes Komponenten-Chrom (über Tokens aufgelös
 | Layout (Flex + Wrap, Grid, Stapel, adaptiv, Abschneiden) | ✅ Engine in C# |
 | Schatten (Elevation) | ✅ Analytische `ShadowCoverage`, beide Backends |
 | **Text** | ✅ ECHT. `Texture`-Primitive (A8-Deckung × Tönung) + `ITextRasterizer` der Plattform; macOS = **CoreText** (nur Systemframeworks, kein HarfBuzz und kein FreeType, wo die Plattform eine Text-Engine hat). Eine Engine misst UND rasterisiert, also stimmen die Zeilenumbrüche durch Konstruktion überein. Zwei Schnitte: der proportionale des Systems und sein **nichtproportionaler** (`TypeStyle.Mono`). **Keine Glyphe wird je abgeschnitten**: die Bitmap wird aus dem TINTEN-Kasten der Zeile bemessen (`CTLineGetImageBounds`, nicht aus den deklarierten Metriken der Schrift, da die Unterlänge eines tiefen `g` darüber hinausgeht) und meldet, wie weit über den Zeilenkasten sie reichen musste, also hebt der Realisierer die Zeichnung um genau das und der Zeilenkasten landet dennoch dort, wo das Layout ihn hingelegt hat |
-| **Icons** | ✅ ECHT. SVG-Pfadparser in reinem C# (vollständiger Befehlssatz, Bögen nach F.6.5) + CoreGraphics-Rasterisierer, dieselbe Texture-Primitive |
+| **Icons** | ✅ ECHT. SVG-Pfadparser in reinem C# (vollständiger Befehlssatz, Bögen nach F.6.5) + CoreGraphics-Rasterisierer, dieselbe Texture-Primitive. Das Raster besteht aus den Gerätepixeln, die die Kurve bedeckt: ganze Pixel, wenn nur die Skalierung des Geräts sie umgibt, wie bei einer Füllung, und dort, wo die Transformation sie unter einer Skalierung hinstellt, sodass ein Texel immer ein Pixel ist |
 | Gruppendeckkraft / Transformationen | ✅ Schichten der Engine |
 | Scroll-Compositor | ✅ Der Versatz jeder View an ihrer Position gehalten, echtes `Pinned`-Anheften (vertikal) |
 | Bewegung | ✅ Schleifenbewegung, Eintritt und Austritt von Presence mit Wiedergabe eines Befehls-Schnappschusses, und **jeder Stilkanal gleitet**, siehe unten |
@@ -144,19 +144,37 @@ damit jeder spätere Thread übereinstimmt) und malt bei `Apply` neu, die Gestal
 mit TryAdd registriert, also gewinnt eine App, die eine Kultur erzwingt. Zu beobachten, dass die
 Locale des Betriebssystems sich zur Laufzeit *ändert*, ist eine Grenze je Shell.
 
+### Die Unschärfe der Box selbst
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` zeichnet ein `BeginLayer` auf, das die Unschärfe trägt, in der Transformation, unter der es aufgezeichnet
+wird. Ein Renderer verlangt von der Displayliste einen `BlurredLayer`: die Befehle der Ebene, verschoben in ein eigenes
+Ziel, so groß wie das, was die Ebene von der Oberfläche bemalt, und eine Streuung darum herum: Die Pyramide wiederholt, was
+am Rand ihres Ziels liegt, also darf dort nichts liegen. Er zeichnet sie, durchläuft die Dual-Kawase-Pyramide, die
+`BackdropBlur` nutzt, und setzt das Ergebnis einmal ein, mit dem Alpha der Ebene und durch ihren Beschnitt.
+
+Der Durchlauf ist ein `BlurKernel`: wie oft die Pyramide halbiert und wie weit von seiner Mitte jeder Durchgang auf jeder
+Achse liest. Die Tiefe allein ergibt acht Unschärfen, jede etwa doppelt so groß wie die vorige, also ergibt die Reichweite
+die Abweichungen dazwischen, berechnet aus der Varianz der Abtastungen und des Samplers. Die gezeichnete Kante liegt
+weniger als 2,5 % neben der der Gauß-Kurve. Ein Backdrop behält seine vier Tiefen, mit einer Reichweite von 1.
+
 ## Layout: die CSS-Regeln, die die Engine dir schuldet
 
 Die native Engine wird am Browser gemessen, denn der Web-Zwilling rendert dort denselben Baum:
 
 - **Fill erbt die Unbestimmtheit**: auf einer Achse, auf der das Elternteil sich aus dem Inhalt bemisst, hat ein `Fill`-Kind nichts zu füllen und gibt die Frage weiter; auf einer solchen Achse wird kein Rest verteilt.
 - **Blocksemantik auf der Breite, und eine ENTSCHIEDENE Höhe gibt sich weiter**: ein Kasten, dessen Breite entschieden ist, streckt ein automatisch bemessenes CONTAINER-Kind über sie (das Kind-div eines div ist volle Breite), während ein **Button, ein Link oder ein Input dort umschließt**: sie sind inline-block, und nur ein FLEX-Strecken reicht durch sie hindurch (`StretchKind`). Die Höhen-Hälfte steht unten.
+- **flex-shrink mit einem min-content-Boden**: eine Zeile, die nicht passt, schrumpft ihre Elemente statt überzulaufen, und nie unter das min-content jedes Elements (das längste Wort eines Textes, die Summe der Kinder einer Zeile), außer ein `Flexible`, dessen Minimum null ist, wie es das `min-width: 0` des Webs (`min-height: 0` in einer Spalte) macht: Es gibt Platz über das min-content seines Kindes hinaus zurück, und ein Kind mit fester Größe läuft darüber hinaus. In einer einzeiligen Spalte schrumpfen eine Box oder ein Flex-Container, der die Spalte ohne feste Höhe füllt, und ein Scroller oder ein Table-Viewport ohne feste Höhe bis zu dem Minimum, das das Web für sie schreibt, und jedes andere Element behält die Höhe seines min-content, sodass ein Text nie abgeschnitten wird. Der Boden zählt doppelt, weil der Zuschnitt die Pixel UND den Zeiger bewacht: eine zugeschnittene Druckregion kann nicht gedrückt werden.
+- **Umfluss durch Min/Max**: wenn eine Grenze die Ausdehnung eines Kastens ändert, vermisst sich sein Kind gegen die endgültige Größe neu.
+
+### Eine entschiedene Höhe gibt sich weiter
 
 *Seit **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="hands that height to its child" src="src/eQuantic.UI.Native.Framework" -->
+
 Ein Kasten, dessen Höhe ENTSCHIEDEN ist (fest, gefüllt oder begrenzt), gibt sie an sein einziges Kind
 weiter, auf beiden Zielen, sodass eine Row in einer 64dp-Box den Boden ihrer eigenen Leiste ohne ein
 eigenes `Height = Fill` erreicht.
-- **flex-shrink mit einem min-content-Boden**: eine Zeile, die nicht passt, schrumpft ihre Elemente statt überzulaufen, und nie unter das min-content jedes Elements (das längste Wort eines Textes, die Summe der Kinder einer Zeile), außer ein `Flexible`, dessen Minimum null ist, wie es das `min-width: 0` des Webs (`min-height: 0` in einer Spalte) macht: Es gibt Platz über das min-content seines Kindes hinaus zurück, und ein Kind mit fester Größe läuft darüber hinaus. In einer einzeiligen Spalte schrumpfen eine Box oder ein Flex-Container, der die Spalte ohne feste Höhe füllt, und ein Scroller oder ein Table-Viewport ohne feste Höhe bis zu dem Minimum, das das Web für sie schreibt, und jedes andere Element behält die Höhe seines min-content, sodass ein Text nie abgeschnitten wird. Der Boden zählt doppelt, weil der Zuschnitt die Pixel UND den Zeiger bewacht: eine zugeschnittene Druckregion kann nicht gedrückt werden.
-- **Umfluss durch Min/Max**: wenn eine Grenze die Ausdehnung eines Kastens ändert, vermisst sich sein Kind gegen die endgültige Größe neu.
 
 ## Das Caret, und was eine Auswahl zeigen muss
 
@@ -241,6 +259,18 @@ ersetzt wird, bevor sich der Finger hebt, führt nichts aus, und ein Fokus, dess
 Baum verlässt, wird losgelassen, wie der eines Browsers. Jede Position trägt eine ganzzahlige Id, von
 ihrem Einhängen an und solange sie lebt (`Element.Id`), und über diese Id benennen
 `PhotonHost.FocusedId` und die Accessibility-Brücken einen Knoten.
+
+## Die Textgröße der Person ist ein Wert
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+Der Host legt aus und zeichnet bei einem einzigen `TypeScale`, den seine `SystemSettings` tragen. `LayoutContext`, `ITextMeasurer.Measure`, `ITextRasterizer.Rasterize` und der Schlüssel des Raster-Caches nehmen ihn, wo sie eine Zahl nahmen, sodass kein Aufruf einen Text bemessen und die Funktion der Plattform vergessen kann: sie steckt in dem Wert, den der Aufruf ohnehin übergibt.
+
+- `TypeStyle.ScaledSize`, `ScaledLineHeight` und `ScaledTracking` sind die eine Auflösung. Ein Textdienst ruft sie auf und hält keine eigene Regel.
+- Eine Größe, die dem Fenster folgt, wird zuerst aufgelöst, durch `TypeStyle.AtWindow(windowWidth, typeScale)`, das einen Stil mit dem Scaling `Fixed` liefert, sodass der Dienst ihn nicht ein zweites Mal wachsen lässt.
+- Ein Run wird nach dem Scaling seines Absatzes bemessen.
+- Keine Größe wird auf eine Stufe gerundet: es gibt keinen Glyphen-Atlas nach Größen zu begrenzen, und eine Stufe von einem halben dp würde Androids 18,8 als 19 zeichnen.
+- Zwei Textskalen sind gleich, wenn Faktor und Funktion es sind, also hält eine Shell ihre Funktion in einem Feld, und eine Lesung, die nichts ändert, verlangt keinen Frame.
 
 ## Shader: EINE normative Slang-Quelle
 

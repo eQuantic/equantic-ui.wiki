@@ -274,6 +274,47 @@ la app, y la compilación conoce la app por el nombre al que su proyecto evalúa
 archivo de proyecto pone un `<AssemblyName>` distinto de su propio nombre es el amigo que la
 biblioteca nombró.
 
+### Lo que carga una base suya
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+Un componente de la app puede derivar de una clase de la biblioteca que carga sus datos en el servidor, y una página puede
+colocar un componente de la biblioteca que lo hace. Lo que uno u otro cargó está en el navegador como estaba en el
+servidor, incluido un campo privado de la biblioteca, y ninguno de los dos proyectos escribe nada para ello:
+
+```csharp
+// Shop.Common: loads the rate, and keeps it to itself
+public interface IRates { Task<decimal> TodayAsync(CancellationToken cancellationToken); }
+
+public abstract class LiveRate : StatelessComponent, IServerPrefetch
+{
+    private decimal _rate;
+
+    protected string Rate => $"1 EUR = {_rate} USD";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken) =>
+        _rate = await services.GetRequiredService<IRates>().TodayAsync(cancellationToken);
+}
+
+// Shop: draws it
+public sealed class RateLine : LiveRate
+{
+    public override VisualNode Build(ComponentContext context) => Text(Rate);
+}
+```
+
+La compilación escribe lo que lleva un componente así en `_equantic/hydration.json`, junto a su módulo, y el servidor lo lee
+de ahí. `dotnet publish` se lo lleva con el resto de la carpeta, y un servidor que no lo encuentra dice en su registro qué
+componente y qué base se quedan sin sus datos.
+
+El componente de la biblioteca sigue las reglas que sigue el de la app, en el archivo de la propia biblioteca: un valor del
+servidor que la compilación no puede seguir es [`EQ2114`](Diagnostics-es), y un objeto que cada lado crea para sí, rellenado
+en el servidor, es [`EQ2117`](Diagnostics-es). Un tipo de un paquete que no trae su código fuente no puede ser base: nada lo
+escribe para el navegador, así que un componente o un record que deriva de él es [`EQ2004`](Diagnostics-es), y también
+cualquier otra clase que derive, donde el código del navegador la nombra. Una clase que solo usa el servidor compila.
+Referencia el proyecto en el que está escrita la base.
+
 ### Sus iconos
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsInlinedGlyph" src="src/eQuantic.UI.Compiler" -->
@@ -577,7 +618,7 @@ Server Package ✅
 └─ tools/runtime/runtime.js (the runtime it serves, as a file)
 
 Components Package ✅
-└─ tools/source/*.cs (self-contained)
+└─ tools/strings/*.resx (los textos que dicen los componentes)
 
 SDK Package ✅
 └─ References other packages via $(PkgeQuantic_UI_*)
@@ -659,7 +700,7 @@ incrusta, por delante de los archivos estáticos. La copia es para las herramien
 módulos de una app fuera de un servidor (la vista previa de VS Code lee
 `wwwroot/_equantic/runtime/<set hash>/runtime.js`), que es por lo que es ese bundle, byte a byte.
 
-### Despliegue de la fuente de Components
+### Los textos de los componentes
 
 **1. Empaquetado (desarrollo)**
 
@@ -668,12 +709,11 @@ Durante el `dotnet pack` de **eQuantic.UI.Components**:
 ```xml
 <!-- eQuantic.UI.Components.csproj -->
 <ItemGroup>
-  <Content Include="**\*.cs" Exclude="obj\**;bin\**" PackagePath="tools\source\" />
-  <Content Include="SdkResources*.resx" PackagePath="tools\source\" />
+  <Content Include="SdkResources*.resx" PackagePath="tools\strings\" />
 </ItemGroup>
 ```
 
-El paquete Components incrusta sus propios archivos de C# para la resolución de tipos del compilador.
+El paquete Components incrusta los textos que dicen sus componentes, y ninguna fuente: la compilación de una aplicación lee los tipos en el ensamblado.
 
 **2. Compilación (compilación del consumidor)**
 
@@ -684,19 +724,17 @@ Durante `dotnet build`, el target **EqCompile** del SDK se ejecuta:
 <Target Name="EqCompile" BeforeTargets="Build"
         DependsOnTargets="ResolveReferences;FindReferenceAssembliesForReferences;GenerateGlobalUsings">
   <PropertyGroup>
-    <!-- Resuelve desde el paquete Components por una propiedad de NuGet -->
-    <_StandardComponentsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/source</_StandardComponentsDir>
+    <!-- El paquete Components, por una propiedad de NuGet -->
+    <_EqcLibraryStringsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/strings</_EqcLibraryStringsDir>
 
     <!-- Reserva al árbol de código (solo en desarrollo) -->
     <_DevComponentsDir>$(MSBuildThisFileDirectory)../../eQuantic.UI.Components</_DevComponentsDir>
-    <_StandardComponentsDir
-        Condition="'$(_StandardComponentsDir)' == '' And Exists('$(_DevComponentsDir)')">$(_DevComponentsDir)</_StandardComponentsDir>
-
-    <_EqcSourceDirs>$(MSBuildProjectDirectory);$(_StandardComponentsDir)</_EqcSourceDirs>
+    <_EqcLibraryStringsDir
+        Condition="'$(_EqcLibraryStringsDir)' == '' And Exists('$(_DevComponentsDir)')">$(_DevComponentsDir)</_EqcLibraryStringsDir>
   </PropertyGroup>
 
-  <Error Text="eQuantic.UI: Standard components not found. Ensure the eQuantic.UI.Components package (version $(_EqVersion)) is installed."
-         Condition="'$(_StandardComponentsDir)' == '' Or !Exists('$(_StandardComponentsDir)')" />
+  <Error Text="eQuantic.UI: the component library's strings were not found. They ship inside the eQuantic.UI.Components package (version $(_EqVersion)) at tools/strings/; try 'dotnet restore --force'."
+         Condition="'$(_EqcLibraryStringsDir)' == '' Or !Exists('$(_EqcLibraryStringsDir)')" />
 
   <!-- A eqc se le entrega un archivo, un argumento por línea, entre ellos los ensamblados exactos
        contra los que csc compila (refs), así que el modelo semántico de eqc coincide con la
@@ -707,7 +745,7 @@ Durante `dotnet build`, el target **EqCompile** del SDK se ejecuta:
 </Target>
 ```
 
-En `Sdk.targets` esto son tres targets, encadenados: lo que eqc lee (sus raíces de fuente y las listas
+En `Sdk.targets` esto son tres targets, encadenados: lo que eqc lee (la carpeta de la aplicación, los textos de la biblioteca y las listas
 de las referencias, los paquetes de iconos y los proyectos referenciados), el archivo de respuesta, y
 eqc mismo. eqc se inicia con `RunProgram`, la tarea con la que el SDK inicia todo programa: el
 compilador y el archivo de respuesta por su ruta completa, como una lista de argumentos, sin ningún
@@ -739,6 +777,8 @@ web assets depende de él (ver el orden de ejecución de arriba).
 
 ### El núcleo del runtime y el runtime de desarrollo
 
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 Una página alcanza el runtime como un solo módulo desnudo, `@equantic/runtime`, que el import map del shell apunta a
 `/_equantic/runtime/<set hash>/runtime.js`. Ese archivo es la entrada del NÚCLEO, y el núcleo es la entrada y los chunks
 que importa estáticamente, que el navegador descarga con ella; la sección de abajo dice cómo se construye el conjunto.
@@ -753,17 +793,6 @@ propias clases del runtime e `instanceof` responde verdadero.
 - **Lo que una página carga primero**: el núcleo, y nada de la biblioteca de componentes, cuyos módulos llegan con la página que los alcanza. [Rendimiento](Performance-es) tiene el núcleo medido en cada paso desde 0.2.0-preview.80 y lo que descarga cada página del sample del dashboard.
 - **Tamaño**: un presupuesto, no un número citado aquí. `ServedRuntimeBudgetTests` comprime con gzip cada archivo del núcleo como el Server lo incrusta (`CompressionLevel.SmallestSize`), los suma y compara la suma con el registro en `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: un crecimiento de más del 1 % falla, y también un encogimiento de más del 5 %, que fija una ganancia. Un cambio que pasa de uno de los dos escribe su propio delta junto a la base, `Budgets/served-runtime/<branch>.json`, con `EQ_UPDATE_RUNTIME_BUDGET=1` y `EQ_RUNTIME_BOUGHT` diciendo qué compraron los bytes, y una release suma los deltas en la base (`./scripts/fold-runtime-budget.sh`), así que dos pull requests nunca reescriben el mismo número
 
-*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
-
-Dos builds del Server desde un mismo checkout, en dos configuraciones cualesquiera (`dotnet watch` recompilando
-Debug junto a `dotnet test -c Release`), escriben el conjunto de uno en uno. `eqc runtime-set` retiene su carpeta de
-trabajo y `wwwroot/runtime/` durante toda su ejecución, como sea que un build las nombre, por un enlace o con otras
-mayúsculas, y el segundo build espera, diciendo "another build is writing the runtime's set", y luego encuentra el
-conjunto en su sitio. Un build que no logra retenerlas en diez minutos falla, nombrando la carpeta y el proceso que la
-retiene.
-
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="RuntimeSetLock" src="src/eQuantic.UI.Compiler" -->
-
 Los módulos de página son el caso opuesto. eqc ejecuta bun con `--splitting`, así que lo que dos o más
 módulos comparten es un chunk nombrado por uno de ellos con un hash (`NotFoundScreen-<hash>.js` en el
 sample del dashboard es su shell de consola, no un segundo tipo de ese nombre), y se carga una vez,
@@ -776,6 +805,16 @@ carpeta en la que bun corre. Así que eqc ejecuta bun en la carpeta del proyecto
 mismo corra, y un chunk conserva su nombre de una compilación a la siguiente mientras lo que contiene
 siga siendo lo mismo.
 
+#### Dos builds del Server a la vez
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="RuntimeSetLock" src="src/eQuantic.UI.Compiler" -->
+
+Dos builds del Server desde un mismo checkout, en dos configuraciones cualesquiera (`dotnet watch` recompilando
+Debug junto a `dotnet test -c Release`), escriben el conjunto de uno en uno. `eqc runtime-set` retiene su carpeta de
+trabajo y `wwwroot/runtime/` durante toda su ejecución, como sea que un build las nombre, por un enlace o con otras
+mayúsculas, y el segundo build espera, diciendo "another build is writing the runtime's set", y luego encuentra el
+conjunto en su sitio. Un build que no logra retenerlas en diez minutos falla, nombrando la carpeta y el proceso que la
+retiene.
 
 ## El runtime es un conjunto de módulos (*Since 0.3.0-preview.1*)
 

@@ -110,11 +110,7 @@ The protocol is tus 1.0, spoken by the browser's runtime and by the server; no p
     "Uploads": {
       "Folder": "uploads",
       "Expiry": "1.00:00:00",
-      "MaxUnfinished": 5,
-      "MaxUploadsPerOwner": 100,
-      "MaxBytesPerOwner": 1073741824,
-      "MaxTotalUploads": 10000,
-      "MaxTotalBytes": 10737418240
+      "MaxUnfinished": 5
     }
   }
 }
@@ -129,7 +125,34 @@ An upload belongs to whoever started it: the signed-in person, or the browser, b
 page of another site is refused, by the same rule and the same `Eq:ServerActions:AllowedOrigins`
 as the Server Actions.
 
+### Who can read the folder
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UnixFileMode OwnerOnly" src="src/eQuantic.UI.Server" -->
+
+Only the account that runs the app. A Linux machine has one temporary folder for all its accounts, so without `Folder` the
+server keeps the uploads in a folder of the account's and the app's own there, closed to every other account. If a folder
+of that name belongs to another account, the app stops at start and asks for a `Folder`.
+
+A `Folder` the server creates is closed in the same way. One that is already there keeps the permissions you gave it, so a
+virus scanner that runs under another account goes on reading it. An app that runs as root should name its `Folder`: root
+can write in any account's, so the server can't tell that one isn't its own.
+
+### The limits, and the type and name of a file
+
 *Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->
+
+```json
+{
+  "EQuantic": {
+    "Uploads": {
+      "MaxUploadsPerOwner": 100,
+      "MaxBytesPerOwner": 1073741824,
+      "MaxTotalUploads": 10000,
+      "MaxTotalBytes": 10737418240
+    }
+  }
+}
+```
 
 What the server keeps is bounded, each person's and everyone's together, a finished upload counted until it
 expires: `MaxUploadsPerOwner` (100) and `MaxBytesPerOwner` (1 GiB) for one person, `MaxTotalUploads`
@@ -181,6 +204,8 @@ different ones may each take the last place a limit allows.
 
 ## Drawing your own
 
+*Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IUploads" src="src/eQuantic.UI.Primitives" -->
+
 `FileUpload` is drawn over the `IUploads` [capability](Capabilities), which a page takes to draw
 something else: one picture as an avatar, a progress in a toolbar.
 
@@ -217,8 +242,6 @@ public sealed class ModelButton(IFilePicker? picker, IUploads? uploads) : Statef
 `Error` why it failed, and `Result` the `UploadedFile` once it completed. `Subscribe` hears every change
 and answers an `IDisposable`, as [`INetworkStatus`](Capabilities) does, so a component ends it where it
 ends.
-
-*Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IUploads" src="src/eQuantic.UI.Primitives" -->
 
 **Where it is absent.** Server rendering has no browser to send from, and the native shells have no
 transport yet: `IsAvailable` is false there, `FileUpload` draws the same area disabled, and `Start`

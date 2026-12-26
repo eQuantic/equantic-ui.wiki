@@ -75,6 +75,21 @@ partager la largeur, et le constructeur la refuse avec la raison. Sur une largeu
 dimensionne depuis son propre contenu il n'y a rien à diviser, c'est donc une colonne à son minimum,
 ce que CSS répond là aussi.
 
+### Une colonne flexible qui garde une largeur minimale
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="Flex(float weight = 1, float min = 0)" src="src/eQuantic.UI.Primitives" -->
+
+`GridTrack.Flex(weight, min)` partage ce que les autres colonnes laissent et n'est jamais plus étroite que `min`. Une colonne
+dont la part est moindre prend son minimum, et les autres colonnes flexibles se partagent ce qui reste alors, sur le web et
+sur Photon de la même façon :
+
+```csharp
+Grid([GridTrack.Fixed(240), GridTrack.Flex(1, min: 320)], gap: 16, width: SizeValue.Fill, children: [menu, page])
+```
+
+Sans minimum, une colonne flexible rétrécit jusqu'à rien. Là où les minimums ne tiennent pas, les colonnes dépassent le bord
+de la grille : mettez donc une telle grille dans un `ScrollView`. Une `DataTable` le fait pour vous.
+
 ### Une grille de nombreux carreaux, ou d'une largeur maximale de carreau
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverGrid" src="src/eQuantic.UI.Components" -->
@@ -134,7 +149,7 @@ Sur le web, tout cela ne rapporte quelque chose que grâce à deux choses :
 *Depuis **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-new Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+Link("/docs/Storage", Text("Storage"), keepsPosition: true)
 ```
 
 Une navigation commence la nouvelle page en haut, ce qui est juste pour un lien qui vous emmène
@@ -197,6 +212,27 @@ apporter. Le schéma est lu comme le navigateur le lit, majuscules et caractère
 Sur Photon, un lien pressé remet sa destination au `NavigationRequested` de l'app, et un
 `IUrlLauncher` n'ouvre que ce que permet l'`OpenUrlPolicy` de l'app.
 
+## Un panneau ouvert se place où il a de la place
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PanelPlacement" src="src/eQuantic.UI.Primitives" -->
+
+Un menu, la liste d'un select, un popover, le panneau d'un sélecteur, une liste de suggestions et une infobulle s'ouvrent
+à côté du contrôle auquel ils appartiennent, et le SDK place chacun là où la fenêtre a de la place pour lui, dans le
+navigateur et sur Photon. Il n'y a rien à déclarer :
+
+- Il s'ouvre du côté que nomme son `placement` quand il y tient, et de l'autre côté du contrôle quand il ne tient que là.
+  Une liste sous un champ proche du bas de la fenêtre s'ouvre au-dessus du champ.
+- Celui qui ne tient d'aucun côté prend le côté qui a le plus de place, à la hauteur de cette place. Il garde sa bordure
+  et ses coins et fait défiler ce qu'il contient : la dernière option reste donc accessible et le contrôle reste visible.
+- Un menu ou une liste ouverte montre l'option où se trouve le clavier, à l'ouverture et au fil des flèches.
+- Rien de la page ne le coupe ni ne le recouvre : ouvert dans une rangée qui défile, dans une cellule, dans une boîte avec
+  `Clip` ou à côté d'une boîte surélevée, il est dessiné entier au-dessus de la page.
+- Il suit son contrôle quand la page défile, part avec lui quand le contrôle sort de la vue, et reste à 8 dp des bords de la
+  fenêtre.
+
+Le `placement` est donc le côté que prend un panneau quand il y a de la place des deux côtés. Une liste qui doit être
+plus courte que sa place le dit dans sa propre boîte, avec `MaxHeight`.
+
 ## Montrer un overlay que rien n'a ouvert
 
 *Depuis **0.2.0-preview.16***  <!-- eq:since 0.2.0-preview.16 symbol="class InFlow" -->
@@ -258,6 +294,8 @@ qui empêche les deux de dériver.
 
 ## Une page intégrée : `WebFrame`
 
+*Depuis **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
+
 `WebFrame` affiche un document qui n'est pas celui de l'app, par son adresse ou remis en entier,
 isolé de l'arbre qui l'entoure : le checkout d'un prestataire de paiement, une carte, une vidéo,
 l'aperçu du playground.
@@ -293,8 +331,6 @@ portefeuilles seulement avec. Une capacité confiée reste à la personne d'acco
 a reçu la caméra la demande comme la page le ferait, et la personne peut refuser. Le portefeuille et la passkey demandent aussi `SameOrigin`, car un document privé de son origine se
 voit refuser les deux, et une page ne confie que ce qu'elle a : un en-tête `Permissions-Policy` que
 l'hôte, ou un proxy devant lui, envoie et qui refuse une capacité à la page la refuse à tous ses frames.
-
-*Depuis **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
 
 Sur le web, le serveur et le navigateur écrivent le frame de la même façon, l'isolement dans le
 `sandbox` de l'iframe et ce que la page confie dans son `allow`, donc un portefeuille n'apparaît pas

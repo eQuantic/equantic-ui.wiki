@@ -30,11 +30,9 @@ layout e estilo incluídos, e a mesma classe renderiza no web e no nativo pelo [
 - Depois dos parâmetros espelhados, uma factory pode receber uma **cauda semântica** opcional:
   parâmetros que correspondem, um a um, a uma propriedade *init-only* pública do nó (mesmo nome,
   mesmo tipo), aplicados via object initializer. É assim que uma tela declarativa afirma o que os
-  construtores deliberadamente não carregam: `Pressable(child, onPressed, label:, selected:,
-  disabled:, expanded:)` e `Link(destination, child, label:, current:)`. A maquinaria de
-  compostos e modais (`Role`, `Mixed`, `InitialFocus`) fica só no initializer de propósito:
-  pertence aos componentes que são donos desses padrões.
-- Um ajuste passa da cauda para o **construtor**, que a fábrica então espelha (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` recebe assim cada ajuste de um campo de texto, e um initializer que define um deles não compila mais.
+  construtores deliberadamente não carregam:
+  `Slider(value, onChanged, min:, max:, step:, label:)` e `LiveRegion(child, urgency:, label:)`.
+- Um ajuste passa da cauda para o **construtor**, que a fábrica então espelha (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` recebe assim cada ajuste de um campo de texto, e `Pressable(child, onPressed, label:, selected:, disabled:, expanded:, role:, canRequestFocus:, mixed:, treePlace:)` e `Link(destination, child, label:, current:, opensBeside:, keepsPosition:)` recebem cada um dos seus. Um initializer que define um deles não compila mais.
 - Nós contêineres recebem um parâmetro **`children`** ao final, escrito como expressão de coleção.
 - **Não há sobrecargas**. A superfície transpila para um gêmeo JavaScript, e métodos JS não podem
   sobrecarregar, então cada tipo tem UMA fábrica canônica.
@@ -79,6 +77,10 @@ Link("/inbox", Icon(Icons.Mail), label: "Inbox", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
+#### Um toque que deixa o foco onde estava
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
+
 Um controle tocado enquanto o teclado fica onde está, o botão de uma barra de formatação ao lado do
 texto que ele formata ou uma linha de sugestões debaixo de um campo, diz isso com
 `canRequestFocus: false`: o toque roda, e o foco fica onde estava.
@@ -87,9 +89,9 @@ texto que ele formata ou uma linha de sugestões debaixo de um campo, diz isso c
 Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: false)
 ```
 
-*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
-
 ### Layout também é parâmetro
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
 
 Um contêiner que preenche o pai (o layout mais comum que existe) também dispensa o `new`:
 `Column`, `Row`, `Grid`, `Stack`, `ScrollView` e `ListView` recebem `width` e `height` antes de
@@ -105,9 +107,9 @@ Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
 `Stack` recebe dois knobs antes de `children`, então o children dele é nomeado,
 `Stack(Alignment.Center, children: [ … ])`, como o de todo outro contêiner.
 
-*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
-
 ### E os controlos de configuração
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="new Switch(on, onChanged) { Label = label, Disabled = disabled }" src="src/eQuantic.UI.Components" -->
 
 Mais três, pela mesma regra. Um `Switch` se anuncia e fica inerte enquanto um lote se aplica; um
 `Checkbox` também fica inerte; e o `SegmentedControl` tem uma factory própria, então uma faixa de abas
@@ -122,9 +124,9 @@ SegmentedControl(["Apps", "Itens de arranque"], selected, onChanged: Pick, stret
 Uma lista de switches sem nomes é uma lista de controlos idênticos para a tecnologia assistiva, que é
 porque o `label` vem primeiro deles.
 
-*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="new Switch(on, onChanged) { Label = label, Disabled = disabled }" src="src/eQuantic.UI.Components" -->
-
 ### Um link precisa de um sítio onde chegar
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
 
 O `Bookmark` nomeia um lugar da tela que um link consegue alcançar: o `Link("#features", …)` chega
 ao nó que diz `Bookmark = "features"`.
@@ -148,7 +150,7 @@ sticky que a app já declarou, nunca um número repetido na página: um site tem
 e 56dp de topbar nas docs e não declara nenhum. No Photon fica inerte hoje: um bookmark é um sítio
 para onde rolar, e rolagem programática ainda está à frente.
 
-*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
+### O que mais é parâmetro, e o que não é
 
 `Row` e `Column` recebem `main`, `cross`, `wrap`, `runGap` e `padding`; `Text` recebe `align`,
 `mono`, `tabular` e `styleOverride`. São parâmetros, e não propriedades init-only, porque definir uma
@@ -225,6 +227,48 @@ veio de um pacote não ganha nenhuma: o browser não tem módulo dele para const
 biblioteca declaram um componente com o mesmo nome, o do app mantém a fábrica, e o EQ3102 nomeia o
 outro. A superfície continua no namespace do seu app.
 
+### Num app Photon também
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+```csharp
+// Screens/HomeScreen.cs de um app Photon: o StatTile acima, sem using, sem new
+Row(gap: Space.S3, children: [
+    StatTile("Count", $"{_count}"),
+    StatTile("Doubled", $"{_count * 2}"),
+])
+```
+
+Um app construído com `eQuantic.UI.Sdk.Native` ganha as fábricas dele pelas mesmas regras: os componentes do próprio
+app e os públicos dos projetos que ele referencia. Assim, um arquivo que um app web e um app Photon compilam
+lê-se igual nos dois. Uma classe `[FormModel]` também ganha o formulário dela, como [Formulários](Forms-pt-BR)
+descreve. A chave abaixo deixa as fábricas de fora, e os formulários ficam.
+
+### Um membro `required` se define com `new`
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AFactoryCanCall" src="src/Shared" -->
+
+```csharp
+public sealed class Invoice : StatelessComponent
+{
+    public required string Number { get; init; }
+    public override VisualNode Build(ComponentContext context) => Text(Number);
+}
+
+public static class Orders
+{
+    public static VisualNode First() => new Invoice { Number = "2026-041" };
+}
+```
+
+Um componente com um membro `required` não ganha fábrica, nem num app web nem num app Photon: a fábrica recebe os
+parâmetros do construtor, e esse membro é de quem chama definir, no inicializador. Faça do membro um parâmetro do
+construtor para ter a fábrica, ou faça [o construtor que a fábrica espelha](#qual-construtor-é-espelhado) defini-lo e dizer
+isso com `[SetsRequiredMembers]`.
+
+Um construtor que recebe um `ref` ou um `out` também deixa o componente sem fábrica, e um componente assim também é
+composto com `new`.
+
 ### Qual construtor é espelhado
 
 O **mais largo**, a mesma regra que o transpilador aplica quando colapsa sobrecargas de construtor,
@@ -286,12 +330,13 @@ próprio:
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
 
-*Desde **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
-(um glifo de pacote desenhado pela superfície, abaixo; as duas linhas desde 0.2.0-preview.2)
-
 Um teste de conformidade percorre cada fábrica, procura statics no tipo que ela sombreia, e falha
 nomeando-os até que cada um tenha uma fábrica com nome próprio, para que uma terceira não possa
 aparecer despercebida.
+
+### Um glifo de pacote, pelo mesmo `Icon`
+
+*Desde **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
 
 Um glifo de pacote não precisa de fábrica própria: o `Icon` tem **um** construtor, que recebe o
 `IconGlyph` que um pacote de ícones entrega, e o enum `Icons` curado do framework se converte em um

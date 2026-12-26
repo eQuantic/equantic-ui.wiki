@@ -27,9 +27,11 @@ Plus value types (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerR
 
 **Styling has no CSS plane.** See the atomic style engine in [DesignSystem](DesignSystem): every style declaration becomes one deduplicated atomic class, byte-identical between SSR (C#) and hydration (TS).
 
-Layout parity is a contract: the C# flex engine (native) and CSS flex (web) implement the same spec: leftover-by-weight `Flexible`, the truncation contract (text shrinks to ellipsis before pushing siblings), stretch-fills-auto-only.
+### Layout parity
 
 *Since **0.2.0-preview.6***  <!-- eq:since 0.2.0-preview.6 symbol="?" note="layout parity predates the first tag; no single symbol pins it" -->
+
+Layout parity is a contract: the C# flex engine (native) and CSS flex (web) implement the same spec: leftover-by-weight `Flexible`, the truncation contract (text shrinks to ellipsis before pushing siblings), stretch-fills-auto-only.
 
 ### Responsive panes: `Flexible` with a basis
 
@@ -278,6 +280,12 @@ somewhere else.
 Nothing is remembered. A component that stops throwing (a retry, new props, a hot reload) simply
 builds again on the next pass.
 
+A component's own CONTRACT is not a render-time failure and does not belong here: state it where the
+mistake is written (`init => field = value.Count > 3 ? throw … : value`), so the author gets an
+exception at the line that got it wrong instead of a red panel once per frame.
+
+### A component that builds itself
+
 *Since **0.2.0-preview.55***  <!-- eq:since 0.2.0-preview.55 symbol="ExpandContained" src="src/eQuantic.UI.Primitives/Contracts/ComponentBoundary.cs" -->
 
 A component whose `Build` returns itself, or two that return each other, is contained the same way.
@@ -293,10 +301,6 @@ browser for every render: a component that builds itself, or a box around itself
 subtree there too and is reported once: the drawing follows the positions the tree built, on the
 server and in the browser as in a window, so such a page takes down neither the server's process nor
 the browser's tab.
-
-A component's own CONTRACT is not a render-time failure and does not belong here: state it where the
-mistake is written (`init => field = value.Count > 3 ? throw … : value`), so the author gets an
-exception at the line that got it wrong instead of a red panel once per frame.
 
 ## The library is runtime-provided
 

@@ -13,10 +13,10 @@ El sistema de diseño detrás de los [componentes de escritura única](WriteOnce
 - **Un tamaño puede seguir a la ventana** (*desde 0.2.0-preview.61*): `TypeStyle.WithFluidSize(min, percentOfWindow, max)` es el `clamp(34px, 4.2vw, 54px)` de CSS, un titular que crece con la ventana entre un suelo y un techo en lugar de saltar en cada clase de ventana. La web escribe el clamp y una altura de línea sin unidades, Photon resuelve el tamaño desde la ventana contra la que maqueta (`TypeStyle.AtWindow`), y un destino que no conoce ventana (un correo) fija el techo, que es lo que guarda `Size`. Un tamaño dado con `WithSize` vuelve a ser un tamaño en dp. Es para un párrafo o un rol: un `TextRun` solo toma un tamaño de su anulación, así que una serie fluida se fija en su techo, y una serie que deba crecer con la ventana crece con su párrafo.
 
   ```csharp
-  var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
+  var display = context.Theme.Type(TypeRole.Display).WithSize(40).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Espaciado** (`Space.S1`–`S16`, los pasos de la escala `Spacing` del tema, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (una escala fija de 16/20/24/32; una constante fuera de ella hace fallar el build, `EQ3106`, y cualquier otro tamaño lanza), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
+- **Espaciado** (`Space.S1`–`S16`, los pasos de la escala `Spacing` del tema, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (los cuatro de Photon, `IconSize`: 16/20/24/32), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
 
 ## Densidad: el mismo botón, 32dp bajo un pulgar y 26dp bajo un ratón
 
@@ -40,9 +40,9 @@ La cookie guarda un hecho de presentación sobre el dispositivo y se va cuando e
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
 
-Una persona le dice cuatro cosas a su sistema que una app debe respetar, y el vocabulario las guarda como un solo registro, `SystemSettings`: `Mode` (claro u oscuro), `Contrast` (un `ContrastLevel`), `ReducedMotion` y `TypeScale` (el factor por el que crece el texto de cuerpo de la plataforma, 1 por defecto, nunca 0 ni menos). Todo miembro es `required`, así que un shell o una herramienta que construye un host y deja uno fuera no compila, y no existe un registro por defecto. Los nombres son los del vocabulario, nunca los de una plataforma: `ReducedMotion` es Reducir movimiento en los sistemas de Apple, «Quitar animaciones» en Android, los efectos de animación en Windows y `prefers-reduced-motion` en un navegador.
+Una persona le dice cuatro cosas a su sistema que una app debe respetar, y el vocabulario las guarda como un solo registro, `SystemSettings`: `Mode` (claro u oscuro), `Contrast` (un `ContrastLevel`), `ReducedMotion` y `TypeScale` (el tamaño de texto de la persona: el factor por el que crece el texto de cuerpo de la plataforma, 1 por defecto, nunca 0 ni menos, y el tamaño que la propia plataforma da a un texto). Todo miembro es `required`, así que un shell o una herramienta que construye un host y deja uno fuera no compila, y no existe un registro por defecto. Los nombres son los del vocabulario, nunca los de una plataforma: `ReducedMotion` es Reducir movimiento en los sistemas de Apple, «Quitar animaciones» en Android, los efectos de animación en Windows y `prefers-reduced-motion` en un navegador.
 
-Una app no escribe nada para ellos. Un token de color se resuelve con el modo y el contraste cuando se pinta el frame, todo rol de texto crece por la escala de texto hasta su propio techo (`TypeStyle.MaxScale`), y las transiciones y los bucles del propio SDK descansan con menos movimiento. Lo que cada shell de Photon lee de su plataforma está en [Photon](Photon-es#lo-que-una-app-photon-sigue-del-sistema).
+Una app no escribe nada para ellos. Un token de color se resuelve con el modo y el contraste cuando se pinta el frame, todo rol de texto crece como declara su estilo ([Cómo crece un rol](#cómo-crece-un-rol-con-el-tamaño-de-texto-de-la-persona)), y las transiciones y los bucles del propio SDK descansan con menos movimiento. Lo que cada shell de Photon lee de su plataforma está en [Photon](Photon-es#lo-que-una-app-photon-sigue-del-sistema).
 
 ### Un componente pide menos movimiento
 
@@ -57,9 +57,88 @@ public override VisualNode Build(ComponentContext context)
 }
 ```
 
-Es `false` en el servidor, que no puede saber el ajuste de la persona, la respuesta del navegador en la web una vez que la página se hidrató, y la del sistema en Photon. Una página se hidrata con el movimiento como lo escribió el servidor y luego se ajusta a la respuesta del navegador en un solo render, como hace con la densidad. Cuando la respuesta cambia, todo componente que la leyó se construye de nuevo (uno stateful oye `OnDependenciesChanged` primero) y uno que no leyó nada no. Un cambio del modo o del contraste no construye ningún componente, porque ningún build lee ninguno de los dos: un color es un token, resuelto cuando se pinta el frame.
+Es `false` en el servidor, que no puede saber el ajuste de la persona, la respuesta del navegador en la web una vez que la página se hidrató, y la del sistema en Photon. Una página se hidrata con el movimiento como lo escribió el servidor y luego se ajusta a la respuesta del navegador en un solo render, como hace con la densidad. Cuando la respuesta cambia, todo componente que la leyó se construye de nuevo (uno stateful oye `OnDependenciesChanged` primero) y uno que no leyó nada no. Un cambio del contraste no construye ningún componente, y un cambio del modo construye solo lo que [muestra el modo](#un-componente-muestra-el-modo): un color es un token, resuelto cuando se pinta el frame.
 
 La web le pregunta al navegador una sola vez: el runtime guarda una única consulta y sigue su evento de cambio, así que quien activa el ajuste con una página abierta la ve descansar al instante.
+
+### Cómo crece un rol con el tamaño de texto de la persona
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeScaling" src="src/eQuantic.UI.Primitives" -->
+
+Un `TypeStyle` declara cómo crece, en `Scaling`, así que un rol, el estilo de un slot de componente y un estilo escrito donde se usa crecen cada uno como dijo su autor. Ocupa el lugar del techo único, `TypeStyle.MaxScale`. Hay tres formas, y un cuarto nombre para el caso que no crece:
+
+| `TypeScaling` | Cuál es el tamaño al tamaño de texto de la persona |
+|---|---|
+| `Platform` | El que la propia plataforma da a un texto de ese tamaño, con la caja de línea y el tracking en la proporción del estilo. Es lo que tiene un estilo cuando no declara nada. |
+| `Linear(growth, ceiling)` | `size × min(ceiling, 1 + growth × (s − 1))`, donde `s` es el factor del tamaño de texto de la persona, nunca leído por debajo de 0,5. La caja de línea crece con él y el tracking no cambia. Sin techo, no hay ninguno. |
+| `Stops(…)` | Un tamaño y una caja de línea en cada factor de una tabla, una recta entre dos, y los valores de los extremos fuera de ellos. El tracking mantiene su proporción. |
+| `Fixed` | `Linear(0, 1)`: el tamaño propio del estilo con cualquier tamaño de texto. |
+
+```csharp
+// Grows a third as fast as the text size, and stops at 1.15 times its size.
+var hero = new TypeStyle(34, 40, FontWeight.ExtraBold, -0.4f, TypeScaling.Linear(0.3f, 1.15f));
+Text("R$ 1.240", styleOverride: hero);
+
+// Set at 11dp at every text size.
+var legal = new TypeStyle(11, 14, FontWeight.Regular, 0, TypeScaling.Fixed);
+```
+
+`PhotonTheme` declara un crecimiento y un techo para cada rol: Display 0,3 y 1,15, Heading 0,5 y 1,4, Title y TitleSmall 0,8 y 1,6, BodyL, BodyM, Label, Caption y LabelSmall 1 y 2, Overline 0,6 y 1,4. `MaterialTheme` declara `Platform` en todos los roles, porque Material declara su tipografía en píxeles escalados y cada plataforma los hace crecer a su manera.
+
+**Una tabla de paradas** es como Apple declara un estilo: un tamaño y un interlineado en cada uno de doce tamaños de texto, y el interlineado no es la proporción del tamaño. Este es el Body de Apple como rol:
+
+```csharp
+public sealed class AppleBodyTheme(IAppTheme inner) : IAppTheme
+{
+    private static readonly TypeStyle Body = new TypeStyle(17, 22, FontWeight.Regular, 0, TypeScaling.Platform).WithStops(
+        new(14f / 17, 14, 19), new(15f / 17, 15, 20), new(16f / 17, 16, 21), new(1, 17, 22),
+        new(19f / 17, 19, 24), new(21f / 17, 21, 26), new(23f / 17, 23, 29), new(28f / 17, 28, 34),
+        new(33f / 17, 33, 40), new(40f / 17, 40, 48), new(47f / 17, 47, 56), new(53f / 17, 53, 62));
+
+    public TypeStyle Type(TypeRole role) => role == TypeRole.BodyL ? Body : inner.Type(role);
+    // …the rest delegates to inner
+}
+```
+
+`WithStops` toma el tamaño y la caja de línea del estilo de la parada en el factor 1, y una tabla sin esa parada se rechaza. También se rechaza una cuyos factores no suben estrictamente, o cuyos tamaños o cajas de línea disminuyen. `WithSize` es la forma de cambiar el tamaño de un estilo así: escala la tabla con el tamaño, mientras que `with { Size = … }` deja la tabla como estaba. `WithFluidSize` rechaza un estilo que crece por paradas. Un crecimiento es como máximo 2, y `TypeStyle.OfSize` recibe su `scaling` sin valor por defecto, así que cada llamada dice cómo crece su estilo. Un rol que tiene que ser el Body de Apple declara la tabla: en un iPhone al mayor tamaño de accesibilidad, `Platform` pone un texto de 17 en 48, donde el Body de Apple es 53.
+
+`ScaledSize`, `ScaledLineHeight` y `ScaledTracking` reciben el `TypeScale` del frame y son la única resolución con la que todo destino dimensiona el texto. Calculan en precisión simple y no redondean a ningún paso. Un tamaño que sigue la ventana crece en sus dos extremos, cada uno como el scaling del estilo hace crecer un tamaño de esos dp, y su parte media sigue la ventana (`AtWindow(windowWidth, typeScale)`). Los servicios de texto de Photon todavía no dibujan el tracking (#2584).
+
+### La página sigue el tamaño de texto del navegador
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="struct TypeCss" src="src/eQuantic.UI.Web" -->
+
+La web escribe todo tamaño que fija un estilo como función de una sola longitud, `var(--eq-rem)`, que la hoja de estilos del tema declara como `1rem`: un producto para `Platform`, un `clamp()` para `Linear` y una suma de rampas para `Stops`. La caja de línea crece con ella, el navegador lo calcula sin script, y la app no escribe nada.
+
+- **El tamaño de fuente del propio navegador** mueve todo texto, en cualquier navegador. Un CSS de la propia app que cambie el tamaño de la raíz, como `html { font-size: 62.5% }`, arrastra con él todo texto del SDK, así que deja el tamaño de la raíz como está.
+- **El tamaño de texto del sistema** llega a la página donde el navegador lo ofrece. El documento servido lleva `<meta name="text-scale" content="scale">`, que Chrome lee desde la 146. Un Chrome más antiguo en Android lo ignora.
+- **Safari en iOS** toma la unidad del estilo Body del sistema: bajo una regla que solo vale en iOS, el body usa `font: -apple-system-body` y la raíz se queda en 16px. Por eso, en un iPhone, un texto que no declara tamaño propio mide 17px al tamaño de texto por defecto, y `em` lo sigue, mientras `rem` no se mueve.
+- **Firefox y Safari de escritorio** no ofrecen cómo leer el tamaño de texto del sistema, así que la página sigue solo el tamaño de fuente del navegador.
+
+Un componente que calcula geometría a partir de un estilo (la fila de un bloque de código) lee el tamaño de texto en el navegador una vez que la página se hidrató: el servidor construyó la página a 1. Un email escribe cada tamaño en `px`, porque un mensaje no tiene tamaño de texto que leer. Un layout que no cabe con un tamaño de texto grande desborda hasta que las filas puedan apilarse (#2479).
+
+### Un componente muestra el modo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ThemeMode AppMode" src="src/eQuantic.UI.Primitives" -->
+
+Un selector de claro y oscuro muestra en cuál de los dos está la app. Lee `context.AppMode` y le pide otro a `IThemeController`:
+
+```csharp
+public sealed class ThemeSwitch(IThemeController? theme = null) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        SegmentedControl(["Light", "Dark"], context.AppMode == ThemeMode.Dark ? 1 : 0,
+            picked => theme?.Apply(picked == 1 ? ThemeMode.Dark : ThemeMode.Light));
+}
+```
+
+`AppMode` es la elección propia de la app mientras tiene una, y la del sistema cuando no. Cuando cambia, sea quien sea quien lo cambió (este selector, otra parte de la app, el sistema de la persona), los componentes que lo leyeron se construyen de nuevo y nada más. El selector no guarda ningún campo propio y no se suscribe a nada.
+
+`theme.Apply(null)` termina la elección de la app y vuelve a seguir el sistema, que es lo que pide un tercer segmento, «Sistema». Un modo que la app aplicó vale hasta que la app aplique otro, en todos los destinos: que el sistema pase del día a la noche no lo retira.
+
+El servidor dibuja una página que sigue el sistema con `AppMode` claro, pues no puede ver el sistema de la persona. La página se hidrata como se sirvió y se ajusta a la respuesta del navegador en un solo render.
+
+**Nunca elijas un color por él.** Un `ColorToken` guarda los dos modos y cada destino lo resuelve donde pinta. En la web, un cambio del modo repinta la página sin ningún build, así que un color elegido en un build sería el del otro modo hasta que algo construyera el componente de nuevo. Ningún componente que el SDK entrega lee `AppMode`.
 
 ## La fidelidad a la especificación se prueba, no se aspira a ella
 
@@ -105,7 +184,7 @@ Los pseudoestados bajan a reglas atómicas de pseudovariante (`:hover`/`:focus-v
 
 Una interfaz (colores como pares `ColorToken` claro/oscuro, roles tipográficos, escala de forma, especificaciones de elevación, opacidad de deshabilitado, y el documento alrededor de los componentes: ver [El documento es del tema](#el-documento-es-del-tema)), seleccionada vía `AddUI(...).UseTheme(...)` y puenteada de SSR a cliente.
 
-**Cambiar claro/oscuro en tiempo de ejecución es un SERVICIO**: `IThemeController` (`Mode` + `Apply`) se toma por constructor como cualquier capacidad, y el componente nunca se entera de qué destino respondió. El ejecutor nativo repinta la ventana contra la otra paleta, el navegador invierte una sola declaración `color-scheme` (toda la paleta web está escrita como pares `light-dark()`, así que el cambio no cuesta re-renderizado). `ITextClipboard` se ofrece del mismo modo para el botón Copiar de una página. Se entregan dos implementaciones: **PhotonTheme** (la predeterminada) y **MaterialTheme** (Material 3 real: línea base `MaterialTheme.Instance` o color dinámico `FromSeed(color)` mediante un port de CAM16/HCT validado contra los valores de Google). La forma la dirige el tema; el mismo árbol de componentes cambia de marca con una línea.
+**Cambiar claro/oscuro en tiempo de ejecución es un SERVICIO**: `IThemeController` se toma por constructor como cualquier capacidad, y el componente nunca se entera de qué destino respondió. El ejecutor nativo repinta la ventana contra la otra paleta, el navegador invierte una sola declaración `color-scheme` (toda la paleta web está escrita como pares `light-dark()`, así que el cambio construye solo lo que [muestra el modo](#un-componente-muestra-el-modo)). `ITextClipboard` se ofrece del mismo modo para el botón Copiar de una página. Se entregan dos implementaciones: **PhotonTheme** (la predeterminada) y **MaterialTheme** (Material 3 real: línea base `MaterialTheme.Instance` o color dinámico `FromSeed(color)` mediante un port de CAM16/HCT validado contra los valores de Google). La forma la dirige el tema; el mismo árbol de componentes cambia de marca con una línea.
 
 ### Niveles de contraste
 
@@ -137,6 +216,8 @@ Un token propio de la app sube igual, declare su tema un par More o no. La web e
 token con par More con los dos pares, cada uno detrás de un interruptor que la misma consulta
 cambia, así que un texto, un borde o un mosaico teñido por él pinta sus colores More en la web como
 en Photon.
+
+#### Un nivel intermedio
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="WithMedium" src="src/eQuantic.UI.Primitives" -->
 
@@ -230,7 +311,7 @@ miembro a miembro: lo que nombra gana, y lo que deja nulo es del slot, luego de 
 defecto. Es el primer paso del orden, para una instancia, donde `With` es para un tema entero:
 
 ```csharp
-Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
+Button("Delete", Variant.Outline, style: new ButtonTheme { MinWidth = 120 })
 Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
 Dialog("Delete the report?", "It goes for good.", actions, style: new ModalTheme { DialogMaxWidth = 480 })
 ```
@@ -260,7 +341,7 @@ Los controles de formulario tienen un slot por familia, leído en el mismo orden
 | `Chip` | Chip: margen, etiqueta, esquina, relleno, el contorno de un chip de filtro sin elegir y el borde cuando está elegido |
 
 Un control de selección varía solo con la densidad, así que sus tamaños son un `DensityPair`, con un
-lado cómodo y uno compacto. El tamaño de un glifo se queda en los tamaños de icono 16, 20, 24 y 32. Un
+lado cómodo y uno compacto. El tamaño de un glifo también es del slot, en dp. Un
 color que el control toma de su variante sigue siendo de la variante; el slot guarda los que el propio
 control eligió.
 
@@ -311,6 +392,147 @@ el componente. El estilo del documento renderizado también es un slot, `Markdow
 [Components](Components-es)). MaterialTheme llena Navigation, List, Badge y Calendar con las
 especificaciones de Material 3: una barra de navegación de 80dp con indicadores de 64 por 32, una
 barra superior de 64dp, elementos de lista de 56dp, un badge pequeño de 6dp y días de 40dp.
+
+### El aspecto entero de una parte y las recetas de un botón
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record PartStyle" src="src/eQuantic.UI.Primitives" -->
+
+Un `PartStyle` declara el aspecto entero de una parte de un componente en un solo valor. Todo miembro es opcional.
+
+| Miembro | Lo que declara |
+|---|---|
+| `Padding`, `Background`, `Foreground`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Elevation`, `Opacity`, `Transition` | la caja de la parte, como `BoxStyle`, con cada color un `ThemeColor` |
+| `Shape` | un paso de la escala de formas del tema; `CornerRadius` gana |
+| `Role`, `Type`, `IconSize` | el tipo y el tamaño de icono de lo que la parte contiene |
+| `Hover`, `Focus`, `Pressed`, `Disabled` | un `PartDiff`: lo que ese estado cambia en el relleno, la tinta, el contorno, la elevación y la opacidad |
+
+`PartStyle.Merge(under, over)` pone un aspecto sobre otro miembro a miembro, cada diff también. Un aspecto que nombra
+un `Role` y ningún `Type` descarta el `Type` que está debajo, y uno que nombra un `Shape` y ningún `CornerRadius`
+descarta las esquinas que están debajo. `ApplyTo(box, theme, variant, disabled)` pone un aspecto
+sobre un `BoxStyle`: lo que el aspecto declara gana, y lo que deja nulo sigue siendo lo de la caja. Un componente
+propio dibuja una parte del mismo modo:
+
+```csharp
+var card = new PartStyle
+{
+    Background = ColorRole.Surface,
+    BorderWidth = 1,
+    BorderColor = ColorRole.Border,
+    Shape = ShapeScale.Medium,
+    Hover = new PartDiff { BorderColor = ColorRole.BorderStrong },
+};
+
+return Box(card.ApplyTo(new BoxStyle { Padding = EdgeInsets.All(Space.S4) }, context.Theme), Text("Total"));
+```
+
+#### Un color que nombra un rol
+
+Un `ThemeColor` es un color propio (un `ColorToken`), un rol del tema (`ColorRole`) o ningún color:
+
+```csharp
+ThemeColor fill = ColorRole.Base;                                    // the fill of the variant being drawn
+ThemeColor outline = ColorRole.BorderStrong;                         // a role of the theme
+ThemeColor primary = ThemeColor.Of(ColorRole.Base, Variant.Primary); // a role of a variant it names
+ThemeColor tint = ColorRole.TextPrimary.WithOpacity(0.1f);           // a role at an opacity
+ThemeColor hovered = ColorRole.OnBase.WithOpacity(0.08f).Over(ColorRole.Base); // a layer over a fill
+ThemeColor brand = new ColorToken(Color.FromRgb(0x1B, 0x5E, 0x4B), Color.FromRgb(0x9C, 0xCB, 0xAB)); // a literal
+ThemeColor none = ThemeColor.None;                                   // no colour
+```
+
+`ColorRole` tiene un miembro por cada color de `IAppTheme` y por cada miembro de los colores de una variante (`Base`,
+`OnBase`, `Pressed`, `Subtle`, `OnSubtle`, `Hover`), con el mismo nombre. El color se lee del tema vigente donde se
+construye el componente, así que un tema que cambia el color de un rol cambia todo aspecto que lo nombra, incluido un
+`Theme` alrededor de parte de una pantalla. `ThemeColor.None` quita lo que un aspecto de debajo declara en reposo o deshabilitado,
+y `BorderColor = ThemeColor.None` borra el contorno: su anchura pasa a 0. Dentro del diff de un `Hover`, un `Focus` o
+un `Pressed`, `None` deja el aspecto de reposo.
+
+#### Los tipos de un botón son recetas
+
+`ButtonTheme` tiene `Controls`, `MinWidth` y `Container`. `Container` es un `VariantStyles`: un `PartStyle` por cada
+`Variant`, y `All`, puesto debajo de cada uno. Un `Button` dibuja la receta de su variante y no decide nada por la
+variante. `ButtonTheme.Default` declara los diez tipos del SDK en roles, y `PhotonTheme` lo responde:
+
+| Variante | En reposo | Hover y pulsación |
+|---|---|---|
+| `Primary`, `Secondary`, `Destructive`, `Success`, `Warning`, `Info`, `Tertiary` | relleno con `Base`, tinta `OnBase` | `Hover`, `Pressed` |
+| `Outline` | sin relleno, contorno de 1dp en `BorderStrong` | `SurfaceSubtle` |
+| `Ghost` | sin relleno | `SurfaceSubtle` |
+| `Link` | sin relleno, 6dp de padding a cada lado | ninguno |
+
+El slot de un tema y el `style:` de un botón quedan sobre `ButtonTheme.Default`, miembro a miembro. Un tema que no
+responde el slot `Button` dibuja estas recetas con sus propios colores. La escalera de controles da la altura, el
+padding, la separación, el tamaño de icono y el radio, y una receta que declara un padding, un tamaño de icono o una forma gana a los de la escalera. La etiqueta se
+escribe con el `Type` de la receta en el tamaño de la escalera. Una receta que declara un `Role` y ningún `Type` toma el peso y el espaciado entre letras del rol y el tamaño de la escalera.
+
+Una capa más cercana gana a una más lejana, incluido su `All`. El orden es el `style:` del botón (el miembro de la
+variante y luego su `All`), después el slot del tema (el miembro de la variante y luego `All`) y después
+`ButtonTheme.Default` (el miembro de la variante y luego `All`). Así, `style: new ButtonTheme { Container = new() { All = new() { Background = brand } } }`
+cambia el color de un botón relleno, y un tema puesto con `With(button: …)` sobre `MaterialTheme` que declara `All`
+gana a las recetas de Material. Dentro de una misma tabla, el miembro propio de la variante gana al `All` de esa tabla:
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(button: new ButtonTheme
+{
+    Container = new()
+    {
+        All = new() { Type = TypeStyle.OfSize(13, FontWeight.Bold, 0.1f, TypeScaling.Linear(1, 1.3f)) },
+        Outline = new() { BorderWidth = 2 },
+        Ghost = new() { Background = ColorRole.SurfaceSubtle },
+    },
+})));
+```
+
+Una receta que declara `Disabled` dibuja ese diff mientras el botón está deshabilitado o cargando. Una receta que no
+declara ninguno dibuja su relleno, tinta y contorno con el `DisabledOpacity` del tema. Un botón deshabilitado no
+tiene aspecto de hover, foco ni pulsación.
+
+#### Un tipo propio
+
+`VariantStyles.Every(look)` pone un aspecto en todas las variantes, así que un botón que lo recibe como `style:`
+dibuja ese tipo nombre la variante que nombre. Un miembro que el aspecto deja nulo conserva lo que declara el tipo de
+debajo, así que un tipo entero declara todo miembro que no debe heredar:
+
+```csharp
+var tinted = new ButtonTheme
+{
+    Container = VariantStyles.Every(new PartStyle
+    {
+        Background = ColorRole.Subtle,
+        Foreground = ColorRole.OnSubtle,
+        Padding = EdgeInsets.Symmetric(Space.S4, 0),
+        BorderWidth = 0,
+        Hover = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.08f).Over(ColorRole.Subtle) },
+        Pressed = new PartDiff { Background = ColorRole.OnSubtle.WithOpacity(0.1f).Over(ColorRole.Subtle) },
+    }),
+};
+
+return Button("Save", style: tinted);
+```
+
+#### Los botones de Material
+
+`MaterialTheme` (paquete `eQuantic.UI.Material`) declara sus botones como recetas, a partir de los archivos de tokens
+de Compose Material 3 en la versión 41.1.19:
+
+| Variante | Botón de Material | Aspecto |
+|---|---|---|
+| `Primary` | relleno | primary y on-primary; sube a la elevación 1 en hover |
+| `Secondary` | relleno tonal | secondary container y on-secondary-container |
+| `Outline` | contorneado | contorno de 1dp en outline-variant, etiqueta en on-surface-variant |
+| `Ghost`, `Link` | de texto | etiqueta en primary, 12dp de padding a cada lado |
+| `Destructive`, `Tertiary`, `Success`, `Warning`, `Info` | relleno, en los colores de la variante | Material no nombra un botón así: es elección del paquete |
+
+Un hover, un foco y una pulsación ponen el color de la etiqueta sobre el contenedor a 0.08, 0.1 y 0.1. Un botón
+relleno o tonal deshabilitado tiene el contenedor en on-surface a 0.1 y la etiqueta en on-surface-variant a 0.38. Un
+botón nunca es más estrecho que 58dp. El botón elevado no es una variante, así que es un estilo que se entrega a un
+botón, en el espacio de nombres `eQuantic.UI.Material`:
+
+```csharp
+Button("Save", style: MaterialButtons.Elevated)
+```
+
+El propio código de Compose se aparta de sus archivos de tokens en tres valores de deshabilitado. El
+[README del paquete](https://github.com/eQuantic/equantic-ui/blob/main/src/eQuantic.UI.Material/README.md) los enumera; el paquete dibuja los valores de los archivos de tokens.
 
 ### Espaciado
 

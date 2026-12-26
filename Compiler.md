@@ -88,7 +88,7 @@ Currently, the compiler supports a wide range of C# constructs:
 - **Modern Patterns**: Full support for Recursive, Property, Positional, Relational, and Logical patterns (C# 9.0 - 12.0)
 - **Resource Management**: Support for `using` statements and `using var` declarations
 - **Exceptions**: Full support for `try-catch-finally` and `throw` statements (Exception → Error)
-- **Indexes and Ranges**: Support for index-from-end operator (`array[^1]` → `array[array.length - 1]`), its receiver evaluated once whatever writes it (`Get()[^1] += 5` calls `Get` once) and its offset one value, as C# evaluates them. An `out` or `ref` target from the end after a call's receiver or an argument that runs code fails the build (EQ1004): assign the element after the call (*Since 0.2.0-preview.66*)
+- **Indexes and Ranges**: Support for index-from-end operator (`array[^1]` → `array[array.length - 1]`), its receiver evaluated once whatever writes it (`Get()[^1] += 5` calls `Get` once) and its offset one value, as C# evaluates them (*Since 0.2.0-preview.66*). An `out` or `ref` target from the end is taken in its turn, after what is written before it (*Since 0.3.0-preview.3*)
 - **String Methods**: Instance methods (`Split`, `Replace`, `StartsWith`, `EndsWith`, `Contains`, `Substring`, `IndexOf`, `LastIndexOf`, `PadLeft`, `PadRight`, `Trim`, `TrimStart`, `TrimEnd`, `ToUpper`, `ToLower`, `ToUpperInvariant`, `ToLowerInvariant`, `Insert`, `Remove`, `ToCharArray`) and static methods (`IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Join`, `Concat`, `Compare`, `Equals`, `Format`). A method given a `StringComparison` answers by it, through the runtime, and a search by a culture comparison fails the build (EQ1004): the browser has no culture-aware search (*Since 0.2.0-preview.60*)
 - **Number Methods**: `Parse` and `TryParse` on every numeric type (`int`, `uint`, `long`, `ulong`, `short`, `ushort`, `byte`, `sbyte`, `float`, `double`, `decimal`), read by the runtime with .NET's grammar
 - **List Methods**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`. `AddRange` and `InsertRange` take a range of any size, one element at a time, past the cap an engine sets on a call's arguments (about 124,000 in V8), and refuse a null collection and an index outside the list as .NET does (*Since 0.2.0-preview.66*). `Insert`, `RemoveAt`, `RemoveRange` and `GetRange` take each argument in its parameter's place, a named one included, and refuse a position outside the list with .NET's exception in its words (*Since 0.2.0-preview.66*)
@@ -104,8 +104,8 @@ Currently, the compiler supports a wide range of C# constructs:
   - `Array.LastIndexOf(array, value)` → `$eq.collections.arrayLastIndexOf(array, value)` - Find last index of value, compared alike (*Since 0.2.0-preview.61*)
   - `Array.Exists(array, predicate)` → `array.some(predicate)` - Check if any element matches
   - `Array.TrueForAll(array, predicate)` → `array.every(predicate)` - Check if all elements match
-  - `Array.Clear(array)` → `array.splice(0)` - Clear all elements
-  - `Array.Resize(ref array, size)` → `array.length = size` - Resize array
+  - `Array.Clear(array)` → `$eq.collections.arrayClear(array, () => 0)` - Each element, or each of a range (`Array.Clear(array, index, length)`), its type's default, the array as long as it was (*Since 0.3.0-preview.3*)
+  - `Array.Resize(ref array, size)` → `array = $eq.collections.arrayResize(size, array, () => 0)` - Another array of the new size for the variable, the one it held as it was (*Since 0.3.0-preview.3*)
 - **Enum Methods**: an enum has no object of its own in the browser, so the statics of `Enum` call the
   runtime's enum functions, `$eq.enums`, with the enum's shape written at the call: its names, the
   camelCase names the browser holds, its values and whether it is a `[Flags]` enum (*Since 0.2.0-preview.60*)
@@ -161,6 +161,7 @@ Currently, the compiler supports a wide range of C# constructs:
   - **Type Filtering**:
     - `Cast<T>()` → passthrough (JavaScript is dynamically typed)
     - `OfType<T>()` → `filter(($x) => typeof $x === 'type')` for primitives, `filter(($x) => $x instanceof Type)` for objects
+      - since 0.3.0-preview.3 the test is the one `x is T` writes, and `Cast<T>()` converts what a cast converts (see `OfType<T>()` asks what `is T` asks, below)
 - **Async/Await**: Mapping of `Task` to `Promise` and native `await` support.
 - **Modern C# Operators**: Support for modern C# operators and keywords
   - **Null-coalescing assignment**: `x ??= value` → `x ?? (x = value)` - Assign only if null/undefined
@@ -256,6 +257,35 @@ let next = ($o => (caret = $o.caret, $o.$))(document.replace(range, text));
 
 `out` leaves the JS parameter list (it is not passed IN); `ref` stays, because it is read before it
 is written. `out _` assigns nothing.
+
+#### The place an argument names is taken once
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class TakenArguments" src="src/eQuantic.UI.Compiler" -->
+
+C# takes the place a `ref` or an `out` argument names where the argument is written, and reads and writes that one place
+whatever the method does to the names it was written with. So the call holds the receiver and the position before it
+runs, with whatever is written before them that would notice, and nothing is evaluated twice:
+
+```csharp
+Step(ref Line[N]);          // Step moves N: the element N named before the call is written
+Add(Next(), ref Line[N]);   // Next moves N: the element N names after it is
+```
+```js
+($n0 = [this.line, $eq.collections.arrayIndex(this.line, this.n)], ($o => ($n0[0][$n0[1]] = $o.cell, $o.$))(this.step($n0[0][$n0[1]])));
+```
+
+An element is always held, at a position its array has: one past the end throws `IndexOutOfRangeException` before the
+call. A place nothing can move, `Swap(ref i, ref j)` over locals no lambda, query or other argument writes, is named again
+after the call, as above. (#2672)
+
+#### An SDK method's outs, and a record's `Deconstruct`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IsTheCompilers" src="src/eQuantic.UI.Compiler" -->
+
+A method of the SDK's own that has them, `SheetReference.TryParse(text, rows, cols, out var range)`, unwraps the same way
+where an app calls it. A record's own `Deconstruct` is written by the C# compiler and has no method on its twin, so an
+explicit call, `pair.Deconstruct(out var a, out var b)`, reads the record's members, as `var (a, b) = pair` does. Its
+method group has no function to be, and fails the build (EQ2004).
 
 ### Expression variables are declared where C# declares them
 
@@ -417,6 +447,30 @@ A value on its way into TEXT is settled the same way: boxed into a concatenation
 operand of one, or a plain interpolation hole, it prints as C# prints it — null as nothing, a bool
 as "True", an enum by its member name — `s += flag` included, which no syntax rule would see.
 
+#### A text added to one that is null
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool AddsText" src="src/eQuantic.UI.Compiler" -->
+
+`+=` over a text that is null starts from the empty text, as in .NET, whatever the target is: a variable, a field, a
+property, an element, a dictionary's entry, a `ref` parameter, a member behind `?.` or an `object`. The target is read and
+written once:
+
+```csharp
+string? line = null;
+line += "a";                  // "a"
+var parts = new string[2];
+parts[0] += 1;                // "1"
+```
+```js
+line = (line ?? '') + 'a';
+parts[0] = (parts[0] ?? '') + 1;
+```
+
+A target that is known to hold a text keeps JavaScript's own `line += 'a'`. An element of an array is never known to: a
+new `string[]` holds nulls, whatever its type is annotated, and a `+` or an interpolation hole reads one as nothing too.
+Nor is a field or a property declared `string?` that can be written again, whatever the code just above it wrote: another
+method may have set it to null since, which C#'s own analysis does not see. (#2665)
+
 ### A type's own operators cross
 
 JavaScript cannot overload `+`, so a record or struct you declare with operators carries each one
@@ -494,6 +548,23 @@ the class the first time it is used (`$eq.statics(Cache, 'int')`), and the class
 on it, read their statics through `this`. The twin declares no type parameters, which TypeScript refuses a
 static member to read, and names them `any`. A type argument known only at run time (`Cache<U>` in generic
 code) names no closed type, and is refused (EQ2018). *Since 0.2.0-preview.73*.
+
+### A static is one, whichever class names it
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class StaticsAClassHides" src="src/eQuantic.UI.Compiler" -->
+
+C# finds a base class's static through a derived one's name, and there is one: over `class Kid : Bag`,
+`Kid.Count++` adds to `Bag.Count`. So a class or a record that can be derived from holds its statics in
+`$slots`, each an accessor pair a derived twin inherits to write as well as to read, whenever C# can write
+one of them through another name: a field that is not `readonly`, a property with a setter or with a
+store its accessors guard, a field-like event. The initialisers may all be constants. A sealed or a static
+class, a struct, and a static only the initialisation writes keep their plain fields.
+
+A static the derived class declares again with `new` is its own, and its store is on that class from the
+start. Every JavaScript class has a `name` and a `length` already, so a base's static called `Name` or
+`Length` is handed on by the twin of each class that derives from it. A generic class that is not static
+has one twin for all its closed types, whose statics .NET keeps apart, so a write through a derived
+class's name stays on that class.
 
 ### What a type ANNOTATION may name
 
@@ -853,6 +924,48 @@ filterByType() {
     const booleans = primitives.filter(x => typeof x === 'boolean'); // [true]
 }
 ```
+
+#### `OfType<T>()` asks what `is T` asks
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TypeCheck(ExpressionSyntax typeSyntax, ITypeSymbol? input" src="src/eQuantic.UI.Compiler" -->
+
+`OfType<T>()` keeps the elements `x is T` accepts, through the same type test, whatever `T` is: a `long`, a
+`decimal`, a `char`, an enum, an exception, an interface or a nullable type. `Cast<T>()` reads each element as the cast
+`(T)(object)x` does, and refuses with an `InvalidCastException` where that cast does. Both run when the query is
+walked, one element at a time.
+
+```csharp
+public enum Tone { Warm, Cool }
+
+private void ReadByType()
+{
+    object[] mixed = { 1L, 2, "x", Tone.Cool, new InvalidOperationException("late") };
+
+    var longs = mixed.OfType<long>().ToList();                      // 1
+    var tones = mixed.OfType<Tone>().ToList();                      // Cool
+    var late = mixed.OfType<InvalidOperationException>().ToList();  // the exception
+    var numbers = Enum.GetValues<Tone>().Cast<int>().ToList();      // 0, 1
+}
+```
+
+```typescript
+const longs = $eq.linq.toArray($eq.query.where(mixed, ($x) => typeof $x === 'bigint'));
+```
+
+An `int` and a `double` of one whole value are one number in the browser, so over an `object[]` that holds both,
+`OfType<double>()` keeps the ints too, as `is double` does. Over a `List<int>` it is empty, since the list says what it
+holds. `OfType` of an enum or a `float` over a sequence with no element type, such as `IEnumerable` or `Array`, is a
+build error (EQ1004): use a typed one, such as `Enum.GetValues<Tone>()`. So is `OfType` of a type the browser
+has no test for, such as a `Guid` or a delegate, over an `object[]`.
+
+An array of integers is read as .NET reads it: `new[] { 1, 0 }.OfType<Tone>()` gives `Cool` and `Warm`, and `OfType<uint>()`
+gives the numbers as uints, where the same over a `List<int>` is empty. An `IEnumerable<int>` may be either, so that call
+is a build error over one, and so is a `List<int[]>` asked for its `uint[]` or its `IEnumerable<uint>`. A value tuple held
+as `object` is a JavaScript array, as a list is, so `OfType<List<int>>()` and `is List<int>` take it too, and a list of any
+other type.
+
+No array in the browser says what it holds, so a type test of one is answered where the type of the value says it:
+`numbers is int[]` builds over an `IEnumerable<int>`, and over an `object` it is a build error (EQ2004).
 
 ### Modern C# Operators
 

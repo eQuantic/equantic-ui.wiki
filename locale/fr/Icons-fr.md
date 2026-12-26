@@ -51,6 +51,8 @@ désaccord sur un nom : il n'y a aucune recherche à perdre.
 
 ## Des glyphes de pack, à écriture unique
 
+*Depuis **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="MaterialSymbols" -->
+
 Un paquet d'icônes est un **catalogue d'`IconGlyph`** : des données de tracé neutres vis-à-vis de la
 cible, donc la même entrée sert au réalisateur web comme SVG en ligne et à l'atlas natif comme
 géométrie de glyphe. Dessinez-en un avec `Icon` :
@@ -72,8 +74,6 @@ libère la boîte du carré.
 page qui utilise deux glyphes de Material Symbols émet un module de 627 octets, dans un catalogue
 dont la source fait ~8 Mo. La taille du pack est un coût de compilation, pas de téléchargement.
 
-*Depuis **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="MaterialSymbols" -->
-
 ### Une note sur Material Symbols
 
 Google livre Material Symbols comme une **police** variable avec les axes `FILL`, `wght`, `GRAD` et
@@ -87,6 +87,8 @@ C'est aussi le pack le plus lourd que le framework publie (~13 Mo d'assemblage c
 Phosphor), et une app découpée ne porte pas ce poids. Voir plus bas.
 
 ## Un pack livre les glyphes que votre app nomme
+
+*Depuis **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="public static IconGlyph AArrowDown => new(" src="src/eQuantic.UI.Lucide" -->
 
 Une app publiée porte les icônes qu'elle UTILISE, pas le pack qu'elle a référencé. Mesuré sur le plus
 gros : l'assemblage du pack passe de **14 558 720 octets à 7680**, et une publication qui le portait,
@@ -112,8 +114,6 @@ pack se livre entier, donc « choisissez un pack plus petit » est le conseil po
 sans découpe. Avec lui, la taille d'un pack cesse d'être une raison de choisir un jeu
 plutôt qu'un autre : prenez les icônes qui vont bien.
 
-*Depuis **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="public static IconGlyph AArrowDown => new(" src="src/eQuantic.UI.Lucide" -->
-
 ## Un dessin depuis un fichier `.svg`
 
 *Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class Drawing" src="src/eQuantic.UI.Primitives" -->
@@ -138,20 +138,6 @@ Un seul nombre garde la **proportion propre du dessin** (une icône est carrée 
 c'est ce qu'une icône est ; un logo écrasé est un logo faux). Donnez les deux pour encadrer ou
 étirer délibérément.
 
-**À la largeur de sa colonne.** La largeur est un `SizeValue`, donc `SizeValue.Fill` prend la largeur
-que le parent offre et la proportion du dessin décide la hauteur : une carte dans une colonne
-adaptative, ce qu'aucun nombre ne dit pour chaque fenêtre. Le web écrit `width: 100%` et
-`aspect-ratio` ; Photon résout la largeur comme il résout celle d'un canevas et peint dans la boîte
-qu'il a mise en page. Une hauteur que vous donnez gagne toujours. Un fill sur une largeur que le
-parent dimensionne depuis son propre contenu n'a rien à remplir et est de largeur zéro, comme l'est
-un canevas, et un dessin refuse `SizeValue.Hug`, puisqu'il n'a pas de contenu à épouser.
-
-```csharp
-column.Add(new Drawing(Vectors.Mark, SizeValue.Fill, label: "eQuantic"));
-```
-
-*Depuis **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public Drawing(VectorDrawing artwork, SizeValue width" src="src/eQuantic.UI.Primitives" -->
-
 **La teinte.** Une forme que le fichier a laissée en `currentColor` est le dessin qui demande à être
 teinté, donc passez `tint:` et elle suit, tandis que chaque forme qui a choisi sa propre couleur
 l'ignore. Sur le web le mot `currentColor` atteint le balisage et la teinte est posée comme `color`
@@ -171,6 +157,22 @@ côté), `fill`, `stroke`, `stroke-width`, `fill-rule`, les trois opacités, les
 `clipPath`, `mask`, `filter`, `use`, `image` et `text` : chacun a besoin d'un serveur de peinture
 pour lequel ce modèle n'a pas de place, ou d'une police. Ces formes arrivent MANQUANTES plutôt que
 remplies d'une couleur que personne n'a choisie, et la compilation dit quel fichier elle a sauté.
+
+### À la largeur de sa colonne
+
+*Depuis **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public Drawing(VectorDrawing artwork, SizeValue width" src="src/eQuantic.UI.Primitives" -->
+
+La largeur est un `SizeValue`, donc `SizeValue.Fill` prend la largeur
+que le parent offre et la proportion du dessin décide la hauteur : une carte dans une colonne
+adaptative, ce qu'aucun nombre ne dit pour chaque fenêtre. Le web écrit `width: 100%` et
+`aspect-ratio` ; Photon résout la largeur comme il résout celle d'un canevas et peint dans la boîte
+qu'il a mise en page. Une hauteur que vous donnez gagne toujours. Un fill sur une largeur que le
+parent dimensionne depuis son propre contenu n'a rien à remplir et est de largeur zéro, comme l'est
+un canevas, et un dessin refuse `SizeValue.Hug`, puisqu'il n'a pas de contenu à épouser.
+
+```csharp
+column.Add(new Drawing(Vectors.Mark, SizeValue.Fill, label: "eQuantic"));
+```
 
 ### Une suite de couleurs
 
@@ -241,6 +243,28 @@ aucun registre à consulter et rien à enregistrer.
 
 Il n'y a pas d'interface de fournisseur : un fournisseur ne peut répondre que sur la cible pour
 laquelle il a été écrit, et une icône doit être la même icône sur trois.
+
+## Une icône à la taille que son design énonce
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="static void Require(float size, string parameter)" src="src/eQuantic.UI.Primitives" -->
+
+Un `Icon` et un `Spinner` se dessinent à toute taille au-dessus de zéro, en dp, et de même les icônes d'une boîte qui
+énonce `ContentStyle.IconSize`. Les tailles appartiennent à un design system, donc un thème énonce les siennes : les
+quatre de Photon sont `IconSize.Sm`, `Dense`, `Md` et `Lg` (16, 20, 24 et 32), et `MaterialTheme` dessine les icônes d'un
+bouton, d'une puce et d'un stepper aux 18dp de Material.
+
+```csharp
+Row(gap: Space.S2, children: [
+    Icon(Icons.Search, size: 18),
+    Icon(Icons.Search, size: IconSize.Lg),
+    Spinner(size: 40),
+])
+```
+
+Une icône qui ne nomme pas de taille prend celle qu'énonce la boîte qui l'entoure, et 24 là où aucune n'en énonce.
+Photon rastérise le glyphe sur les pixels de l'appareil qu'il couvre, donc 18 est aussi net que 24. Zéro, un nombre
+négatif et un nombre sans fin sont refusés à la construction de l'icône, sur le serveur comme dans le navigateur, avec une
+`ArgumentOutOfRangeException`.
 
 ## Vos propres icônes
 

@@ -272,6 +272,8 @@ Rezept von Hand. Was funktioniert, und die Fallen, die du kennen solltest:
 
 ## Eigene Pixel zeichnen: `Canvas`
 
+*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class Canvas" src="src/eQuantic.UI.Primitives" -->
+
 Alles andere im Vokabular ist aus Knoten zusammengesetzt, was für eine Benutzeroberfläche richtig und
 für eine Visualisierung falsch ist: ein Sunburst über eine Million Dateien, eine physikgetriebene Menge
 von Blasen, ein Diagramm, dessen Geometrie aus Daten neu berechnet wird, die nicht aufhören. Das ist
@@ -294,16 +296,30 @@ vor zu wissen, was dort gezeichnet wurde. Ein Druck fängt ein, also gehört ein
 verlässt, weiterhin dem Canvas; ein Canvas ohne Handler registriert überhaupt keine Region, also
 verschluckt reine Zierde nie den Druck darunter.
 
-**Ein Ziehen auf einem Touchscreen gehört dem Canvas.** Ein Canvas, dessen Handler einem Ziehen
+**Das Vokabular des Malers ist das der ENGINE**, abgerundete Rechtecke, Kreise, Ringsektoren, Striche,
+und es gibt keine beliebigen Pfade, denn Photon ist ein SDF-Rasterisierer und eine Pfad-Engine ist eine
+Grenze für v2. Diese Beschränkung ist es, die ein zweites Ziel kostenlos kauft: dieselben Aufrufe werden
+im Web zu inline SVG, also wird eine Visualisierung einmal geschrieben. Entartete Eingabe zeichnet nach
+den eigenen Regeln der Engine nichts (ein nicht positiver Außenradius, ein Endwinkel am Anfang oder
+davor, ein Innenradius, der den Außenradius erreicht), und beide Ziele sind gegen diese Regeln
+festgenagelt statt gegeneinander.
+
+### Ein Ziehen auf einem Touchscreen gehört dem Canvas
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
+
+Ein Canvas, dessen Handler einem Ziehen
 folgen, ein `onPointerDown` und ein `onPointerMove`, beansprucht den Finger im Web (`touch-action:
 none`), damit ein Telefon die Seite nicht unter dem Ziehen scrollt und den Zeigerstrom abbricht, dem
 die Handler folgen. Eines, das nur überfahren wird (der Tooltip eines Diagramms) oder nur einen
 Druck annimmt, überlässt den Finger der Seite, also fängt ein Diagramm, das so breit ist wie der
 Bildschirm, sein Scrollen nie ein. Photon leitet die Berührung bereits an die Region des Canvas.
 
-*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
+### Ein Druck, der ohne Loslassen endet, wird abgebrochen
 
-**Ein Druck, der ohne Loslassen endet, wird abgebrochen.** Ein Druck, den das Canvas angenommen hat, kann ohne
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives/Nodes/CanvasNode.cs" -->
+
+Ein Druck, den das Canvas angenommen hat, kann ohne
 Loslassen enden: das System nimmt den Zeiger weg, ein zweiter Druck geht nieder, während der erste noch verfolgt
 wird, der Browser macht aus einer Berührung ein Scrollen, oder im Web
 verliert der Druck seine Erfassung, unter anderem wenn das Element des Canvas die Seite verlässt. `onPointerCancel` wird einmal aufgerufen, an Stelle
@@ -319,23 +335,11 @@ Canvas(painter => DrawSelection(painter, selection),
     onPointerCancel: () => selection = null)
 ```
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives/Nodes/CanvasNode.cs" -->
-
-**Das Vokabular des Malers ist das der ENGINE**, abgerundete Rechtecke, Kreise, Ringsektoren, Striche,
-und es gibt keine beliebigen Pfade, denn Photon ist ein SDF-Rasterisierer und eine Pfad-Engine ist eine
-Grenze für v2. Diese Beschränkung ist es, die ein zweites Ziel kostenlos kauft: dieselben Aufrufe werden
-im Web zu inline SVG, also wird eine Visualisierung einmal geschrieben. Entartete Eingabe zeichnet nach
-den eigenen Regeln der Engine nichts (ein nicht positiver Außenradius, ein Endwinkel am Anfang oder
-davor, ein Innenradius, der den Außenradius erreicht), und beide Ziele sind gegen diese Regeln
-festgenagelt statt gegeneinander.
-
-*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class Canvas" src="src/eQuantic.UI.Primitives" -->
-
 ## Was eine Photon-App vom System übernimmt
 
 *Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
 
-Jede Shell nennt beim Start der App alle vier Einstellungen von [`SystemSettings`](DesignSystem-de#die-einstellungen-der-person-modus-kontrast-weniger-bewegung-und-textgröße) und folgt jeder, die ihre Plattform ankündigt, solange die App läuft, ohne Neustart und ohne Zustandsverlust. Die App schreibt nichts. Das Einzige, was sie festlegen kann, ist der Modus (`PhotonOptions.Mode`), den der des Systems nie ersetzt, und ein Modus, auf den die App über `IThemeController` gewechselt hat, bleibt, wenn die Person eine andere Einstellung ändert.
+Jede Shell nennt beim Start der App alle vier Einstellungen von [`SystemSettings`](DesignSystem-de#die-einstellungen-der-person-modus-kontrast-weniger-bewegung-und-textgröße) und folgt jeder, die ihre Plattform ankündigt, solange die App läuft, ohne Neustart und ohne Zustandsverlust. Die App schreibt nichts. Das Einzige, was sie festlegen kann, ist der Modus (`PhotonOptions.Mode`), den der des Systems nie ersetzt, und ein Modus, auf den die App über `IThemeController` gewechselt hat, gilt, bis die App wieder wechselt: Weder der eigene Moduswechsel des Systems noch die Änderung einer anderen Einstellung nimmt ihn zurück, und `Apply(null)` folgt wieder dem System. Eine Komponente, die den Modus zeigt, liest ihn als `context.AppMode` ([Eine Komponente zeigt den Modus](DesignSystem-de#eine-komponente-zeigt-den-modus)).
 
 | | Modus | Kontrast | Weniger Bewegung | Textgröße |
 |---|---|---|---|---|
@@ -350,9 +354,26 @@ Jede Shell nennt beim Start der App alle vier Einstellungen von [`SystemSettings
 - **macOS** folgt dem Modus, dem Kontrast und der reduzierten Bewegung, solange das Fenster offen ist: AppKit teilt der Content View des Fensters mit, dass sich ihr effektives Erscheinungsbild geändert hat, und der Workspace meldet, dass sich seine Anzeigeoptionen der Bedienungshilfen geändert haben. Die Schriftskala bleibt 1: macOS hat eine Einstellung für die Textgröße (Systemeinstellungen > Bedienungshilfen > Anzeige > Textgröße), die für die dort aufgeführten Apps, alle von Apple, und für die Oberflächen des Systems selbst gilt, und Apple gibt keiner anderen App einen öffentlichen Zugriff darauf oder eine Meldung über ihre Änderung.
 - **Das Web** fragt den Browser einmal nach `prefers-reduced-motion` und folgt seinem Änderungsereignis ([Eine Komponente bittet um weniger Bewegung](DesignSystem-de#eine-komponente-bittet-um-weniger-bewegung)).
 
-Jede Textrolle wächst um die Textskala bis zur Obergrenze, die ihr Theme angibt, sodass eine größere Textgröße eine Rolle nie über das hinausführt, was ihr Theme erlaubt. Eine Komponente liest die Einstellung, die sie braucht, als `context.ReducedMotion` und `context.TypeScale`.
+Jede Textrolle wächst so, wie ihr Theme es angibt ([Wie eine Rolle wächst](DesignSystem-de#wie-eine-rolle-mit-der-textgröße-der-person-wächst)), sodass eine Rolle mit Obergrenze nie darüber hinauswächst. Eine Komponente liest die Einstellung, die sie braucht, als `context.ReducedMotion` und `context.TypeScale`.
+
+### Die Funktion, mit der die Plattform Schrift bemisst
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+Die Textgröße, die eine Shell ihrem Host übergibt, ist ein `TypeScale`: der Faktor und die Größe, die die Plattform selbst einem Text gegebener Größe gibt (`SizeOf`). Ein Stil, der nach `TypeScaling.Platform` wächst, wird auf diese Antwort gesetzt, es gilt also die Kurve der Plattform selbst.
+
+| Shell | Faktor | Die Größe eines Textes |
+|---|---|---|
+| **iOS** | die Body-Größe bei den Traits des Bildschirms geteilt durch die Body-Größe bei Standard-Textgröße | worauf `UIFontMetrics.default` die Größe skaliert |
+| **Android** | der Font-Scale der Konfiguration | was `TypedValue.applyDimension` für so viele skalierte Pixel antwortet |
+| **Windows** | die Einstellung der Textgröße | die Größe mal den Faktor |
+| **macOS** | 1 | die Größe selbst |
+
+Android 14 skaliert Schrift nicht mehr mit einer einzigen Zahl: bei einem Font-Scale von 1,3 wird ein Text von 14dp auf 18,8 gesetzt, einer von 45dp bleibt bei 45. Unter Android 14 ist die Antwort die Größe mal den Faktor. Eine Änderung der Textgröße erreicht den nächsten Frame als neuer `TypeScale`, ohne Neustart. Eine von Hand gebaute Shell nennt `TypeScale.Proportional(factor)` oder `TypeScale.OfPlatform(factor, size)` und hält `size` in einem Feld, damit zwei Lesungen bei gleicher Textgröße gleich sind.
 
 ## Bewegung, die meint, was sie sagt
+
+*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="static class CurveEvaluator" src="src/eQuantic.UI.Primitives" -->
 
 Ein `BoxStyle.Transition` gleitet auf Photon, wie es im Web gleitet. Farben, Deckkraft, die
 Komponenten der Transformation, der Elevationsschatten und eine feste Größe interpolieren alle unter
@@ -384,8 +405,6 @@ Hosts: im Web ist eine Transition eine CSS-Zeitfunktion, also liefert die
 Laufzeit keinen Zwilling davon, und eine Komponente, die ihn benennt, bricht den Build mit `EQ2010`
 (*seit 0.2.0-preview.61*).
 
-*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="static class CurveEvaluator" src="src/eQuantic.UI.Primitives" -->
-
 ## Eine macOS-App ausliefern: das `.app`-Bundle
 
 *Seit **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="_EqRuntimesPayload" src="src/eQuantic.UI.Sdk.Native" -->
@@ -398,7 +417,31 @@ Build-Ausgabe, die `Info.plist` aus dem Projekt (`ApplicationTitle`, `Version`, 
 signiert es ad hoc unter diesem Bezeichner. Steig mit
 `<EqMacAppBundle>false</EqMacAppBundle>` aus.
 
+### Eine Id auf jeder Plattform
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
+
+`EqBundleId` ist die Id der App, wo immer sie ausgeliefert wird: der Bundle-Identifier des Macs und des iPhones und das
+Package von Android.
+
+```xml
+<PropertyGroup>
+  <EqBundleId>com.acme.wallet</EqBundleId>
+</PropertyGroup>
+```
+
+Der Name, den .NET dafür hat, `ApplicationId`, bekommt denselben Wert, und eine App, die nur diesen setzt, hat ebenfalls
+überall dieselbe Id. Zwei verschiedene Ids halten den Build an ([`EQ4014`](Diagnostics-de)). Eine App, die auf einer
+Plattform unter einer anderen Id erscheint, gibt `EqBundleId` eine `Condition` auf das `TargetFramework`.
+
+Eine App, die keine setzt, ist `com.equantic.` und der Name ihrer Assembly in den Zeichen, die beide Systeme annehmen:
+Kleinbuchstaben, Ziffern und Punkte, also ist `My_App` `com.equantic.myapp`. Ein Build für ein Telefon oder einen Mac, der
+nicht Debug ist, warnt davor ([`EQ4015`](Diagnostics-de)): Setze deine, bevor die App in einen Store oder zu einem Kunden
+kommt, denn danach ändert sich eine Id nicht mehr.
+
 ### Eine App signieren, die du wirklich ausliefern kannst
+
+*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class PhotonEntitlementAttribute" src="src/eQuantic.UI.Primitives" -->
 
 Ad hoc ist für die Entwicklung richtig und ehrlich darüber, was es ist: es beweist nichts über die
 Herkunft. Ein VERÖFFENTLICHTER Build sagt, wer er ist, und in dem Moment, in dem er das tut, wendet
@@ -453,8 +496,6 @@ Zu wissen wert, weil nichts ohne ein Signierzertifikat die gehärtete Laufzeit �
 also übersteht dies eine vollständig grüne Suite und erscheint bei deiner ersten notarisierten
 Veröffentlichung.
 
-*Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class PhotonEntitlementAttribute" src="src/eQuantic.UI.Primitives" -->
-
 Drei Regeln halten die Signatur ehrlich:
 
 - **Das Bundle ist die Nutzlast.** `Contents/MacOS` wird jedes Mal aus der Build-Ausgabe neu gebaut,
@@ -467,6 +508,8 @@ Drei Regeln halten die Signatur ehrlich:
   still verdampft, denn TCC schlüsselt ihre Erlaubnisse auf die Signieridentität.
 
 ### Die App, die du ausliefern kannst, kommt aus `dotnet publish`
+
+*Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->
 
 Das Bundle landet IM Veröffentlichungsverzeichnis, neben den losen Dateien, dort, wo MAUI sein eigenes
 hinlegt und daher dort, wo die Werkzeuge schon hinsehen, und jede Veröffentlichungsentscheidung
@@ -483,9 +526,9 @@ hinzugefügt hat, annotiert die Nahtstellen, durch die der Container reicht, und
 für die Konfigurationsbindung in der Assembly ein, die ihre Einstellungen bindet. Eine getrimmte App
 wird ohne Trimm-Warnungen veröffentlicht.
 
-*Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->
-
 ### Native AOT: die Matrix, Zeile für Zeile
+
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="aot-windows" src=".github/workflows" -->
 
 Eine Photon-App wird mit `PublishAot` zu einem nativen Image veröffentlicht, und die CI hält es. Das Projekt sagt eine
 Zeile, und das SDK erledigt den Rest:
@@ -517,9 +560,9 @@ gestartet ist oder nie gezeichnet hat, ist ein Fehlschlag.
 hält es nicht, und sein Entwicklungs-Bundle braucht unter `PublishAot` `UseAppHost`), iOS, Android und Linux (Photon hat
 noch keine Linux-Shell). Jede ist eine eigene Zeile, und keine wird von dieser versprochen.
 
-*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="aot-windows" src=".github/workflows" -->
-
 ### Sagen, was das System über deine App liest
+
+*Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="class PhotonBundleBuilder" src="src/eQuantic.UI.Native.Hosting" -->
 
 Die Info.plist wird aus C# geschrieben, am selben Builder wie alles andere:
 
@@ -542,9 +585,59 @@ Eine Sache, die das SDK ohne Rückfrage richtigstellt: Apples Version besteht au
 Zahlen, und eine .NET-Vorabversion nicht, also lehnt die Notarisierung ein Bundle ab, das sie trägt.
 `0.2.0-preview.46` wird `0.2.0`, und der Build sagt es einmal.
 
-*Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="class PhotonBundleBuilder" src="src/eQuantic.UI.Native.Hosting" -->
+### Was ein iPhone davon liest
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="OnlyAMacReads" src="src/Shared" -->
+
+Dieselben Fakten erreichen die Info.plist eines iPhones, auch die mit ihrem Namen deklarierten:
+`builder.Bundle.Flag("ITSAppUsesNonExemptEncryption", false)` beantwortet die Frage, die Apple zur Verschlüsselung
+einer App stellt. Was die App deklariert, gewinnt auch dort, über den Namen und die Version, die .NET for iOS von sich
+aus schreibt.
+
+Drei bleiben draußen, weil nur ein Mac sie liest: `Category`, `MinimumSystemVersion` und `Agent`. Der Compiler sagt es
+an der Zeile selbst, mit der Warnung von .NET für eine API, mit der eine Plattform nichts anfängt (`CA1416`). Eine
+`Program.cs`, die einem Mac und einem Telefon dient, deklariert sie für den Mac:
+
+```csharp
+builder.Bundle.UrlScheme("acme");
+if (OperatingSystem.IsMacOS()) builder.Bundle.Agent().Key("CFBundleDisplayName", "Acme for Mac");
+else builder.Bundle.Key("CFBundleDisplayName", "Acme");
+```
+
+Der Build liest dieses `if`, daher erhält das Manifest jedes Systems die Zeilen, die dort ausgeführt werden: Der Name des
+Macs oben kommt nie auf das Telefon und der des Telefons nie auf den Mac. Er liest `!`, `&&`, `||` und `else`, aber kein
+`return` vor dem Aufruf.
+
+Drei Schlüssel kommen aus der Projektdatei und bleiben draußen, wenn sie mit ihrem Namen deklariert werden:
+`CFBundleIdentifier` (`EqBundleId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) und `CFBundleExecutable`
+(`AssemblyName`). Eine Zeile, die einen davon oder einen Schlüssel, den nur ein Mac liest, mit seinem Namen deklariert,
+ist im Build eines iPhones eine Warnung ([`EQ3009`](Diagnostics-de)), die dieselbe Abfrage löst.
+
+### Eine iPhone-App mit einer eigenen Info.plist
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ManifestLists" src="src/eQuantic.UI.Native.Build" -->
+
+Keine App braucht eine. Wo es eine gibt, etwa für ein Anmeldepaket, das sein eigenes Schema verlangt, zählt sie neben dem,
+was die App in C# deklariert:
+
+```csharp
+builder.Bundle.UrlScheme("acme");          // acme:// opens the app, beside the scheme its file lists
+builder.Workspace.OpensMail();             // asked about once, whichever side says it
+```
+
+- Die Schemas, auf die die App antwortet, die Schemas, nach denen sie fragt, und was das Gerät haben muss, vereinen die
+  beider Seiten, jedes einmal.
+- Die Ausrichtungen, die die Datei auflistet, ersetzen das Hochformat des SDK, denn eine solche Liste sagt, wohin sich die
+  App nicht dreht.
+- Ein Schlüssel mit einem einzigen Wert hat eine einzige Antwort: Ein in C# mit seinem Namen deklarierter Fakt gewinnt über
+  den der Datei, und der Satz der Datei für eine Berechtigung gewinnt über den in C#.
+
+Was das Teilmanifest eines Pakets auflistet, zählt auch. Füllt die Datei der App dieselbe Liste, behält .NET für iOS
+standardmäßig nur die des Pakets, und was die App in C# angibt, kommt dort hinzu.
 
 ### Notarisierung und ein Datenträgerabbild
+
+*Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->
 
 Apple scannt die signierte App und stellt ein Ticket aus, ohne das eine heruntergeladene App mit
 „kann nicht geöffnet werden, weil der Entwickler nicht verifiziert werden kann“ abgelehnt wird. Es sind
@@ -571,8 +664,6 @@ Zugangsdaten, die nicht existieren, und kein Bundle ist hier tatsächlich von ir
 worden: niemand hat bisher ein *Developer ID Application*-Zertifikat, und das ist, was die letzte
 Zeile hiervon braucht, nicht mehr Code. Deutlich gesagt, weil eine Seite, die eine Funktion
 beschreibt, die niemand ausgeführt hat, eine Seite ist, die das sagen sollte.
-
-*Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->
 
 ## Accessibility: der Semantikbaum
 
@@ -745,6 +836,28 @@ Screenreader die Zeilen um die Einfügemarke, ein Fenster, das sich verschiebt, 
 die Zeile wechselt; dort gilt eine Änderung nur dann als Bearbeitung, wenn sie dort endet, wo die
 Einfügemarke jetzt steht, wie beim Tippen, Löschen und Einfügen.
 
+### Ein Screenreader folgt der Einfügemarke durch langen Code
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class FieldReading" src="src/eQuantic.UI.Native.Components" -->
+
+Ein Code-Editor beliebiger Länge wird auf Android und auf Windows gelesen wie die Editoren dieser
+Systeme ([#2262](https://github.com/eQuantic/equantic-ui/issues/2262)):
+TalkBack und Narrator lesen die Zeile, das Wort oder das Zeichen, worüber sich die Einfügemarke
+bewegt hat, wo immer sie steht, und eine Bearbeitung fern der Einfügemarke, wie beim Ersetzen aller
+Treffer, wird auch gemeldet.
+
+- Beide bekommen den ganzen Text und nicht die Zeilen um die Einfügemarke, sodass ein Abschnitt, den ein
+  Screenreader festhält, seinen Text behält, während sich die Einfügemarke bewegt. Unter Windows ist das,
+  was das Feld als sichtbar nennt, die Zeilen um die Einfügemarke.
+- Android bekommt bis zu 32.000 Zeichen eines Felds. Von einem längeren Text bekommt es den Teil um die
+  Einfügemarke, und der Screenreader hört dieselben Bewegungen und Bearbeitungen.
+- Eine Einfügemarke, die über einen eingeklappten Abschnitt geht, wird über die gezeichneten Zeilen
+  gehört und nicht über das, was verborgen ist.
+- Ein Screenreader, der auf dem Mac, unter iOS und im Web im Editor landet, hört die Zeilen um die
+  Einfügemarke, zehn auf jeder Seite, und nicht die ganze Datei.
+- Ein eigenes Modell hinter einer `CodeSurface` nennt seinen ganzen Text in `ReadWhole()`, neben den
+  Zeilen seines `Reading`, und sagt dort, welche Abschnitte davon keine Zeile zeichnet.
+
 ### Jede drückbare Rolle, in den Worten jeder Plattform
 
 *Seit **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->
@@ -815,6 +928,8 @@ das, was sie sind, mit den Worten, die das Web ihnen gibt: `tablist`, `radiogrou
 - **UIKit hat für keinen der vier Container ein Merkmal.** Es sagt eine Tab-Leiste und eine modale
   Ansicht mit einer Eigenschaft eines CONTAINERS, der selbst kein Element ist, den die iOS-Brücke nicht
   baut, also hört es sie als Gruppe, die den Namen trägt.
+
+#### Ein Textfeld, aus dem sich eine Liste öffnet
 
 *Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="EditableComboBox" src="src/eQuantic.UI.Primitives" -->
 

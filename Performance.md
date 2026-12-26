@@ -59,6 +59,8 @@ the tree the client builds name one class for one style, and hydration rewrites 
 
 ### What a page downloads, measured
 
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 Measured on 2026-12-12 on `main` at `b0bda507e`. The runtime a page loads first is its core, `runtime.js` and the
 chunks it imports statically; each file is measured alone and the sizes added up (raw, `gzip -9`, `brotli -q 11`):
 
@@ -89,6 +91,22 @@ it, and a visit that opens `/` and then `/sheet` still downloads less in all (48
 Every step since 0.2.0-preview.80, the raw and Brotli sizes, and how to repeat the measurement are in the repository's
 [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240).
 
+#### Compressed once, when it was built
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PublishedCopies" src="src/eQuantic.UI.Server" -->
+
+The runtime and a published app's modules leave in a copy that was compressed when they were built, in Brotli or in
+gzip at the best level, and nothing compresses them again for a request. An app writes nothing for it. The 23 modules
+the benchmark app's `/` loads, published and served in Production on Kestrel (bytes):
+
+| The browser takes | Compressed as it is answered | Compressed once |
+|---|---:|---:|
+| Brotli | 212,569 | 180,830 |
+| gzip | 292,793 | 210,259 |
+
+A module is answered with a copy only once the server has read that the copy is that module's. One replaced in a
+published folder is compressed as it is answered, so a browser never runs the code of the file that was there before.
+
 ### What a page's document carries
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
@@ -110,7 +128,7 @@ The benchmark app's documents, served in Production (bytes, uncompressed):
 
 Every document carries the shell's stylesheet (15,565 bytes here), so the first paint waits for no other
 request: on the benchmark's weak 4G a linked sheet made a cold page's first paint about twice as late. An app
-that calls `UseLinkedShellStylesheet()` saves those bytes on every page after the first, which links the file from
+that sets `LinkedShellStylesheet` saves those bytes on every page after the first, which links the file from
 the browser's cache, at the cost of a cookie (see [ServerIntegration](ServerIntegration#htmlshelloptions)).
 
 What is left is mostly the markup's atomic classes: a box names one class per declaration, and on `/grid` that is
@@ -134,5 +152,3 @@ The benchmark app's documents on the wire, served in Production on Kestrel (byte
 A signed-in visitor still receives the first column. Brotli is written at its quality 4: at its quality 1, fed in the
 pieces of about 4 KB that ASP.NET Core's response compression writes, `/` left in 21,147 bytes and `/grid` in 209,987,
 larger than gzip, and every browser takes Brotli first.
-
-*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

@@ -193,12 +193,36 @@ de focalisé derrière lui. Sur les deux cibles, le contrôle qui a le focus ré
 
 Quand l'élément qui a ouvert la couche n'existe plus à sa fermeture (la boîte de confirmation a supprimé la ligne dont le bouton l'a ouverte), le focus va au contrôle qui occupe maintenant sa place parmi ceux que Tab atteint sous la couche : le même contrôle de la ligne suivante, ou le dernier quand c'était la dernière ligne, comme le motif de dialogue de WAI-ARIA demande un élément logique. Une ligne qui ne part qu'après la fermeture du dialogue, quand une server action répond, passe alors le focus à sa place, sauf si l'utilisateur l'a déplacé entre-temps, et de deux dialogues qui se ferment ensemble, celui qui a ouvert celui du dessous reçoit le focus. Photon fait tout cela comme le web : une couche modale qui s'ouvre prend le focus, sur le contrôle marqué `InitialFocus` ou sur le premier, et le rend à sa fermeture, l'anneau n'étant visible que si le clavier l'a ouverte (*Depuis 0.2.0-preview.72*). Une boîte de dialogue ouverte par un élément de menu rend le focus au déclencheur du menu : un élément laisse le clavier sur le déclencheur quand on l'active, comme les flèches l'y laissent pendant qu'elles parcourent les éléments, si bien que la boîte enregistre le déclencheur même si l'élément part avec son menu.
 
+#### Son nom, et ce qui reçoit le focus en premier
+
 *Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
 La couche énonce aussi son NOM (`Overlay.Label`, puisque le `Dialog` passe son titre comme
 `aria-label`), une confirmation destructrice est un `role="alertdialog"` annoncé de façon assertive
 (`Overlay.Alert`), et le focus initial préfère l'action SÛRE : le `Dialog` marque son bouton Ghost
 (`Button.InitialFocus`), si bien qu'un Entrée pressé par réflexe annule au lieu de détruire.
+
+#### Une couche commence là où `Focus` le dit
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+Une couche commence sur le premier contrôle qu'elle contient et qui demande le focus avec `Focus(autofocus: true)`, autour d'un contrôle de n'importe quel type : un `Pressable`, un `Link`, un champ, un composant à vous. Sans aucun, elle commence sur son premier contrôle, et sans contrôle, sur la couche elle-même. `Button.InitialFocus` et `Pressable.InitialFocus` ont disparu, et le `Dialog` enveloppe son bouton Ghost dans le même `Focus` qu'une app écrit. Un champ de texte avec son propre `autofocus: true` garde le clavier qu'il prend, donc une boîte de dialogue avec un champ à remplir commence dans ce champ, pas sur le bouton Ghost.
+
+```csharp
+public class RenameDialog(string name, Action<string> renamed, Action close) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Overlay(label: "Rename the file", child: Column(gap: Space.S3, children:
+        [
+            Button("Close", Variant.Ghost, onPressed: close),
+            Focus(autofocus: true, child: Button("Rename", onPressed: () => renamed(name))),
+        ]));
+}
+```
+
+La demande de l'app passe d'abord. `RequestFocus()` sur un nœud de la couche, appelé dans le handler qui l'ouvre, dit où elle commence. Appelé sur un nœud de la page dans le handler qui la ferme, il dit où va le focus au lieu de revenir à ce qui l'a ouverte. Une demande qui ne trouve où se poser ne change rien.
+
+Une couche qui prend la place d'une autre, l'étape suivante d'un assistant, rend le focus à ce qui a ouvert la première, et une couche ouverte de nouveau commence au début, pas là où elle a été laissée. Les mêmes règles, écrites une fois dans `FocusManager`, tournent sur le web et sur Photon.
 
 ### Les touches propres d'un composant répondent là où est le clavier
 
@@ -220,6 +244,20 @@ lequel on tape maintenant, et avec le clavier dans aucun des deux le navigateur 
 recherche. Les `Shortcuts` de Flutter répondent toujours au focus : celui-ci est de cette sorte, à
 côté de celui qui vaut pour toute la page.
 
+De deux raccourcis d'un même accord dont l'un enveloppe l'autre, c'est celui de l'intérieur qui
+répond, sur le web et sur Photon, comme les raccourcis les plus proches du focus répondent d'abord
+dans Flutter : dans un dialogue, l'Escape de la barre de recherche ferme la barre, et l'Escape
+suivant ferme le dialogue.
+
+Un raccourci d'Escape attend l'éditeur de code ou le tableur où se trouve le clavier, sur le web et
+sur Photon, tant qu'il a quelque chose à lui à fermer : une liste de complétion, une carte, un snippet
+que l'on parcourt, un second curseur, une cellule en cours d'édition. Dans un dialogue, l'Escape ferme
+la liste ou annule l'édition et le dialogue reste ouvert ; l'Escape suivant ferme le dialogue. Tout
+autre raccourci répond toujours avant l'éditeur, si bien que le ⌘K d'une palette reste celui de l'app
+dans l'éditeur aussi, et le retour d'Android ferme le dialogue quoi que l'éditeur ait d'ouvert.
+
+#### Un accord qui n'est pas toujours vivant
+
 *Depuis **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="bool Enabled" src="src/eQuantic.UI.Primitives" -->
 
 Un accord qui ne vaut que pendant que quelque chose est à l'écran reste dans l'arbre et dit s'il est
@@ -237,22 +275,26 @@ autour de l'éditeur garde son propre Escape. `Select`, `Menu`, `TimePicker` et 
 les touches de leur panneau de la même façon, donc ouvrir un panneau ne déplace rien dans l'arbre et
 le focus clavier reste où il était.
 
+#### `focusScoped` et `enabled` par la fabrique
+
 *Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
 
 La fabrique `Shortcut` prend les deux, `focusScoped:` et `enabled:`, comme son constructeur, donc un écran les
 passe en arguments et ne les fixe jamais dans un initialiseur.
 
-De deux raccourcis d'un même accord dont l'un enveloppe l'autre, c'est celui de l'intérieur qui
-répond, sur le web et sur Photon, comme les raccourcis les plus proches du focus répondent d'abord
-dans Flutter : dans un dialogue, l'Escape de la barre de recherche ferme la barre, et l'Escape
-suivant ferme le dialogue.
+#### Un accord qui est l'un sur un Mac et l'autre ailleurs
 
-Un raccourci d'Escape attend l'éditeur de code ou le tableur où se trouve le clavier, sur le web et
-sur Photon, tant qu'il a quelque chose à lui à fermer : une liste de complétion, une carte, un snippet
-que l'on parcourt, un second curseur, une cellule en cours d'édition. Dans un dialogue, l'Escape ferme
-la liste ou annule l'édition et le dialogue reste ouvert ; l'Escape suivant ferme le dialogue. Tout
-autre raccourci répond toujours avant l'éditeur, si bien que le ⌘K d'une palette reste celui de l'app
-dans l'éditeur aussi, et le retour d'Android ferme le dialogue quoi que l'éditeur ait d'ouvert.
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+
+Une commande dont l'accord est l'un sur un Mac et l'autre partout ailleurs, ce sont deux raccourcis, chacun nommant
+sa tradition avec `convention:`. Sur un hôte de l'autre, l'accord ne lie rien et la touche continue vers ce qui la
+prendrait autrement, donc Alt+C, un accord sous Windows, ne prend jamais le ç qu'un Mac écrit avec lui :
+
+```csharp
+Shortcut(
+    Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
+    new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
+```
 
 ### Les champs disent aux technologies d'assistance leur nom, et leur erreur
 
@@ -457,6 +499,12 @@ l'enfant ne se réduit qu'à du contenu de texte courant (texte, ses segments, u
 `div` avec `role="heading"` et `aria-level` quand il contient une boîte ; Photon écrit un texte statique avec ce
 niveau de titre.
 
+Un titre qui ne dit rien n'est un titre sur aucune cible : un titre vide, un titre d'espaces, ou un titre fait seulement
+de contrôles, comme un sélecteur de compte. Placez un tel titre dans un `Group` avec un `Label`, et le libellé est le
+titre, les contrôles restant des arrêts après lui. Un texte qui contient un lien nomme le titre par tous ses mots, et le
+lien reste un arrêt après lui.
+*Depuis 0.3.0-preview.3*.
+
 ### Une partie nomme ou décrit ce qui est à côté d'elle
 
 *Depuis **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
@@ -486,6 +534,8 @@ nommable pointe vers les parties avec `aria-labelledby` et `aria-describedby`, d
 ils changent quand le texte change ; sur Photon son arrêt est nommé et décrit par le texte sous les parties, et
 VoiceOver et TalkBack lisent la description après le nom (TalkBack à partir d'Android 9 sur un contrôle qui n'est pas
 un champ).
+
+#### Un titre qui ne nomme que son conteneur
 
 *Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool namesContainer = false" src="src/eQuantic.UI.Components" -->
 
@@ -654,8 +704,7 @@ Dans un composite qui garde le focus sur son unique arrêt et nomme son élémen
 touche de menu et Maj+F10 atteignent la cible autour de cet élément : un `ContextTarget` par ligne donne à chaque
 ligne d'un arbre son propre menu.
 
-Portée : l'action « afficher le menu » d'un lecteur d'écran n'est pas encore offerte, et un panneau ne se retourne
-pas au bord de la fenêtre.
+Portée : l'action « afficher le menu » d'un lecteur d'écran n'est pas encore offerte.
 
 ## Listener : le pointeur brut sur n'importe quel sous-arbre
 
@@ -777,6 +826,15 @@ sont pas membres.
 L'écran `/gestures` du dashboard le montre : des cartes dans une liste défilante qu'un appui long soulève et qu'un
 glisser emporte sur le côté.
 
+### Un lien participe aussi
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? the tap of a link became a press of the arena, which is a behaviour and has no name" -->
+
+Le toucher d'un `Link`, et d'un passage de texte qui est un lien, concourt dans l'arène comme l'appui d'un bouton. Un
+toucher sur un lien à l'intérieur d'un détecteur le suit toujours, et un geste qui gagne ne suit rien, où que le
+pointeur se relâche. Un contrôle à l'intérieur du lien garde son propre toucher, et un contrôle désactivé ne le laisse
+pas atteindre le lien.
+
 ## Focus : un composant tient le clavier
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
@@ -806,7 +864,7 @@ public sealed class FileSearch : StatefulComponent
     public override VisualNode Build(ComponentContext context) =>
         Column(gap: Space.S3, children:
         [
-            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), title: "Search")),
             Button("Show results", onPressed: () => _firstResult.RequestFocus()),
             FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
                 child: Column(children:
@@ -949,5 +1007,4 @@ Quand aucun arrêt de la portée ne se trouve dans ce sens, son `DirectionalTrav
 modale garde le mouvement en elle. L'écran `/focus` du dashboard a un pavé numérique dont les flèches déplacent le
 clavier par direction.
 
-Portée : le focus initial d'une couche et le retour du clavier à sa fermeture comme ceux d'une portée (#1899), et le
-focus propre des surfaces de texte et d'édition (#1900), sont les prochaines tranches.
+Portée : le focus propre des surfaces de texte et d'édition (#1900) est la prochaine tranche.

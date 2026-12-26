@@ -25,6 +25,19 @@ couleurs du thème référencent des custom properties `var(--eq-color-*)`. Les 
 focus, l'adaptativité par classe de taille de fenêtre, le positionnement collant et les transforms
 font tous partie du vocabulaire, sans le moindre JavaScript.
 
+### Une classe dessine une déclaration
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="uint HashState(" src="src/eQuantic.UI.Web" -->
+
+Une classe atomique est nommée par un hash de sa déclaration, et un hash est court : deux déclarations peuvent se
+voir proposer le même nom. La page retient à quelle déclaration chaque nom a été donné, et un nom pris n'est
+jamais partagé : la seconde déclaration en prend un autre. Ce qu'une app dessine à partir de ses données,
+l'adresse d'un avatar ou une largeur calculée, n'est donc jamais dessiné par la règle d'un autre élément, et ne
+change jamais l'apparence d'un autre. L'id d'un dégradé dans un dessin vectoriel suit la même règle.
+
+Le navigateur lit les noms que le serveur a donnés dans les styles de la page avant de nommer quoi que ce soit :
+la page s'hydrate avec les classes avec lesquelles elle a été servie. Rien ne change dans ce qu'une app écrit.
+
 ### Le survol est dérivé, et il est réservé au pointeur
 
 *Depuis **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="MidpointWith" src="src/eQuantic.UI.Primitives" -->
@@ -394,13 +407,6 @@ on demande à un auteur qui doit en choisir un de savoir quels nombres tout le r
 L'élévation dit *à quelle hauteur*, le réalisateur décide *comment cela s'écrit*, et le chrome n'est
 pas sur la même échelle que le contenu.
 
-*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
-
-Sous Photon, un en-tête épinglé est peint après les autres enfants de son parent, et un flottant après
-eux : il est dessiné au-dessus des lignes qui défilent dessous et reçoit les appuis posés sur lui. Ses
-contrôles gardent leur place pour la touche Tab, ses raccourcis la leur pour un accord, et ses régions
-vivantes la leur pour qui écoute.
-
 Une exception à *une déclaration, une classe*, et ce n'en est pas une du tout une fois nommée : un
 **préfixe de fournisseur n'est pas une déclaration à lui**, c'est la même écrite pour un autre
 moteur. La paire partage une classe dont la règle les nomme toutes deux, la propriété standard en
@@ -421,6 +427,15 @@ les huit, et l'anneau rendu côté serveur pulserait sur place au lieu de tourne
 écrite en propriétés longues, et une garde affirme que rien sinon Reduce Motion ne déclare le retard
 d'une barre. La même forme que le préfixe de fournisseur ci-dessus : la classe est calculée, hachée,
 émise, posée sur l'élément, et autre chose gagne.
+
+#### Un en-tête épinglé sous Photon
+
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
+
+Sous Photon, un en-tête épinglé est peint après les autres enfants de son parent, et un flottant après
+eux : il est dessiné au-dessus des lignes qui défilent dessous et reçoit les appuis posés sur lui. Ses
+contrôles gardent leur place pour la touche Tab, ses raccourcis la leur pour un accord, et ses régions
+vivantes la leur pour qui écoute.
 
 ### La police du code
 
@@ -711,6 +726,34 @@ dessine.
 > **Barrière.** Le masque estompe par l'opacité, jamais par la couleur : les autres modes de fusion de Flutter et un
 > shader qui n'est pas un dégradé ne sont pas offerts. Le moteur d'e-mail dessine l'enfant sans masque, puisqu'un client
 > de messagerie n'a pas de masque.
+
+## Le flou de la boîte elle-même
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record BlurredLayer" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` floute ce que la boîte dessine elle-même : son ombre, son fond, sa bordure et ses enfants. L'autre est
+`BackdropBlur`, qui floute ce qui est derrière. Le web et Photon dessinent les mêmes pixels : le halo d'un hero, un
+disque à la couleur de la marque fondu dans l'arrière-plan, est le même dans un navigateur et dans une fenêtre native :
+
+```csharp
+Stack(children: [
+    Positioned(Box(new BoxStyle
+    {
+        Width = 320, Height = 320, CornerRadius = new(160), Background = brand, Opacity = 0.2f, Blur = 64,
+    }), top: -128, end: -128),
+    content,
+])
+```
+
+- **Le nombre est l'écart type d'une gaussienne en dp**, comme dans le `filter: blur()` de CSS et le sigma de
+  `ImageFilter.blur` de Flutter. Ce qui est dessiné s'étend à environ trois fois cette distance.
+- **Le halo dépasse les limites de la boîte** et ne participe pas à la mise en page. L'`Opacity` de la boîte l'estompe,
+  et une surface autour avec `Clip = true` le découpe.
+- **La transformation de la boîte le met à l'échelle**, avec tout ce que la boîte dessine.
+- **Il glisse** avec une `Transition` qui nomme `StyleChannels.Filters`.
+
+> **Limite.** Photon dessine un écart type jusqu'à 375 pixels de l'appareil, et un plus grand comme celui-là. Un
+> `BackdropBlur` sur une boîte à l'intérieur d'une boîte floutée n'y dessine rien, comme dans une boîte avec `Opacity`.
 
 ## Une décoration au-delà de sa surface
 

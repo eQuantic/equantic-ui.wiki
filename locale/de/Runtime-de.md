@@ -16,6 +16,8 @@ Die Größe des Kerns ist ein Budget, das `ServedRuntimeBudgetTests` erzwingt (s
 
 ### Paketierung und Auslieferung
 
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 Die Runtime reist im Paket, das sie ausliefert, **eQuantic.UI.Server**: der Server bettet die Menge ein und liefert sie
 unter `/_equantic/runtime/<set hash>/` aus, wo die Import-Map der Seite den Kern als `@equantic/runtime` nennt, und er
 trägt dieselben Dateien unter `tools/runtime/`, mit `runtime.modules.json`, dem Manifest, das sagt, welches Modul
@@ -43,8 +45,6 @@ wwwroot/_equantic/runtime/ des Konsumenten (dieselben Dateien)
 - ✅ **Die Kopie ist die ausgelieferte Runtime**: was eine App in `wwwroot/_equantic/runtime/` findet, ist Byte für Byte, was der Server unter `/_equantic/runtime/<set hash>/` ausliefert
 - ✅ **Keine Duplikate**: eine Kopie jedes Moduls, also hat jedes Modul einen Zustand
 - ✅ **Null Abhängigkeiten**: Wer sie konsumiert, bekommt die Runtime automatisch, ohne Node.js und ohne npm
-
-*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 ## ⏱️ Wann eine Zustandsänderung den Bildschirm erreicht
 
@@ -127,6 +127,12 @@ eine Ebene, wenn der Tab oder der Fokus ankommt, nach denselben Media-Bedingunge
 und die oberste Ebene, deren Arme alle auf dem Bildschirm sind, behält die Tastatur. Eine im kompakten Arm offen
 gelassene Schublade überlässt der Seite die Tastatur, wenn das Fenster breiter wird, und nimmt sie zurück, sobald
 ihr Arm wieder erscheint.
+
+### Der Fokusmanager bewegt den Fokus einer Ebene
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="takeEarlyOpener" src="src/eQuantic.UI.Runtime" -->
+
+Den Controller oben und sein `commitFocusTraps` gibt es nicht mehr. Nach jedem Schreiben liest der Fokusmanager des Browsers jede `data-eq-trap`-Ebene des Dokuments, und ob ihr Arm auf dem Bildschirm ist, und der transpilierte `FocusManager`, derselbe, den Photon ausführt, sagt, welches Steuerelement den Fokus nimmt und welches ihn zurückbekommt. Der Fokus geht im Frame nach dem Schreiben in eine Ebene, damit die Taste, die einen Dialog geöffnet hat, nicht dessen erstes Steuerelement drückt, und kommt im Schreiben selbst zurück. Eine Seite, die ein `Overlay` baut, hat das Modul des Managers in ihrem vorgeladenen Graphen. Eine Ebene in Markup, das das Lowering nicht geschrieben hat, fordert dieses Modul an, wenn sie sich öffnet, und hält den Fokus auf sich, bis es ankommt.
 
 ## 💧 Hydration (SSR)
 

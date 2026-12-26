@@ -53,6 +53,8 @@ lugar: reportar a ausência em vez de fingir com um stub que falha mais tarde, n
 
 ### A thread em que se pode tocar na UI
 
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IUiDispatcher" src="src/eQuantic.UI.Primitives" -->
+
 Uma tela é construída, medida e desenhada numa ÚNICA thread — a principal da plataforma em todo alvo
 nativo, e a única que existe num navegador. Todo o resto do que uma app faz acontece noutro lado: um
 scanner a percorrer o disco, um download, uma leitura de base de dados. Quando isso termina, quer
@@ -76,9 +78,9 @@ coisa entre o passe de render e uma árvore a ser modificada debaixo dele. O que
 essa guarda é uma garantia que vale a pena: o `SetState` que LEVANTA o flag corre inline quando vem
 da thread de UI, portanto o flag já está de pé antes de o trabalho arrancar.
 
-*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IUiDispatcher" src="src/eQuantic.UI.Primitives" -->
-
 ### O relógio de frames
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
 
 O `IClock` é periódico de propósito — centenas de milissegundos para cima — e a cerca dele diz
 porque a animação por frame não foi oferecida ali. O `IFrameTicker` é esse outro contrato: um retorno
@@ -100,7 +102,13 @@ movimento parar. Num servidor não há frames, então assinar funciona e nunca d
 [Photon](Photon-pt-BR)); o ticker é para o que um estilo não consegue exprimir — física, uma
 simulação, geometria recalculada a cada frame a partir de dados que não param.
 
-*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
+#### O tempo de um tick
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct FrameTick(double TimeMs" src="src/eQuantic.UI.Primitives" -->
+
+O `tick.TimeMs` é o relógio de frames do host, um `double` de milissegundos, tão preciso depois de dias quanto no
+primeiro minuto. Cada host o começa num momento seu, então um componente lê a diferença entre dois ticks: guarde o tempo
+como `double` e estreite a diferença.
 
 ### Quando o app sai de vista
 
@@ -196,6 +204,8 @@ parando sob uma tela que está à frente.
 
 ### Um link para dentro da app
 
+*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IDeepLinks" src="src/eQuantic.UI.Primitives" -->
+
 O `acme://activate?key=…` de um e-mail de licença, um regresso de um login no navegador, um colega
 a colar um link para um ecrã. Declarar o esquema é `builder.Bundle.UrlScheme("acme")` (veja
 [Photon](Photon-pt-BR#dizer-o-que-o-sistema-lê-sobre-a-sua-app)); o `IDeepLinks` é a app a LER com
@@ -239,9 +249,9 @@ iPhone lê e o filtro de links que o Android confere, e ninguém abre um `Info.p
 
 Só Photon: na web um deep link é a barra de endereço e o router já é dono dela.
 
-*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IDeepLinks" src="src/eQuantic.UI.Primitives" -->
-
 ### Escolher arquivos
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IFilePicker" src="src/eQuantic.UI.Primitives" -->
 
 O `IFilePicker` pede a uma pessoa arquivos para ler ou enviar, e um `DropTarget` recebe os que são
 soltos sobre uma área. Os dois respondem com `PickedFile`: um nome, um tipo MIME, um tamanho e o
@@ -304,9 +314,9 @@ Web e Windows (*Desde 0.2.0-preview.80*). O macOS vem na [#1216](https://github.
 [#782](https://github.com/eQuantic/equantic-ui/issues/782): até lá, o seletor resolve para `null` neles, e uma área de soltar desenha o filho e
 não recebe nada.
 
-*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IFilePicker" src="src/eQuantic.UI.Primitives" -->
-
 ### Salvar um arquivo que a página fez
+
+*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="interface IFileSaver" src="src/eQuantic.UI.Primitives" -->
 
 O `IFileSaver` é a direção contrária: um arquivo que a página FEZ, entregue à pessoa para guardar.
 Códigos de recuperação mostrados uma vez, um relatório exportado de uma tabela, um desenho: o conteúdo
@@ -355,9 +365,9 @@ registra um, então um componente que o exige falha com a frase que nomeia a cap
 recebe `IFileSaver?` recebe `null`. Uma renderização no servidor não tem pessoa a quem oferecer um
 arquivo, então ali uma chamada lança com esse motivo ([Renderizando no servidor](#renderizando-no-servidor)).
 
-*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="interface IFileSaver" src="src/eQuantic.UI.Primitives" -->
-
 ### Pedir um ficheiro a uma pessoa
+
+*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IFileDialogs" src="src/eQuantic.UI.Primitives" -->
 
 A única forma de uma app em sandbox tocar no que não lhe foi dado, e a razão de existir o
 `PhotonEntitlements.UserSelectedFiles`.
@@ -383,9 +393,9 @@ que é moeda diferente e ainda não é oferecida. Uma app que guarda o caminho e
 seguinte é recusada sem explicação. Só desktop: o seletor de um telemóvel responde com um URL com
 escopo, não com um caminho.
 
-*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IFileDialogs" src="src/eQuantic.UI.Primitives" -->
-
 ### Entregar um arquivo ao sistema
+
+*Desde **0.2.0-preview.49***  <!-- eq:since 0.2.0-preview.49 symbol="interface IWorkspace" src="src/eQuantic.UI.Primitives" -->
 
 A outra metade do `IFileDialogs`: aquele pede um caminho a uma pessoa, este devolve um caminho ao
 sistema. O que um scanner de disco faz depois de encontrar o culpado, o que um app faz com o
@@ -404,9 +414,9 @@ arquivos sem abri-lo; o `OpenFile` recebe um ARQUIVO e entrega-o a quem é dono 
 desktop, pela mesma razão dos diálogos: um telefone tem uma folha de compartilhamento e um provedor
 de documentos, que não são estes.
 
-*Desde **0.2.0-preview.49***  <!-- eq:since 0.2.0-preview.49 symbol="interface IWorkspace" src="src/eQuantic.UI.Primitives" -->
-
 ### Abrir um link
+
+*Desde **0.2.0-preview.64***  <!-- eq:since 0.2.0-preview.64 symbol="interface IUrlLauncher" src="src/eQuantic.UI.Primitives" -->
 
 Um link é entregue ao sistema do mesmo jeito num desktop e num telefone: uma tela de configurações
 com o link para a própria página de privacidade, um botão "Falar com o suporte", o endereço de uma
@@ -427,9 +437,9 @@ Todo shell do Photon o realiza. O navegador não registra nenhum: lá um link é
 navegador já o encaminha. É um contrato próprio, separado do `IWorkspace`, porque um contrato que
 também mostra um arquivo num navegador de arquivos é um que um telefone nunca poderia registrar.
 
-*Desde **0.2.0-preview.64***  <!-- eq:since 0.2.0-preview.64 symbol="interface IUrlLauncher" src="src/eQuantic.UI.Primitives" -->
-
 #### Que links abre
+
+*Desde **0.2.0-preview.50***  <!-- eq:since 0.2.0-preview.50 symbol="class OpenUrlPolicy" src="src/eQuantic.UI.Primitives" -->
 
 **Um URL é entregue pelo esquema, e só pelos esquemas que a sua app abre.** Entregar um URL ao
 sistema operativo é entregá-lo a quem quer que reclame o esquema: `https` chega a um navegador, que
@@ -454,8 +464,6 @@ condicionado por ele desaparece exatamente para os links que o `OpenUrlAsync` re
 abre por opt-in: um ficheiro tem portas tipadas, `OpenFile` e `Reveal`, que verificam que o caminho
 existe e nunca lançam uma pasta. Uma app com regras próprias regista a sua própria `OpenUrlPolicy`
 antes do `Build()`, e a do builder cede.
-
-*Desde **0.2.0-preview.50***  <!-- eq:since 0.2.0-preview.50 symbol="class OpenUrlPolicy" src="src/eQuantic.UI.Primitives" -->
 
 #### Num telefone
 
@@ -659,18 +667,45 @@ nenhum dos dois: o `Transition` de um estilo o anima.
   isso, então um botão que repergunta é um botão que não faz nada; mande a pessoa para os ajustes.
 - A plataforma também pode reportar uma restrição que o usuário não consegue levantar de jeito nenhum.
 
-No nativo, os textos que o SO mostra no prompt vêm do assembly:
+No nativo, os textos que o SO mostra no prompt vêm do builder, no `Program.cs`:
 
 ```csharp
-[assembly: PhotonCapability("camera", "Escaneie um código de barras para adicionar um item.")]
+builder.Capabilities.UseCamera("Escaneie um código de barras para adicionar um item.");
 ```
 
 O build lê isso para o manifesto da plataforma (`Info.plist`, o manifesto do Android), então a razão
-que o usuário lê é declarada uma vez, no app, ao lado do código que precisa dela.
+que o usuário lê é declarada uma vez, no app. Ela precisa ser uma constante.
 
 > **Cruza por NOME, nunca por ordinal.** O manifesto casa pela string da capacidade. Por ordinal, um
 > valor inserido no meio de um enum transformaria Location em Motion num manifesto publicado: o build
 > verde, e o app pedindo a permissão errada.
+
+### O estado da rede não pergunta a ninguém
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+
+O `INetworkStatus` precisa de uma permissão no Android, que a concede na instalação do app e não a mostra a ninguém. Por
+isso o método não recebe motivo:
+
+```csharp
+builder.Capabilities.UseNetworkStatus();   // sem motivo: ninguém chega a ver um
+```
+
+Sem a linha, o Android recusa a primeira leitura do estado da rede. Um iPhone, um Mac e o Windows não pedem nada, e a
+linha não muda nada neles.
+
+### Uma capacidade espera a sua API
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+Uma capacidade só é declarada quando uma API do SDK a usa. `Microphone`, `PhotoLibraryAdd`, `Contacts` e
+`Notifications` ainda não têm nenhuma, então `builder.Capabilities.Use(DeviceCapability.Contacts, …)` faz o build
+falhar com [`EQ3008`](Diagnostics-pt-BR), que nomeia a capacidade: a App Review e o Google Play rejeitam um app que
+pede uma permissão que não usa. Cada uma volta com a sua API.
+
+Um app cujo próprio código de plataforma usa uma delas declara a permissão de cada plataforma: a frase da Apple com
+`builder.Bundle.Key("NSMicrophoneUsageDescription", "…")`, e a do Android com o atributo do .NET
+for Android, `[assembly: Android.App.UsesPermission(Android.Manifest.Permission.RecordAudio)]`.
 
 ## Qual shell responde
 
@@ -782,6 +817,33 @@ um parâmetro de construtor cujo tipo é uma INTERFACE é uma dependência, todo
 chama passa. Um componente toma aquilo que desenha (um rótulo, uma variante, um callback) e nenhum
 desses é jamais uma interface. (`IReadOnlyList<T>` e `IEnumerable<T>` são dado, explicitamente.)
 
+### Uma interface que é um valor
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+Um componente também recebe valores escritos contra uma interface: a regra por onde passam as edições de um campo, a
+forma como uma linha desenha a sua marca. Só a interface pode dizer que é um valor, e ela diz, com `[NotAService]`:
+
+```csharp
+[NotAService]
+public interface IRowMark
+{
+    VisualNode Draw(string name);
+}
+
+public sealed class PersonRow(string name, IRowMark mark) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children: [mark.Draw(name), Text(name)]);
+}
+```
+
+`PersonRow(name, new Initials())` entrega o valor, no C#, na factory e no navegador. As interfaces do SDK que um
+componente recebe assim, `ITextInputFormatter` entre elas, já trazem a marca. Uma que estende uma interface marcada
+diz isso de novo por si.
+
+Uma página é construída pelo container, então ele lhe entrega o `IRowMark` que o app registra, como lhe entrega um
+serviço. Um componente que desenha a página passa um a ela.
+
 ## Um componente no meio de uma árvore
 
 *Desde **0.2.0-preview.18***  <!-- eq:since 0.2.0-preview.18 symbol="class CapabilityScope" -->
@@ -806,8 +868,8 @@ O `context.GetService<T>()` responde nulo quando o alvo não tem a capacidade, q
 quem chama qualquer capacidade tem que tratar de qualquer forma.
 
 De ONDE ele resolve é assunto do host: o SSR usa o container da REQUISIÇÃO (então um registro scoped
-funciona e os registros da própria página vencem), o browser usa o que o boot registrou, um app
-Photon usa o do shell. O componente faz a mesma pergunta em todo lugar.
+funciona e os registros da própria página vencem), o browser usa o seu, que uma página só baixa
+quando pede um, e um app Photon usa o do shell. O componente faz a mesma pergunta em todo lugar.
 
 ## Onde não há contexto
 

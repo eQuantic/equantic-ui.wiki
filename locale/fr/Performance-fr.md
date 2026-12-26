@@ -61,6 +61,8 @@ nomment une classe pour un style, et l'hydratation ne réécrit rien.
 
 ### Ce qu'une page télécharge, mesuré
 
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
 Mesuré le 2026-12-12 sur `main` à `b0bda507e`. Le runtime qu'une page charge d'abord est son cœur, `runtime.js` et les
 chunks qu'il importe statiquement ; chaque fichier est mesuré seul et les tailles additionnées (brut, `gzip -9`,
 `brotli -q 11`) :
@@ -92,6 +94,23 @@ pas toute la bibliothèque à l'avance, et une visite qui ouvre `/` puis `/sheet
 (488,331 octets) que `/` seule avant. Chaque étape depuis 0.2.0-preview.80, les tailles brutes et Brotli, et la manière
 de refaire la mesure sont dans le [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240) du dépôt.
 
+#### Compressé une fois, à la construction
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class PublishedCopies" src="src/eQuantic.UI.Server" -->
+
+Le runtime et les modules d'une app publiée partent dans une copie compressée à leur construction, en Brotli ou en gzip
+au meilleur niveau, et rien ne les compresse à nouveau pour une requête. L'app n'écrit rien pour cela. Les 23 modules
+que charge le `/` de l'app du benchmark, publiée et servie en Production sur Kestrel (octets) :
+
+| Le navigateur accepte | Compressé à la réponse | Compressé une fois |
+|---|---:|---:|
+| Brotli | 212,569 | 180,830 |
+| gzip | 292,793 | 210,259 |
+
+Un module n'est répondu avec une copie qu'une fois que le serveur a lu que la copie est bien celle de ce module. Un
+module remplacé dans un dossier publié est compressé à la réponse, donc le navigateur n'exécute jamais le code du
+fichier qui était là avant.
+
 ### Ce que porte le document d'une page
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
@@ -113,7 +132,7 @@ Les documents de l'app du benchmark, servis en Production (octets, non compress�
 
 Chaque document porte la feuille de style du shell (15,565 octets ici), donc le premier rendu n'attend aucune autre
 requête : sur la 4G faible du benchmark, une feuille liée rendait le premier rendu d'une page à froid environ deux
-fois plus tardif. Une app qui appelle `UseLinkedShellStylesheet()` économise ces octets sur chaque page après la
+fois plus tardif. Une app qui active `LinkedShellStylesheet` économise ces octets sur chaque page après la
 première, qui lie le fichier depuis le cache du navigateur, au prix d'un cookie (voir [ServerIntegration](ServerIntegration-fr#htmlshelloptions)).
 
 Ce qui reste est surtout les classes atomiques du markup : une boîte nomme une classe par déclaration, et
@@ -137,5 +156,3 @@ Les documents de l'app du benchmark sur le réseau, servis en Production sur Kes
 Un visiteur connecté reçoit toujours la première colonne. Brotli est écrit à sa qualité 4 : à sa qualité 1, nourri par
 les morceaux d'environ 4 Ko qu'écrit la compression des réponses d'ASP.NET Core, `/` partait en 21,147 octets et
 `/grid` en 209,987, plus qu'en gzip, et chaque navigateur prend Brotli en premier.
-
-*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

@@ -27,9 +27,11 @@ Plus les types valeur (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `Co
 
 **Les styles n'ont pas de plan CSS.** Voir le moteur de styles atomique dans [DesignSystem](DesignSystem-fr) : chaque déclaration de style devient une classe atomique dédupliquée, identique octet pour octet entre le SSR (C#) et l'hydratation (TS).
 
-La parité de layout est un contrat : le moteur flex en C# (natif) et le flex CSS (web) implémentent la même spécification : `Flexible` répartit le reste par poids, le contrat de troncature (le texte se réduit jusqu'aux points de suspension avant de pousser ses voisins), stretch ne remplit que l'automatique.
+### La parité de layout
 
 *Depuis **0.2.0-preview.6***  <!-- eq:since 0.2.0-preview.6 symbol="?" note="layout parity predates the first tag; no single symbol pins it" -->
+
+La parité de layout est un contrat : le moteur flex en C# (natif) et le flex CSS (web) implémentent la même spécification : `Flexible` répartit le reste par poids, le contrat de troncature (le texte se réduit jusqu'aux points de suspension avant de pousser ses voisins), stretch ne remplit que l'automatique.
 
 ### Panneaux responsives : `Flexible` avec une base
 
@@ -280,6 +282,13 @@ sinon), et `PhotonApplication.ContainedReport`, défini avant `Run`, l'envoie ai
 Rien n'est mémorisé. Un composant qui cesse de lever (une nouvelle tentative, de nouvelles props, un
 hot reload) se construit simplement de nouveau à la passe suivante.
 
+Le CONTRAT propre d'un composant n'est pas une panne au moment du rendu et n'a pas sa place ici :
+énoncez-le là où l'erreur est écrite (`init => field = value.Count > 3 ? throw … : value`), pour que
+l'auteur reçoive une exception à la ligne qui s'est trompée plutôt qu'un panneau rouge une fois par
+frame.
+
+### Un composant qui se construit lui-même
+
 *Depuis **0.2.0-preview.55***  <!-- eq:since 0.2.0-preview.55 symbol="ExpandContained" src="src/eQuantic.UI.Primitives/Contracts/ComponentBoundary.cs" -->
 
 Un composant dont le `Build` se renvoie lui-même, ou deux qui se renvoient l'un l'autre, est contenu
@@ -297,11 +306,6 @@ chaque page et le navigateur pour chaque rendu : un composant qui se construit l
 autour de lui-même, n'y coûte que son propre sous-arbre et n'est signalé qu'une fois : le dessin suit les
 positions que l'arbre a construites, sur le serveur et dans le navigateur comme dans une fenêtre, donc
 une telle page n'emporte pas le processus du serveur et ne fige pas l'onglet du navigateur.
-
-Le CONTRAT propre d'un composant n'est pas une panne au moment du rendu et n'a pas sa place ici :
-énoncez-le là où l'erreur est écrite (`init => field = value.Count > 3 ? throw … : value`), pour que
-l'auteur reçoive une exception à la ligne qui s'est trompée plutôt qu'un panneau rouge une fois par
-frame.
 
 ## La bibliothèque est fournie par le runtime
 

@@ -25,6 +25,21 @@ Theme-Farben verweisen auf `var(--eq-color-*)`-Custom-Properties. Hover- und Foc
 Adaptivität nach Fenstergrößenklasse, klebende Positionierung und Transforms sind alle Teil des
 Vokabulars, ohne jedes JavaScript.
 
+### Eine Klasse zeichnet eine Deklaration
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="uint HashState(" src="src/eQuantic.UI.Web" -->
+
+Eine atomare Klasse wird nach einem Hash ihrer Deklaration benannt, und ein Hash ist kurz, also kann zwei
+Deklarationen derselbe Name angeboten werden. Die Seite hält fest, welcher Deklaration jeder Name gegeben wurde,
+und ein vergebener Name wird nie geteilt: Die zweite Deklaration nimmt einen anderen. Was eine App aus ihren
+Daten zeichnet, die Adresse eines Avatars oder eine berechnete Breite, wird daher nie von der Regel eines
+anderen Elements gezeichnet und ändert nie das Aussehen eines anderen. Die id eines Verlaufs in einer
+Vektorzeichnung folgt derselben Regel.
+
+Der Browser liest die Namen, die der Server vergeben hat, aus den Styles der Seite, bevor er selbst etwas benennt,
+sodass die Seite mit den Klassen hydratisiert, mit denen sie ausgeliefert wurde. An dem, was eine App schreibt,
+ändert sich nichts.
+
 ### Hover ist abgeleitet, und er gilt nur für den Zeiger
 
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="MidpointWith" src="src/eQuantic.UI.Primitives" -->
@@ -394,13 +409,6 @@ einer Autorin, die eines wählen muss, wird verlangt zu wissen, welche Zahlen al
 hat. Die Elevation sagt *wie hoch*, der Realisierer entscheidet *wie das geschrieben wird*, und
 Chrome liegt nicht auf derselben Skala wie der Inhalt.
 
-*Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
-
-Unter Photon wird eine angeheftete Kopfzeile nach den übrigen Kindern ihres Elternelements gemalt, und
-eine schwebende nach diesen: Sie liegt über den Zeilen, die darunter scrollen, und nimmt die Drücke auf ihr
-an. Ihre Bedienelemente behalten ihren Platz für Tab, ihre Tastenkürzel den ihren für eine
-Tastenkombination und ihre Live-Regionen den ihren für alle, die zuhören.
-
 Eine Ausnahme von *eine Deklaration, eine Klasse*, und es ist überhaupt keine, sobald sie benannt ist:
 Ein **Herstellerpräfix ist keine eigene Deklaration**, es ist dieselbe, für eine andere Engine
 geschrieben. Das Paar teilt eine Klasse, deren Regel beide nennt, die Standardeigenschaft zuletzt.
@@ -423,6 +431,15 @@ Platz pulsieren, statt sich zu drehen. Darum steht diese Regel in Langformen, un
 behauptet, dass nichts außer Reduce Motion den Verzug eines Balkens deklariert. Dieselbe Form wie das
 Herstellerpräfix oben: Die Klasse wird berechnet, gehasht, ausgegeben, auf das Element gesetzt, und
 etwas anderes gewinnt.
+
+#### Eine angeheftete Kopfzeile unter Photon
+
+*Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
+
+Unter Photon wird eine angeheftete Kopfzeile nach den übrigen Kindern ihres Elternelements gemalt, und
+eine schwebende nach diesen: Sie liegt über den Zeilen, die darunter scrollen, und nimmt die Drücke auf ihr
+an. Ihre Bedienelemente behalten ihren Platz für Tab, ihre Tastenkürzel den ihren für eine
+Tastenkombination und ihre Live-Regionen den ihren für alle, die zuhören.
 
 ### Die Code-Schrift
 
@@ -712,6 +729,35 @@ und die Stopps werden exakt gelesen, Texel für Texel, sodass eine harte Stufe s
 > **Sperre.** Die Maske blendet über die Deckkraft aus, nie über die Farbe: Flutters andere Mischmodi und ein Shader,
 > der kein Verlauf ist, werden nicht angeboten. Der E-Mail-Renderer zeichnet das Kind ohne Maske, da ein Mailprogramm
 > keine Maske kennt.
+
+## Die Unschärfe der Box selbst
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record BlurredLayer" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` zeichnet unscharf, was die Box selbst zeichnet: ihren Schatten, ihren Hintergrund, ihren Rahmen und ihre
+Kinder. Das Gegenstück ist `BackdropBlur`, das unscharf zeichnet, was dahinter liegt. Web und Photon zeichnen dieselben
+Pixel, also sieht der Schein eines Heros, eine in den Hintergrund verlaufende Scheibe in der Markenfarbe, im Browser und
+in einem nativen Fenster gleich aus:
+
+```csharp
+Stack(children: [
+    Positioned(Box(new BoxStyle
+    {
+        Width = 320, Height = 320, CornerRadius = new(160), Background = brand, Opacity = 0.2f, Blur = 64,
+    }), top: -128, end: -128),
+    content,
+])
+```
+
+- **Die Zahl ist die Standardabweichung einer Gauß-Kurve in dp**, wie in `filter: blur()` von CSS und im Sigma von
+  Flutters `ImageFilter.blur`. Das Gezeichnete breitet sich etwa dreimal so weit aus.
+- **Der Schein läuft über die Grenzen der Box hinaus** und nimmt nicht am Layout teil. Die `Opacity` der Box blendet ihn
+  ab, und eine Fläche darum mit `Clip = true` beschneidet ihn.
+- **Die Transformation der Box skaliert ihn**, mit allem anderen, was die Box zeichnet.
+- **Er gleitet** mit einer `Transition`, die `StyleChannels.Filters` nennt.
+
+> **Grenze.** Photon zeichnet eine Abweichung bis 375 Gerätepixel und eine größere wie diese. Ein `BackdropBlur` auf
+> einer Box in einer unscharfen zeichnet dort nichts, wie in einer Box mit `Opacity`.
 
 ## Eine Dekoration über ihre Fläche hinaus
 

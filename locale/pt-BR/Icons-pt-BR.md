@@ -52,6 +52,8 @@ sobre um nome: não há busca a se perder.
 
 ## Glifos de pacote, write-once
 
+*Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="MaterialSymbols" -->
+
 Um pacote de ícones é um **catálogo de `IconGlyph`**: dados de caminho neutros em relação ao alvo,
 então a mesma entrada serve o realizador web como SVG inline e o atlas nativo como geometria de
 glifo. Desenhe um com `Icon`:
@@ -73,8 +75,6 @@ liberta a caixa do quadrado.
 página que usa dois glifos do Material Symbols emite um módulo de 627 bytes, de um catálogo cuja
 fonte tem ~8 MB. O tamanho do pacote é um custo de build, não de download.
 
-*Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="MaterialSymbols" -->
-
 ### Uma nota sobre o Material Symbols
 
 O Google publica o Material Symbols como uma **fonte** variável com os eixos `FILL`, `wght`, `GRAD` e
@@ -88,6 +88,8 @@ Ele também é o pacote mais pesado que o framework publica (~13 MB de assembly 
 Phosphor), e uma app com trimming não carrega esse peso. Veja abaixo.
 
 ## Um pacote entrega os glifos que a sua app nomeia
+
+*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="public static IconGlyph AArrowDown => new(" src="src/eQuantic.UI.Lucide" -->
 
 Uma app publicada carrega os ícones que USA, não o pacote que referenciou. Medido no maior deles: o
 assembly do pacote passa de **14.558.720 bytes para 7.680**, e um publish que o carregava passa de
@@ -113,8 +115,6 @@ inteiro, portanto "escolha um pacote menor" é o conselho para um publish sem tr
 tamanho do pacote deixa de ser razão para escolher um conjunto em vez de outro — escolha os ícones
 que ficam bem.
 
-*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="public static IconGlyph AArrowDown => new(" src="src/eQuantic.UI.Lucide" -->
-
 ## Arte a partir de um arquivo `.svg`
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class Drawing" src="src/eQuantic.UI.Primitives" -->
@@ -137,19 +137,6 @@ erro de compilação quando está errado, e `Drawing("mark.svg")` é um espaço 
 Um número só mantém o **aspecto da própria arte** (um ícone assume quadrado porque é isso que um
 ícone é; um logo espremido é um logo errado). Dê os dois para letterbox ou esticar de propósito.
 
-**Na largura da coluna.** A largura é um `SizeValue`, então `SizeValue.Fill` toma a largura que o
-pai oferece e o aspecto da arte decide a altura: um mapa numa coluna responsiva, que nenhum número
-diz para toda janela. A web escreve `width: 100%` e `aspect-ratio`; o Photon resolve a largura como
-resolve a de um canvas e pinta na caixa que diagramou. Uma altura que você der continua vencendo.
-Um fill numa largura que o pai dimensiona pelo próprio conteúdo não tem o que preencher e fica com
-largura zero, como um canvas, e um desenho recusa `SizeValue.Hug`, já que não tem conteúdo para abraçar.
-
-```csharp
-column.Add(new Drawing(Vectors.Mark, SizeValue.Fill, label: "eQuantic"));
-```
-
-*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public Drawing(VectorDrawing artwork, SizeValue width" src="src/eQuantic.UI.Primitives" -->
-
 **Tingir.** Uma forma que o arquivo deixou como `currentColor` é a arte pedindo para ser tingida, então
 passe `tint:` e ela segue, enquanto toda forma que escolheu a própria cor ignora. Na web a palavra
 `currentColor` chega ao markup e o tint vai como `color` do CSS, então a cascata pode responder; no
@@ -168,6 +155,21 @@ atributo `style`, e cores como `#rgb` / `#rrggbb` / `#rrggbbaa` / `rgb()` / `rgb
 `filter`, `use`, `image` e `text`: cada um precisa de um paint server que este modelo não comporta,
 ou de uma fonte. Essas formas chegam FALTANDO em vez de preenchidas com uma cor que ninguém
 escolheu, e o build diz qual arquivo pulou.
+
+### Na largura da coluna
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public Drawing(VectorDrawing artwork, SizeValue width" src="src/eQuantic.UI.Primitives" -->
+
+A largura é um `SizeValue`, então `SizeValue.Fill` toma a largura que o
+pai oferece e o aspecto da arte decide a altura: um mapa numa coluna responsiva, que nenhum número
+diz para toda janela. A web escreve `width: 100%` e `aspect-ratio`; o Photon resolve a largura como
+resolve a de um canvas e pinta na caixa que diagramou. Uma altura que você der continua vencendo.
+Um fill numa largura que o pai dimensiona pelo próprio conteúdo não tem o que preencher e fica com
+largura zero, como um canvas, e um desenho recusa `SizeValue.Hug`, já que não tem conteúdo para abraçar.
+
+```csharp
+column.Add(new Drawing(Vectors.Mark, SizeValue.Fill, label: "eQuantic"));
+```
 
 ### Uma corrida de cores
 
@@ -236,6 +238,27 @@ nada para registrar.
 
 Não há interface de provedor: um provedor só sabe responder no alvo para o qual foi escrito, e um
 ícone tem que ser o mesmo ícone em três.
+
+## Um ícone no tamanho que o seu design declara
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="static void Require(float size, string parameter)" src="src/eQuantic.UI.Primitives" -->
+
+Um `Icon` e um `Spinner` são desenhados em qualquer tamanho acima de zero, em dp, e também os ícones de uma caixa que
+declara `ContentStyle.IconSize`. Os tamanhos pertencem a um design system, então um tema declara os seus: os quatro do
+Photon são `IconSize.Sm`, `Dense`, `Md` e `Lg` (16, 20, 24 e 32), e o `MaterialTheme` desenha os ícones de um botão,
+de um chip e de um stepper nos 18dp do Material.
+
+```csharp
+Row(gap: Space.S2, children: [
+    Icon(Icons.Search, size: 18),
+    Icon(Icons.Search, size: IconSize.Lg),
+    Spinner(size: 40),
+])
+```
+
+Um ícone que não nomeia tamanho toma o que a caixa em volta declara, e 24 onde nenhuma declara. O Photon rasteriza o
+glifo nos pixels do dispositivo que ele cobre, então 18 é tão nítido quanto 24. Zero, um número negativo e um número sem
+fim são recusados quando o ícone é construído, no servidor e no navegador, com uma `ArgumentOutOfRangeException`.
 
 ## Os seus próprios ícones
 

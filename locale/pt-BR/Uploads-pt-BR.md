@@ -112,11 +112,7 @@ O protocolo é o tus 1.0, falado pelo runtime do navegador e pelo servidor; nenh
     "Uploads": {
       "Folder": "uploads",
       "Expiry": "1.00:00:00",
-      "MaxUnfinished": 5,
-      "MaxUploadsPerOwner": 100,
-      "MaxBytesPerOwner": 1073741824,
-      "MaxTotalUploads": 10000,
-      "MaxTotalBytes": 10737418240
+      "MaxUnfinished": 5
     }
   }
 }
@@ -131,7 +127,34 @@ HttpOnly (`eq-uploads`). Ninguém mais o continua, lê o seu offset, o apaga ou 
 página de outro site é recusada, pela mesma regra e pelo mesmo `Eq:ServerActions:AllowedOrigins`
 das Server Actions.
 
+### Quem consegue ler a pasta
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="UnixFileMode OwnerOnly" src="src/eQuantic.UI.Server" -->
+
+Só a conta que roda o app. Uma máquina Linux tem uma única pasta temporária para todas as contas, então sem `Folder` o
+servidor guarda os uploads numa pasta da conta e do app ali dentro, fechada para as outras contas. Se uma pasta com esse
+nome for de outra conta, o app para ao iniciar e pede um `Folder`.
+
+Um `Folder` que o servidor cria fica fechado do mesmo jeito. Um que já existe mantém as permissões que você deu, então um
+antivírus que roda em outra conta continua lendo a pasta. Um app que roda como root deve declarar o seu `Folder`: o root
+escreve na pasta de qualquer conta, e o servidor não tem como saber que ela não é sua.
+
+### Os limites, e o tipo e o nome de um arquivo
+
 *Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->
+
+```json
+{
+  "EQuantic": {
+    "Uploads": {
+      "MaxUploadsPerOwner": 100,
+      "MaxBytesPerOwner": 1073741824,
+      "MaxTotalUploads": 10000,
+      "MaxTotalBytes": 10737418240
+    }
+  }
+}
+```
 
 O que o servidor guarda tem limite, o de cada pessoa e o de todos juntos, e um upload terminado conta até a
 sua validade: `MaxUploadsPerOwner` (100) e `MaxBytesPerOwner` (1 GiB) para uma pessoa, `MaxTotalUploads`
@@ -185,6 +208,8 @@ instante a instâncias diferentes podem cada uma ocupar o último lugar que um l
 
 ## Desenhar o seu
 
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IUploads" src="src/eQuantic.UI.Primitives" -->
+
 `FileUpload` é desenhado sobre a [capability](Capabilities-pt-BR) `IUploads`, que uma página recebe
 para desenhar outra coisa: uma foto como avatar, um progresso numa barra de ferramentas.
 
@@ -221,8 +246,6 @@ public sealed class ModelButton(IFilePicker? picker, IUploads? uploads) : Statef
 porquê da falha e `Result` o `UploadedFile` quando terminou. `Subscribe` ouve cada mudança e responde
 um `IDisposable`, como o [`INetworkStatus`](Capabilities-pt-BR), para que o componente a encerre onde
 ele mesmo termina.
-
-*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IUploads" src="src/eQuantic.UI.Primitives" -->
 
 **Onde ele não existe.** A renderização no servidor não tem navegador de onde enviar, e os shells
 nativos ainda não têm transporte: lá `IsAvailable` é falso, `FileUpload` desenha a mesma área

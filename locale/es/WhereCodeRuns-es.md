@@ -173,7 +173,8 @@ private async Task Search(string name)
 - El servidor también cancela el token de la acción cuando el visitante cierra o recarga la página, o el navegador deja de esperar
   ([Cuánto espera el navegador](Security-es#cuánto-espera-el-navegador)). Pasa el token a lo que la acción llama: una consulta que nunca lo ve
   corre hasta el final.
-- Una acción que se detiene así no se registra como un fallo.
+- Una acción que termina así con una `OperationCanceledException` no se registra como un fallo. Una que lanza otra
+  excepción sí.
 
 ### Servicios en una acción
 

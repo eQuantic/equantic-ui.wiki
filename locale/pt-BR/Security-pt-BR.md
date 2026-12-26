@@ -26,7 +26,7 @@ public async Task<bool> DeleteUser(Guid userId) {
 
 O browser espera 30 segundos por uma action e depois abandona a chamada: o `await` da página lança
 "Server action timed out", embora o servidor siga em frente e termine o trabalho, a menos que a action receba um
-`CancellationToken`, que o servidor então cancela ([Parar uma action](WhereCodeRuns-pt-BR#parar-uma-action)). Uma action lenta mas
+`CancellationToken`, que o servidor então cancela ([Interromper uma action](WhereCodeRuns-pt-BR#interromper-uma-action)). Uma action lenta mas
 com limite diz a sua própria espera, em segundos (*desde 0.2.0-preview.73*):
 
 ```csharp
@@ -39,8 +39,9 @@ public async Task<Report> BuildReport(int year) {
 
 O build lê o valor como uma constante (`2 * 60` e uma `const` incluídas) e a chamada o entrega ao
 browser. 0, ou nenhum valor, mantém os 30 segundos, e um valor abaixo de 0 ou acima de 600 falha o build
-com [`EQ2017`](Diagnostics-pt-BR). Nada no servidor limita uma action, mas um proxy reverso à frente do app
-pode encerrar o pedido antes (muitos encerram aos 60 ou 100 segundos). Um trabalho sem limite deve
+com [`EQ2017`](Diagnostics-pt-BR). O servidor do SDK não limita nenhuma action, mas os limites de
+tempo do próprio app (`UseRequestTimeouts`) e um proxy reverso à frente dele podem encerrar o pedido antes (muitos
+encerram aos 60 ou 100 segundos). Um trabalho sem limite deve
 voltar de imediato e mandar o seu resultado depois, por um [`ServerTopic<T>`](ServerEvents-pt-BR).
 
 ## 🔒 Uma página que exige autorização

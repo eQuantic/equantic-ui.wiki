@@ -93,7 +93,8 @@ whether the upgrade was worth taking.
   ([Stopping an action](WhereCodeRuns#stopping-an-action)). Such an action used to answer every call with an error, and an
   overload without the token written for that can go. (#3013)
 - **An action's optional parameter keeps its default:** `Find("tea")` over `Find(string word, int page = 1)` sends 1, where
-  it sent null. (#3015)
+  it sent null. A request written by hand sends each argument that has no default: without one it is answered 400, where
+  the action ran on null. (#3015)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

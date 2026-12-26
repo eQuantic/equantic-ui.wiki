@@ -167,7 +167,8 @@ private async Task Search(string name)
 - The server cancels the action's token too when the visitor closes or reloads the page, or the browser stops waiting
   ([How long the browser waits](Security#how-long-the-browser-waits)). Hand the token on to what the action calls: a
   query that never sees it runs to its end.
-- An action that stops this way is not logged as a failure.
+- An action that ends this way with an `OperationCanceledException` is not logged as a failure. One that throws anything
+  else is.
 
 ### Services in an action
 

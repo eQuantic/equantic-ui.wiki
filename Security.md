@@ -36,8 +36,9 @@ public async Task<Report> BuildReport(int year) {
 
 The build reads the value as a constant (`2 * 60` and a `const` included) and the call hands it to the
 browser. 0, or no value, keeps the 30 seconds, and a value below 0 or above 600 fails the build with
-[`EQ2017`](Diagnostics). Nothing on the server limits an action, but a reverse proxy in front of the app
-may end the request sooner (many end one at 60 or 100 seconds). Work with no bound should return at once
+[`EQ2017`](Diagnostics). The SDK's server limits no action, but the app's own request timeouts
+(`UseRequestTimeouts`) and a reverse proxy in front of the app may end the request sooner (many end one at 60 or 100
+seconds). Work with no bound should return at once
 and send its result later over a [`ServerTopic<T>`](ServerEvents).
 
 ## 🔒 A page that requires authorization

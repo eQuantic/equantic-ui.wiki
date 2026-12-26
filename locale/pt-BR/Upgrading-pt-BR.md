@@ -91,12 +91,13 @@ se valeu a pena atualizar.
   `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
   20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
   `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
-- **Uma página para o trabalho que pediu ao servidor:** uma Server Action recebe um `CancellationToken`, como o código .NET
-  assíncrono, e cancelar o que a página passa a para no servidor
-  ([Parar uma action](WhereCodeRuns-pt-BR#parar-uma-action)). Uma action assim respondia a cada chamada com um erro, e uma
+- **Uma página interrompe o trabalho que pediu ao servidor:** uma Server Action recebe um `CancellationToken`, como o código .NET
+  assíncrono, e cancelar o que a página passa a interrompe no servidor
+  ([Interromper uma action](WhereCodeRuns-pt-BR#interromper-uma-action)). Uma action assim respondia a cada chamada com um erro, e uma
   sobrecarga sem o token escrita por causa disso pode sair. (#3013)
 - **O parâmetro opcional de uma action mantém o seu padrão:** `Find("tea")` sobre `Find(string word, int page = 1)` envia 1,
-  onde enviava null. (#3015)
+  onde enviava null. Uma requisição escrita à mão envia cada argumento que não tem um padrão: sem um deles a resposta é
+  400, onde a action rodava com null. (#3015)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

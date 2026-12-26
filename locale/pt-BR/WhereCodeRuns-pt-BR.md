@@ -134,13 +134,13 @@ private async Task Reload()
 A mensagem da própria exceção fica no log do servidor. Fora do ambiente `Development`, o browser só
 fica sabendo que a requisição falhou, então uma stack trace nunca chega a um visitante.
 
-### Parar uma action
+### Interromper uma action
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="cancellationTokens" src="src/eQuantic.UI.Compiler" -->
 
 Uma action que recebe um `CancellationToken` ganha o da requisição, como um controller ou uma minimal API. Cancele o que a
-página passa, e a chamada termina no browser e o trabalho para no servidor. Uma busca que pergunta a cada tecla para a
-pergunta anterior:
+página passa, e a chamada termina no browser e o trabalho é interrompido no servidor. Uma busca que pergunta a cada
+tecla interrompe a pergunta anterior:
 
 ```csharp
 private CancellationTokenSource? _asking;
@@ -170,7 +170,8 @@ private async Task Search(string name)
 - O servidor também cancela o token da action quando o visitante fecha ou recarrega a página, ou o browser para de esperar
   ([Quanto tempo o browser espera](Security-pt-BR#quanto-tempo-o-browser-espera)). Passe o token adiante para o que a action chama: uma consulta que
   nunca o vê roda até o fim.
-- Uma action que para assim não é registrada como falha no log.
+- Uma action que termina assim com uma `OperationCanceledException` não é registrada como falha no log. Uma que lança
+  outra exceção é.
 
 ### Serviços numa action
 

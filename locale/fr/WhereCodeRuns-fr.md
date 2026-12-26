@@ -174,7 +174,8 @@ private async Task Search(string name)
 - Le serveur annule aussi le jeton de l'action quand le visiteur ferme ou recharge la page, ou que le navigateur cesse d'attendre
   ([Combien de temps le navigateur attend](Security-fr#combien-de-temps-le-navigateur-attend)). Transmettez le jeton à ce que l'action appelle : une requête
   qui ne le voit jamais va jusqu'au bout.
-- Une action qui s'arrête ainsi n'est pas journalisée comme un échec.
+- Une action qui se termine ainsi par une `OperationCanceledException` n'est pas journalisée comme un échec. Celle qui lève
+  une autre exception l'est.
 
 ### Les services dans une action
 

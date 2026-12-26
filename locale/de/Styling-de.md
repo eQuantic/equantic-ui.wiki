@@ -137,8 +137,7 @@ Richtungen. Was jedes Mitglied tut, während der Zustand aktiv ist:
   Schatten der Elevation, dann die eigenen Schatten (die des Zustands ersetzen sowohl `Shadow` als
   auch `Shadows` der Basis), dann das innere Highlight. Ein Zustand, der nichts zu zeichnen lässt,
   schreibt eine Liste, die nichts zeichnet.
-- `Gradient` ersetzt den Gradienten der Basis und behält das Glühen und das Gittermuster der Basis
-  darunter.
+- Ein `Background` ist die ganze Füllung der Box: siehe [Ein Zustand, der eine Füllung setzt](#ein-zustand-der-eine-füllung-setzt).
 
 Ein Schatten ohne Versatz, Weichzeichnung oder Spreizung zeichnet nichts, er bleibt also auf beiden
 Zielen aus der Liste. Unter einer `Transition` gleiten beide Ziele die Deckkraft, das Transform, die
@@ -382,9 +381,10 @@ Die Überblendung folgt dem Scrollen Frame für Frame im Web und auf Photon, ohn
   das `Scrolled` und `Collapsed` nennen, erhält die Überblendung des Einklappens.
 - **Sie akzeptiert** die Farben (`Background`, `Foreground`, `BorderColor`), `Opacity`, `Transform`, `Elevation`,
   `Shadows` und `BackdropBlur`.
-- **Sie verweigert `Gradient` und `BorderWidth`**, dort, wo der `BoxStyle` geschrieben wird, mit einer
-  `ArgumentException`, die das Mitglied nennt: Ein Verlauf blendet nicht zwischen zwei Aussehen über, und die
-  Breite eines Rands verschiebt das Layout, wo ein Einklappen nur das Zeichnen verschiebt.
+- **Sie verweigert ein `Background`, das keine einfache Farbe ist, und `BorderWidth`**, dort, wo der `BoxStyle`
+  geschrieben wird, mit einer `ArgumentException`, die das Mitglied nennt: Ein Verlauf, ein Muster oder Schichten
+  blenden nicht zwischen zwei Aussehen über, und die Breite eines Rands verschiebt das Layout, wo ein Einklappen
+  nur das Zeichnen verschiebt.
 - **Der NÄCHSTE einklappende Header entscheidet.** Ein Header, der nichts einklappt, reicht den ihn umgebenden
   durch, die in eine einklappende Leiste angeheftete Toolbar folgt also weiter der Leiste. (`Scrolled` folgt dem
   nächsten Header, was er auch einklappt.) Eine Box in keinem einklappenden Header zeigt ihr `Collapsed`-Diff nie.
@@ -704,9 +704,11 @@ Verlauf, und ein Muster schreibt nichts. Flächen werden nicht angewendet.
 
 *Seit **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->
 
-Eine Box malt hinter ihrem Inhalt Schichten aus sich wiederholender Grafik: `BoxStyle.Patterns`, eine Liste von
-`Pattern`. Es gibt drei Arten, und die Menge ist geschlossen: `GridPattern` (das Haarlinien-Raster),
-`DrawingPattern` (eine Vektorkachel) und `ImagePattern` (eine Rasterkachel). Alles ist C#: Die Grafik ist ein
+Eine Box malt hinter ihrem Inhalt Schichten aus sich wiederholender Grafik. Jede Schicht ist ein `Pattern`, und
+das ist ein Brush ([Die Füllung einer Box ist ein Brush](#die-füllung-einer-box-ist-ein-brush)): Es ist das
+`Background` der Box oder eine Schicht davon. Es gibt drei Arten, und die Menge ist geschlossen: `GridPattern` (das
+Haarlinien-Raster), `DrawingPattern` (eine Vektorkachel) und `ImagePattern` (eine Rasterkachel).
+Alles ist C#: Die Grafik ist ein
 `Vectors.<Name>`, das das SDK aus Ihren `Assets/*.svg` geschrieben hat (siehe [Icons](Icons-de)), oder ein
 Bildpfad, den Sie schon mit `Image` verwenden, und es kommt kein CSS vor.
 
@@ -717,8 +719,9 @@ wiederholt, dezent hinter den Blättern:
 // Assets/pattern-tile.svg  ->  Vectors.PatternTile  (675 x 518)
 new BoxStyle
 {
-    Background = cream,                                   // ein ColorToken
-    Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }],
+    Background = Brush.Layered(
+        cream,                                            // die Farbe, zuerst gemalt
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }),
 }
 ```
 
@@ -753,18 +756,16 @@ Padding-Fläche platziert und an den abgerundeten Ecken beschnitten.
 
 ### Mehrere Schichten in einer Box
 
-Die Liste malt der Reihe nach, die letzte oben, wie ein `Stack` seine Kinder ordnet. Von unten malt eine Box ihre
-Hintergrundfarbe, dann ihre Muster, dann ihr Leuchten (`Glow`), dann ihren Verlauf.
+Eine Kachel ist eine Schicht einer Füllung, und `Brush.Layered` malt seine Schichten in der angegebenen
+Reihenfolge, die letzte oben ([Mehrere Schichten in einer Füllung](#mehrere-schichten-in-einer-füllung)).
 
 ```csharp
 new BoxStyle
 {
-    Background = cream,
-    Patterns =
-    [
+    Background = Brush.Layered(
+        cream,
         new ImagePattern("/textures/linen.png", 128),                       // darunter
-        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f },   // über dem Leinen
-    ],
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }),  // über dem Leinen
 }
 ```
 
@@ -819,7 +820,7 @@ Achse, die Regel, der `Pattern.Anchor` und `Image.FocalPoint` folgen:
 ```csharp
 OpacityMask(
     new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]),
-    Box(new BoxStyle { Background = field, Patterns = [azulejo] }))
+    Box(new BoxStyle { Background = Brush.Layered(field, azulejo) }))
 ```
 
 `LinearOpacityGradient(angle, stops)` nimmt den Winkel in Grad im Uhrzeigersinn ab „nach oben“: 0 läuft von unten nach

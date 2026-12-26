@@ -75,6 +75,9 @@ whether the upgrade was worth taking.
 - **A box's own blur is drawn on every target:** `BoxStyle.Blur` was drawn in a browser alone, and a native window showed the same box sharp. Photon draws it now, to the radius the browser draws ([A box's own blur](Styling#a-boxs-own-blur)). An app writes nothing for it. (#2914)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
   starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
+- **A test draws what the page loaded after a tap too:** `ComponentTester` keeps a page's server data through the frames
+  that follow, by the rule the browser follows, where a stateless component went back to its defaults. A test that
+  asserted those defaults after a tap now reads the data ([Testing](Testing#a-tap-changes-the-page)). (#2726)
 - **A picture drawn with no window has the window's layout:** `--Eq:Photon:ScreenshotPath` leaves the room a desktop window
   leaves for its controls, so a toolbar under `WindowChrome.Unified` stands in the picture where it stands in the
   window. (#2733)
@@ -85,6 +88,13 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **A value brings what it was given, and computes the rest:** a page's state, a Server Action's answer and a topic's
+  payload leave out the members a record or a struct of the app's own computes, so a list of a thousand rows with a
+  `Total` no longer writes a thousand totals into the page
+  ([What a value computes stays behind](ServerIntegration#what-a-value-computes-stays-behind)). An app writes nothing for
+  it. (#2357)
+- **A derived record arrives whole:** a `long`, a `decimal`, a date or a record declared on its base reached the browser as
+  the text the server had written, so adding to it joined two texts. (#2980)
 - **A sheet of Excel's size loses no cell and copies at once:** `SheetController.Insert` answers `false` where it would push
   a cell off the last row or column, as Excel refuses it, and a copy of the whole sheet costs what the sheet holds, not what
   it spans ([the sheet's commands](ListsAndData#inserting-deleting-and-copying-at-excels-size)). (#2268, #2269)
@@ -710,6 +720,14 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
+
+### A program that calls an action reads the members the value was given
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
+
+Nothing changes in a page. A program of your own that calls a Server Action or reads a topic's stream over HTTP no longer
+finds the computed members of the app's records in the JSON. Answer it from an endpoint of its own with `app.MapGet`, which
+writes every public property. (#2357)
 
 ### Uploads are kept in a new folder when the app names none
 

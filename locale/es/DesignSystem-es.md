@@ -16,7 +16,7 @@ El sistema de diseño detrás de los [componentes de escritura única](WriteOnce
   var display = context.Theme.Type(TypeRole.Display).WithSize(40).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Espaciado** (`Space.S1`–`S16`, los pasos de la escala `Spacing` del tema, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (una escala fija de 16/20/24/32; una constante fuera de ella hace fallar el build, `EQ3106`, y cualquier otro tamaño lanza), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
+- **Espaciado** (`Space.S1`–`S16`, los pasos de la escala `Spacing` del tema, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (los cuatro de Photon, `IconSize`: 16/20/24/32), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
 
 ## Densidad: el mismo botón, 32dp bajo un pulgar y 26dp bajo un ratón
 
@@ -341,7 +341,7 @@ Los controles de formulario tienen un slot por familia, leído en el mismo orden
 | `Chip` | Chip: margen, etiqueta, esquina, relleno, el contorno de un chip de filtro sin elegir y el borde cuando está elegido |
 
 Un control de selección varía solo con la densidad, así que sus tamaños son un `DensityPair`, con un
-lado cómodo y uno compacto. El tamaño de un glifo se queda en los tamaños de icono 16, 20, 24 y 32. Un
+lado cómodo y uno compacto. El tamaño de un glifo también es del slot, en dp. Un
 color que el control toma de su variante sigue siendo de la variante; el slot guarda los que el propio
 control eligió.
 

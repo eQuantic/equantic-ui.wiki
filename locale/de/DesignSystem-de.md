@@ -16,7 +16,7 @@ Das Designsystem hinter den [Write-once-Komponenten](WriteOnceComponents): eine 
   var display = context.Theme.Type(TypeRole.Display).WithSize(40).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Abstand** (`Space.S1`–`S16`, die Schritte der `Spacing`-Skala des Themes, 4dp-Basis, dem Gap gehörend, ein Margin existiert nicht), **Radius** (`Radius.Xs`–`Full`, von der Engine begrenzt), **Icon-Größen** (eine feste Skala aus 16/20/24/32; eine Konstante außerhalb lässt den Build scheitern, `EQ3106`, und jede andere Größe wirft), **Berührung** (Trefferzusage ≥48dp unter einem Finger, ein Boden von 24dp unter einem Zeiger), **Elevation** (ein analytischer Schatten pro Knoten), **Bewegung** (Dauern, Kurven und Feder).
+- **Abstand** (`Space.S1`–`S16`, die Schritte der `Spacing`-Skala des Themes, 4dp-Basis, dem Gap gehörend, ein Margin existiert nicht), **Radius** (`Radius.Xs`–`Full`, von der Engine begrenzt), **Icon-Größen** (Photons vier, `IconSize`: 16/20/24/32), **Berührung** (Trefferzusage ≥48dp unter einem Finger, ein Boden von 24dp unter einem Zeiger), **Elevation** (ein analytischer Schatten pro Knoten), **Bewegung** (Dauern, Kurven und Feder).
 
 ## Dichte: derselbe Button, 32dp unter einem Daumen und 26dp unter einer Maus
 
@@ -344,8 +344,8 @@ Die Formularelemente haben einen Slot pro Familie, gelesen in derselben Reihenfo
 | `Chip` | Chip: Abstand, Beschriftung, Ecke, Füllung, der Umriss eines nicht gewählten Filter-Chips und der Rahmen, wenn er gewählt ist |
 
 Ein Auswahlelement ändert sich nur mit der Dichte, darum sind seine Größen ein `DensityPair` mit einer
-komfortablen und einer kompakten Seite. Die Größe einer Glyphe bleibt bei den Symbolgrößen 16, 20, 24
-und 32. Eine Farbe, die das Element von seiner Variante nimmt, bleibt die der Variante; der Slot hält
+komfortablen und einer kompakten Seite. Auch die Größe einer Glyphe steht im Slot, in dp.
+Eine Farbe, die das Element von seiner Variante nimmt, bleibt die der Variante; der Slot hält
 die, die das Element selbst gewählt hat.
 
 ```csharp

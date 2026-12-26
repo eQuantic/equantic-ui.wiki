@@ -232,6 +232,27 @@ to register.
 There is no provider interface: a provider can only answer on the target it was written for, and an
 icon has to be the same icon on three.
 
+## An icon at the size its design states
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="static void Require(float size, string parameter)" src="src/eQuantic.UI.Primitives" -->
+
+An `Icon` and a `Spinner` are drawn at any size above zero, in dp, and so are the icons of a box that states
+`ContentStyle.IconSize`. The sizes belong to a design system, so a theme states its own: Photon's four are
+`IconSize.Sm`, `Dense`, `Md` and `Lg` (16, 20, 24 and 32), and `MaterialTheme` draws the icons of a button, of a
+chip and of a stepper at Material's 18dp.
+
+```csharp
+Row(gap: Space.S2, children: [
+    Icon(Icons.Search, size: 18),
+    Icon(Icons.Search, size: IconSize.Lg),
+    Spinner(size: 40),
+])
+```
+
+An icon that names no size takes the one the box around it states, and 24 where none does. Photon rasterizes the
+glyph on the device pixels it covers, so 18 is as sharp as 24. Zero, a negative number and a number with no end are
+refused when the icon is built, on the server and in the browser alike, with an `ArgumentOutOfRangeException`.
+
 ## Your own icons
 
 Two ways, both without a provider:

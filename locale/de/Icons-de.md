@@ -246,6 +246,27 @@ gibt kein Register zu befragen und nichts zu registrieren.
 Es gibt keine Anbieterschnittstelle: Ein Anbieter kann nur auf dem Ziel antworten, für das er
 geschrieben wurde, und ein Icon muss auf drei dasselbe Icon sein.
 
+## Ein Icon in der Größe, die sein Design angibt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="static void Require(float size, string parameter)" src="src/eQuantic.UI.Primitives" -->
+
+Ein `Icon` und ein `Spinner` werden in jeder Größe über null gezeichnet, in dp, und ebenso die Icons einer Box, die
+`ContentStyle.IconSize` angibt. Die Größen gehören zu einem Design-System, also gibt ein Theme seine eigenen an: Photons
+vier sind `IconSize.Sm`, `Dense`, `Md` und `Lg` (16, 20, 24 und 32), und `MaterialTheme` zeichnet die Icons eines
+Buttons, eines Chips und eines Steppers in Materials 18dp.
+
+```csharp
+Row(gap: Space.S2, children: [
+    Icon(Icons.Search, size: 18),
+    Icon(Icons.Search, size: IconSize.Lg),
+    Spinner(size: 40),
+])
+```
+
+Ein Icon, das keine Größe nennt, nimmt die der Box um es herum, und 24, wo keine eine angibt. Photon rastert die Glyphe
+auf den Gerätepixeln, die sie bedeckt, also ist 18 so scharf wie 24. Null, eine negative Zahl und eine Zahl ohne Ende
+werden beim Erzeugen des Icons abgelehnt, auf dem Server wie im Browser, mit einer `ArgumentOutOfRangeException`.
+
 ## Deine eigenen Icons
 
 Zwei Wege, beide ohne Anbieter:

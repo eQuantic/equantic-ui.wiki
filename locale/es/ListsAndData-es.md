@@ -927,10 +927,6 @@ línea, que se acorta hasta su columna:
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
 
-Alcance: en la web, un menú abierto dentro de una caja tuya con una transformación, un desenfoque o un desenfoque de
-fondo, en una celda, todavía se corta en el borde de la celda, y una caja con `Elevation` que viene después de la tabla
-se dibuja sobre un menú que llega hasta ella ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
-
 ### Una tabla más ancha que su espacio se desplaza de lado
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeastWidth" src="src/eQuantic.UI.Components/DataTable.cs" -->

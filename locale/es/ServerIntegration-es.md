@@ -1029,6 +1029,24 @@ el valor que dejó el prefetch. Un delegado no cruza, y tampoco una dependencia 
 resuelve por sí mismo (ver abajo). Una propiedad con un cuerpo propio no guarda nada, así que el
 navegador la computa otra vez desde los valores que sí cruzaron.
 
+#### Un miembro tiene el nombre que tiene su gemelo
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+Cada miembro de un valor que llega al navegador, en el estado de una página, en lo que responde una Server Action o en un
+tema, cruza bajo el nombre por el que lo lee el código del navegador: el nombre en C# con la primera letra en minúscula, venga
+lo que venga después.
+
+```csharp
+using System.Text.Json.Serialization;
+
+public sealed record Product(long ID, string SKU, [property: JsonPropertyName("unit_price")] decimal Price);
+```
+
+Un `Product` cruza como `{"iD":"1","sKU":"tea","price":"2.5"}`, y su `ID`, su `SKU` y su `Price` responden en el navegador
+lo que responden en el servidor. `[JsonPropertyName]` da nombre a un miembro en el JSON de una API tuya, que sigue diciendo
+`unit_price`. Un diccionario marcado con `[JsonExtensionData]` cruza entero, como un miembro propio, y vuelve un diccionario.
+
 #### Lo que un valor calcula se queda atrás
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->

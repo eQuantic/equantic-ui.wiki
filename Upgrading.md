@@ -17,6 +17,10 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **The code editor finds by pattern and replaces:** the find bar takes match case, whole word and a regular
+  expression in .NET's syntax, ⌥⌘F (Ctrl+H) opens it with a replace field, and replacing every match is one undo step,
+  on the web and on Photon ([Code Editor](CodeEditor#find-by-pattern-and-replace)). An app that draws a `CodeEditor`
+  writes nothing for it. (#1120)
 - **Text follows the person's size as each design language states it:** a role says how it grows (`TypeScaling`: the platform's own curve, a growth with a ceiling, or a table of sizes), and the web follows the browser's text size with no script ([How a role grows](DesignSystem#how-a-role-grows-with-the-persons-text-size)). An app that states no style of its own writes nothing. (#343)
 - **A press stands where you put it on the web:** a `Pressable` inside a `Positioned` is at the offset you gave, at every
   edge, and a `Box` around one is as tall as what the press holds, as on Photon. (#2763)
@@ -78,6 +82,12 @@ whether the upgrade was worth taking.
 - **A box's own blur is drawn on every target:** `BoxStyle.Blur` was drawn in a browser alone, and a native window showed the same box sharp. Photon draws it now, to the radius the browser draws ([A box's own blur](Styling#a-boxs-own-blur)). An app writes nothing for it. (#2914)
 - **A scroll view opens where it is told and stays where it stands on every target:** `ScrollView.Offset` is where a view
   starts, and one built again with another offset stays, whether or not the person has scrolled it. (#2641)
+- **A `ref` and an `out` are the caller's variable in the browser:** a constructor, a lambda, a delegate and an extension
+  over `ref` write it as a method does, at once and by every name it has
+  ([Supported features](SupportedFeatures)). An `in` reads that variable too, and no longer the value it had when the call
+  was made. An app writes nothing for either. One call stops the build now (EQ2008), where it answered another value than
+  .NET: a struct's method handed the variable that struct is a member of, `box.Cell.Both(ref box)`. Hand it a local and
+  assign it back. (#2652, #2960)
 - **A test draws what the page loaded after a tap too:** `ComponentTester` keeps a page's server data through the frames
   that follow, by the rule the browser follows, where a stateless component went back to its defaults. A test that
   asserted those defaults after a tap now reads the data ([Testing](Testing#a-tap-changes-the-page)). (#2726)
@@ -94,6 +104,11 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **A menu, a list or a hint is whole wherever it opens:** it takes the side of its control where the window has room, and
+  scrolls what it holds where neither side has enough, on the web and on Photon. On the web it is drawn over the whole
+  page, so a row that scrolls, a box that clips and a raised card no longer cut or cover it
+  ([An open panel stands where it has room](LayoutLinksAndOverlays#an-open-panel-stands-where-it-has-room)). An app writes
+  nothing for it, and a list that has to be short says so with `MaxHeight`. (#2696, #2738, #2806)
 - **A list a page hands a component that loads is one list in the browser too:** what a component with a server
   prefetch adds to the list its page handed it is in the page's list, as it was already in a component that loads
   nothing, and two components that show the same loaded list each hold their own
@@ -126,6 +141,9 @@ whether the upgrade was worth taking.
   of a chip and of a stepper at Material's 18dp, where it drew 20
   ([An icon at the size its design states](Icons#an-icon-at-the-size-its-design-states)). A `Vector` written only to escape
   the four sizes can be an `Icon`. (#2571)
+- **A value answers in the browser whatever its members are called:** `ID`, `SKU` and a member with a `[JsonPropertyName]` came
+  from the server as `undefined`, and what `[JsonExtensionData]` marks as text no browser could parse
+  ([A member has the name its twin has](ServerIntegration#a-member-has-the-name-its-twin-has)). (#2988, #2990)
 - **A page stops the work it asked the server for:** a Server Action takes a `CancellationToken`, as asynchronous .NET
   code does, and cancelling the one the page passes stops it on the server
   ([Stopping an action](WhereCodeRuns#stopping-an-action)). Such an action used to answer every call with an error, and an
@@ -163,6 +181,28 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### The code editor's `Search` is a `CodeSearch`
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record CodeSearch" src="src/eQuantic.UI.Code" -->
+
+What an app looks for in a `CodeEditor` says how it is read, so it is one value: the text, `MatchCase`, `WholeWord`
+and `IsRegex`. `CodeEditor.Search` is a `CodeSearch?`, `SearchMatchCase` is gone, and `FindAll` and `FindNext` of the
+controller take a `CodeSearch` where they took the text and the case:
+
+```csharp
+new CodeEditor(source, "csharp") { Search = new CodeSearch("total", MatchCase: true) }
+// was: new CodeEditor(source, "csharp") { Search = "total", SearchMatchCase = true }
+
+editor.FindAll(new CodeSearch("total", MatchCase: true));
+// was: editor.FindAll("total", matchCase: true)
+
+editor.FindNext(new CodeSearch("total"), backward: true);
+// was: editor.FindNext("total", backward: true)
+```
+
+⌘F, ⌥⌘F and the find's other chords are commands of the keymap now, so an app that kept one of them for itself inside
+the editor binds it to `CodeCommand.None` in `KeyBindings`. (#1120)
 
 ### A type style states how it grows, and the type scale is a value
 
@@ -448,8 +488,7 @@ can build fails with EQ2116. Mark the helper `[ServerOnly]`, or read the service
 
 A mark or a picture an app placed past its cell's edge, over the next column, is no longer drawn there. Put it in the
 column it covers, or give its own column the width. A control's touch target ends with its cell too. A box of your own with
-`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. One with a
-transform, a blur or a backdrop blur, on it or on a box between it and the menu, still does (#2806). (#2681)
+`Clip = true` no longer cuts a menu or a tooltip opened inside it on the web, as it never did on Photon. (#2681)
 
 ### A model behind a `CodeSurface` answers its whole text
 
@@ -778,6 +817,25 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
+
+### A Server Action's JSON names a member as its twin does
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+A page needs no change. A client you wrote by hand that calls a Server Action reads `iD` where it read `id`, and reads and
+sends a member under its own name where it used the one of a `[JsonPropertyName]`, which an action no longer knows. A member the
+model has no property for is left out, where a `[JsonExtensionData]` used to collect it: send it in the dictionary, under that
+member's name. JSON of your own that you write or read with `EqJson.Options` takes those names too, letter for letter:
+`{"Name":"a"}` no longer sets `Name`. Give it options made for it, `EqJson.Create`, where `[JsonPropertyName]` holds and a name is
+read in any case.
+
+```csharp
+// was: JsonSerializer.Serialize(product, EqJson.Options)
+JsonSerializer.Serialize(product, EqJson.Create(JsonNamingPolicy.CamelCase));
+```
+
+In those, the entries of a dictionary marked `[JsonExtensionData]` are written among the members, as .NET writes them, where
+they were an array that no reader could parse. (#2988, #2990)
 
 ### A program that calls an action reads the members the value was given
 

@@ -277,6 +277,20 @@ donde estaba.
 La fábrica `Shortcut` recibe los dos, `focusScoped:` y `enabled:`, como su constructor, así que una pantalla
 los pasa como argumentos y nunca los fija en un inicializador.
 
+#### Un acorde que es uno en un Mac y otro en todo lo demás
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="KeyboardConvention? convention = null" src="src/eQuantic.UI.Primitives" -->
+
+Un comando cuyo acorde es uno en un Mac y otro en todo lo demás son dos atajos, cada uno con su tradición en
+`convention:`. En un host de la otra, el acorde no liga nada y la tecla sigue hacia lo que sea que la tomaría, así
+que Alt+C, un acorde en Windows, nunca toma la ç que un Mac escribe con él:
+
+```csharp
+Shortcut(
+    Shortcut(form, new KeyChord("f", KeyModifiers.Alt | KeyModifiers.Command), Replace, convention: KeyboardConvention.Apple),
+    new KeyChord("h", KeyModifiers.Command), Replace, convention: KeyboardConvention.Standard)
+```
+
 ### Los campos le dicen a la tecnología de apoyo su nombre, y su error
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
@@ -679,8 +693,7 @@ En un compuesto que mantiene el foco en su única parada y nombra su elemento ac
 tecla de menú y Shift+F10 llegan al objetivo que rodea ese elemento: un `ContextTarget` por fila da a cada fila de un
 árbol su propio menú.
 
-Alcance: la acción "mostrar menú" de un lector de pantalla aún no se ofrece, y un panel no se voltea en el borde de
-la ventana.
+Alcance: la acción "mostrar menú" de un lector de pantalla aún no se ofrece.
 
 ## Listener: el puntero en bruto sobre cualquier subárbol
 

@@ -1011,6 +1011,24 @@ hidratação é `ACME`, o valor que o prefetch deixou. Um delegate não atravess
 o browser resolve sozinho (veja abaixo). Uma propriedade com corpo próprio não guarda nada, então o
 browser a calcula de novo a partir dos valores que atravessaram.
 
+#### Um membro tem o nome que o seu gêmeo tem
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class MemberNames" src="src/eQuantic.UI.Server" -->
+
+Cada membro de um valor que chega ao browser, no estado de uma página, no que uma Server Action responde ou num tópico,
+atravessa sob o nome pelo qual o código do browser o lê: o nome em C# com a primeira letra em minúscula, seja o que for que
+venha depois dela.
+
+```csharp
+using System.Text.Json.Serialization;
+
+public sealed record Product(long ID, string SKU, [property: JsonPropertyName("unit_price")] decimal Price);
+```
+
+Um `Product` atravessa como `{"iD":"1","sKU":"tea","price":"2.5"}`, e o seu `ID`, o seu `SKU` e o seu `Price` respondem no
+browser o que respondem no servidor. `[JsonPropertyName]` dá nome a um membro no JSON de uma API sua, que continua a dizer
+`unit_price`. Um dicionário marcado com `[JsonExtensionData]` atravessa inteiro, como um membro próprio, e volta um dicionário.
+
 #### O que um valor calcula fica para trás
 
 *Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->

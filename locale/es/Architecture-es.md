@@ -355,12 +355,11 @@ public class PrismAssetProvider : IComponentAssetProvider<CodeBlock>
     public void ConfigureAssets(AssetBuilder assets) =>
         assets.AddScript("https://cdn.example.com/prism.js");
 }
-
-// registro explícito, cuando el escaneo no debe ser quien lo encuentre
-options.WithAssetProvider<PrismAssetProvider>();
 ```
 
-El flujo: `ServerRenderingService` recorre el árbol renderizado recogiendo las dos clases,
+`options.AddAssetProvider<PrismAssetProvider>()` registra uno que el escaneo no alcanza.
+
+El flujo: el servidor recorre el árbol renderizado recogiendo las dos clases,
 `AssetCollection` deduplica por clave (primero las hojas de estilos, después los scripts), y las
 etiquetas aterrizan en `<head>`. Una página sin ningún componente que pida assets no recibe ninguno.
 Vea [Assets](Assets-es).

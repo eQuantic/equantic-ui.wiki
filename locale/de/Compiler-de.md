@@ -96,7 +96,7 @@ Derzeit unterstützt der Compiler eine breite Spanne von C#-Konstrukten:
 - **Moderne Muster**: vollständige Unterstützung rekursiver, Eigenschafts-, positioneller, relationaler und logischer Muster (C# 9.0 bis 12.0)
 - **Ressourcenverwaltung**: Unterstützung von `using`-Anweisungen und `using var`-Deklarationen
 - **Ausnahmen**: vollständige Unterstützung von `try-catch-finally` und `throw`-Anweisungen (Exception → Error)
-- **Indizes und Bereiche**: Unterstützung des Index-vom-Ende-Operators (`array[^1]` → `array[array.length - 1]`), der Empfänger einmal ausgewertet, was auch immer ihn schreibt (`Get()[^1] += 5` ruft `Get` einmal auf), und der Versatz ein einziger Wert, wie C# sie auswertet. Ein `out`- oder `ref`-Ziel vom Ende nach einem Empfänger oder Argument, das Code ausführt, lässt den Build fehlschlagen (EQ1004): Weisen Sie das Element nach dem Aufruf zu (*Seit 0.2.0-preview.66*)
+- **Indizes und Bereiche**: Unterstützung des Index-vom-Ende-Operators (`array[^1]` → `array[array.length - 1]`), der Empfänger einmal ausgewertet, was auch immer ihn schreibt (`Get()[^1] += 5` ruft `Get` einmal auf), und der Versatz ein einziger Wert, wie C# sie auswertet (*Seit 0.2.0-preview.66*). Ein `out`- oder `ref`-Ziel vom Ende wird genommen, wenn es an der Reihe ist, nach dem, was davor steht (*Seit 0.3.0-preview.3*)
 - **Zeichenketten-Methoden**: Instanzmethoden (`Split`, `Replace`, `StartsWith`, `EndsWith`, `Contains`, `Substring`, `IndexOf`, `LastIndexOf`, `PadLeft`, `PadRight`, `Trim`, `TrimStart`, `TrimEnd`, `ToUpper`, `ToLower`, `ToUpperInvariant`, `ToLowerInvariant`, `Insert`, `Remove`, `ToCharArray`) und statische Methoden (`IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Join`, `Concat`, `Compare`, `Equals`, `Format`). Eine Methode, der ein `StringComparison` gegeben wird, antwortet danach, über die Laufzeit, und eine Suche mit einem Kulturvergleich bricht den Build (EQ1004): der Browser hat keine kulturbewusste Suche (*Seit 0.2.0-preview.60*)
 - **Zahlenmethoden**: `Parse` und `TryParse` auf jedem numerischen Typ (`int`, `uint`, `long`, `ulong`, `short`, `ushort`, `byte`, `sbyte`, `float`, `double`, `decimal`), von der Laufzeit mit .NETs Grammatik gelesen
 - **List-Methoden**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`. `AddRange` und `InsertRange` nehmen einen Bereich jeder Größe an, ein Element nach dem anderen, über die Grenze hinaus, die eine Engine den Argumenten eines Aufrufs setzt (etwa 124.000 in V8), und lehnen eine Sammlung, die null ist, und einen Index außerhalb der Liste ab wie .NET (*Seit 0.2.0-preview.66*). `Insert`, `RemoveAt`, `RemoveRange` und `GetRange` nehmen jedes Argument an der Stelle seines Parameters, ein benanntes eingeschlossen, und lehnen eine Position außerhalb der Liste mit der Ausnahme von .NET in deren Worten ab (*Seit 0.2.0-preview.66*)
@@ -112,8 +112,8 @@ Derzeit unterstützt der Compiler eine breite Spanne von C#-Konstrukten:
   - `Array.LastIndexOf(array, value)` → `$eq.collections.arrayLastIndexOf(array, value)` - Findet den letzten Index eines Wertes, ebenso verglichen (*Seit 0.2.0-preview.61*)
   - `Array.Exists(array, predicate)` → `array.some(predicate)` - Prüft, ob ein Element passt
   - `Array.TrueForAll(array, predicate)` → `array.every(predicate)` - Prüft, ob alle Elemente passen
-  - `Array.Clear(array)` → `array.splice(0)` - Entfernt alle Elemente
-  - `Array.Resize(ref array, size)` → `array.length = size` - Ändert die Größe des Arrays
+  - `Array.Clear(array)` → `$eq.collections.arrayClear(array, () => 0)` - Jedes Element, oder jedes eines Bereichs (`Array.Clear(array, index, length)`), erhält wieder den Standardwert seines Typs, und das Array behält seine Länge (*Seit 0.3.0-preview.3*)
+  - `Array.Resize(ref array, size)` → `array = $eq.collections.arrayResize(size, array, () => 0)` - Ein anderes Array der neuen Größe für die Variable, und das bisherige bleibt, wie es war (*Seit 0.3.0-preview.3*)
 - **Enum-Methoden**: ein Enum hat im Browser kein eigenes Objekt, also rufen die Statics von `Enum`
   die Enum-Funktionen der Laufzeit auf, `$eq.enums`, mit der Gestalt des Enums am Aufruf geschrieben:
   seine Namen, die camelCase-Namen, die der Browser hält, seine Werte und ob es ein
@@ -272,6 +272,28 @@ let next = ($o => (caret = $o.caret, $o.$))(document.replace(range, text));
 
 `out` verlässt die JS-Parameterliste (es wird nicht HINEIN gegeben); `ref` bleibt, weil es gelesen
 wird, bevor es geschrieben wird. `out _` weist nichts zu.
+
+#### Die Stelle, die ein Argument nennt, wird einmal genommen
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class TakenArguments" src="src/eQuantic.UI.Compiler" -->
+
+C# nimmt die Stelle, die ein `ref`- oder `out`-Argument nennt, dort, wo das Argument steht, und liest und schreibt diese
+eine Stelle, was auch immer die Methode mit den Namen macht, mit denen sie geschrieben ist. Der Aufruf hält also den
+Empfänger und die Position fest, bevor er läuft, samt dem, was davor steht und den Unterschied sähe, und nichts wird
+zweimal ausgewertet:
+
+```csharp
+Step(ref Line[N]);          // Step moves N: the element N named before the call is written
+Add(Next(), ref Line[N]);   // Next moves N: the element N names after it is
+```
+```js
+($n0 = [this.line, $eq.collections.arrayIndex(this.line, this.n)], ($o => ($n0[0][$n0[1]] = $o.cell, $o.$))(this.step($n0[0][$n0[1]])));
+```
+
+Ein Element wird immer festgehalten, an einer Position, die das Array hat: eine hinter dem Ende wirft
+`IndexOutOfRangeException` vor dem Aufruf. Eine Stelle, die nichts verschieben kann, `Swap(ref i, ref j)` über lokale
+Variablen, die kein Lambda, keine Abfrage und kein anderes Argument schreibt, wird nach dem Aufruf noch einmal genannt, wie
+oben. (#2672)
 
 #### Die `out`-Parameter einer SDK-Methode und das `Deconstruct` eines Records
 
@@ -576,6 +598,25 @@ also ist jeder geschlossene Typ ein Objekt, das beim ersten Gebrauch aus der Kla
 Statics über `this`. Der Zwilling deklariert keine Typparameter, die TypeScript einem statischen Mitglied zu
 lesen verbietet, und nennt sie `any`. Ein Typargument, das erst zur Laufzeit bekannt ist (`Cache<U>` in
 generischem Code), nennt keinen geschlossenen Typ und wird abgelehnt (EQ2018). *Seit 0.2.0-preview.73*.
+
+### Ein Static ist eines, welche Klasse es auch benennt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class StaticsAClassHides" src="src/eQuantic.UI.Compiler" -->
+
+C# findet das Static einer Basisklasse über den Namen einer abgeleiteten, und es gibt nur eines: bei
+`class Kid : Bag` zählt `Kid.Count++` in `Bag.Count`. Eine Klasse oder ein Record, von dem man ableiten
+kann, hält seine Statics deshalb in `$slots`, jedes ein Accessor-Paar, das der abgeleitete Zwilling zum
+Schreiben und nicht nur zum Lesen erbt, sobald C# eines davon über einen anderen Namen schreiben kann: ein
+Feld, das nicht `readonly` ist, eine Eigenschaft mit Setter oder mit einem Wert, den ihre Accessoren
+hüten, ein feldartiges Ereignis. Die Initialisierer dürfen alle Konstanten sein. Eine versiegelte oder
+statische Klasse, ein Struct und ein Static, das nur die Initialisierung schreibt, behalten ihre
+schlichten Felder.
+
+Ein Static, das die abgeleitete Klasse mit `new` neu deklariert, ist ihr eigenes, und sein Wert liegt von
+Anfang an auf dieser Klasse. Jede JavaScript-Klasse hat schon ein `name` und ein `length`, also reicht der
+Zwilling jeder abgeleiteten Klasse das Static der Basis namens `Name` oder `Length` weiter. Eine generische
+Klasse, die nicht statisch ist, hat einen Zwilling für alle ihre geschlossenen Typen, deren Statics .NET
+getrennt hält, also bleibt ein Schreiben über den Namen einer abgeleiteten Klasse auf dieser Klasse.
 
 ### Was eine Typ-ANNOTATION benennen darf
 

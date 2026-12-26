@@ -70,6 +70,20 @@ It is the grid's whole column list: beside another track it would need a solver 
 width, and the constructor refuses it with the reason. On a width the grid sizes from its own
 content there is nothing to divide, so it is one column at its minimum, as CSS answers there.
 
+### A flexible column that keeps a least width
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="Flex(float weight = 1, float min = 0)" src="src/eQuantic.UI.Primitives" -->
+
+`GridTrack.Flex(weight, min)` shares what the other columns leave, and is never narrower than `min`. A column whose share
+is less takes its minimum, and the other flexible ones share what is then left, on the web and on Photon alike:
+
+```csharp
+Grid([GridTrack.Fixed(240), GridTrack.Flex(1, min: 320)], gap: 16, width: SizeValue.Fill, children: [menu, page])
+```
+
+Without a minimum a flexible column shrinks to nothing. Where the minimums do not fit, the columns run past the grid's
+edge, so put such a grid in a `ScrollView`. A `DataTable` does it for you.
+
 ### A grid of many tiles, or of a widest tile
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverGrid" src="src/eQuantic.UI.Components" -->
@@ -128,7 +142,7 @@ On the web, two things make any of it report at all:
 *Since **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-new Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+Link("/docs/Storage", Text("Storage"), keepsPosition: true)
 ```
 
 A navigation starts the new page at its top, which is right for a link that takes you somewhere

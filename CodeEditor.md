@@ -729,6 +729,48 @@ the caret does not. It leaves the caret after the text, and is one undo step. Th
 list closes when the caret leaves the word (another line, before its start, a selection, a character
 that ends a word), when the editor loses the keyboard and when its document is replaced.
 
+### What a commit character accepts
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+A character is typed for the text, and the list may have nothing of it: a name yet to be declared, a type nobody imported.
+So a commit character accepts an entry somebody asked for, which its provider marks `Preselect` or a key or the pointer
+moved to, or the entry the word typed is short for. A word of two characters or more is short for an entry it begins, going
+on character by character or at the start of another part: `Cons` is for `Console` and `bc` for `BarChart`, and `Detail` is
+not for `DefaultHandler`. A word with a capital is read in its own case, so `Named` is not for `named`.
+
+Anywhere else the character is typed alone: `items[start..]` stays the range it is written as, and `_ = Save()` the
+discard. Tab and Enter accept whatever is selected.
+
+### Enter after a space
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_openedBySpace" src="src/eQuantic.UI.Code" -->
+
+A provider may open its list after a space, with the members of an object initializer, say. A space is also where a line
+is broken, so in such a list Enter ends the line until a letter of the word is typed. Tab accepts the entry at once, and
+Enter accepts the one marked `Preselect` and the one a key or the pointer moved to.
+
+### An entry whose text comes with its resolve
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->
+
+What an entry writes may cost too much to work out for every entry of a list: a whole method for each name a class can
+override. Such an item says `WrittenOnceResolved`, and `ResolveAsync`, asked when the entry is selected, answers it with
+its `InsertText` or its `Snippet`.
+
+```csharp
+new CodeCompletionItem("ToString()", CodeCompletionKind.Method)
+{
+    FilterText = "ToString",
+    WrittenOnceResolved = true,
+}
+```
+
+Enter before that answer waits for it, and writes the entry when it arrives. Typing on, selecting another entry or
+closing the list gives the wait up, and a character never accepts the entry before it is resolved. The edit comes after
+the key returned, so `Completion.AcceptedLate` is raised for a view of your own. `CodeEditor` hears it, and its
+`OnChanged` is called as after any edit.
+
 ### Ranking
 
 `CodeFuzzyMatch` is the filter, and it is public for anything else that narrows as a person types:
@@ -739,6 +781,13 @@ Among the best matches, an entry a provider marks `Preselect` is selected. Two p
 entry (one label, one inserted text) list it once, as the first provider's copy that matches the
 word. An entry that inserts a snippet is another entry than one that inserts text, so a language's `for`
 and a snippet named `for` are both listed.
+
+### A word typed whole
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="CodeFuzzyMatch Whole(" src="src/eQuantic.UI.Code" -->
+
+A word typed whole ranks above every longer entry its characters are found in, whatever parts they start, so `if` is
+selected before `IFormattable`. Of two entries that differ in case alone, the one in the case typed is first.
 
 ### Writing a provider
 
@@ -1081,6 +1130,50 @@ Fenced, on purpose: the documentation is plain text until the panel renders Mark
 its label, found in the signature's, where LSP also allows the label's offsets, which an adapter turns
 into the text they cover; and the overloads are walked with the keys, the panel drawing no arrows to
 press.
+
+### A parameter that says where it stands
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public int? Start { get; init; }" src="src/eQuantic.UI.Code" -->
+
+A label searched for in its signature's can be found too early: in the signature below, `int A` stands in the tuple the
+method returns before it stands among its parameters. A provider that knows the place says it in `Start`, the column
+of the parameter in the signature's label, as LSP's offsets do:
+
+```csharp
+var signature = new CodeSignature("(int A, int B) Size(int A, int B)")
+{
+    Parameters = [new CodeSignatureParameter("int A") { Start = 20 }, new CodeSignatureParameter("int B") { Start = 27 }],
+};
+```
+
+A `Start` where the label does not stand marks nothing, and a parameter without one is searched for as before.
+
+### One class for the list and the panel
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SignatureTriggerCharacters" src="src/eQuantic.UI.Code" -->
+
+One class can answer for a language, and each contract keeps characters of its own: a provider's `TriggerCharacters` open the
+completion list, and its `SignatureTriggerCharacters` (`(` by default) and `SignatureRetriggerCharacters` (`,` by default) open
+the panel and ask it again.
+
+```csharp
+public sealed class ScriptLanguage : ICodeCompletionProvider, ICodeSignatureProvider
+{
+    public IReadOnlyList<char> TriggerCharacters => ['.', ':'];                // opens the list
+
+    public IReadOnlyList<char> SignatureTriggerCharacters => ['(', '['];       // opens the panel
+
+    public Task<CodeCompletionList> CompleteAsync(CodeDocument document, CodePosition position,
+        CodeCompletionContext context, CancellationToken cancellation) =>
+        Task.FromResult(new CodeCompletionList([new CodeCompletionItem("total", CodeCompletionKind.Variable)]));
+
+    public Task<CodeSignatureHelp?> SignatureHelpAsync(CodeDocument document, CodePosition position,
+        CodeSignatureContext context, CancellationToken cancellation) =>
+        Task.FromResult<CodeSignatureHelp?>(null);
+}
+```
+
+The same class goes to `Completions` and to `SignatureProviders`, on the web and on Photon.
 
 ## Going to a line, a symbol, and back
 

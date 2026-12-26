@@ -171,8 +171,9 @@ build du consommateur est ce fichier, octet pour octet.
 
 **Contient :**
 
-- Le générateur seul. `Sdk.props` le livre comme analyseur (`PrivateAssets="all"`), c'est donc une dépendance de build et rien de lui ne part avec l'application
-- Désactivable avec `<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`. Voir [Surface déclarative](DeclarativeSurface-fr)
+- Les générateurs et leurs analyseurs seuls : les factories, les formulaires, les valeurs qu'une page hydrate, la politique de contenu que lit le build et les vérifications `EQ3106` à `EQ3108`. `Sdk.props` les livre comme analyseur (`PrivateAssets="all"`), ce sont donc des dépendances de build et rien d'eux ne part avec l'application
+- Une app Photon reçoit les factories, les formulaires et les mêmes vérifications de `eQuantic.UI.Native.Generators`, compilés à partir des mêmes fichiers, donc aucun des deux SDK n'apporte un second assembly
+- Les factories se retirent avec `<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`. Voir [Surface déclarative](DeclarativeSurface-fr)
 
 ### eQuantic.UI.Sdk
 

@@ -37,6 +37,23 @@ delegates; the same handler runs on both targets.
 > The low-level web layer (`HtmlElement`, `ClassName`, `DynamicElement`) still exists for
 > web-only escape hatches. See [Styling](Styling).
 
+### A component reads the person's text size
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+`context.TypeScale` is the person's text size as the frame states it, a `TypeScale`. `context.TypeScale.Factor` is the factor body text grows by, 1 at the platform's default. A size a component computes from a style comes from `TypeStyle.ScaledSize` or `ScaledLineHeight` at that value, so it is the size the text is drawn at; multiplying by the factor misses a role's ceiling, its table and the platform's own curve.
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    // The line box the text below is drawn in, at the person's text size.
+    var row = context.Theme.Type(TypeRole.BodyM).ScaledLineHeight(context.TypeScale);
+    return Box(new BoxStyle { Height = row * 3 }, Text(Summary, TypeRole.BodyM, maxLines: 3));
+}
+```
+
+It is the system's answer on Photon, 1 on the server and in an email, and in the browser 1 while a served page hydrates and then the browser's answer, followed while the page is open. The type itself needs none of this: the text is set at the person's size with no component reading anything.
+
 ## A component may be written over a base of your own
 
 A component's base does not have to be `StatelessComponent` or `StatefulComponent` directly. A base
@@ -114,7 +131,7 @@ Column(gap: Space.S4, children:
     new TextInput(_email, v => SetState(() => _email = v), title: "Work email", kind: TextEntryKind.Email),
     new Select(["Personal", "Business"], _account, i => SetState(() => _account = i), title: "Account"),
     new Checkbox(_accepted, () => SetState(() => _accepted = !_accepted), title: "I accept the terms"),
-    new Button("Create account", onPressed: CreateAccount) { Disabled = !_accepted },
+    Button("Create account", onPressed: CreateAccount, disabled: !_accepted),
 ])
 ```
 

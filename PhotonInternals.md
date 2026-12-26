@@ -140,6 +140,21 @@ current-thread, so every later thread agrees) and repaints on `Apply`, the theme
 shape; registered TryAdd, so an app that forces a culture wins. Observing the OS locale *changing*
 at runtime is a per-shell fence.
 
+### A box's own blur
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` records a `BeginLayer` that carries the blur, in the transform it is recorded under. A renderer asks the
+display list for a `BlurredLayer`: the layer's commands moved into a target of their own, as large as what the layer
+paints of the surface and a spread around it: the pyramid repeats what lies on its target's edge, so nothing may lie there.
+It draws them, walks the dual-Kawase pyramid `BackdropBlur` uses, and composites the result once, at the layer's alpha and
+through its clip.
+
+The walk is a `BlurKernel`: how many times the pyramid halves, and how far each pass reads from its centre along each
+axis. A depth alone gives eight blurs, each about twice the last, so the reach gives the deviations between them, computed
+from the variance of the taps and of the sampler. The edge it draws is within 2.5 % of the Gaussian's. A backdrop keeps the four depths
+it had, at a reach of 1.
+
 ## Layout: the CSS rules the engine owes you
 
 The native engine is judged against the browser, because the web twin renders the same tree there:
@@ -237,6 +252,18 @@ button, a press whose control is replaced before the finger lifts runs nothing, 
 control leaves the tree is let go, as a browser's is. Each position carries an integer id from the
 moment it mounts for as long as it lives (`Element.Id`), and that id is what `PhotonHost.FocusedId`
 and the accessibility bridges name a node by.
+
+## The person's text size is a value
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+The host lays out and draws at one `TypeScale`, which its `SystemSettings` carry. `LayoutContext`, `ITextMeasurer.Measure`, `ITextRasterizer.Rasterize` and the raster cache's key take it where they took a number, so no call can size a text and forget the platform's function: it is inside the value the call already passes.
+
+- `TypeStyle.ScaledSize`, `ScaledLineHeight` and `ScaledTracking` are the one resolution. A text service calls them and keeps no rule of its own.
+- A size that follows the window is resolved first, by `TypeStyle.AtWindow(windowWidth, typeScale)`, which answers a style whose scaling is `Fixed`, so the service does not grow it a second time.
+- A run is sized by its paragraph's scaling.
+- No size is rounded to a step: there is no glyph atlas of sizes to bound, and a half-dp step would draw Android's 18.8 at 19.
+- Two type scales are equal when their factor and their function are, so a shell keeps its function in a field, and a read that changes nothing asks for no frame.
 
 ## Shaders: ONE normative Slang source
 

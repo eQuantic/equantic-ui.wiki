@@ -692,6 +692,29 @@ copié, si bien qu'un collage dans la feuille écrit les formules avec leurs ré
 conservées (`#REF!` hors de la grille), tandis que le texte collé depuis une autre application s'écrit tel qu'il a été
 saisi. Voir [Formulas](Formulas-fr).
 
+### Insérer, supprimer et copier à la taille d'Excel
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Insert(SheetAxis axis" src="src/eQuantic.UI.Sheet" -->
+
+`SheetController.Insert` et `Delete` répondent s'ils ont fait quelque chose. Une insertion qui pousserait une cellule remplie
+hors de la dernière ligne ou colonne de la feuille ne change rien et répond `false`, comme Excel la refuse, et
+l'application le dit avec ses propres mots :
+
+```csharp
+var sheet = new SheetController(rows: 1_048_576, cols: 16_384);
+var inserted = sheet.Insert(SheetAxis.Cols, at: 0); // false quand XFD contient quelque chose
+```
+
+Une suppression prend les lignes que la feuille possède, donc une bande qui dépasse la dernière s'y arrête. Annuler l'une ou
+l'autre rend les cellules, les lignes et leurs tailles. Une feuille n'est jamais plus grande que celle d'Excel,
+1 048 576 lignes sur 16 384 colonnes.
+
+Une copie coûte ce que la sélection contient, quelle que soit la taille de la feuille. Une sélection qui atteint la dernière
+ligne ou colonne, une colonne entière ou ⌘A, est écrite dans le presse-papiers jusqu'à sa dernière cellule utilisée, comme
+Excel l'écrit, et un collage dans la même feuille couvre toujours toute la sélection et vide les cellules où tombent les
+vides. Une cellule vide se copie comme une ligne vide, donc la coller efface une cellule. Une coupe est épuisée par son
+premier collage, dans une feuille sans calculateur aussi.
+
 ## Sortable : des listes qu'un pointeur met en ordre
 
 *Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->
@@ -881,14 +904,14 @@ new DataTable(_columns, rows)
   (`GridTrack.Fixed`) a une poignée au bord de son en-tête : faites-la glisser et la largeur suit le pointeur, ou
   donnez-lui le focus et les flèches la changent par pas de 16 dp. Une colonne reste entre sa `MinWidth` (64 dp) et
   sa `MaxWidth` (1024 dp). Une colonne dont le layout décide la largeur (`Flex`, `Auto`) n'a pas de poignée et prend
-  ce que les autres laissent. Un lecteur d'écran entend la poignée comme un séparateur avec sa largeur, sur le web et
+  ce que les autres laissent, une colonne flexible au moins sa `MinWidth`. Un lecteur d'écran entend la poignée comme un séparateur avec sa largeur, sur le web et
   sur Photon.
 
 Une table qui sélectionne nomme les cases de sa colonne de sélection pour un lecteur d'écran, dans la culture de
 l'application : « Select all rows » sur celle de l'en-tête, et « Select row 2 » sur celle d'une ligne, par sa
 place parmi les lignes (en anglais, tant que l'application n'a pas ces mots en français). Elles ne dessinent
-aucun mot à côté, donc elles sont nommées comme toute `Checkbox` qui n'en dessine aucun, par son `Label` : `new
-Checkbox(value, onChanged) { Label = "J'accepte les conditions" }`. *Depuis 0.3.0-preview.2*.
+aucun mot à côté, donc elles sont nommées comme toute `Checkbox` qui n'en dessine aucun, par son `label` :
+`Checkbox(value, onChanged, label: "J'accepte les conditions")`. *Depuis 0.3.0-preview.2*.
 
 Portée : sur Photon un en-tête qui ne trie pas ne se déplace qu'avec un pointeur, faute de contrôle à lui
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
@@ -898,13 +921,15 @@ Portée : sur Photon un en-tête qui ne trie pas ne se déplace qu'avec un point
 *Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool cut = true" src="src/eQuantic.UI.Components/DataTable.cs" -->
 
 Une colonne garde la largeur qu'on lui a donnée, quoi que contiennent ses cellules, et une colonne flexible
-(`GridTrack.Flex`) prend ce que les autres laissent, jusqu'à rien. Ce qu'une cellule dessine au-delà du bord de sa colonne
-est coupé là, un en-tête compris, sur le web et sur Photon : aucun texte ne passe par-dessus la colonne suivante. Un
-montant plus large qu'une colonne alignée à la fin est coupé à la fin, donc ses premiers chiffres restent visibles.
+(`GridTrack.Flex`) prend ce que les autres laissent, jusqu'à sa `MinWidth`. Ce qu'une cellule dessine au-delà du bord de
+sa colonne est coupé là, un en-tête compris, sur le web et sur Photon : aucun texte ne passe par-dessus la colonne
+suivante. Un montant plus large qu'une colonne alignée à la fin est coupé à la fin, donc ses premiers chiffres restent
+visibles.
 
 Ce qu'une cellule ouvre n'est pas coupé avec elle : un menu, une liste ou une infobulle se voit en entier au-dessus des
-lignes, et l'anneau de focus d'un contrôle aussi. Une case de la colonne de sélection garde toute sa zone tactile. Un
-contrôle à vous dans une cellule se presse à l'intérieur de sa cellule.
+lignes, et l'anneau de focus d'un contrôle aussi. Les cases de la colonne de sélection gardent les 48 dp donnés à un
+doigt, et celle de l'en-tête 44, là où le bord supérieur de la table l'arrête. Un contrôle à vous dans une cellule se
+presse à l'intérieur de sa cellule.
 
 Un nom se lit mieux terminé par des points de suspension que coupé au milieu d'une lettre. Donnez à la cellule un texte
 d'une ligne, qui se raccourcit jusqu'à sa colonne :
@@ -913,8 +938,32 @@ d'une ligne, qui se raccourcit jusqu'à sa colonne :
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
 
-Portée : une colonne à laquelle les autres ne laissent aucune largeur ne montre rien. Donnez moins aux colonnes fixes, ou
-montrez-en moins, dans une fenêtre étroite. [#2722](https://github.com/eQuantic/equantic-ui/issues/2722) fait défiler un
-tel tableau sur le côté. Sur le web, un menu ouvert dans une boîte à vous qui a une transformation, un flou ou un flou
-d'arrière-plan, dans une cellule, est encore coupé au bord de la cellule, et une boîte avec une `Elevation` qui vient après le
-tableau est dessinée par-dessus un menu qui l'atteint ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
+Portée : sur le web, un menu ouvert dans une boîte à vous qui a une transformation, un flou ou un flou d'arrière-plan,
+dans une cellule, est encore coupé au bord de la cellule, et une boîte avec une `Elevation` qui vient après le tableau
+est dessinée par-dessus un menu qui l'atteint ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
+
+### Un tableau plus large que sa place défile sur le côté
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeastWidth" src="src/eQuantic.UI.Components/DataTable.cs" -->
+
+Un tableau n'est jamais plus étroit que ce dont ses colonnes ont besoin : la largeur de chaque colonne fixe, la `MinWidth`
+de chacune des autres (64 dp si vous n'en dites pas une autre), la colonne de sélection et la bordure. Dans une place au
+moins aussi large, il la remplit. Dans une place plus étroite, celle d'un téléphone ou d'un panneau latéral, il défile sur
+le côté, les en-têtes et les lignes ensemble, sur le web et sur Photon. Vous n'écrivez rien pour cela, sinon la plus petite
+largeur à laquelle une colonne se lit bien :
+
+```csharp
+new DataTable(
+[
+    new DataColumn("Customer", GridTrack.Flex(), MinWidth: 200),
+    new DataColumn("Date", GridTrack.Fixed(120)),
+    new DataColumn("Amount", GridTrack.Fixed(140), TextAlignment.End),
+], rows)
+```
+
+Un doigt, un trackpad et le clavier le font défiler, et un contrôle au-delà du bord vient en vue quand Tab l'atteint. Ce que
+le tableau montre quand il n'a pas de lignes (`Empty`) garde la largeur de la place. Une colonne flexible qui peut rétrécir
+jusqu'à rien dit `MinWidth: 0`.
+
+Portée : aucune colonne ne reste en place pendant que les autres défilent, celle de sélection comprise. Une `TableView`
+épingle des colonnes ([TableView](TableView-fr)).

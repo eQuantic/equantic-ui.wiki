@@ -144,6 +144,21 @@ concuerda) y repinta en `Apply`, la forma del controlador de tema; registrado co
 app que fuerza una cultura gana. Observar que la configuración regional del SO *cambia* en tiempo de
 ejecución es una cerca por shell.
 
+### El desenfoque de la propia caja
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` graba un `BeginLayer` que lleva el desenfoque, en la transformación en la que se graba. Un renderizador
+pide a la lista de display un `BlurredLayer`: los comandos de la capa movidos a un destino propio, del tamaño de lo
+que la capa pinta de la superficie y una dispersión alrededor: la pirámide repite lo que hay en el borde de su destino, así
+que ahí no puede haber nada. Los dibuja, recorre la pirámide dual-Kawase que usa `BackdropBlur` y compone el resultado una
+vez, con el alfa de la capa y a través de su recorte.
+
+El recorrido es un `BlurKernel`: cuántas veces la pirámide reduce a la mitad, y a qué distancia del centro lee cada pasada
+en cada eje. La profundidad sola da ocho desenfoques, cada uno cerca del doble del anterior, así que el alcance da las
+desviaciones intermedias, calculado de la varianza de las muestras y del muestreador. El borde que dibuja queda a menos
+del 2,5 % del de la gaussiana. Un backdrop conserva las cuatro profundidades que tenía, con alcance 1.
+
 ## Maquetación: las reglas de CSS que el motor te debe
 
 El motor nativo se juzga contra el navegador, porque el gemelo web renderiza el mismo árbol allí:
@@ -245,6 +260,18 @@ página nueva, una presión cuyo control se reemplaza antes de que el dedo se le
 un foco cuyo control sale del árbol se suelta, como el de un navegador. Cada posición lleva un id
 entero desde que se monta y mientras vive (`Element.Id`), y es por ese id que `PhotonHost.FocusedId`
 y los puentes de accesibilidad nombran un nodo.
+
+## El tamaño de texto de la persona es un valor
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+El host hace el layout y dibuja con un único `TypeScale`, que llevan sus `SystemSettings`. `LayoutContext`, `ITextMeasurer.Measure`, `ITextRasterizer.Rasterize` y la clave de la caché de rasters lo reciben donde recibían un número, así que ninguna llamada puede dimensionar un texto y olvidar la función de la plataforma: está dentro del valor que la llamada ya pasa.
+
+- `TypeStyle.ScaledSize`, `ScaledLineHeight` y `ScaledTracking` son la única resolución. Un servicio de texto los llama y no guarda ninguna regla propia.
+- Un tamaño que sigue la ventana se resuelve antes, con `TypeStyle.AtWindow(windowWidth, typeScale)`, que devuelve un estilo cuyo scaling es `Fixed`, así que el servicio no lo hace crecer otra vez.
+- Un run se dimensiona con el scaling de su párrafo.
+- Ningún tamaño se redondea a un paso: no hay un atlas de glifos por tamaño que acotar, y un paso de medio dp dibujaría el 18,8 de Android como 19.
+- Dos escalas de texto son iguales cuando lo son su factor y su función, así que un shell guarda su función en un campo, y una lectura que no cambia nada no pide frame.
 
 ## Shaders: UNA fuente normativa de Slang
 

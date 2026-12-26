@@ -89,6 +89,13 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **Um valor traz o que recebeu, e calcula o resto:** o estado de uma página, a resposta de uma Server Action e a carga de
+  um tópico deixam de fora os membros que um record ou um struct do próprio app calcula, então uma lista de mil linhas com
+  um `Total` não escreve mais mil totais na página
+  ([O que um valor calcula fica para trás](ServerIntegration-pt-BR#o-que-um-valor-calcula-fica-para-trás)). Um app não
+  escreve nada para isso. (#2357)
+- **Um record derivado chega inteiro:** um `long`, um `decimal`, uma data ou um record declarado na base chegava ao
+  navegador como o texto que o servidor tinha escrito, e somar a ele juntava dois textos. (#2980)
 - **Uma planilha do tamanho do Excel não perde célula e copia na hora:** `SheetController.Insert` responde `false` onde
   empurraria uma célula para fora da última linha ou coluna, como o Excel recusa, e copiar a planilha inteira custa o que
   ela guarda, não o que ela abrange
@@ -722,6 +729,14 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
+
+### Um programa que chama uma action lê os membros que o valor recebeu
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
+
+Nada muda numa página. Um programa seu que chama uma Server Action ou lê o stream de um tópico por HTTP não encontra mais no
+JSON os membros calculados dos records do app. Responda a ele de um endpoint próprio com `app.MapGet`, que escreve toda
+propriedade pública. (#2357)
 
 ### Os uploads ficam numa pasta nova quando o app não declara nenhuma
 

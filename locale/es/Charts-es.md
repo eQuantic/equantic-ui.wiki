@@ -95,3 +95,12 @@ new ApexChart<MyData>
 ```
 
 Sus scripts se declaran a través del [sistema de assets](Assets-es) y se inyectan donde una página los usa; nada se añade a mano. Una página que solo necesita un gráfico de barras debería usar el `BarChart` de arriba: se renderiza en todos los destinos, y es el que se queda.
+
+### Una página que nombra un wrapper todavía no compila
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HasARuntimeTwin" src="src/eQuantic.UI.Compiler" -->
+
+El runtime del navegador no tiene nada de ninguno de los dos paquetes. Una página que nombra `ApexChart` o `ChartJs` en
+su código falla el build con `EQ2004` ([Diagnósticos](Diagnostics-es)), que dice la línea. Antes compilaba: el servidor
+dibujaba la página, y esta se detenía en el navegador. Dibuje con los gráficos nativos de arriba hasta que los wrappers
+tengan su parte en el navegador ([#2378](https://github.com/eQuantic/equantic-ui/issues/2378), [#2379](https://github.com/eQuantic/equantic-ui/issues/2379)).

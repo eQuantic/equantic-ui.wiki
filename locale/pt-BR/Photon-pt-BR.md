@@ -335,7 +335,22 @@ Todo shell declara as quatro configurações de [`SystemSettings`](DesignSystem-
 - O **macOS** segue o modo, o contraste e o menos movimento enquanto a janela está aberta: o AppKit avisa a content view da janela de que a aparência efetiva dela mudou, e o workspace notifica que as opções de exibição de acessibilidade mudaram. A escala de tipo continua 1: o macOS tem uma configuração de tamanho de texto (Ajustes do Sistema > Acessibilidade > Tela > Tamanho do texto), que vale para os apps que esse painel lista, todos da Apple, e para as superfícies do próprio sistema, e a Apple não dá a nenhum outro app uma leitura pública dela nem um aviso da sua mudança.
 - A **web** pergunta ao navegador por `prefers-reduced-motion` uma vez e segue o seu evento de mudança ([Um componente pede menos movimento](DesignSystem-pt-BR#um-componente-pede-menos-movimento)).
 
-Todo papel de texto cresce pelo fator de texto até o teto que o seu tema declara, então um tamanho de texto maior nunca leva um papel além do que o tema permite. Um componente lê a configuração de que precisa como `context.ReducedMotion` e `context.TypeScale`.
+Todo papel de texto cresce como o seu tema declara ([Como um papel cresce](DesignSystem-pt-BR#como-um-papel-cresce-com-o-tamanho-de-texto-da-pessoa)), então um papel com teto nunca passa dele. Um componente lê a configuração de que precisa como `context.ReducedMotion` e `context.TypeScale`.
+
+### A função pela qual a plataforma dimensiona o texto
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+O tamanho de texto que um shell entrega ao seu host é um `TypeScale`: o fator, e o tamanho que a própria plataforma dá a um texto de um tamanho dado (`SizeOf`). Um estilo que cresce por `TypeScaling.Platform` é posto nessa resposta, então a curva da própria plataforma é a que vale.
+
+| Shell | Fator | O tamanho de um texto |
+|---|---|---|
+| **iOS** | o tamanho do Body nos traits da tela sobre o do Body no tamanho padrão | o que o `UIFontMetrics.default` faz desse tamanho |
+| **Android** | o font scale da configuração | o que o `TypedValue.applyDimension` responde para essa quantidade de pixels escalados |
+| **Windows** | a configuração de tamanho de texto | o tamanho vezes o fator |
+| **macOS** | 1 | o próprio tamanho |
+
+O Android 14 deixou de escalar o texto por um único número: com font scale 1,3 um texto de 14dp fica em 18,8 e um de 45dp continua em 45. Abaixo do Android 14 a resposta é o tamanho vezes a escala. Uma mudança do tamanho de texto chega ao frame seguinte como um novo `TypeScale`, sem reiniciar. Um shell montado à mão declara `TypeScale.Proportional(factor)` ou `TypeScale.OfPlatform(factor, size)`, guardando `size` num campo para que duas leituras no mesmo tamanho de texto sejam iguais.
 
 ## Movimento que quer dizer o que diz
 
@@ -380,6 +395,27 @@ do build — `Info.plist` a partir do projeto (`ApplicationTitle`, `Version`, o 
 `EqBundleId`, padrão `com.equantic.<assemblyname>`), o ícone do mesmo `Assets/AppIcon` que
 alimenta os telefones, o manifesto de capacidades lido do assembly — e assina ad hoc sob esse
 identificador. Desligue com `<EqMacAppBundle>false</EqMacAppBundle>`.
+
+### Um id só em toda plataforma
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqDefaultBundleId" src="src/eQuantic.UI.Sdk.Native" -->
+
+`EqBundleId` é o id do app onde quer que ele saia: o bundle identifier do Mac e do iPhone, e o package do Android.
+
+```xml
+<PropertyGroup>
+  <EqBundleId>com.acme.wallet</EqBundleId>
+</PropertyGroup>
+```
+
+O nome do próprio .NET para ele, `ApplicationId`, recebe o mesmo valor, e um app que declara só esse também tem o mesmo id
+em todo lugar. Dois ids diferentes param o build ([`EQ4014`](Diagnostics-pt-BR)). Um app que sai com outro id numa
+plataforma dá ao `EqBundleId` uma `Condition` sobre o `TargetFramework`.
+
+Um app que não declara nenhum é `com.equantic.` e o nome do seu assembly nas letras que os dois sistemas aceitam: letras
+minúsculas, dígitos e pontos, então `My_App` é `com.equantic.myapp`. Um build para um telefone ou um Mac que não é Debug
+avisa disso ([`EQ4015`](Diagnostics-pt-BR)): defina o seu antes de o app chegar a uma loja ou a um cliente, pois depois
+disso um id não muda mais.
 
 ### Assinar um app que dá para publicar
 
@@ -543,7 +579,7 @@ O build lê esse `if`, então o manifesto de cada sistema recebe as linhas que r
 ao telefone, nem o do telefone ao Mac. Ele lê `!`, `&&`, `||` e `else`, e não um `return` acima da chamada.
 
 Três chaves vêm do arquivo do projeto e ficam de fora quando declaradas pelo nome: `CFBundleIdentifier`
-(`ApplicationId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) e `CFBundleExecutable` (`AssemblyName`). Uma linha
+(`EqBundleId`), `MinimumOSVersion` (`SupportedOSPlatformVersion`) e `CFBundleExecutable` (`AssemblyName`). Uma linha
 que declara pelo nome uma delas, ou uma chave que só um Mac lê, é um aviso no build de um iPhone
 ([`EQ3009`](Diagnostics-pt-BR)), que a mesma guarda resolve.
 

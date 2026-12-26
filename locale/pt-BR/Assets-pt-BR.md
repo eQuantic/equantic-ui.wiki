@@ -31,17 +31,17 @@ public interface IAsset
 
 ### Implementações de asset
 
-| Tipo | Saída | Formato da chave |
+| Chamada | Saída | Formato da chave |
 |------|--------|-----------|
-| `ScriptAsset` | `<script src="..." defer></script>` | `script:{Src}` |
-| `InlineScriptAsset` | `<script>...</script>` | `inline-script:{hash}` |
-| `StylesheetAsset` | `<link rel="stylesheet" href="...">` | `stylesheet:{Href}` |
-| `InlineStyleAsset` | `<style>...</style>` | `inline-style:{hash}` |
+| `AddScript` | `<script src="..." defer></script>` | `script:{Src}` |
+| `AddInlineScript` | `<script>...</script>` | `inline-script:{hash}` |
+| `AddStylesheet` | `<link rel="stylesheet" href="...">` | `stylesheet:{Href}` |
+| `AddInlineStyle` | `<style>...</style>` | `inline-style:{hash}` |
 
-Todos os tipos aceitam um parâmetro `Id` opcional para manipulação do DOM no cliente:
+Todas aceitam um `id` opcional para manipulação do DOM no cliente:
 
 ```csharp
-new StylesheetAsset("https://cdn.example.com/theme.css", Id: "theme-css")
+assets.AddStylesheet("https://cdn.example.com/theme.css", id: "theme-css");
 // Renderiza: <link rel="stylesheet" href="https://cdn.example.com/theme.css" id="theme-css">
 ```
 
@@ -64,7 +64,7 @@ public class AssetBuilder
 Coleta e deduplica os assets. A ordem de renderização é otimizada: **CSS primeiro, depois JS** (a ordem correta de bloqueio de render).
 
 ```
-StylesheetAsset → InlineStyleAsset → ScriptAsset → InlineScriptAsset
+AddStylesheet → AddInlineStyle → AddScript → AddInlineScript
 ```
 
 A deduplicação usa `TryAdd` com a `Key` do asset, então o primeiro registro vence.
@@ -113,10 +113,7 @@ public class ChartJsAssetProvider : IComponentAssetProvider<ChartCanvas>
 // Opção 1: varredura automática (descoberto sozinho nos assemblies varridos)
 options.ScanAssembly(typeof(Program).Assembly);
 
-// Opção 2: registro explícito via UIOptions
-options.WithAssetProvider<ChartJsAssetProvider>();
-
-// Opção 3: registro manual na DI
+// Opção 2: registro manual na DI
 services.AddSingleton<IComponentAssetProvider<ChartCanvas>, ChartJsAssetProvider>();
 ```
 
@@ -124,6 +121,16 @@ services.AddSingleton<IComponentAssetProvider<ChartCanvas>, ChartJsAssetProvider
 - Componentes de terceiros que você não pode modificar
 - Sobreposições no nível do app para assets de componentes do framework
 - Componentes vindos de pacotes externos
+
+#### Nomeado no UIOptions
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AddAssetProvider<" src="src/eQuantic.UI.Server" -->
+
+Um provedor de um assembly que o app não varre é nomeado, e vale sobre o que uma varredura encontra:
+
+```csharp
+options.AddAssetProvider<ChartJsAssetProvider>();
+```
 
 ### Prioridade
 
@@ -136,7 +143,7 @@ A deduplicação é por `Key`, com semântica de **o primeiro vence**. Se você 
 
 ## Como funciona (pipeline de SSR)
 
-Durante a renderização no servidor, o `ServerRenderingService` percorre a árvore de componentes:
+Durante a renderização no servidor, o servidor percorre a árvore de componentes:
 
 ```
 RenderPageAsync()
@@ -147,7 +154,7 @@ RenderPageAsync()
     │     ├── Recursa em component.Children
     │     └── Para StatelessComponent → Build() → recursa no resultado
     ├── Renderiza o HTML
-    └── Devolve o ServerRenderResult com os Assets
+    └── Devolve a página com os seus Assets
 ```
 
 Os assets são então mesclados em `HtmlShellOptions.HeadTags` antes de servir a página.
@@ -171,7 +178,7 @@ builder.Services.AddUI(options =>
 
 A varredura procura todas as classes não abstratas que implementam `IComponentAssetProvider<T>` nos assemblies varridos e as registra como singletons via `TryAddSingleton`.
 
-Registros explícitos via `WithAssetProvider<T>()` têm prioridade sobre os varridos automaticamente (são registrados primeiro).
+Registros explícitos via `AddAssetProvider<T>()` têm prioridade sobre os varridos automaticamente (são registrados primeiro).
 
 ## Exemplo do mundo real: CodeBlock
 

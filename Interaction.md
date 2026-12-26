@@ -631,7 +631,7 @@ language, which no resx of ours could match.
 
 ### A control made of several nodes
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class Control : SingleChildNode" src="src/eQuantic.UI.Primitives" -->
 
 A box's `Hover`, `Focus` and `Pressed` are its control's, and its control is the nearest one around it, a `Pressable` or
 a `Control`. A `Control` says that what it holds is one control: it draws nothing, takes no focus and adds no geometry.
@@ -672,7 +672,7 @@ Control(disabled: _locked, child: Column(gap: Space.S1, children: [
 
 #### What a disabled control draws
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
 
 A disabled control shows none of its states, `Control(disabled: true)` and a disabled `Pressable` alike: no box inside
 applies a `Hover`, a `Focus` or a `Pressed` diff, real or pictured with `Simulated`, up to an enabled control nested in

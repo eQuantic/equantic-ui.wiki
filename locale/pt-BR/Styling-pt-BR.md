@@ -142,7 +142,7 @@ não declara estado carrega um nulo no lugar dele.
 
 #### Um estado muda também os cantos e o tamanho
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
 
 `CornerRadius`, `Width` e `Height` também são membros de um `StyleDiff`. O que cada um faz, e como desliza, está em
 [Um estado muda a forma e o tamanho de uma caixa](FieldsAndStyles-pt-BR#um-estado-muda-a-forma-e-o-tamanho-de-uma-caixa).
@@ -198,7 +198,7 @@ tem.
 
 #### Um controle desabilitado, e um controle de vários nós
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Disabled { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/Control.cs" -->
 
 Uma caixa dentro de um controle desabilitado também não mostra hover. Um controle de vários nós, o rótulo e a caixa de um
 campo, por exemplo, diz que é um só com `Control` ([Um controle feito de vários nós](Interaction-pt-BR#um-controle-feito-de-vários-nós)).
@@ -553,7 +553,7 @@ lado está do lado errado dele.
 
 ## As sombras de uma caixa
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public bool Inner { get; init; }" src="src/eQuantic.UI.Primitives/Theme/ShadowSpec.cs" -->
 
 `BoxStyle.Shadows` é uma lista de `ShadowSpec`, a primeira por cima, cada uma como o seu autor a declara:
 `ShadowSpec(OffsetX, OffsetY, Blur, Spread, Color)`, em dp, e `Inner` para uma dentro da caixa. Ela significa a mesma
@@ -600,7 +600,7 @@ Um e-mail não desenha sombra.
 
 ## O preenchimento de uma caixa é um pincel
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="abstract record Brush" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Background`, `StyleDiff.Background` e o `Background` de um `Row` ou de um `Column` recebem um `Brush`:
 aquilo com que a caixa é preenchida, uma cor, um gradiente, uma arte que se repete ou vários destes uns sobre os

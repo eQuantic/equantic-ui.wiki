@@ -168,7 +168,7 @@ SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i =
 
 ### A state changes a box's shape and size
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
 
 A `StyleDiff` states a box's corners (`CornerRadius`) and the box's own `Width` and `Height`, so a button can change its
 shape while pressed and a switch's handle can grow, out of boxes, with no animation code:
@@ -226,7 +226,7 @@ theme.With(button: new ButtonTheme
 
 ### A button's icon has a look of its own
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public VariantStyles? Icon" src="src/eQuantic.UI.Primitives/Theme/ButtonTheme.cs" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public VariantStyles? Icon" src="src/eQuantic.UI.Primitives/Theme/ButtonTheme.cs" -->
 
 `ButtonTheme.Icon` is a look per variant for what leads a button's label, the leading node or the loading spinner: its
 ink, its icon size, and what the button's hover, focus, press and disabled condition change of it. The icon follows the

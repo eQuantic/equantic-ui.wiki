@@ -172,7 +172,7 @@ SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i =
 
 ### Un état change la forme et la taille d'une boîte
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public CornerRadii? CornerRadius { get; init; }" src="src/eQuantic.UI.Primitives/Nodes/StyleDiff.cs" -->
 
 Un `StyleDiff` déclare les coins d'une boîte (`CornerRadius`) ainsi que le `Width` et le `Height` de la boîte elle-même :
 un bouton peut changer de forme tant qu'il est pressé et la poignée d'un interrupteur peut grandir, à partir de boîtes,
@@ -233,7 +233,7 @@ theme.With(button: new ButtonTheme
 
 ### L'icône d'un bouton a son propre aspect
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public VariantStyles? Icon" src="src/eQuantic.UI.Primitives/Theme/ButtonTheme.cs" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="public VariantStyles? Icon" src="src/eQuantic.UI.Primitives/Theme/ButtonTheme.cs" -->
 
 `ButtonTheme.Icon` est une apparence par variante pour ce qui précède le libellé d'un bouton, le nœud de tête ou le
 spinner de chargement : son encre, sa taille d'icône, et ce que le survol, le focus, la pression et la condition

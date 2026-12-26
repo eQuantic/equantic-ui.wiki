@@ -180,7 +180,7 @@ The differences from Flutter. The maximum-extent delegate counts `ceil((W + s) /
 
 ## SliverToBoxAdapter: a box as tall as its content
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SliverToBoxAdapter" src="src/eQuantic.UI.Components" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class SliverToBoxAdapter" src="src/eQuantic.UI.Components" -->
 
 `SliverToBoxAdapter(child)` puts any box between the slivers of a `CustomScrollView`: a search field, a note, a picture with its caption. The box lies across the whole width of the view and is as tall as what it holds, and you state no height. The slivers after it start where it ends, and follow it when it resizes: an image that loads, a section that opens, a window made narrower.
 
@@ -207,7 +207,7 @@ CustomScrollView(
 
 ### A sliver of your own that holds several
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="eQuantic.UI.Components.SliverContext.At(int index" src="src/eQuantic.UI.Components" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="eQuantic.UI.Components.SliverContext.At(int index" src="src/eQuantic.UI.Components" -->
 
 A sliver of the app's own that holds more than one hands each its own context, `context.At(index, sliver)`, to `Layout` and to `Build`. It is where the view keeps the height of a box, so two boxes handed the same context would share one number, and the view refuses that with an exception that names the call. `SliverMainAxisGroup` already does it.
 

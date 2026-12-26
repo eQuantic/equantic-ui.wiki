@@ -13,11 +13,27 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.4
+
+**What got simpler.**
+- **A box between the lists, as tall as its content:** `SliverToBoxAdapter(child)` puts any box in a `CustomScrollView` and you state no height: the slivers after it follow what it measured, and a box that resizes above what is being read moves nothing on the screen ([Lists and Data](ListsAndData#slivertoboxadapter-a-box-as-tall-as-its-content)). `Measured(child, onChanged)` tells you the size anything was laid out at, and `ScrollView` takes an `offsetCorrection` ([Layout](LayoutLinksAndOverlays#knowing-how-big-something-was-laid-out)). (#2067)
+
+### `ScrollView`'s factory takes `offsetCorrection` before `key`
+
+`key` is still the factory's last parameter, so a call that passed it by position hands its text to `offsetCorrection`,
+which the compiler refuses (CS1503, a `string` is no `float?`). Name it. (#2067)
+
+```csharp
+ScrollView(Column(children: [ … ]), ScrollAxis.Vertical, default, default, key: "inbox")
+// was: ScrollView(Column(children: [ … ]), ScrollAxis.Vertical, default, default, "inbox")
+```
+
+---
+
 ## To 0.3.0-preview.3
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
-- **A box between the lists, as tall as its content:** `SliverToBoxAdapter(child)` puts any box in a `CustomScrollView` and you state no height: the slivers after it follow what it measured, and a box that resizes above what is being read moves nothing on the screen ([Lists and Data](ListsAndData#slivertoboxadapter-a-box-as-tall-as-its-content)). `Measured(child, onChanged)` tells you the size anything was laid out at, and `ScrollView` takes an `offsetCorrection` ([Layout](LayoutLinksAndOverlays#knowing-how-big-something-was-laid-out)). (#2067)
 - **The code editor finds by pattern and replaces:** the find bar takes match case, whole word and a regular
   expression in .NET's syntax, ⌥⌘F (Ctrl+H) opens it with a replace field, and replacing every match is one undo step,
   on the web and on Photon ([Code Editor](CodeEditor#find-by-pattern-and-replace)). An app that draws a `CodeEditor`
@@ -182,16 +198,6 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
-
-### `ScrollView`'s factory takes `offsetCorrection` before `key`
-
-`key` is still the factory's last parameter, so a call that passed it by position hands its text to `offsetCorrection`,
-which the compiler refuses (CS1503, a `string` is no `float?`). Name it. (#2067)
-
-```csharp
-ScrollView(Column(children: [ … ]), ScrollAxis.Vertical, default, default, key: "inbox")
-// was: ScrollView(Column(children: [ … ]), ScrollAxis.Vertical, default, default, "inbox")
-```
 
 ### The code editor's `Search` is a `CodeSearch`
 

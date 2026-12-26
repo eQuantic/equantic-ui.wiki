@@ -183,7 +183,7 @@ Las diferencias con Flutter. El delegate de extensión máxima cuenta `ceil((W +
 
 ## SliverToBoxAdapter: una caja tan alta como su contenido
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SliverToBoxAdapter" src="src/eQuantic.UI.Components" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class SliverToBoxAdapter" src="src/eQuantic.UI.Components" -->
 
 `SliverToBoxAdapter(child)` pone cualquier caja entre los slivers de un `CustomScrollView`: un campo de búsqueda, una nota, una imagen con su leyenda. La caja ocupa todo el ancho de la vista y es tan alta como lo que contiene, y usted no declara ningún alto. Los slivers que la siguen empiezan donde ella termina, y la acompañan cuando cambia de tamaño: una imagen que carga, una sección que se abre, una ventana que se estrecha.
 
@@ -210,7 +210,7 @@ CustomScrollView(
 
 ### Un sliver propio que contiene varios
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="eQuantic.UI.Components.SliverContext.At(int index" src="src/eQuantic.UI.Components" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="eQuantic.UI.Components.SliverContext.At(int index" src="src/eQuantic.UI.Components" -->
 
 Un sliver propio de la app que contiene más de uno entrega a cada uno su propio contexto, `context.At(index, sliver)`, en `Layout` y en `Build`. Ahí guarda la vista el alto de una caja, así que dos cajas con el mismo contexto compartirían un solo número, y la vista lo rechaza con una excepción que nombra la llamada. `SliverMainAxisGroup` ya lo hace.
 

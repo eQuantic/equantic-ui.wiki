@@ -13,11 +13,27 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.4
+
+**O que ficou mais simples.**
+- **Uma caixa entre as listas, da altura do seu conteúdo:** `SliverToBoxAdapter(child)` põe qualquer caixa num `CustomScrollView` e você não declara altura nenhuma: os slivers depois dela seguem o que ela mediu, e uma caixa que muda de tamanho acima do que está sendo lido não move nada na tela ([Listas e Dados](ListsAndData-pt-BR#slivertoboxadapter-uma-caixa-da-altura-do-seu-conteúdo)). `Measured(child, onChanged)` diz com que tamanho qualquer coisa ficou no layout, e o `ScrollView` recebe um `offsetCorrection` ([Layout](LayoutLinksAndOverlays-pt-BR#saber-com-que-tamanho-algo-ficou)). (#2067)
+
+### A fábrica do `ScrollView` recebe `offsetCorrection` antes de `key`
+
+`key` continua a ser o último parâmetro da fábrica, então uma chamada que a passava por posição entrega o seu texto a
+`offsetCorrection`, e o compilador a recusa (CS1503, uma `string` não é um `float?`). Dê-lhe o nome. (#2067)
+
+```csharp
+ScrollView(Column(children: [ … ]), ScrollAxis.Vertical, default, default, key: "inbox")
+// was: ScrollView(Column(children: [ … ]), ScrollAxis.Vertical, default, default, "inbox")
+```
+
+---
+
 ## Para 0.3.0-preview.3
 
 **O que ficou mais simples.**
 - **Um seletor de claro e escuro fica certo em todo alvo:** um componente lê o modo em que o app desenha como `context.AppMode` e é construído de novo quando ele muda, seja o app, outra parte dele ou o sistema da pessoa quem o mudou, então um seletor não guarda campo e não adivinha nada ([Um componente mostra o modo](DesignSystem-pt-BR#um-componente-mostra-o-modo)). Um modo que o app aplicou vale até o app aplicar outro, `Apply(null)` volta a seguir o sistema, e um app no iOS ou no Android passa a obedecer ao seu próprio seletor. (#2613, #2614)
-- **Uma caixa entre as listas, da altura do seu conteúdo:** `SliverToBoxAdapter(child)` põe qualquer caixa num `CustomScrollView` e você não declara altura nenhuma: os slivers depois dela seguem o que ela mediu, e uma caixa que muda de tamanho acima do que está sendo lido não move nada na tela ([Listas e Dados](ListsAndData-pt-BR#slivertoboxadapter-uma-caixa-da-altura-do-seu-conteúdo)). `Measured(child, onChanged)` diz com que tamanho qualquer coisa ficou no layout, e o `ScrollView` recebe um `offsetCorrection` ([Layout](LayoutLinksAndOverlays-pt-BR#saber-com-que-tamanho-algo-ficou)). (#2067)
 - **O editor de código busca por padrão e substitui:** a barra de busca aceita diferenciar maiúsculas, palavra inteira
   e uma expressão regular na sintaxe do .NET, o ⌥⌘F (Ctrl+H) a abre com um campo de substituição, e substituir todos é
   um passo só de desfazer, na web e no Photon ([Editor de código](CodeEditor-pt-BR#buscar-por-padrão-e-substituir)). Um
@@ -189,16 +205,6 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` pede o nome do cookie, e o construtor de `SsrThemeController` não recebe nada.
 
 Nunca escolha uma cor por `AppMode`: um `ColorToken` guarda os dois modos.
-
-### A fábrica do `ScrollView` recebe `offsetCorrection` antes de `key`
-
-`key` continua a ser o último parâmetro da fábrica, então uma chamada que a passava por posição entrega o seu texto a
-`offsetCorrection`, e o compilador a recusa (CS1503, uma `string` não é um `float?`). Dê-lhe o nome. (#2067)
-
-```csharp
-ScrollView(Column(children: [ … ]), ScrollAxis.Vertical, default, default, key: "inbox")
-// was: ScrollView(Column(children: [ … ]), ScrollAxis.Vertical, default, default, "inbox")
-```
 
 ### O `Search` do editor de código é um `CodeSearch`
 

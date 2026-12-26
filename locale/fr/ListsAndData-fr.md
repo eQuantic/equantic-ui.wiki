@@ -184,7 +184,7 @@ Les différences avec Flutter. Le delegate d'étendue maximale compte `ceil((W +
 
 ## SliverToBoxAdapter : une boîte aussi haute que son contenu
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SliverToBoxAdapter" src="src/eQuantic.UI.Components" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class SliverToBoxAdapter" src="src/eQuantic.UI.Components" -->
 
 `SliverToBoxAdapter(child)` place n'importe quelle boîte entre les slivers d'un `CustomScrollView` : un champ de recherche, une note, une image et sa légende. La boîte occupe toute la largeur de la vue et a la hauteur de ce qu'elle contient, et vous n'indiquez aucune hauteur. Les slivers qui la suivent commencent là où elle finit, et la suivent quand elle change de taille : une image qui se charge, une section qui s'ouvre, une fenêtre rétrécie.
 
@@ -211,7 +211,7 @@ CustomScrollView(
 
 ### Un sliver à vous qui en contient plusieurs
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="eQuantic.UI.Components.SliverContext.At(int index" src="src/eQuantic.UI.Components" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="eQuantic.UI.Components.SliverContext.At(int index" src="src/eQuantic.UI.Components" -->
 
 Un sliver propre à l'app qui en contient plus d'un donne à chacun son propre contexte, `context.At(index, sliver)`, dans `Layout` et dans `Build`. C'est là que la vue garde la hauteur d'une boîte, donc deux boîtes au même contexte partageraient un seul nombre, et la vue le refuse avec une exception qui nomme l'appel. `SliverMainAxisGroup` le fait déjà.
 

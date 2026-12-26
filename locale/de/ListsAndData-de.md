@@ -184,7 +184,7 @@ Die Unterschiede zu Flutter. Der Delegate mit maximaler Ausdehnung zählt `ceil(
 
 ## SliverToBoxAdapter: eine Box so hoch wie ihr Inhalt
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class SliverToBoxAdapter" src="src/eQuantic.UI.Components" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class SliverToBoxAdapter" src="src/eQuantic.UI.Components" -->
 
 `SliverToBoxAdapter(child)` setzt eine beliebige Box zwischen die Sliver eines `CustomScrollView`: ein Suchfeld, eine Notiz, ein Bild mit seiner Bildunterschrift. Die Box liegt über die ganze Breite der Ansicht und ist so hoch wie ihr Inhalt, und Sie geben keine Höhe an. Die Sliver danach beginnen, wo sie endet, und folgen ihr, wenn sie ihre Größe ändert: ein Bild, das lädt, ein Abschnitt, der sich öffnet, ein schmaleres Fenster.
 
@@ -211,7 +211,7 @@ CustomScrollView(
 
 ### Ein eigener Sliver, der mehrere hält
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="eQuantic.UI.Components.SliverContext.At(int index" src="src/eQuantic.UI.Components" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="eQuantic.UI.Components.SliverContext.At(int index" src="src/eQuantic.UI.Components" -->
 
 Ein eigener Sliver der App, der mehr als einen hält, gibt jedem seinen eigenen Kontext, `context.At(index, sliver)`, in `Layout` und in `Build`. Dort bewahrt die Ansicht die Höhe einer Box auf, also würden sich zwei Boxen mit demselben Kontext eine Zahl teilen, und die Ansicht lehnt das mit einer Ausnahme ab, die den Aufruf nennt. `SliverMainAxisGroup` macht das bereits.
 

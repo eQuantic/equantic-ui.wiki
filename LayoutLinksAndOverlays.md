@@ -139,7 +139,7 @@ On the web, two things make any of it report at all:
 
 ## Knowing how big something was laid out
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Measured" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class Measured" src="src/eQuantic.UI.Primitives" -->
 
 A component builds before anything is laid out, so the height of a wrapped paragraph or of a form is a number it would have to invent. `Measured(child, onChanged)` tells it: the `Size` the child was laid out at, once it is first known and again each time its width or its height changes.
 
@@ -160,7 +160,7 @@ In a `CustomScrollView`, [`SliverToBoxAdapter`](ListsAndData#slivertoboxadapter-
 
 ### Holding what is read while something above it grows
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float?" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float?" src="src/eQuantic.UI.Primitives" -->
 
 A chat that loads older messages above the ones in view must not push them down. `ScrollView` takes `offsetCorrection`, how much the content above has grown so far, as a running total: the view moves its offset by each change of it, once, in the frame that draws the change. The first value it states moves nothing, so start at 0, and a scroll in flight goes on to the same content.
 

@@ -146,7 +146,7 @@ Sur le web, tout cela ne rapporte quelque chose que grâce à deux choses :
 
 ## Savoir à quelle taille quelque chose a été disposé
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class Measured" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="class Measured" src="src/eQuantic.UI.Primitives" -->
 
 Un composant est construit avant tout layout, donc la hauteur d'un paragraphe réparti sur plusieurs lignes ou d'un formulaire est un nombre qu'il devrait inventer. `Measured(child, onChanged)` le lui dit : la `Size` à laquelle l'enfant a été disposé, dès qu'elle est connue et de nouveau à chaque changement de sa largeur ou de sa hauteur.
 
@@ -167,7 +167,7 @@ Dans un `CustomScrollView`, [`SliverToBoxAdapter`](ListsAndData-fr#slivertoboxad
 
 ### Garder en place ce qu'on lit pendant que quelque chose grandit au-dessus
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float?" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="eQuantic.UI.Primitives.ScrollView.OffsetCorrection.get -> float?" src="src/eQuantic.UI.Primitives" -->
 
 Une messagerie qui charge d'anciens messages au-dessus de ceux en vue ne doit pas les pousser vers le bas. `ScrollView` reçoit `offsetCorrection`, de combien le contenu au-dessus a grandi jusqu'ici, sous forme de total cumulé : la vue déplace son décalage de chaque changement de ce total, une fois, dans le frame qui dessine le changement. La première valeur qu'elle reçoit ne déplace rien, commencez donc à 0, et un défilement en cours continue vers le même contenu.
 

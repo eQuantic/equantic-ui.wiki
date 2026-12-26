@@ -938,10 +938,6 @@ d'une ligne, qui se raccourcit jusqu'à sa colonne :
 new DataRow(id, [Text(customer, TypeRole.BodyM, maxLines: 1), Text(total)])
 ```
 
-Portée : sur le web, un menu ouvert dans une boîte à vous qui a une transformation, un flou ou un flou d'arrière-plan,
-dans une cellule, est encore coupé au bord de la cellule, et une boîte avec une `Elevation` qui vient après le tableau
-est dessinée par-dessus un menu qui l'atteint ([#2806](https://github.com/eQuantic/equantic-ui/issues/2806)).
-
 ### Un tableau plus large que sa place défile sur le côté
 
 *Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="LeastWidth" src="src/eQuantic.UI.Components/DataTable.cs" -->

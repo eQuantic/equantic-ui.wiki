@@ -102,13 +102,13 @@ dont les types ont leur documentation. Avec lui viennent les symboles qu'une com
 - **Une entrée qui est plus qu'un nom écrit tout.** `override ToS` propose `ToString()`, et l'accepter écrit la méthode
   entière à la place du mot-clé, avec l'indentation du fichier et le curseur dans son corps, en une seule
   étape d'annulation. Un `await` tapé après un appel va devant lui.
-- **Un caractère tapé à la suite accepte l'entrée**, comme dans Visual Studio : `Console.` accepte `Console` et continue.
-  Sans aucune lettre du mot tapée, il n'accepte que l'entrée attendue ou celle où une touche ou le pointeur est allé, donc
-  `items[start..]` s'écrit comme il est tapé. Là où le mot peut être un nom nouveau, le paramètre d'une lambda, aucun
-  caractère n'accepte.
+- **Un caractère tapé à la suite accepte l'entrée que le mot abrège**, comme dans Visual Studio : `Cons.` accepte `Console`
+  et continue. Tout autre mot reste comme il est tapé, et de même `items[start..]`, un rejet et un nom pas encore déclaré.
+  Sans aucune lettre tapée, l'entrée attendue est acceptée, et celle où une touche ou le pointeur est allé. Là où le mot
+  peut être un nom nouveau, le paramètre d'une lambda, aucun caractère n'accepte.
 
 Un type dont le fichier n'importe pas l'espace de noms n'est pas proposé. Son `using` irait en haut du fichier, et une
-entrée écrit sur sa propre ligne. Une méthode à redéfinir est proposée quels que soient ses types, et s'écrit sans le
+entrée écrit sur sa propre ligne. Son nom, tapé en entier, reste comme il est tapé. Une méthode à redéfinir est proposée quels que soient ses types, et s'écrit sans le
 `using`.
 
 ## Ce qu'il dit du code

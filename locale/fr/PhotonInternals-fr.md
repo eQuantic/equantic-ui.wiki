@@ -146,6 +146,21 @@ statiques (fil par défaut ET fil courant, pour que chaque fil ultérieur s'acco
 `Apply`, la forme du contrôleur de thème ; enregistré en TryAdd, donc une app qui force une culture
 gagne. Observer la locale de l'OS *changer* à l'exécution est une barrière par shell.
 
+### Le flou de la boîte elle-même
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct BlurKernel" src="src/eQuantic.UI.Native.Engine" -->
+
+`BoxStyle.Blur` enregistre un `BeginLayer` qui porte le flou, dans la transformation où il est enregistré. Un moteur de
+rendu demande à la liste d'affichage un `BlurredLayer` : les commandes du calque déplacées dans une cible à elles, de la
+taille de ce que le calque peint de la surface et d'une dispersion autour : la pyramide répète ce qui se trouve au bord de
+sa cible, donc rien ne doit s'y trouver. Il les dessine, parcourt la pyramide dual-Kawase que `BackdropBlur` utilise et
+compose le résultat une fois, à l'alpha du calque et à travers sa découpe.
+
+Le parcours est un `BlurKernel` : combien de fois la pyramide divise par deux, et à quelle distance du centre chaque passe
+lit sur chaque axe. La profondeur seule donne huit flous, chacun environ le double du précédent ; la portée donne donc les
+écarts types entre eux, calculée à partir de la variance des prélèvements et de l'échantillonneur. Le bord dessiné est à
+moins de 2,5 % de celui de la gaussienne. Un arrière-plan garde les quatre profondeurs qu'il avait, avec une portée de 1.
+
 ## Mise en page : les règles CSS que le moteur vous doit
 
 Le moteur natif est jugé contre le navigateur, parce que le jumeau web rend le même arbre là-bas :

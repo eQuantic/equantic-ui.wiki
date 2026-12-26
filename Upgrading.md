@@ -17,6 +17,11 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A light and dark switch is right on every target:** a component reads the mode the app draws in as `context.AppMode` and is built again when it changes, whether the app, another part of it or the person's system changed it, so a switch keeps no field and guesses nothing ([A component shows the mode](DesignSystem#a-component-shows-the-mode)). A mode the app applied stands until the app applies another, `Apply(null)` follows the system again, and an iOS or Android app now obeys its own switch. (#2613, #2614)
+- **A page never names what the browser does not have:** the build refuses a type of an SDK package the browser has
+  nothing of, at the line that names it, where the page was drawn by the server and stopped in the browser. (#2552)
+- **A rectangular array works in a page:** `int[,]` and every higher rank hold each element, read and write it by its
+  indexes and answer `Length`, `Rank` and `GetLength` as .NET does. (#2651)
+- **A Photon app composes its own components without `new`**, as a web app does, and those of the projects it references, so a file both apps share reads the same in each. A `[FormModel]` class gets its form there too ([In a Photon app too](DeclarativeSurface#in-a-photon-app-too)). (#2744)
 - **A dialog of your own starts and ends where it should, with one word:** `Focus(autofocus: true)` around any control says where a layer starts, and the web and Photon give the focus back by the same rules, to the button now in the place of one the dialog deleted or disabled too ([A layer starts where `Focus` says](Interaction#a-layer-starts-where-focus-says)). (#1899)
 - **A sheet computes 113 functions, named in the page's language:** `FormulaCatalog.Standard` adds statistics with
   conditions (`SUMIFS`, `COUNTIF`), text, dates (`EDATE`, `NETWORKDAYS`) and lookups (`VLOOKUP`, `XLOOKUP`, `INDEX`) to
@@ -31,6 +36,13 @@ whether the upgrade was worth taking.
   a tooltip opened in a cell still shows whole
   ([What does not fit its column is cut](ListsAndData#what-does-not-fit-its-column-is-cut)). An app writes nothing for it.
   (#2681)
+- **A table is read whole on a phone:** a `DataTable` wider than its room scrolls sideways, headings and rows together, on
+  the web and on Photon, and a flexible column keeps a least width instead of shrinking to nothing
+  ([A table wider than its room scrolls sideways](ListsAndData#a-table-wider-than-its-room-scrolls-sideways)). An app
+  writes nothing for it. (#2722)
+- **A flexible grid column with a least width:** `GridTrack.Flex(1, min: 320)`
+  ([A flexible column that keeps a least width](LayoutLinksAndOverlays#a-flexible-column-that-keeps-a-least-width)).
+  (#2722)
 - **A reader follows the caret through long code:** TalkBack and Narrator are handed a code editor's whole text and read the line, the word or the character the caret moved over wherever it stands ([A reader follows the caret through long code](Photon#a-reader-follows-the-caret-through-long-code)), and on Android a slider, a combobox and a field nobody is editing say their value again beside their name.
 - **An iPhone reads what the app states about itself:** a fact on `builder.Bundle` reaches the phone's Info.plist as it
   reaches a Mac's, over the name and the version .NET for iOS writes by itself, and the compiler names the line that
@@ -66,6 +78,11 @@ whether the upgrade was worth taking.
   answers ⌥⌘C on the web and on Photon, whatever Option makes the key type, where the press was compared by that
   character, `ç` or `©`. A second `Shortcut` written for that character can go. On the web a chord with a
   punctuation key answers on a US keyboard, and on another one where Option types that character. (#2629)
+- **An icon is drawn at the size its design states:** `Icon(Icons.Search, 18)` draws 18dp on every target, where any size
+  but 16, 20, 24 and 32 failed the build or threw, and so does a `Spinner`. `MaterialTheme` draws the icons of a button,
+  of a chip and of a stepper at Material's 18dp, where it drew 20
+  ([An icon at the size its design states](Icons#an-icon-at-the-size-its-design-states)). A `Vector` written only to escape
+  the four sizes can be an `Icon`. (#2571)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 
@@ -93,6 +110,73 @@ Button(dark ? "Light" : "Dark", onPressed: () => theme.Apply(dark ? ThemeMode.Li
 - `ThemeCookie.Resolve` asks for the cookie's name, and `SsrThemeController`'s constructor takes nothing.
 
 Never choose a colour by `AppMode`: a `ColorToken` holds both modes.
+
+### A page that names a type the browser does not have is refused
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HasARuntimeTwin" src="src/eQuantic.UI.Compiler" -->
+
+`ApexChart`, `ChartJs` and `LottiePlayer` in a page's code fail the build with `EQ2004`, and so does every other type of
+an SDK package that only the server has. Such a page built before, and it stopped in the browser at its first render.
+Draw a chart with the [native charts](Charts), and read or build anything else of those packages in a `[ServerAction]`
+or a `[ServerOnly]` member. The two chart wrappers and the player come back to pages with
+[#2378](https://github.com/eQuantic/equantic-ui/issues/2378) and [#2379](https://github.com/eQuantic/equantic-ui/issues/2379).
+
+- A type of the vocabulary that only a host uses is refused too, with `EQ2010`: `AbsentMotionSensor`, `DeepLinkRelay`,
+  `OpenUrlPolicy`, `SystemSettings`, `SvgDocument`, `VectorPath`, `VectorSegment`, and a type test of a base the browser
+  has no class of (`node is FlexNode`). Test for the node itself, `node is Row or Column`.
+- A class of the app's over one of those types is refused where it says so (`class Player : LottiePlayer`). One that only the
+  server draws is marked `[ServerOnly]`.
+- A type test that narrows to one is refused too, `o is LottiePlayer` over an `object`, and so is one to `HtmlNode` or
+  `RenderContext`, which the browser holds as plain objects: any value passed it.
+- `ConfigureMetadata`, `ConfigureAssets` and `PrefetchAsync` stay on the server by themselves. A method of the app's that
+  takes a `SeoBuilder` or an `AssetBuilder` is refused until it is marked `[ServerOnly]`. A field that holds one, or an asset
+  such as `static readonly StylesheetAsset Sheet = new("/a.css")`, moves into the method that reads it: a field takes no mark.
+- `CapabilityScope.Require`, `With` and `Current` are the host's, and a page's code that names one is refused with `EQ2010`. A
+  page asks `context.GetService<T>()`.
+
+### `Array.Clear` of a value typed `Array` fails the build
+
+`Array.Clear(held)` over an `Array held` builds no more. It took every element out of the array, where .NET keeps its
+length and leaves each element its type's default, and the type `Array` says neither how many dimensions the array has nor
+what that default is.
+
+```csharp
+Array held = numbers;
+Array.Clear(held);
+// error EQ2004: 'Array.Clear' of 'held', a value of the type 'System.Array', has no JavaScript translation
+```
+
+**Migration:** clear it by a variable of the array's own type, `Array.Clear(numbers)`. (#2651)
+
+### `Array.Clear` keeps the array's length, and `Array.Resize` leaves the old array
+
+`Array.Clear(numbers)` emptied the array and leaves it as long as it was now, each element its type's default, as .NET
+does. `Array.Resize(ref numbers, 5)` changed the length of the array itself, for every other name of it, and gives
+`numbers` another array now, with the type's default for the new elements.
+
+**Migration:** code that read `numbers.Length` as 0 after a clear reads the length it had. Empty a `List<T>` with its
+`Clear()`, or assign `numbers = []`. (#2666, #2693)
+
+### A Photon app has factories of its own components
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_EqFactoryReferences" src="src/eQuantic.UI.Sdk.Native" -->
+
+Nothing has to change: `new SettingRow(…)` still compiles, and can become `SettingRow(…)`. What an app may meet:
+
+- **A component named like one of the SDK's**, a `Card` of the app's own, has a factory beside the SDK's. A call that fits both
+  is CS0121, and one that fits the app's better now takes it. Say which with `UI.Card(…)` or `AppUI.Card(…)`, as in a web app.
+- **`<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`** leaves the factories out of a Photon app too. In a web app it
+  used to drop the checks `EQ3106` to `EQ3108` with them, and now leaves those on, so an app that has it may meet an error
+  that was always there.
+- **A web app whose components share no namespace** had no factory at all, and now has one of each, under the name of its
+  assembly, so it may meet what the first point says.
+- **A component with a `required` member its caller sets** has no factory in either kind of app, and is composed with `new`
+  and its initializer. One was written for it and did not compile, CS9035
+  ([A `required` member is set with `new`](DeclarativeSurface#a-required-member-is-set-with-new)).
+- **A constructor that ends in a `params` collection** has a factory that may be called without it, as the constructor may.
+  Its parameter is now optional, and a call that passes the collection reads as before.
+- **A component marked `[Obsolete]` or `[Experimental]`** has a factory marked the same, in either kind of app. The mark was
+  not carried, so an app that treats warnings as errors stopped in the generated file.
 
 ### A layer starts on `Focus(autofocus: true)`, and `InitialFocus` goes
 
@@ -529,6 +613,20 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 ```
 
 Code that calls `CodeEditorController.HandleKey` or `CodeKeymap.Handle` compiles as it is.
+
+### A table's flexible column is 64 dp wide at least
+
+`DataColumn.MinWidth` is now the least width of a flexible column too, and it is 64 dp unless you say so. A table whose
+fixed columns took the whole room squeezed that column to nothing, and now scrolls sideways instead. Give the column the
+least width its text reads well at, or let it shrink as it did:
+
+```csharp
+new DataColumn("Customer", GridTrack.Flex(), MinWidth: 200)   // the table scrolls where 200 dp do not fit
+new DataColumn("Note", GridTrack.Flex(), MinWidth: 0)         // shrinks to nothing, as before
+```
+
+A `ScrollView` you put around a table to scroll it sideways is no longer needed. Leaving it changes nothing a person
+sees. (#2722)
 
 ---
 

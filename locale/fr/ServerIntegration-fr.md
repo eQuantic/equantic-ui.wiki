@@ -1274,6 +1274,26 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `OpenGraph(string, string)` | Propriété OG            |
 | `Twitter(string, string)`   | Propriété de carte Twitter |
 
+#### Ce que seul le serveur appelle reste sur le serveur
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ServerContract" src="src/Shared/ServerContract.cs" -->
+
+`ConfigureMetadata`, `ConfigureAssets` et `PrefetchAsync` n'ont besoin d'aucune marque : l'interface dit que seul le serveur
+les appelle, donc le navigateur ne reçoit rien de leur code. Une méthode à vous qui prend le builder le dit avec
+`[ServerOnly]` :
+
+```csharp
+public class BlogPost(Post post) : StatelessComponent, IHandleMetadata
+{
+    public void ConfigureMetadata(SeoBuilder seo) => Share(seo.Title(post.Title));
+
+    [ServerOnly]
+    private static void Share(SeoBuilder seo) => seo.Twitter("card", "summary_large_image");
+}
+```
+
+Une interface à vous dit la même chose de tous ceux qui l'implémentent : marquez sa méthode `[ServerOnly]`.
+
 #### Les défauts de toute l'app, et une page qui les écrase
 
 Le shell déclare ce que chaque page devrait dire sauf si elle dit autrement ; le `ConfigureMetadata`

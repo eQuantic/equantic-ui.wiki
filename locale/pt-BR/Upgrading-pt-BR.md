@@ -75,6 +75,11 @@ se valeu a pena atualizar.
   Manager e o otimizador de imagens são lidos de `Eq:UI`, `Eq:ThemeCookie`, `Eq:Gtm` e `Eq:Images`, então staging e
   produção rodam o mesmo build, e um valor que uma configuração não pode receber para o app na partida com o nome da
   chave. (#2367)
+- **Um ícone é desenhado no tamanho que o seu design declara:** `Icon(Icons.Search, 18)` desenha 18dp em todos os alvos,
+  onde qualquer tamanho que não fosse 16, 20, 24 ou 32 falhava o build ou lançava, e um `Spinner` também. O
+  `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
+  20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
+  `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
 
 ### O modo é lido do contexto, e o `IThemeController` só aplica um
 

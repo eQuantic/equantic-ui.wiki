@@ -72,6 +72,11 @@ whether the upgrade was worth taking.
 - **A deployment is configured, not built:** the switches, the theme's cookie, a Tag Manager container's environment and the
   image optimizer are read from `Eq:UI`, `Eq:ThemeCookie`, `Eq:Gtm` and `Eq:Images`, so staging and production run the
   same build, and a value a setting cannot take stops the app at start with the name of its key. (#2367)
+- **An icon is drawn at the size its design states:** `Icon(Icons.Search, 18)` draws 18dp on every target, where any size
+  but 16, 20, 24 and 32 failed the build or threw, and so does a `Spinner`. `MaterialTheme` draws the icons of a button,
+  of a chip and of a stepper at Material's 18dp, where it drew 20
+  ([An icon at the size its design states](Icons#an-icon-at-the-size-its-design-states)). A `Vector` written only to escape
+  the four sizes can be an `Icon`. (#2571)
 
 ### The mode is read from the context, and `IThemeController` only applies one
 

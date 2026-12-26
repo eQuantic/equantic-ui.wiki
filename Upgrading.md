@@ -345,7 +345,9 @@ Action that answers with such an object: answer with a record of what the page n
 browser.
 
 A null or a default that `[JsonIgnore(Condition = …)]` left out of a page's data, or of a Server Action's answer, is sent now,
-so the browser's object holds it. Leave a member out for good with `[JsonIgnore]` alone. (#2922)
+so the browser's object holds it. Leave a member out for good with `[JsonIgnore]` alone. The same goes for the JSON your own API
+writes with `EqJson.Configure` or `EqJson.Create`, which also stops carrying what a value of the SDK works out from its own
+members, `Rect.Right` say. (#2922)
 
 ### A capability the build cannot read fails the build
 

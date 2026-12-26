@@ -60,9 +60,10 @@ se valeu a pena atualizar.
   construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
 - **Um `ref` e um `out` são a variável de quem chama no navegador:** um construtor, uma lambda, um delegate e uma extensão
   sobre `ref` a escrevem como um método escreve, na hora e por todos os nomes que ela tem
-  ([Recursos suportados](SupportedFeatures-pt-BR)). O app não escreve nada para isso. Uma chamada agora para o build
-  (EQ2008), onde respondia outro valor que o do .NET: o método de uma struct que recebe a variável de que essa struct é
-  membro, `box.Cell.Both(ref box)`. Entregue uma variável local e atribua de volta. (#2652)
+  ([Recursos suportados](SupportedFeatures-pt-BR)). Um `in` também lê essa variável, e não mais o valor que ela tinha
+  quando a chamada foi feita. O app não escreve nada para isso. Uma chamada agora para o build (EQ2008), onde respondia
+  outro valor que o do .NET: o método de uma struct que recebe a variável de que essa struct é membro,
+  `box.Cell.Both(ref box)`. Entregue uma variável local e atribua de volta. (#2652, #2960)
 - **Uma imagem desenhada sem janela tem o layout da janela:** `--Eq:Photon:ScreenshotPath` deixa o espaço que uma janela
   de desktop deixa para os seus controles, então uma barra sob `WindowChrome.Unified` fica na imagem onde fica na
   janela. (#2733)

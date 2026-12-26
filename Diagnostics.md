@@ -306,7 +306,7 @@ A component that takes an app's own service through its constructor gets it in t
 ## EQ3101–EQ3108 — the source generators and their analyzers
 
 The generated factory surface and form models, and what the generators' analyzers read in every
-build and in the editor as it is typed. EQ3106 and EQ3107 come from both SDKs: a Photon app meets
+build and in the editor as it is typed. They come from both SDKs: a Photon app meets
 them as a web app does.
 
 | Code | Meaning |
@@ -316,7 +316,7 @@ them as a web app does.
 | `EQ3103` | A form model property has a type no text box can hold. |
 | `EQ3104` | A validation attribute has no rule to become. |
 | `EQ3105` | A `[Compare]` names a property this form does not have. |
-| `EQ3106` | A constant handed to a parameter outside the values it allows, as the parameter declares them with .NET's own `[AllowedValues]`: an `Icon` of 22 dp, whose size is one of 16, 20, 24 and 32 (`IconSize`). The node refuses it when it is built, on the server and in the browser alike, so without this check the page would break where nothing in the build looks. An app's own parameter marked `[AllowedValues]` is read the same way. A value known only when the code runs is left to the parameter's own check. |
+| `EQ3106` | A constant handed to a parameter outside the values it allows, as the parameter declares them with .NET's own `[AllowedValues]`: `Tile(span: 3)`, where the app's component takes `[AllowedValues(1, 2)] int span`. The factory the SDK writes for the component carries the mark, so the call is read there as it is on the constructor. A value known only when the code runs is left to the parameter's own check. |
 | `EQ3107` | *(warning)* A resx accessor read once, into a static: `static readonly string Title = Strings.Title;`, a static property's initializer, or a static constructor. The accessor answers in the culture of the moment it is read, and a static is initialized by whoever reaches it first: on the server every later request gets that request's text, and in the browser a change of language leaves it behind. Read it where it is shown, in a getter (`static string Title => Strings.Title;`) or a method. |
 | `EQ3108` | A theme's value with no form on the wire: a type handed to `ThemeValues.Of`, laid over a theme with `ThemeValues.With` or `theme.With(values: …)`, or read with `Value<T>()` or `Get<T>()`, that has a public member the server cannot write into the page and the browser cannot revive: a delegate, a node, a component or a service (a class that is not a record), an `object`, an interface, an abstract type, or a type of the platform such as a `DateTime`. Or the type itself is one of those, or a value type. The message names the member, by its path from the record (`Nested.Pick`). The server writes every record a theme carries into the page, so such a record failed where the page was served, after a build that said nothing (#2464). Reported on both SDKs: Photon never writes a theme to a wire, and a record written for one target works on the other. A record handed as an `object` is one only the run knows, and is left to the server's own check. Declare the record as data: tokens, type styles, families, distances, insets, shadows, motion, numbers, flags, strings, enums, and lists and records of them. |
 

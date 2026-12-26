@@ -70,6 +70,20 @@ Ela é a lista inteira de colunas da grade: ao lado de outra trilha precisaria d
 dividir a largura, e o construtor a recusa dizendo o motivo. Numa largura que a grade dimensiona
 pelo próprio conteúdo não há o que dividir, então é uma coluna na largura mínima, como o CSS responde ali.
 
+### Uma coluna flexível que mantém uma largura mínima
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="Flex(float weight = 1, float min = 0)" src="src/eQuantic.UI.Primitives" -->
+
+`GridTrack.Flex(weight, min)` divide o que as outras colunas deixam e nunca é mais estreita do que `min`. Uma coluna cuja
+parte é menor fica com o seu mínimo, e as outras flexíveis dividem o que então sobra, na web e no Photon do mesmo jeito:
+
+```csharp
+Grid([GridTrack.Fixed(240), GridTrack.Flex(1, min: 320)], gap: 16, width: SizeValue.Fill, children: [menu, page])
+```
+
+Sem um mínimo, uma coluna flexível encolhe até nada. Onde os mínimos não cabem, as colunas passam da borda da grade, então
+ponha uma grade assim num `ScrollView`. Uma `DataTable` faz isso por você.
+
 ### Uma grade de muitos ladrilhos, ou com uma largura máxima de ladrilho
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverGrid" src="src/eQuantic.UI.Components" -->
@@ -128,7 +142,7 @@ No web, isto só reporta algo graças a duas coisas:
 *Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-new Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+Link("/docs/Storage", Text("Storage"), keepsPosition: true)
 ```
 
 Uma navegação começa a nova página no topo dela, o que está certo para um link que te leva a outro lugar

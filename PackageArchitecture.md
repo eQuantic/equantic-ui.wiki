@@ -33,10 +33,7 @@ eQuantic.UI.Server.nupkg ✅
 └─ tools/runtime/runtime.js (the same bytes, for the SDK to copy)
 
 eQuantic.UI.Components.nupkg ✅
-└─ tools/source/*.cs (self-managed)
-
-eQuantic.UI.Spreadsheets.nupkg ✅
-└─ tools/source/*.cs (self-managed)
+└─ tools/strings/*.resx (the strings the components speak)
 
 eQuantic.UI.Sdk.nupkg ✅
 ├─ Sdk/Sdk.props   (auto-includes Primitives, Code, Sheet, Components, Charts, Spreadsheets, Web, Server,
@@ -91,32 +88,31 @@ page already imports for the vocabulary.
 **Contains:**
 
 - Compiled DLL for runtime usage
-- **Source files** (`tools/source/*.cs`) for compiler type resolution, with the SDK's own `.resx` beside its Designer
+- **The library's own strings** (`tools/strings/SdkResources*.resx`), the text its components show and announce, in every culture the SDK ships
 
 **Packaging:**
 
 ```xml
 <!-- eQuantic.UI.Components.csproj -->
 <ItemGroup>
-  <Content Include="**\*.cs" Exclude="obj\**;bin\**" PackagePath="tools\source\" />
-  <Content Include="SdkResources*.resx" PackagePath="tools\source\" />
+  <Content Include="SdkResources*.resx" PackagePath="tools\strings\" />
 </ItemGroup>
 ```
 
-**Why Source Files?**
+**Why strings, and no source?**
 
-The compiler (`eqc.dll`) builds a semantic model of the page it transpiles, and that model needs the
-component definitions: when a page composes `Button(…)`, the compiler reads the `Button` class from
-the Components sources. The library's JavaScript is NOT compiled per app: the transpiled modules
-ship as modules of the runtime's set, beside the core `runtime.js`, and eqc routes `using eQuantic.UI.Components`
+An app's build writes the culture catalogs the browser reads, and the library's text goes into them whole: what reads it
+is in the runtime's set, which another build made, so no page of the app says which of it a page needs. The rest of
+the library reaches a build without its source. The compiler (`eqc.dll`) reads the definitions of the components from
+the assembly the app references, as csc does, and the library's JavaScript is NOT compiled per app: the transpiled
+modules ship as modules of the runtime's set, beside the core `runtime.js`, and eqc routes `using eQuantic.UI.Components`
 imports to the entry of the set that holds each one.
 
 **SDK Usage:**
 
 ```xml
 <!-- Sdk/Sdk.targets, target EqCompile -->
-<_StandardComponentsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/source</_StandardComponentsDir>
-<_EqcSourceDirs>$(MSBuildProjectDirectory);$(_StandardComponentsDir)</_EqcSourceDirs>
+<_EqcLibraryStringsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/strings</_EqcLibraryStringsDir>
 
 <!-- Handed to the compiler in a response file, one argument a line, with the exact assemblies
      csc compiles against (refs). eqc is started with RunProgram, the compiler and that file as a
@@ -173,8 +169,9 @@ same file at `tools/runtime/runtime.js`. The consumer's build-time copy is that 
 
 **Contains:**
 
-- The generator only. `Sdk.props` delivers it as an analyzer (`PrivateAssets="all"`), so it is a build-time dependency and nothing of it ships with the app
-- Opt out with `<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`. See [Declarative Surface](DeclarativeSurface)
+- The generators and their analyzers only: the factories, the forms, the values a page hydrates, the content policy the build reads, and the checks `EQ3106` to `EQ3108`. `Sdk.props` delivers them as an analyzer (`PrivateAssets="all"`), so they are a build-time dependency and nothing of them ships with the app
+- A Photon app gets the factories, the forms and the same checks from `eQuantic.UI.Native.Generators`, compiled from the same files, so neither SDK brings a second assembly
+- Leave the factories out with `<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`. See [Declarative Surface](DeclarativeSurface)
 
 ### eQuantic.UI.Sdk
 
@@ -195,7 +192,7 @@ target `CollectBuildOutput` collects. Nothing links against them and the package
 **Does NOT Contain:**
 
 - ❌ Runtime artifacts (references the Server package)
-- ❌ Components source (references Components package)
+- ❌ The components' strings (references the Components package)
 
 **Responsibilities:**
 
@@ -222,7 +219,7 @@ for it. [`eQuantic.UI.Sheet.Formulas`](Formulas) is the first; any package autho
 
 **Contains:**
 
-- The package's `.cs` files under `tools/source`, as `Components`, `Charts` and `Spreadsheets` already ship theirs
+- The package's `.cs` files under `tools/source`
 - An empty-looking `EqSourceLibrary.marker` at the root of `tools/source`. It is the package's own statement that its
   C# crosses to the browser, and the pack writes into it what the package's compiler compiled: the project's
   `DefineConstants` and its Compile items, one path a line, and the files its build generated. A file linked from
@@ -491,7 +488,7 @@ tools are, and where the artifacts come from when no `$(Pkg*)` property is set:
 <_EqIconToolDir Condition="'$(_EqIconToolDir)' == ''">$(_SdkToolsDir)</_EqIconToolDir>
 
 <!-- Artifacts: the package's $(Pkg*) first, the tree beside the SDK otherwise -->
-<_StandardComponentsDir Condition="'$(_StandardComponentsDir)' == '' And Exists('$(_DevComponentsDir)')">$(_DevComponentsDir)</_StandardComponentsDir>
+<_EqcLibraryStringsDir Condition="'$(_EqcLibraryStringsDir)' == '' And Exists('$(_DevComponentsDir)')">$(_DevComponentsDir)</_EqcLibraryStringsDir>
 <_RuntimeSourcePath Condition="'$(_RuntimeSourcePath)' == '' And Exists('$(MSBuildThisFileDirectory)../../eQuantic.UI.Server/wwwroot/runtime.js')">$(MSBuildThisFileDirectory)../../eQuantic.UI.Server/wwwroot/runtime.js</_RuntimeSourcePath>
 <BunZipPath Condition="'$(BunZipPath)' == '' and Exists('$(MSBuildThisFileDirectory)../../$(BunRuntimePackageId)/tools/bun/$(_BunZipName)')">$(MSBuildThisFileDirectory)../../$(BunRuntimePackageId)/tools/bun/$(_BunZipName)</BunZipPath>
 ```
@@ -517,7 +514,7 @@ in [Build Flow](BuildFlow#consuming-an-unreleased-sdk-from-local-packages).
 
 1. **Let packages manage their own artifacts**
    - Server packages the runtime.js it serves
-   - Components packages source files
+   - Components packages the strings its components speak
 
 2. **Reference via NuGet properties**
    - Use `$(PkgeQuantic_UI_*)` instead of hardcoded paths
@@ -562,10 +559,10 @@ dotnet restore --force
 ls ~/.nuget/packages/equantic.ui.server/<version>/tools/runtime/
 ```
 
-### Components source not found
+### The component library's strings not found
 
 ```
-Error: eQuantic.UI: Standard components not found. Ensure the eQuantic.UI.Components package (version …) is installed.
+Error: eQuantic.UI: the component library's strings were not found. They ship inside the eQuantic.UI.Components package (version …) at tools/strings/; try 'dotnet restore --force'.
 ```
 
 **Cause:** `$(PkgeQuantic_UI_Components)` is empty and there is no source tree beside the SDK
@@ -574,8 +571,8 @@ Error: eQuantic.UI: Standard components not found. Ensure the eQuantic.UI.Compon
 
 ```bash
 dotnet restore --force
-# Verify the Components package has source files
-ls ~/.nuget/packages/equantic.ui.components/<version>/tools/source/
+# Verify the Components package has the strings
+ls ~/.nuget/packages/equantic.ui.components/<version>/tools/strings/
 ```
 
 ### EQ4002 / EQ4001: a build tool is missing

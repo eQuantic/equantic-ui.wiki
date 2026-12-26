@@ -102,6 +102,14 @@ movimento parar. Num servidor não há frames, então assinar funciona e nunca d
 [Photon](Photon-pt-BR)); o ticker é para o que um estilo não consegue exprimir — física, uma
 simulação, geometria recalculada a cada frame a partir de dados que não param.
 
+#### O tempo de um tick
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record struct FrameTick(double TimeMs" src="src/eQuantic.UI.Primitives" -->
+
+O `tick.TimeMs` é o relógio de frames do host, um `double` de milissegundos, tão preciso depois de dias quanto no
+primeiro minuto. Cada host o começa num momento seu, então um componente lê a diferença entre dois ticks: guarde o tempo
+como `double` e estreite a diferença.
+
 ### Quando o app sai de vista
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
@@ -659,18 +667,45 @@ nenhum dos dois: o `Transition` de um estilo o anima.
   isso, então um botão que repergunta é um botão que não faz nada; mande a pessoa para os ajustes.
 - A plataforma também pode reportar uma restrição que o usuário não consegue levantar de jeito nenhum.
 
-No nativo, os textos que o SO mostra no prompt vêm do assembly:
+No nativo, os textos que o SO mostra no prompt vêm do builder, no `Program.cs`:
 
 ```csharp
-[assembly: PhotonCapability("camera", "Escaneie um código de barras para adicionar um item.")]
+builder.Capabilities.UseCamera("Escaneie um código de barras para adicionar um item.");
 ```
 
 O build lê isso para o manifesto da plataforma (`Info.plist`, o manifesto do Android), então a razão
-que o usuário lê é declarada uma vez, no app, ao lado do código que precisa dela.
+que o usuário lê é declarada uma vez, no app. Ela precisa ser uma constante.
 
 > **Cruza por NOME, nunca por ordinal.** O manifesto casa pela string da capacidade. Por ordinal, um
 > valor inserido no meio de um enum transformaria Location em Motion num manifesto publicado: o build
 > verde, e o app pedindo a permissão errada.
+
+### O estado da rede não pergunta a ninguém
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="AsksNobody" src="src/eQuantic.UI.Native.Generators" -->
+
+O `INetworkStatus` precisa de uma permissão no Android, que a concede na instalação do app e não a mostra a ninguém. Por
+isso o método não recebe motivo:
+
+```csharp
+builder.Capabilities.UseNetworkStatus();   // sem motivo: ninguém chega a ver um
+```
+
+Sem a linha, o Android recusa a primeira leitura do estado da rede. Um iPhone, um Mac e o Windows não pedem nada, e a
+linha não muda nada neles.
+
+### Uma capacidade espera a sua API
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="NoApiUsesIt" src="src/eQuantic.UI.Native.Generators" -->
+
+Uma capacidade só é declarada quando uma API do SDK a usa. `Microphone`, `PhotoLibraryAdd`, `Contacts` e
+`Notifications` ainda não têm nenhuma, então `builder.Capabilities.Use(DeviceCapability.Contacts, …)` faz o build
+falhar com [`EQ3008`](Diagnostics-pt-BR), que nomeia a capacidade: a App Review e o Google Play rejeitam um app que
+pede uma permissão que não usa. Cada uma volta com a sua API.
+
+Um app cujo próprio código de plataforma usa uma delas declara a permissão de cada plataforma: a frase da Apple com
+`builder.Bundle.Key("NSMicrophoneUsageDescription", "…")`, e a do Android com o atributo do .NET
+for Android, `[assembly: Android.App.UsesPermission(Android.Manifest.Permission.RecordAudio)]`.
 
 ## Qual shell responde
 
@@ -782,6 +817,33 @@ um parâmetro de construtor cujo tipo é uma INTERFACE é uma dependência, todo
 chama passa. Um componente toma aquilo que desenha (um rótulo, uma variante, um callback) e nenhum
 desses é jamais uma interface. (`IReadOnlyList<T>` e `IEnumerable<T>` são dado, explicitamente.)
 
+### Uma interface que é um valor
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class NotAServiceAttribute" src="src/eQuantic.UI.Primitives" -->
+
+Um componente também recebe valores escritos contra uma interface: a regra por onde passam as edições de um campo, a
+forma como uma linha desenha a sua marca. Só a interface pode dizer que é um valor, e ela diz, com `[NotAService]`:
+
+```csharp
+[NotAService]
+public interface IRowMark
+{
+    VisualNode Draw(string name);
+}
+
+public sealed class PersonRow(string name, IRowMark mark) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children: [mark.Draw(name), Text(name)]);
+}
+```
+
+`PersonRow(name, new Initials())` entrega o valor, no C#, na factory e no navegador. As interfaces do SDK que um
+componente recebe assim, `ITextInputFormatter` entre elas, já trazem a marca. Uma que estende uma interface marcada
+diz isso de novo por si.
+
+Uma página é construída pelo container, então ele lhe entrega o `IRowMark` que o app registra, como lhe entrega um
+serviço. Um componente que desenha a página passa um a ela.
+
 ## Um componente no meio de uma árvore
 
 *Desde **0.2.0-preview.18***  <!-- eq:since 0.2.0-preview.18 symbol="class CapabilityScope" -->
@@ -806,8 +868,8 @@ O `context.GetService<T>()` responde nulo quando o alvo não tem a capacidade, q
 quem chama qualquer capacidade tem que tratar de qualquer forma.
 
 De ONDE ele resolve é assunto do host: o SSR usa o container da REQUISIÇÃO (então um registro scoped
-funciona e os registros da própria página vencem), o browser usa o que o boot registrou, um app
-Photon usa o do shell. O componente faz a mesma pergunta em todo lugar.
+funciona e os registros da própria página vencem), o browser usa o seu, que uma página só baixa
+quando pede um, e um app Photon usa o do shell. O componente faz a mesma pergunta em todo lugar.
 
 ## Onde não há contexto
 

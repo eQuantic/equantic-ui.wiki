@@ -40,6 +40,23 @@ portent des délégués C# ; le même gestionnaire tourne sur les deux cibles.
 > La couche web bas niveau (`HtmlElement`, `ClassName`, `DynamicElement`) existe toujours pour les
 > échappatoires propres au web. Voir [Styles](Styling-fr).
 
+### Un composant lit la taille de texte de la personne
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="record TypeScale" src="src/eQuantic.UI.Primitives" -->
+
+`context.TypeScale` est la taille de texte de la personne telle que le frame la déclare, un `TypeScale`. `context.TypeScale.Factor` est le facteur dont grandit le texte de corps, 1 au réglage par défaut de la plateforme. Une taille qu'un composant calcule à partir d'un style vient de `TypeStyle.ScaledSize` ou `ScaledLineHeight` à cette valeur, c'est donc la taille à laquelle le texte est dessiné ; multiplier par le facteur ignore le plafond d'un rôle, sa table et la courbe de la plateforme.
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    // The line box the text below is drawn in, at the person's text size.
+    var row = context.Theme.Type(TypeRole.BodyM).ScaledLineHeight(context.TypeScale);
+    return Box(new BoxStyle { Height = row * 3 }, Text(Summary, TypeRole.BodyM, maxLines: 3));
+}
+```
+
+C'est la réponse du système sur Photon, 1 sur le serveur et dans un email, et dans le navigateur 1 pendant qu'une page servie s'hydrate puis la réponse du navigateur, suivie tant que la page est ouverte. Le texte lui-même n'a besoin de rien de cela : il est mis à la taille de la personne sans qu'aucun composant ne lise quoi que ce soit.
+
 ## Un composant peut s'écrire sur une base à vous
 
 La base d'un composant n'a pas à être `StatelessComponent` ou `StatefulComponent` directement. Une
@@ -119,7 +136,7 @@ Column(gap: Space.S4, children:
     new TextInput(_email, v => SetState(() => _email = v), title: "Work email", kind: TextEntryKind.Email),
     new Select(["Personal", "Business"], _account, i => SetState(() => _account = i), title: "Account"),
     new Checkbox(_accepted, () => SetState(() => _accepted = !_accepted), title: "I accept the terms"),
-    new Button("Create account", onPressed: CreateAccount) { Disabled = !_accepted },
+    Button("Create account", onPressed: CreateAccount, disabled: !_accepted),
 ])
 ```
 
@@ -209,16 +226,14 @@ le point d'écrire à nouveau, et aurait écrite deux fois, parce que les deux l
 écrans différents et n'en sont pas :
 
 ```csharp
-new ListDetail(
+ListDetail(
     list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
-    onBack: () => SetState(() => _selected = null))
-{
-    ListTitle = "Inbox",
-    Title = _selected is { } open ? Inbox.Items[open].Title : null,
-    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
-        "Choose one on the left and it opens here."),
-}
+    onBack: () => SetState(() => _selected = null),
+    listTitle: () => "Inbox",
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null,
+    placeholder: EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."))
 ```
 
 Un seul champ répond aux deux formes. Sur un téléphone, `Detail` à null est un LIEU : la liste est
@@ -245,25 +260,44 @@ cible).
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
 
 Le titre de la liste et celui du détail sont des builders comme les volets, `Func<VisualNode?>?`, parce que chacun est
-dessiné dans les deux formes. Ce sont des arguments après `onBack`, à la place des chaînes `ListTitle` et `Title` de
-l'appel ci-dessus. Une chaîne se lit à travers la lambda, et tout nœud de l'application elle-même, un glyphe à côté des
-mots ou un compteur, est le titre de la barre et l'en-tête de l'écran :
+dessiné dans les deux formes. Ce sont des arguments après `onBack`. Une chaîne se lit à travers la lambda, et tout nœud de l'application elle-même, un glyphe à côté des
+mots ou un compteur, est le titre de la barre et son en-tête :
 
 ```csharp
-new ListDetail(
+ListDetail(
     list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
     onBack: () => SetState(() => _selected = null),
     listTitle: () => Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]),
-    title: () => _selected is { } open ? Inbox.Items[open].Title : null)
-{
-    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
-        "Choose one on the left and it opens here."),
-}
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null,
+    placeholder: EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."))
 ```
 
 Le builder du détail s'exécute aussi quand rien n'est choisi, pour le volet large qui montre le placeholder, il répond
 donc aussi de ce cas, et un builder qui ne renvoie rien ne dessine aucune barre.
+
+#### Un titre nomme l'écran
+
+*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="int headingLevel = 1" src="src/eQuantic.UI.Components" -->
+
+Un écran a un seul titre de niveau 1, et une fenêtre large montre les deux barres. Le titre de la liste est au niveau 1
+et celui du détail un niveau en dessous, si bien qu'un lecteur qui saute de titre en titre trouve « Inbox » et, dessous,
+ce qui est ouvert. Sur un téléphone, le seul volet à l'écran a le titre de niveau 1, et le détail l'a aussi quand la
+liste n'a pas de titre.
+
+Sous une barre à vous qui nomme déjà l'écran, dites le niveau auquel la liste avec détail commence. Deux barres placées
+côte à côte prennent le même argument :
+
+```csharp
+// sous AppBar("Mail") : le titre de la liste est un 2 et celui de l'élément ouvert un 3
+ListDetail(list, detail, listTitle: () => "Inbox", title: () => open?.Title, headingLevel: 2)
+// au-dessus d'un second volet, à côté de la barre qui nomme l'écran
+AppBar("Message", headingLevel: 2)
+```
+
+`headingLevel` va de 1 à 6 et lève une exception pour tout autre nombre. Il ne change rien à ce qui est dessiné.
+`SliverAppBar` le prend aussi.
 
 ### Overlays
 
@@ -302,14 +336,10 @@ _confirming
 | [`Spreadsheet`](ListsAndData-fr#spreadsheet--la-grille-éditable) | Une grille de cellules modifiable, avec des formules. |
 
 ```csharp
-new ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
-    new ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i))
-    {
-        Leading = new Avatar(_messages[i].From),
-    })
-{
-    Height = SizeValue.Fill,
-}
+ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
+    ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i),
+        leading: Avatar(_messages[i].From)),
+    height: SizeValue.Fill)
 ```
 
 Une limite, nommée parce que c'est un manque et non un choix : une liste sélectionnable reste une
@@ -321,7 +351,7 @@ suite d'arrêts de Tab séparés, et non un seul arrêt avec ↑/↓ et Espace. 
 
 *Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
 
-Une ligne mesure 52, 68 ou 88 de haut pour une, deux et trois lignes (`SubtitleLines = 2` demande la
+Une ligne mesure 52, 68 ou 88 de haut pour une, deux et trois lignes (`subtitleLines: 2` demande la
 troisième, pour qu'un sous-titre de réglage puisse tenir une deuxième phrase), et la `List` décale
 chaque séparateur jusqu'à l'endroit où la ligne du dessus commence son texte, pour que le filet ne
 coupe jamais une icône. Elle le lit dans l'emplacement : une `Icon` porte sa taille et un `Avatar` son

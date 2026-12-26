@@ -834,6 +834,50 @@ Rückgängig-Schritt. Die Liste schließt, wenn das Caret das Wort verlässt (ei
 seinem Anfang, eine Auswahl, ein Zeichen, das ein Wort beendet), wenn der Editor die Tastatur verliert
 und wenn sein Dokument ersetzt wird.
 
+### Was ein Bestätigungszeichen annimmt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_moved || item.Preselect" src="src/eQuantic.UI.Code" -->
+
+Ein Zeichen wird für den Text getippt, und die Liste hat davon vielleicht nichts: ein Name, der noch zu deklarieren ist, ein
+Typ, den niemand importiert hat. Ein Bestätigungszeichen nimmt also einen Eintrag an, nach dem jemand gefragt hat, den sein
+Anbieter mit `Preselect` markiert oder zu dem eine Taste oder der Zeiger ging, oder den Eintrag, für den das getippte Wort
+kurz steht. Ein Wort aus zwei oder mehr Zeichen steht kurz für einen Eintrag, den es beginnt, und geht Zeichen für Zeichen
+weiter oder am Anfang eines anderen Teils: `Cons` steht für `Console` und `bc` für `BarChart`, und `Detail` nicht für
+`DefaultHandler`. Ein Wort mit einem Großbuchstaben gilt so, wie es geschrieben ist, also steht `Named` nicht für `named`.
+
+Überall sonst wird das Zeichen nur getippt: `items[start..]` bleibt der Bereich, als der es geschrieben ist, und
+`_ = Save()` die verworfene Zuweisung. Tab und Enter nehmen an, was ausgewählt ist.
+
+### Enter nach einem Leerzeichen
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="_openedBySpace" src="src/eQuantic.UI.Code" -->
+
+Ein Anbieter kann seine Liste nach einem Leerzeichen öffnen, etwa mit den Membern eines Objektinitialisierers. An einem
+Leerzeichen wird auch eine Zeile umbrochen, also beendet Enter in einer solchen Liste die Zeile, bis ein Buchstabe des Worts
+getippt ist. Tab nimmt den Eintrag sofort an, und Enter nimmt den mit `Preselect` markierten an und den, zu dem eine Taste
+oder der Zeiger ging.
+
+### Ein Eintrag, dessen Text mit seinem Resolve kommt
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="WrittenOnceResolved" src="src/eQuantic.UI.Code" -->
+
+Was ein Eintrag schreibt, kann zu teuer sein, um es für jeden Eintrag einer Liste zu berechnen: eine ganze Methode für jeden
+Namen, den eine Klasse überschreiben kann. Ein solcher Eintrag sagt `WrittenOnceResolved`, und `ResolveAsync`, aufgerufen,
+wenn der Eintrag ausgewählt wird, antwortet mit seinem `InsertText` oder seinem `Snippet`.
+
+```csharp
+new CodeCompletionItem("ToString()", CodeCompletionKind.Method)
+{
+    FilterText = "ToString",
+    WrittenOnceResolved = true,
+}
+```
+
+Die Eingabetaste vor dieser Antwort wartet auf sie und schreibt den Eintrag, wenn sie ankommt. Weitertippen, einen anderen
+Eintrag auswählen oder die Liste schließen gibt das Warten auf, und ein Zeichen nimmt den Eintrag nie an, bevor er
+aufgelöst ist. Die Änderung kommt, nachdem die Taste zurückgekehrt ist, daher wird `Completion.AcceptedLate` für eine
+eigene Ansicht ausgelöst. `CodeEditor` hört es, und sein `OnChanged` wird aufgerufen wie nach jeder Änderung.
+
 ### Die Rangfolge
 
 `CodeFuzzyMatch` ist der Filter, und er ist öffentlich für alles andere, das einengt, während eine
@@ -845,6 +889,14 @@ den besten Treffern wird ein Eintrag ausgewählt, den ein Anbieter mit `Preselec
 Anbieter, die einen Eintrag anbieten (eine Beschriftung, ein eingefügter Text), listen ihn einmal, als
 die Kopie des ersten Anbieters, die zum Wort passt. Ein Eintrag, der ein Snippet einfügt, ist ein anderer
 als einer, der Text einfügt: das `for` der Sprache und ein Snippet namens `for` erscheinen beide.
+
+### Ein ganz getipptes Wort
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="CodeFuzzyMatch Whole(" src="src/eQuantic.UI.Code" -->
+
+Ein ganz getipptes Wort steht über jedem längeren Eintrag, in dem sich seine Zeichen finden, gleich welche Teile sie
+beginnen, also wird `if` vor `IFormattable` ausgewählt. Von zwei Einträgen, die sich nur in Groß- und Kleinschreibung
+unterscheiden, kommt der in der getippten Schreibweise zuerst.
 
 ### Einen Anbieter schreiben
 
@@ -1210,6 +1262,50 @@ Abgegrenzt, mit Absicht: die Dokumentation ist reiner Text, bis das Feld Markdow
 Parameter ist seine Bezeichnung, gefunden in der der Signatur, wo LSP auch die Versätze der
 Bezeichnung erlaubt, die ein Adapter in den Text umsetzt, den sie abdecken; und die Überladungen
 werden mit den Tasten durchgegangen, ohne Pfeile im Feld, die man drücken könnte.
+
+### Ein Parameter, der sagt, wo er steht
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public int? Start { get; init; }" src="src/eQuantic.UI.Code" -->
+
+Eine Bezeichnung, die in der der Signatur gesucht wird, kann zu früh gefunden werden: in der Signatur unten steht `int A`
+im Tupel, das die Methode zurückgibt, bevor es unter ihren Parametern steht. Ein Anbieter, der die Stelle kennt, nennt
+sie in `Start`, der Spalte des Parameters in der Bezeichnung der Signatur, wie es die Versätze von LSP tun:
+
+```csharp
+var signature = new CodeSignature("(int A, int B) Size(int A, int B)")
+{
+    Parameters = [new CodeSignatureParameter("int A") { Start = 20 }, new CodeSignatureParameter("int B") { Start = 27 }],
+};
+```
+
+Ein `Start`, an dem die Bezeichnung nicht steht, markiert nichts, und ein Parameter ohne `Start` wird gesucht wie bisher.
+
+### Eine Klasse für die Liste und das Feld
+
+*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="SignatureTriggerCharacters" src="src/eQuantic.UI.Code" -->
+
+Eine Klasse kann für eine Sprache antworten, und jeder Vertrag hat seine eigenen Zeichen: die `TriggerCharacters` eines
+Anbieters öffnen die Vervollständigungsliste, und seine `SignatureTriggerCharacters` (`(` als Vorgabe) und
+`SignatureRetriggerCharacters` (`,` als Vorgabe) öffnen das Feld und fragen es erneut.
+
+```csharp
+public sealed class ScriptLanguage : ICodeCompletionProvider, ICodeSignatureProvider
+{
+    public IReadOnlyList<char> TriggerCharacters => ['.', ':'];                // opens the list
+
+    public IReadOnlyList<char> SignatureTriggerCharacters => ['(', '['];       // opens the panel
+
+    public Task<CodeCompletionList> CompleteAsync(CodeDocument document, CodePosition position,
+        CodeCompletionContext context, CancellationToken cancellation) =>
+        Task.FromResult(new CodeCompletionList([new CodeCompletionItem("total", CodeCompletionKind.Variable)]));
+
+    public Task<CodeSignatureHelp?> SignatureHelpAsync(CodeDocument document, CodePosition position,
+        CodeSignatureContext context, CancellationToken cancellation) =>
+        Task.FromResult<CodeSignatureHelp?>(null);
+}
+```
+
+Dieselbe Klasse kommt in `Completions` und in `SignatureProviders`, im Web und auf Photon.
 
 ## Zu einer Zeile, zu einem Symbol, und zurück
 

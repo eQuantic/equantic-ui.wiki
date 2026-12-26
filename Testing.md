@@ -136,6 +136,33 @@ and with the services you gave it, before it draws, and so does a component the 
 card per row of a list the page loaded). A page still asking after five rounds fails the test,
 naming what asked: the server would have drawn its defaults.
 
+### A tap changes the page
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class LoadedData" src="src/eQuantic.UI.Web" -->
+
+What a page loaded stays with it through the frames that follow, as it does in the browser, so a test goes
+on from there:
+
+```csharp
+await tester.PumpPageAsync(new CatalogPage());
+
+tester.Tap("Newest first");
+tester.Pump();
+
+Assert.Equal(SemanticRole.StaticText, tester.Find("beta: 20").Role);
+```
+
+A component that loads keeps its data while the page hands it the same arguments, wherever its `Key` moves it.
+Without a `Key`, one handed what another of the page was loaded with shows that one's data. An argument the page
+changes is the page's.
+
+The browser cannot run a prefetch, so nothing is loaded for a component a tap adds. With a `Key` of its own it
+draws its defaults, which is the case to test. With none, it shows the data of the component whose place it takes.
+
+A component your test project declares, a stand-in, is not built by the SDK, so nothing says which of its members
+the page hands it, and each one counts. When a stand-in makes a time or an id for itself, every new instance looks
+like another component, and it keeps its data in its own place alone: give it a `Key`, so its place follows it.
+
 ## What a tester answers
 
 | Member | What it is |
@@ -182,6 +209,41 @@ A component that reads the person's settings or the app's mode from its context 
 new ComponentTester(
     reducedMotion: true,      // context.ReducedMotion; false when omitted
     mode: ThemeMode.Dark);    // context.AppMode; light when omitted
+```
+
+### Whether a button is on
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="aria-pressed" src="src/eQuantic.UI.Testing" -->
+
+A button that toggles, a filter chip or a `Pressable` whose `selected` you state, says it through the
+same `Selected` a tab or an option has: `true` when it is on, `false` when it is off, and `null` for a
+button that toggles nothing, so a test never reads "off" on a plain button.
+
+```csharp
+public sealed class Filters : StatefulComponent
+{
+    private bool _income = true;
+
+    public override VisualNode Build(ComponentContext context) => Row(gap: Space.S2, children:
+    [
+        Pressable(Text("Income"), () => SetState(() => _income = !_income), selected: _income),
+        Button("Apply", onPressed: () => { }),
+    ]);
+}
+
+[Fact]
+public void AFilterThatIsOn()
+{
+    using var tester = new ComponentTester();
+    tester.Pump(new Filters());
+    Assert.True(tester.Find("Income").Selected);
+
+    tester.Tap("Income");
+    tester.Pump();
+
+    Assert.False(tester.Find("Income").Selected);
+    Assert.Null(tester.Find("Apply").Selected);
+}
 ```
 
 ## How it draws
@@ -254,6 +316,33 @@ time. In xUnit that is one line in the test project:
 ```
 
 A tester pumped from a second thread while another one is mounted fails, and says so.
+
+### A text size the platform sets by its own function
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="platformTypeSize" src="src/eQuantic.UI.Native.Testing" -->
+
+```csharp
+// Android's answers at a font scale of 1.3, for Material's 14 and 45.
+var tester = new PhotonTester(MaterialTheme.Instance, typeScale: 1.3f,
+    platformTypeSize: size => size switch { 14 => 18.8f, 45 => 45, _ => size * 1.3f });
+```
+
+`typeScale` alone grows every size by that factor. `platformTypeSize` states the size the platform itself sets a text of a given size at, so a test runs a platform's curve on any machine: a style that grows by `TypeScaling.Platform` is laid out at its answer, and a `Linear` or a `Stops` style reads the factor. The tester's `TypeScale` property is the `TypeScale` built from the two.
+
+### What Photon announces
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="IReadOnlyList<SemanticNode> Semantics" src="src/eQuantic.UI.Native.Testing" -->
+
+`Semantics` lists what a Photon shell hands VoiceOver, TalkBack or Narrator in the last frame, in
+reading order. Each stop is a `SemanticNode`: its role, its name in `Label`, its value and the same
+states an `Announcement` has, so the question you ask of the web is the one you ask here.
+
+```csharp
+using var tester = new PhotonTester(width: 360, height: 640);
+tester.Pump(new Filters());
+
+Assert.True(tester.Semantics.Single(stop => stop.Label == "Income").Selected);
+```
 
 ## A page that hydrates
 

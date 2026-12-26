@@ -191,6 +191,28 @@ destructive confirm is a `role="alertdialog"` announced assertively (`Overlay.Al
 initial focus prefers the SAFE action: the `Dialog` marks its Ghost button
 (`Button.InitialFocus`), so Enter pressed on reflex cancels instead of destroying.
 
+#### A layer starts where `Focus` says
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="public FocusMove? EnterLayer" src="src/eQuantic.UI.Primitives" -->
+
+A layer starts on the first control in it that asks for the focus with `Focus(autofocus: true)`, around a control of any kind: a `Pressable`, a `Link`, a field, a component of your own. With none it starts on its first control, and with no control on the layer itself. `Button.InitialFocus` and `Pressable.InitialFocus` are gone, and the `Dialog` wraps its Ghost button in the same `Focus` an app writes. A text field with its own `autofocus: true` keeps the keyboard it takes, so a dialog with a field to type in starts in the field, not on the Ghost button.
+
+```csharp
+public class RenameDialog(string name, Action<string> renamed, Action close) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Overlay(label: "Rename the file", child: Column(gap: Space.S3, children:
+        [
+            Button("Close", Variant.Ghost, onPressed: close),
+            Focus(autofocus: true, child: Button("Rename", onPressed: () => renamed(name))),
+        ]));
+}
+```
+
+An app's own ask goes first. `RequestFocus()` on a node of the layer, called in the handler that opens it, says where the layer starts. Called on a node of the page in the handler that closes it, it says where the focus goes instead of back to the opener. An ask that lands nowhere changes nothing.
+
+A layer that takes the place of another, the next step of a wizard, gives the focus back to what opened the first one, and a layer opened again starts from its beginning, not where it was left. The same rules, written once in `FocusManager`, run on the web and on Photon.
+
 ### A component's own keys answer where the keyboard is
 
 *Since **0.2.0-preview.59***  <!-- eq:since 0.2.0-preview.59 symbol="bool FocusScoped" src="src/eQuantic.UI.Primitives" -->
@@ -763,6 +785,14 @@ a code editor and a sheet take the press at once and are not members.
 
 The dashboard's `/gestures` screen shows it: cards in a scrolling list that a hold lifts and a drag carries sideways.
 
+### A link is a member too
+
+*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="? the tap of a link became a press of the arena, which is a behaviour and has no name" -->
+
+The tap of a `Link`, and of a run of text that links, competes in the arena as a button's press does. A tap on a link
+inside a detector still follows it, and a gesture that wins follows nothing, wherever the pointer comes up. A control
+inside the link keeps its own tap, and a disabled one keeps the tap from the link.
+
 ## Focus: a component holds the keyboard
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
@@ -922,5 +952,4 @@ When no stop of the scope lies that way, its `DirectionalTraversalEdgeBehavior` 
 `FocusScope(directionalTraversalEdgeBehavior: …)` sets it, as `traversalEdgeBehavior` sets Tab's. A modal layer keeps
 the move inside it. The dashboard's `/focus` screen has a keypad whose arrows move the keyboard by direction.
 
-Scope: a layer's initial focus and the return of the keyboard when it closes as a scope's (#1899), and the text and
-editing surfaces' own focus (#1900), are the next slices.
+Scope: the text and editing surfaces' own focus (#1900) is the next slice.

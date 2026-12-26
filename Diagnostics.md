@@ -306,7 +306,7 @@ A component that takes an app's own service through its constructor gets it in t
 ## EQ3101–EQ3108 — the source generators and their analyzers
 
 The generated factory surface and form models, and what the generators' analyzers read in every
-build and in the editor as it is typed. EQ3106 and EQ3107 come from both SDKs: a Photon app meets
+build and in the editor as it is typed. They come from both SDKs: a Photon app meets
 them as a web app does.
 
 | Code | Meaning |

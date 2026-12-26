@@ -215,7 +215,8 @@ el tamaño del icono, así que un nodo que pasas se dibuja como lo hace un strin
 la barra no limita nada: la guía de Material de tres, luego un menú de desborde, queda en el comentario de
 documentación como guía, y el constructor acepta una cuarta.
 
-El título sigue siendo el encabezado de nivel 1 de la pantalla, contenga lo que contenga: la barra lo envuelve en
+El título sigue siendo el encabezado de nivel 1 de la pantalla, contenga lo que contenga, salvo que la barra
+[diga otro nivel](Components-es#un-título-nombra-la-pantalla): la barra lo envuelve en
 `MergeSemantics(title, headingLevel: 1)`, así que quien lee oye un encabezado nombrado por lo que dice el título, y
 ningún texto suyo es un encabezado por su cuenta. Un `NavItem` es `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`:
 sus iconos son nodos, así que el glifo de un paquete, un avatar o una imagen caben en un destino. `BottomNavigation` y

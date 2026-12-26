@@ -138,6 +138,34 @@ los datos (una tarjeta por fila de una lista que cargó la página). Una página
 datos después de cinco rondas hace fallar la prueba, nombrando a quién los pidió: el servidor
 habría dibujado los valores por defecto.
 
+### Un toque cambia la página
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class LoadedData" src="src/eQuantic.UI.Web" -->
+
+Lo que una página cargó se queda con ella en los fotogramas siguientes, como en el navegador, así que una prueba
+sigue desde ahí:
+
+```csharp
+await tester.PumpPageAsync(new CatalogPage());
+
+tester.Tap("Más recientes primero");
+tester.Pump();
+
+Assert.Equal(SemanticRole.StaticText, tester.Find("beta: 20").Role);
+```
+
+Un componente que carga conserva sus datos mientras la página le entrega los mismos argumentos, adonde lo lleve su
+`Key`. Sin una `Key`, uno que recibe aquello con lo que cargó otro de la página muestra los datos de ese otro. Un
+argumento que la página cambia es de la página.
+
+El navegador no puede ejecutar un prefetch, así que no se carga nada para un componente que un toque añade. Con una
+`Key` propia dibuja sus valores por defecto, que es el caso que hay que probar. Sin ninguna, muestra los datos del
+componente cuyo lugar ocupa.
+
+Un componente que declara su proyecto de pruebas, un sustituto, no lo compila el SDK, así que nada dice cuáles de sus
+miembros le entrega la página, y todos cuentan. Cuando un sustituto crea una hora o un id para sí, cada instancia nueva
+parece otro componente, y solo conserva sus datos en su propio lugar: dele una `Key`, para que el lugar lo acompañe.
+
 ## Lo que responde un tester
 
 | Miembro | Qué es |
@@ -293,6 +321,18 @@ los tests que miden en él. En xUnit es una línea en el proyecto de pruebas:
 ```
 
 Un tester bombeado desde un segundo hilo mientras otro está montado falla, y dice por qué.
+
+### Un tamaño de texto que la plataforma fija con su propia función
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="platformTypeSize" src="src/eQuantic.UI.Native.Testing" -->
+
+```csharp
+// Android's answers at a font scale of 1.3, for Material's 14 and 45.
+var tester = new PhotonTester(MaterialTheme.Instance, typeScale: 1.3f,
+    platformTypeSize: size => size switch { 14 => 18.8f, 45 => 45, _ => size * 1.3f });
+```
+
+`typeScale` por sí solo hace crecer todo tamaño por ese factor. `platformTypeSize` declara el tamaño que la propia plataforma da a un texto de un tamaño dado, así que una prueba ejecuta la curva de una plataforma en cualquier máquina: un estilo que crece por `TypeScaling.Platform` se pone en esa respuesta, y un estilo `Linear` o `Stops` lee el factor. La propiedad `TypeScale` del tester es el `TypeScale` construido con los dos.
 
 ### Lo que anuncia Photon
 

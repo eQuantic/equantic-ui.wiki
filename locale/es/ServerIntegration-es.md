@@ -996,6 +996,35 @@ el valor que dejó el prefetch. Un delegado no cruza, y tampoco una dependencia 
 resuelve por sí mismo (ver abajo). Una propiedad con un cuerpo propio no guarda nada, así que el
 navegador la computa otra vez desde los valores que sí cruzaron.
 
+#### Lo que un valor calcula se queda atrás
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
+
+Un record o un struct de la propia app cruza con los miembros que recibió, y sin los que calcula. El navegador reconstruye
+el valor en el mismo tipo, cuya propiedad los calcula otra vez:
+
+```csharp
+public record OrderLine(string Name, int Quantity, decimal Price)
+{
+    public decimal Total => Quantity * Price;
+}
+```
+
+Una página que guarda una `List<OrderLine>` escribe el nombre, la cantidad y el precio de cada línea en su HTML, y ningún
+total: `line.Total` responde en el navegador lo que responde en el servidor. Lo que responde una Server Action y lo que
+publica un topic se escriben de la misma manera.
+
+- **Lo que el valor recibió siempre cruza:** un parámetro posicional, una propiedad con `set` o `init`, una que el tipo
+  fija al construirse (`public int Made { get; } = 7;`) y una cuyos accesores comparten un `field`.
+- **En cualquier otro lugar, todo miembro cruza:** un valor guardado como `object`, uno dentro de
+  una clase, uno de un tipo que trae un paquete y uno que un componente genérico declara con su propio parámetro de tipo (la
+  `List<T>` de un `Feed<T>`).
+- **Un programa tuyo que llama a una Server Action, o lee el flujo de un topic, no recibe los miembros calculados.** Dale un
+  endpoint propio con `app.MapGet`, que escribe toda propiedad pública como lo hace ASP.NET Core.
+
+Un record que deriva de otro llega entero: un `long`, un `decimal`, una fecha o un record que declara su base se lee de
+vuelta como ese tipo, igual que los miembros del propio record derivado.
+
 #### Todo campo es público
 
 *Desde **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->
@@ -1130,6 +1159,59 @@ local, un patrón, un bucle o el parámetro de una lambda, dentro de una lista o
 de la página devuelve, lo que pones en una lista o en un objeto tuyo y lees de vuelta, una variable local que recibe también
 otro objeto, un método que recibe la propia página, ni un método que el código del navegador también llama, que rellena allí
 el del propio navegador.
+
+#### Una clase tuya vuelve como era
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class ClassTwin" src="src/eQuantic.UI.Compiler" -->
+
+Una clase tuya en un campo es un dato, y lo que el navegador tiene ahí es un objeto de esa clase. El que creó el código
+de la propia página se queda, y recibe lo que la clase muestra. Donde el campo empieza vacío, uno se hace con el
+constructor de la clase, como lo hace System.Text.Json. De las dos formas tiene sus métodos, y una lista detrás de una
+propiedad de solo lectura vuelve a la lista, así que lo que la página añade se suma a lo que el servidor cargó:
+
+```csharp
+public sealed class Basket
+{
+    private readonly List<string> _lines = new();
+    public IReadOnlyList<string> Lines => _lines;
+    public void Add(string line) => _lines.Add(line);
+}
+
+[Page("/basket")]
+public sealed class BasketPage : StatefulComponent, IServerPrefetch
+{
+    private Basket? _basket;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _basket = await services.GetRequiredService<IBaskets>().OfTodayAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Column(children: [
+        Text($"{_basket?.Lines.Count ?? 0} artículos"),
+        Button("Añadir leche", onPressed: () => SetState(() => _basket?.Add("leche"))),
+    ]);
+}
+```
+
+Lo que una clase guarda para sí no se envía: un contador que ninguna propiedad pública responde, un oyente, un parámetro
+que solo leen sus métodos. El objeto del navegador tiene lo que le dio su propio constructor. Donde `PrefetchAsync`
+cambió uno de ellos y el código del navegador lo lee, el build falla con [`EQ2021`](Diagnostics-es) en esa línea, y
+nombra el campo y el método que lo lee. Muéstralo con una propiedad pública, o guarda en un campo lo que se cargó y haz
+el objeto a partir de él en `Build`. Una entidad con un número de versión privado para su repositorio, en una página que
+dibuja lo que la entidad muestra, compila. Una Server Action que responde con un objeto tuyo sigue la misma regla. Donde
+`PrefetchAsync` entrega la propia página a un código que el build no puede leer, el `loader.Fill(this)` de un paquete,
+`EQ2021` es un aviso en el miembro que puede haber cambiado.
+
+Un objeto que el prefetch crea en el mismo lugar donde lo asigna, `_counter = new Counter { Title = "a" }`, está como lo
+deja su constructor en los dos lados, así que un contador que solo aumenta con un clic compila. Un setter que marca el
+objeto además de guardar el valor, con `_dirty = true`, es `EQ2021` donde el navegador lee la marca, porque el navegador
+le da el valor al objeto por ese setter. Un miembro que `[JsonIgnore(Condition = …)]` omite por ser nulo o el valor
+predeterminado cruza igualmente, o el objeto del navegador se quedaría con lo que le dio su constructor.
+
+Nada de lo que se envía dice de qué clase es un objeto. Un miembro declarado como una interfaz tuya empieza en el
+navegador como lo deja el código de la propia página, y uno que el prefetch rellena y el navegador lee también es
+`EQ2021`, igual que uno declarado como una clase de la que derivan otras, donde lo que hace el navegador depende de cuál
+es. Declara la clase.
 
 #### Un servicio que un componente recibe por una interfaz
 

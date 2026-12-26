@@ -79,6 +79,10 @@ se valeu a pena atualizar.
 - **O desfoque da própria caixa é desenhado em todos os alvos:** `BoxStyle.Blur` só era desenhado no navegador, e uma janela nativa mostrava a mesma caixa nítida. O Photon agora o desenha, com o raio que o navegador desenha ([O desfoque da própria caixa](Styling-pt-BR#o-desfoque-da-própria-caixa)). Um app não escreve nada para isso. (#2914)
 - **Uma área de rolagem abre onde lhe dizem e fica onde está em todo alvo:** `ScrollView.Offset` é onde ela começa, e uma
   construída de novo com outro offset fica onde está, tenha a pessoa rolado ou não. (#2641)
+- **Um teste desenha o que a página carregou depois de um toque também:** `ComponentTester` guarda os dados do servidor de
+  uma página nos quadros seguintes, pela regra que o navegador segue, onde um componente sem estado voltava aos seus
+  valores padrão. Um teste que afirmava esses valores padrão depois de um toque agora lê os dados
+  ([Testing](Testing-pt-BR#um-toque-muda-a-página)). (#2726)
 - **Uma imagem desenhada sem janela tem o layout da janela:** `--Eq:Photon:ScreenshotPath` deixa o espaço que uma janela
   de desktop deixa para os seus controles, então uma barra sob `WindowChrome.Unified` fica na imagem onde fica na
   janela. (#2733)
@@ -89,6 +93,13 @@ se valeu a pena atualizar.
   responde a ⌥⌘C na web e no Photon, seja o que for que o Option faça a tecla escrever, onde ela era comparada por esse
   caractere, `ç` ou `©`. Um segundo `Shortcut` escrito para esse caractere pode sair. Na web, um atalho com
   uma tecla de pontuação responde num teclado americano, e em outro onde o Option escreve esse caractere. (#2629)
+- **Um valor traz o que recebeu, e calcula o resto:** o estado de uma página, a resposta de uma Server Action e a carga de
+  um tópico deixam de fora os membros que um record ou um struct do próprio app calcula, então uma lista de mil linhas com
+  um `Total` não escreve mais mil totais na página
+  ([O que um valor calcula fica para trás](ServerIntegration-pt-BR#o-que-um-valor-calcula-fica-para-trás)). Um app não
+  escreve nada para isso. (#2357)
+- **Um record derivado chega inteiro:** um `long`, um `decimal`, uma data ou um record declarado na base chegava ao
+  navegador como o texto que o servidor tinha escrito, e somar a ele juntava dois textos. (#2980)
 - **Uma planilha do tamanho do Excel não perde célula e copia na hora:** `SheetController.Insert` responde `false` onde
   empurraria uma célula para fora da última linha ou coluna, como o Excel recusa, e copiar a planilha inteira custa o que
   ela guarda, não o que ela abrange
@@ -108,6 +119,13 @@ se valeu a pena atualizar.
   `MaterialTheme` desenha os ícones de um botão, de um chip e de um stepper nos 18dp do Material, onde desenhava
   20 ([Um ícone no tamanho que o seu design declara](Icons-pt-BR#um-ícone-no-tamanho-que-o-seu-design-declara)). Um
   `Vector` escrito só para fugir dos quatro tamanhos pode ser um `Icon`. (#2571)
+- **Uma página interrompe o trabalho que pediu ao servidor:** uma Server Action recebe um `CancellationToken`, como o código .NET
+  assíncrono, e cancelar o que a página passa a interrompe no servidor
+  ([Interromper uma action](WhereCodeRuns-pt-BR#interromper-uma-action)). Uma action assim respondia a cada chamada com um erro, e uma
+  sobrecarga sem o token escrita por causa disso pode sair. (#3013)
+- **O parâmetro opcional de uma action mantém o seu padrão:** `Find("tea")` sobre `Find(string word, int page = 1)` envia 1,
+  onde enviava null. Uma requisição escrita à mão envia cada argumento que não tem um padrão: sem um deles a resposta é
+  400, onde a action rodava com null. (#3015)
 - **O que as pessoas enviam fica fechado para outras contas:** só a conta que roda o app lê a pasta em que o servidor
   guarda os uploads, onde qualquer conta de uma máquina Linux conseguia ler, e duas contas podem rodar apps que recebem
   uploads na mesma máquina ([Quem consegue ler a pasta](Uploads-pt-BR#quem-consegue-ler-a-pasta)). (#3009)
@@ -748,6 +766,14 @@ public bool HandleKey(string key, KeyModifiers modifiers, KeyboardConvention con
 
 Código que chama `CodeEditorController.HandleKey` ou `CodeKeymap.Handle` compila como está.
 
+### Um programa que chama uma action lê os membros que o valor recebeu
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="TwinWire" src="src/eQuantic.UI.Server" -->
+
+Nada muda numa página. Um programa seu que chama uma Server Action ou lê o stream de um tópico por HTTP não encontra mais no
+JSON os membros calculados dos records do app. Responda a ele de um endpoint próprio com `app.MapGet`, que escreve toda
+propriedade pública. (#2357)
+
 ### Os uploads ficam numa pasta nova quando o app não declara nenhuma
 
 Um app sem `Eq:Uploads:Folder` começa com a pasta vazia depois da atualização, então um arquivo enviado pela metade, ou que
@@ -868,6 +894,16 @@ declara os seus scripts e estilos no `AssetBuilder`, e `IServerActionRegistry` c
 `Dictionary<string, string>` de um arquivo que importa `eQuantic.UI.Server`: escreva `headers["x"] = "y"`. (#2374)
 
 ---
+
+### `ServerActionDescriptor.ParameterTypes` foi embora
+
+Um app que registra uma Server Action por conta própria, com `IServerActionRegistry.RegisterAction`, tira a linha que o
+definia. O endpoint lê os parâmetros de `Method`, com os seus padrões e o seu token de cancelamento, e o código que lia os
+tipos faz o mesmo (#3013):
+
+```csharp
+var types = descriptor.Method.GetParameters().Select(parameter => parameter.ParameterType);   // era: descriptor.ParameterTypes
+```
 
 ## Para 0.3.0-preview.2
 

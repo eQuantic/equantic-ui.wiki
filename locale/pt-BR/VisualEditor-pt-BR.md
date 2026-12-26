@@ -308,6 +308,26 @@ membro tirado de um inicializador.
 Uma lista escrita numa linha só continua numa linha só, a não ser que o elemento que entra tenha um
 comentário que precisa de uma linha própria.
 
+### Um contêiner da paleta aceita filhos
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="bool TakesACollectionExpression" src="src/eQuantic.UI.Design" -->
+
+Uma entrada da paleta cuja fábrica recebe uma lista de componentes escreve essa lista, vazia, então o que
+você acabou de adicionar aceita um filho: insira nele, ou arraste um de outro ponto da tela.
+
+```csharp
+Column(gap: Space.S4, children: [
+    Row(children: []),          // como a paleta o adiciona
+])
+```
+
+Vale para todo componente assim, lido da assinatura da fábrica: `AppBar` vem com `actions: []`, e um
+componente do próprio app com o nome que as listas dele tiverem. Uma lista que o construtor exige também é
+escrita, então um componente que pede uma está agora na paleta.
+
+Um contêiner que alguém escreveu sem lista mantém a resposta de que foi chamado sem uma: adicionar a lista
+ali mudaria como o arquivo está escrito.
+
 ### Pela lista
 
 A tela inteira também é uma árvore, no Explorer ao lado do Outline. Cada linha diz onde ela está

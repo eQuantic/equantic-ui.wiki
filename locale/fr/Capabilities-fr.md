@@ -911,8 +911,8 @@ l'appelant de toute capacité doit gérer de toute façon.
 
 D'OÙ elle se résout est l'affaire de l'hôte : le SSR utilise le conteneur de la REQUÊTE (donc un
 enregistrement scoped fonctionne et les enregistrements propres à une page gagnent), le navigateur
-utilise ce que le boot a enregistré, une application Photon utilise celui du shell. Le composant
-pose la même question partout.
+utilise la sienne, qu'une page ne télécharge que lorsqu'elle en demande une, et une application
+Photon utilise celle du shell. Le composant pose la même question partout.
 
 ## Là où il n'y a pas de contexte
 

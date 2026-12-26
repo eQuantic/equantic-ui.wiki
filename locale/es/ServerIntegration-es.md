@@ -953,6 +953,39 @@ public sealed class StockList : StatefulComponent
 - **Un componente que sale y vuelve** con la misma key y los mismos argumentos muestra lo que el
   servidor cargó para él.
 
+#### De quién es la lista
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="ownCopy" src="src/eQuantic.UI.Runtime" -->
+
+Una lista, un diccionario o un record que guarda un componente tiene un solo dueño en el navegador, como en .NET:
+
+```csharp
+public sealed class Crate(List<string> packed, Action onPacked) : StatefulComponent, IServerPrefetch
+{
+    private string _destination = "";
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _destination = await services.GetRequiredService<IStock>().DestinationAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Button($"Pack nuts for {_destination}", onPressed: () =>
+        {
+            packed.Add("Nuts");
+            onPacked();
+        });
+}
+```
+
+- **Lo que la página entrega a un componente es el propio objeto de la página.** El `packed` de arriba es la
+  lista que creó la página, así que lo que el componente añade está también en la lista de la página, y
+  `onPacked` deja que la página se construya de nuevo.
+- **Lo que el servidor cargó es del propio componente.** Cada instancia que lo recibe obtiene una copia nueva,
+  así que un elemento tachado en una sigue en la siguiente que muestre los mismos datos.
+- **Un prefetch que escribe en un argumento da al componente un objeto propio.** El componente muestra lo que el
+  prefetch hizo de él, y el de la página queda como la página lo creó, porque el navegador nunca ejecuta un
+  prefetch. Carga en un campo del componente, y el argumento sigue compartido.
+
 #### Qué cruza, y bajo qué nombre
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->
@@ -1024,6 +1057,14 @@ publica un topic se escriben de la misma manera.
 
 Un record que deriva de otro llega entero: un `long`, un `decimal`, una fecha o un record que declara su base se lee de
 vuelta como ese tipo, igual que los miembros del propio record derivado.
+
+#### Una base en una biblioteca de clases
+
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="class BundleHydration" src="src/eQuantic.UI.Server" -->
+
+Un componente lleva lo que cargó una base suya esté donde esté declarada, en la app o en una biblioteca de clases que la
+app referencia, y la compilación escribe la segunda junto al bundle, porque la biblioteca es otro ensamblado
+([Lo que carga una base suya](BuildFlow-es#lo-que-carga-una-base-suya)).
 
 #### Todo campo es público
 
@@ -1109,7 +1150,7 @@ valor.
 
 #### Un objeto que cada lado crea se queda en él
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/eQuantic.UI.Generators" -->
+*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="HostHandRule" src="src/Shared" -->
 
 Parte de lo que una página guarda en un campo no es un dato. El navegador de rutas mueve la página en la que está, el
 controlador de un editor o de un formulario guarda lo que se escribe en este lado, y un nodo es lo que la página

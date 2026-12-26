@@ -902,9 +902,9 @@ una necesidad fuerza una edición en cada ancestro entre él y la página.
 que quien llama a cualquier capacidad tiene que manejar de todos modos.
 
 DESDE dónde se resuelve es asunto del host: el SSR usa el contenedor de la PETICIÓN (así que un
-registro con ámbito funciona y los registros propios de una página ganan), el navegador usa lo que
-registró el arranque, una aplicación Photon usa el del shell. El componente hace la misma pregunta
-en todas partes.
+registro con ámbito funciona y los registros propios de una página ganan), el navegador usa el suyo,
+que una página solo descarga cuando pide uno, y una aplicación Photon usa el del shell. El
+componente hace la misma pregunta en todas partes.
 
 ## Donde no hay contexto
 

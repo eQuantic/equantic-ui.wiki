@@ -314,8 +314,9 @@ et quelle base restent sans leurs données.
 Le composant de la bibliothèque suit les règles que suit celui de l'app, dans le fichier de la bibliothèque elle-même : une
 valeur du serveur que le build ne peut pas suivre est [`EQ2114`](Diagnostics-fr), et un objet que chaque côté fabrique pour
 lui-même, rempli sur le serveur, est [`EQ2117`](Diagnostics-fr). Un type d'un paquet qui ne livre pas ses sources ne peut
-pas être une base : rien ne l'écrit pour le navigateur, donc une classe, un record ou un composant qui en dérive est
-[`EQ2004`](Diagnostics-fr). Référencez le projet où il est écrit.
+pas être une base : rien ne l'écrit pour le navigateur, donc un composant ou un record qui en dérive est
+[`EQ2004`](Diagnostics-fr), et toute autre classe qui en dérive l'est aussi, là où le code du navigateur la nomme. Une
+classe que seul le serveur utilise se compile. Référencez le projet où la base est écrite.
 
 ### Ses icônes
 

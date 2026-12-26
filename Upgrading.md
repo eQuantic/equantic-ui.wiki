@@ -332,9 +332,10 @@ What a library's component carries is read as the app's is now, so a build may n
 left unsaid: a server value it cannot follow ([`EQ2114`](Diagnostics)), or an object each side makes for itself that
 `PrefetchAsync` fills in ([`EQ2117`](Diagnostics)). The change is the one the app's own page takes.
 
-A class, a record or a component that derives from a type of a package with no source fails the build with
-[`EQ2004`](Diagnostics). Its module named a base nothing wrote, and the page stopped as it loaded: reference the project
-the base is written in, or hold an object of that type on the server alone.
+A component or a record that derives from a type of a package with no source fails the build with
+[`EQ2004`](Diagnostics), and so does the browser's code where it names any other class that does. The module named a base
+nothing wrote, and the page stopped as it loaded: reference the project the base is written in, or use the class on the
+server alone, which builds as it did.
 
 A deployment that copies chosen files of `wwwroot/_equantic` takes `hydration.json` with the modules. `dotnet publish`
 does. (#2958)

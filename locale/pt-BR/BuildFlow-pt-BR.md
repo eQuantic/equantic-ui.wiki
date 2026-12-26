@@ -310,8 +310,9 @@ base ficaram sem os seus dados.
 O componente da biblioteca segue as regras que o do app segue, no arquivo da própria biblioteca: um valor do servidor que
 o build não consegue seguir é [`EQ2114`](Diagnostics-pt-BR), e um objeto que cada lado cria para si, preenchido no
 servidor, é [`EQ2117`](Diagnostics-pt-BR). Um tipo de um pacote que não traz o código-fonte não pode ser base: nada o
-escreve para o navegador, então uma classe, um record ou um componente que deriva dele é
-[`EQ2004`](Diagnostics-pt-BR). Referencie o projeto em que ele está escrito.
+escreve para o navegador, então um componente ou um record que deriva dele é [`EQ2004`](Diagnostics-pt-BR), e
+qualquer outra classe que deriva também, onde o código do navegador a nomeia. Uma classe que só o servidor usa compila.
+Referencie o projeto em que a base está escrita.
 
 ### Os ícones dela
 

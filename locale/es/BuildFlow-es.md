@@ -311,8 +311,9 @@ componente y qué base se quedan sin sus datos.
 El componente de la biblioteca sigue las reglas que sigue el de la app, en el archivo de la propia biblioteca: un valor del
 servidor que la compilación no puede seguir es [`EQ2114`](Diagnostics-es), y un objeto que cada lado crea para sí, rellenado
 en el servidor, es [`EQ2117`](Diagnostics-es). Un tipo de un paquete que no trae su código fuente no puede ser base: nada lo
-escribe para el navegador, así que una clase, un record o un componente que deriva de él es [`EQ2004`](Diagnostics-es).
-Referencia el proyecto en el que está escrito.
+escribe para el navegador, así que un componente o un record que deriva de él es [`EQ2004`](Diagnostics-es), y también
+cualquier otra clase que derive, donde el código del navegador la nombra. Una clase que solo usa el servidor compila.
+Referencia el proyecto en el que está escrita la base.
 
 ### Sus iconos
 

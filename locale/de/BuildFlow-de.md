@@ -318,8 +318,9 @@ Log die Komponente und die Basis, die ohne ihre Daten bleiben.
 Für die Komponente der Bibliothek gelten die Regeln, die für die der App gelten, in der Datei der Bibliothek selbst: Ein
 Serverwert, dem der Build nicht folgen kann, ist [`EQ2114`](Diagnostics-de), und ein Objekt, das jede Seite für sich selbst
 erzeugt und das auf dem Server befüllt wird, ist [`EQ2117`](Diagnostics-de). Ein Typ eines Pakets, das keinen Quelltext
-mitbringt, kann keine Basis sein: Nichts schreibt ihn für den Browser, also ist eine Klasse, ein Record oder eine Komponente,
-die von ihm ableitet, [`EQ2004`](Diagnostics-de). Referenziere das Projekt, in dem er geschrieben ist.
+mitbringt, kann keine Basis sein: Nichts schreibt ihn für den Browser, also ist eine Komponente oder ein Record, der von ihm
+ableitet, [`EQ2004`](Diagnostics-de), und jede andere Klasse, die es tut, ebenso, dort wo der Code des Browsers sie nennt.
+Eine Klasse, die nur der Server benutzt, wird gebaut. Referenziere das Projekt, in dem die Basis geschrieben ist.
 
 ### Ihre Icons
 

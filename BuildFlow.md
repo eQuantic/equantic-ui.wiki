@@ -309,7 +309,8 @@ component and which base are left without their data.
 The library's component is held to the rules the app's is held to, at the library's own file: a server value the build
 cannot follow is [`EQ2114`](Diagnostics), and an object each side makes for itself, filled in on the server, is
 [`EQ2117`](Diagnostics). A type of a package that ships no source cannot be a base: nothing writes it for the browser, so
-a class, a record or a component that derives from one is [`EQ2004`](Diagnostics). Reference the project it is written in.
+a component or a record that derives from one is [`EQ2004`](Diagnostics), and so is any other class that does, where the
+browser's code names it. A class only the server uses builds. Reference the project the base is written in.
 
 ### Its icons
 

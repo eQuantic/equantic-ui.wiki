@@ -341,9 +341,10 @@ biblioteca, o que antes calava: um valor do servidor que ele não consegue segui
 objeto que cada lado cria para si e que o `PrefetchAsync` preenche ([`EQ2117`](Diagnostics-pt-BR)). A mudança é a mesma que
 uma página do app pede.
 
-Uma classe, um record ou um componente que deriva de um tipo de um pacote sem código-fonte falha o build com
-[`EQ2004`](Diagnostics-pt-BR). O módulo dele citava uma base que nada escreveu, e a página parava ao carregar: referencie o
-projeto em que a base está escrita, ou guarde um objeto desse tipo só no servidor.
+Um componente ou um record que deriva de um tipo de um pacote sem código-fonte falha o build com
+[`EQ2004`](Diagnostics-pt-BR), e o código do navegador também, onde nomeia qualquer outra classe que deriva de um. O módulo
+citava uma base que nada escreveu, e a página parava ao carregar: referencie o projeto em que a base está escrita, ou use a
+classe só no servidor, onde ela compila como antes.
 
 Uma implantação que copia arquivos escolhidos de `wwwroot/_equantic` leva o `hydration.json` com os módulos. O
 `dotnet publish` já leva. (#2958)

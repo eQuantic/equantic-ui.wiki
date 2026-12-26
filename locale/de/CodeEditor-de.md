@@ -403,7 +403,7 @@ gezeichnet wird. Die eigene Suchleiste des Editors nutzt sie beim Schließen.
 
 #### Der Fokus des Editors ist ein Knoten
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
 
 Der Controller hält den `FocusNode` des Editors, das Objekt, das [jeder Fokus ist](Interaction-de#fokus-eine-komponente-hält-die-tastatur):
 

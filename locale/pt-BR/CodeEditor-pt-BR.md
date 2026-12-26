@@ -390,7 +390,7 @@ O `Autofocus` é atendido uma vez por MONTAGEM: um editor que sai e volta pede d
 
 #### O foco do editor é um nó
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
 
 O controller guarda o `FocusNode` do editor, o objeto que [todo foco é](Interaction-pt-BR#foco-um-componente-segura-o-teclado):
 

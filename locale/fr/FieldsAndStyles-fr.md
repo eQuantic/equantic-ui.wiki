@@ -27,7 +27,7 @@ NumberInput(quantity, SetQuantity, "Quantity", disabled: saving)
 
 ### Un champ reçoit le nœud qui tient son focus
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
 
 `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`, `DatePicker`, `DateTimePicker` et `SearchField` prennent `focusNode:`, un
 `FocusNode` que le composant garde, et `autofocus:`, qui met le clavier dans le champ quand il apparaît pour la première fois :

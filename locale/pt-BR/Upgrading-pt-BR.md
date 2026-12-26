@@ -13,6 +13,36 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.4
+
+**O que ficou mais simples.**
+- **O foco de um campo é o mesmo objeto que o de um botão:** os campos de texto, número, dinheiro, data e busca recebem `focusNode:` e `autofocus:`, um editor de código e uma planilha guardam um `FocusNode`, e um só gerente decide todos eles na web e no Photon, então um formulário devolve o teclado ao campo que recusou com `_email.RequestFocus()` ([O foco de um campo é um nó](Interaction-pt-BR#o-foco-de-um-campo-é-um-nó)). (#1900)
+
+### O foco de um campo e o de um editor são um `FocusNode`
+
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+
+O que mandava um campo tomar o teclado, o que ouvia isso e com o que se pedia a um editor são agora do nó:
+
+| Antes | Agora |
+|---|---|
+| `TextEntry(…, autofocus: true)` | `Focus(autofocus: true, child: TextEntry(…))` |
+| `TextEntry(…, onFocusChanged: F)`, `TextInput(…, onFocusChanged: F)` | `Focus(onFocusChange: F, child: TextEntry(…))`, e o mesmo em volta de um `TextInput` |
+| `CodeSurface(…, autofocus: true)` | `Focus(autofocus: true, child: CodeSurface(…))` |
+| `editor.RequestFocus()`, e o de uma planilha, da barra de fórmulas e da caixa de nome dela | `editor.FocusNode.RequestFocus()` |
+| `sheet.HasKeyboard` | `sheet.FocusNode.HasFocus` |
+
+O `TextInput`, o `CodeEditor` e os outros que tinham um `autofocus` o mantêm. Um modelo do próprio app que implementa
+`ICodeSurfaceModel` ou `ISheetSurfaceModel` guarda um `FocusNode` no lugar de `FocusVersion` e `FocusChanged`, e ouve o
+`Changed` dele.
+
+**O que muda para o app sem erro nenhum:**
+
+- Um autofocus deixa o teclado com quem está digitando. Um campo mostrado enquanto a pessoa digita em outro o tomava, e agora
+  o app pede, com o `RequestFocus()` do nó do campo. Ele o toma de um botão, seja qual for o controle que pede, onde o
+  `Focus(autofocus: true)` o deixava com um do mesmo escopo.
+- O `onFocusChange` ouve a janela perder o teclado e recebê-lo de volta, em volta de qualquer controle.
+
 ## Para 0.3.0-preview.3
 
 **O que ficou mais simples.**
@@ -33,7 +63,6 @@ se valeu a pena atualizar.
   pelos índices e respondem `Length`, `Rank` e `GetLength` como o .NET. (#2651)
 - **Um app Photon compõe os próprios componentes sem `new`**, como um app web, e os dos projetos que ele referencia, então um arquivo que os dois apps partilham lê-se igual em cada um. Uma classe `[FormModel]` também ganha ali o formulário dela ([Num app Photon também](DeclarativeSurface-pt-BR#num-app-photon-também)). (#2744)
 - **Um diálogo seu começa e termina onde deve, com uma palavra:** `Focus(autofocus: true)` em volta de qualquer controle diz onde uma camada começa, e a web e o Photon devolvem o foco pelas mesmas regras, inclusive ao botão que ficou no lugar do que o diálogo apagou ou desabilitou ([Uma camada começa onde o `Focus` diz](Interaction-pt-BR#uma-camada-começa-onde-o-focus-diz)). (#1899)
-- **O foco de um campo é o mesmo objeto que o de um botão:** os campos de texto, número, dinheiro, data e busca recebem `focusNode:` e `autofocus:`, um editor de código e uma planilha guardam um `FocusNode`, e um só gerente decide todos eles na web e no Photon, então um formulário devolve o teclado ao campo que recusou com `_email.RequestFocus()` ([O foco de um campo é um nó](Interaction-pt-BR#o-foco-de-um-campo-é-um-nó)). (#1900)
 - **Uma planilha calcula 113 funções, com os nomes na língua da página:** o `FormulaCatalog.Standard` soma às 42 primeiras
   as estatísticas com condições (`SUMIFS`, `COUNTIF`), texto, datas (`EDATE`, `NETWORKDAYS`) e buscas (`VLOOKUP`,
   `XLOOKUP`, `INDEX`), e quem está no Brasil digita e lê `=SOMA(1,5;2)` onde a célula guarda `=SUM(1.5,2)`, na web e no
@@ -350,31 +379,6 @@ Focus(autofocus: true, child: Button("Rename", onPressed: rename))
 - **O que muda para o app sem erro nenhum:** no Photon, uma camada que fecha com o foco em um controle fora dela deixa o
   foco ali, como a web já fazia. Um diálogo que abre quando outro fecha, o passo seguinte de um assistente, devolve o
   foco a quem abriu o primeiro. Um `Dialog` desenhado no fluxo (`InFlow`) não toma foco nenhum.
-
-### O foco de um campo e o de um editor são um `FocusNode`
-
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
-
-O que mandava um campo tomar o teclado, o que ouvia isso e com o que se pedia a um editor são agora do nó:
-
-| Antes | Agora |
-|---|---|
-| `TextEntry(…, autofocus: true)` | `Focus(autofocus: true, child: TextEntry(…))` |
-| `TextEntry(…, onFocusChanged: F)`, `TextInput(…, onFocusChanged: F)` | `Focus(onFocusChange: F, child: TextEntry(…))`, e o mesmo em volta de um `TextInput` |
-| `CodeSurface(…, autofocus: true)` | `Focus(autofocus: true, child: CodeSurface(…))` |
-| `editor.RequestFocus()`, e o de uma planilha, da barra de fórmulas e da caixa de nome dela | `editor.FocusNode.RequestFocus()` |
-| `sheet.HasKeyboard` | `sheet.FocusNode.HasFocus` |
-
-O `TextInput`, o `CodeEditor` e os outros que tinham um `autofocus` o mantêm. Um modelo do próprio app que implementa
-`ICodeSurfaceModel` ou `ISheetSurfaceModel` guarda um `FocusNode` no lugar de `FocusVersion` e `FocusChanged`, e ouve o
-`Changed` dele.
-
-**O que muda para o app sem erro nenhum:**
-
-- Um autofocus deixa o teclado com quem está digitando. Um campo mostrado enquanto a pessoa digita em outro o tomava, e agora
-  o app pede, com o `RequestFocus()` do nó do campo. Ele o toma de um botão, seja qual for o controle que pede, onde o
-  `Focus(autofocus: true)` o deixava com um do mesmo escopo.
-- O `onFocusChange` ouve a janela perder o teclado e recebê-lo de volta, em volta de qualquer controle.
 
 ### Um calculador seu computa um passo em `Recalculate`
 

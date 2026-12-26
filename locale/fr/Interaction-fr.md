@@ -898,7 +898,7 @@ public sealed class FileSearch : StatefulComponent
 
 ### Le focus d'un champ est un nœud
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
 
 Ce dans quoi une personne tape reçoit aussi son focus d'un `FocusNode`. `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`,
 `DatePicker`, `DateTimePicker` et `SearchField` prennent `focusNode:` et `autofocus:`, un `TextEntry` prend le sien du `Focus`

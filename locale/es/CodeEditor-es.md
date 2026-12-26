@@ -400,7 +400,7 @@ al cerrarse.
 
 #### El foco del editor es un nodo
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
 
 El controller guarda el `FocusNode` del editor, el objeto que [todo foco es](Interaction-es#foco-un-componente-sostiene-el-teclado):
 

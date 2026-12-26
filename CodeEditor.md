@@ -382,7 +382,7 @@ find bar uses it as it closes.
 
 #### The editor's focus is a node
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
 
 The controller holds the editor's `FocusNode`, the object [every focus is](Interaction#focus-a-component-holds-the-keyboard):
 

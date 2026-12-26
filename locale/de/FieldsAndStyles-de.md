@@ -27,7 +27,7 @@ NumberInput(quantity, SetQuantity, "Quantity", disabled: saving)
 
 ### Ein Feld nimmt den Knoten, der seinen Fokus hält
 
-*Seit **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
 
 `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`, `DatePicker`, `DateTimePicker` und `SearchField` nehmen `focusNode:`, einen
 `FocusNode`, den die Komponente behält, und `autofocus:`, das die Tastatur in das Feld setzt, wenn es zum ersten Mal erscheint:

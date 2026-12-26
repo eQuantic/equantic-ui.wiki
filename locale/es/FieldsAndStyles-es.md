@@ -26,7 +26,7 @@ NumberInput(quantity, SetQuantity, "Quantity", disabled: saving)
 
 ### Un campo recibe el nodo que guarda su foco
 
-*Desde **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
 
 `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`, `DatePicker`, `DateTimePicker` y `SearchField` reciben `focusNode:`, un
 `FocusNode` que el componente guarda, y `autofocus:`, que pone el teclado en el campo cuando aparece por primera vez:

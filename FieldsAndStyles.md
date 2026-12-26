@@ -25,7 +25,7 @@ NumberInput(quantity, SetQuantity, "Quantity", disabled: saving)
 
 ### A field takes the node that holds its focus
 
-*Since **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
 
 `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`, `DatePicker`, `DateTimePicker` and `SearchField` take `focusNode:`, a
 `FocusNode` the component keeps, and `autofocus:`, which puts the keyboard in the field as it first appears:

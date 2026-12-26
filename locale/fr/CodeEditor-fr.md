@@ -400,7 +400,7 @@ de l'éditeur s'en sert en se fermant.
 
 #### Le focus de l'éditeur est un nœud
 
-*Depuis **0.3.0-preview.3***  <!-- eq:since 0.3.0-preview.3 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.4***  <!-- eq:since 0.3.0-preview.4 symbol="FocusNode FocusNode { get; }" src="src/eQuantic.UI.Primitives" -->
 
 Le controller tient le `FocusNode` de l'éditeur, l'objet que [tout focus est](Interaction-fr#focus--un-composant-tient-le-clavier) :
 
